@@ -1,0 +1,28 @@
+import { Link } from "react-router-dom";
+import { LotusMark } from "./LotusMark";
+
+export function Nav({ project, right }) {
+  return (
+    <header className="w-full border-b border-[color:var(--stone-dark)] bg-[color:var(--parchment-soft)]/80 backdrop-blur">
+      <div className="max-w-6xl mx-auto px-5 py-3 flex items-center justify-between gap-4">
+        <Link to="/" className="flex items-center gap-2" data-testid="nav-home-link">
+          <LotusMark size={28} />
+          <div className="flex flex-col leading-tight">
+            <span className="serif text-lg text-[color:var(--forest-dark)]">Eden Designer</span>
+            <span className="text-[10px] uppercase tracking-[0.18em] text-[color:var(--ink-soft)]">Awakening Eden</span>
+          </div>
+        </Link>
+        <div className="flex items-center gap-3 text-sm">
+          {project && (
+            <span className="hidden sm:inline text-[color:var(--ink-soft)]">
+              <span className="hand text-base text-[color:var(--forest)]">{project.name}</span>
+            </span>
+          )}
+          <Link to="/projects" className="eden-btn-ghost px-3 py-1.5 rounded-full text-xs" data-testid="nav-projects-link">Projects</Link>
+          <Link to="/impact" className="eden-btn-ghost px-3 py-1.5 rounded-full text-xs" data-testid="nav-impact-link">Founder impact</Link>
+          {right}
+        </div>
+      </div>
+    </header>
+  );
+}

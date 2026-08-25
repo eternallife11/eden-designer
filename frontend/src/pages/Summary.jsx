@@ -1,0 +1,221 @@
+import { useEffect, useMemo, useState } from "react";
+import { useParams, Link } from "react-router-dom";
+import { Nav } from "@/components/Nav";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { getProject, submitFeedback, requestExpert, cacheProject, readCache } from "@/lib/api";
+import { PLANTS, DEFAULT_SYNTROPIC_ROW } from "@/data/plants";
+import { analyseContext, collectUnknowns, computePriorities, ninetyDayPlan } from "@/rules/engine";
+import { toast } from "sonner";
+
+function Section({ title, children }) {
+  return (
+    <section className="mb-6">
+      <h2 className="serif text-2xl text-[color:var(--forest-dark)] border-b border-[color:var(--stone-dark)] pb-1">{title}</h2>
+      <div className="mt-3 text-sm">{children}</div>
+    </section>
+  );
+}
+
+export default function Summary() {
+  const { id } = useParams();
+  const [project, setProject] = useState(null);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [expertOpen, setExpertOpen] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try { const p = await getProject(id); setProject(p); cacheProject(p); }
+      catch { const c = readCache(id); if (c) setProject(c); else toast.error("Could not load"); }
+    })();
+  }, [id]);
+
+  const state = useMemo(() => project?.state || {}, [project]);
+  const context = useMemo(() => analyseContext(state), [state]);
+  const unknowns = useMemo(() => collectUnknowns(state.intake || {}), [state]);
+  const priorities = useMemo(() => computePriorities(state), [state]);
+  const plan = useMemo(() => ninetyDayPlan(state), [state]);
+
+  if (!project) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm">Loading…</div></div>;
+
+  const shortlist = (state.shortlist || []).map(id => PLANTS.find(p => p.id === id)).filter(Boolean);
+  const row = state.syntropicRow || DEFAULT_SYNTROPIC_ROW;
+
+  return (
+    <div className="min-h-screen">
+      <Nav project={project} right={
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={() => window.print()} className="eden-btn-ghost rounded-full text-xs" data-testid="summary-print-btn">Print / PDF</Button>
+          <Button onClick={() => setFeedbackOpen(true)} className="eden-btn-primary rounded-full text-xs" data-testid="summary-open-feedback-btn">Pilot feedback</Button>
+        </div>
+      } />
+      <section className="max-w-3xl mx-auto px-5 py-8 print:py-0 print:max-w-none">
+        <div className="parchment-card rounded-2xl p-6 print:shadow-none print:rounded-none">
+          <div className="flex items-start justify-between">
+            <div>
+              <div className="text-xs uppercase tracking-widest text-[color:var(--moss)]">Consultation-ready summary</div>
+              <h1 className="serif text-4xl text-[color:var(--forest-dark)] mt-1">{project.name}</h1>
+              <p className="text-xs text-[color:var(--ink-soft)] mt-1">Generated {new Date().toLocaleString()} · Pathway: {project.pathway}</p>
+            </div>
+            <span className="chip">Concept only</span>
+          </div>
+
+          <Section title="Context">
+            <div><strong>Region:</strong> {state.intake?.locate?.region || "not answered"}</div>
+            <div><strong>Area:</strong> {state.intake?.locate?.area_ha ? `${state.intake.locate.area_ha} ha` : "unknown"}</div>
+            <div><strong>Slope (avg):</strong> {state.intake?.landform?.slope_avg_pct ?? "unknown"}%</div>
+            <div><strong>Aspect:</strong> {state.intake?.landform?.aspect || "unknown"}</div>
+            <div><strong>Rainfall:</strong> {state.intake?.climate?.rainfall_mm ?? "unknown"} mm/year</div>
+            <div><strong>Primary goal:</strong> {state.intake?.welcome?.goal || "not stated"}</div>
+          </Section>
+
+          <Section title="Opportunities · Constraints · Conflicts">
+            <div className="grid sm:grid-cols-3 gap-3">
+              {[["Opportunities", context.opportunities], ["Constraints", context.constraints], ["Conflicts", context.conflicts]].map(([t, arr]) => (
+                <div key={t}>
+                  <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">{t}</div>
+                  <ul className="mt-1 space-y-1 list-disc list-inside">
+                    {arr.length === 0 ? <li className="italic text-[color:var(--ink-soft)]">none</li> : arr.map((x, i) => <li key={i}>{x}</li>)}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </Section>
+
+          <Section title="Important unknowns">
+            {unknowns.length === 0 ? <div className="italic text-[color:var(--ink-soft)]">None flagged.</div> :
+              <ul className="grid sm:grid-cols-2 gap-1 list-disc list-inside">
+                {unknowns.map((u, i) => <li key={i}><span className="uppercase tracking-widest text-[10px]">{u.section}</span> · {u.item}</li>)}
+              </ul>}
+          </Section>
+
+          <Section title="Exactly three priorities">
+            <ol className="list-decimal list-inside space-y-2">
+              {priorities.map((p, i) => (
+                <li key={i}><strong>{p.title}.</strong> {p.rationale} <em>Next action:</em> {p.action}</li>
+              ))}
+            </ol>
+          </Section>
+
+          <Section title="Syntropic row (demo)">
+            <div><strong>{row.name}</strong> — {row.length_m} m, avg spacing {row.spacing_m} m</div>
+            <ul className="mt-1 list-disc list-inside">
+              {row.members.map((m, i) => {
+                const p = PLANTS.find(pp => pp.id === m.plantId);
+                return <li key={i}>{p?.common} <em>({p?.stratum} / {p?.lifecycle})</em> — {m.role}{m.note ? ` — ${m.note}` : ""}</li>;
+              })}
+            </ul>
+          </Section>
+
+          {shortlist.length > 0 && (
+            <Section title="Plant shortlist">
+              <ul className="list-disc list-inside">
+                {shortlist.map(p => <li key={p.id}>{p.common} <em>({p.latin})</em> — {p.stratum}, {p.evidence}</li>)}
+              </ul>
+            </Section>
+          )}
+
+          <Section title="90-day action plan">
+            {plan.map((phase, i) => (
+              <div key={i} className="mb-2">
+                <div className="font-semibold">{phase.window}</div>
+                <ul className="list-disc list-inside">
+                  {phase.items.map((x, j) => <li key={j}>{x}</li>)}
+                </ul>
+              </div>
+            ))}
+          </Section>
+
+          <Section title="Safety">
+            <div>Water/earthworks safety acknowledgement: <strong>{state.waterSafetyAck ? "recorded" : "not recorded"}</strong>.</div>
+            <div className="text-[color:var(--ink-soft)] mt-1">This summary is a design conversation, not engineering authority. Construction requires qualified professional review.</div>
+          </Section>
+
+          <div className="mt-6 flex flex-wrap gap-3 print:hidden">
+            <Button onClick={() => setExpertOpen(true)} className="eden-btn-primary rounded-full" data-testid="summary-request-expert-btn">Request expert review</Button>
+            <Link to={`/project/${id}/workspace`}><Button variant="outline" className="eden-btn-ghost rounded-full">← Back to plan</Button></Link>
+          </div>
+        </div>
+      </section>
+
+      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} projectId={id} />
+      <ExpertDialog open={expertOpen} onOpenChange={setExpertOpen} projectId={id} />
+    </div>
+  );
+}
+
+function FeedbackDialog({ open, onOpenChange, projectId }) {
+  const [form, setForm] = useState({
+    time_to_plan_minutes: "", clarity_before: 3, clarity_after: 4,
+    understands_next_actions: true, unanswered_questions: "",
+    wants_expert_review: false, summary_useful: true, notes: "",
+  });
+  async function submit() {
+    try {
+      await submitFeedback({
+        project_id: projectId,
+        ...form,
+        time_to_plan_minutes: form.time_to_plan_minutes === "" ? null : Number(form.time_to_plan_minutes),
+      });
+      toast.success("Thank you — recorded to the private pilot dataset");
+      onOpenChange(false);
+    } catch { toast.error("Could not submit"); }
+  }
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="bg-[color:var(--parchment-soft)]" data-testid="feedback-dialog">
+        <DialogHeader><DialogTitle className="serif text-2xl text-[color:var(--forest-dark)]">Private pilot feedback</DialogTitle></DialogHeader>
+        <div className="space-y-3 text-sm">
+          <div><Label>Time to first usable plan (minutes)</Label>
+            <Input type="number" value={form.time_to_plan_minutes} onChange={e => setForm({ ...form, time_to_plan_minutes: e.target.value })} data-testid="feedback-time" /></div>
+          <div className="grid grid-cols-2 gap-3">
+            <div><Label>Clarity before (1–5)</Label>
+              <Input type="number" min="1" max="5" value={form.clarity_before} onChange={e => setForm({ ...form, clarity_before: Number(e.target.value) })} data-testid="feedback-clarity-before" /></div>
+            <div><Label>Clarity after (1–5)</Label>
+              <Input type="number" min="1" max="5" value={form.clarity_after} onChange={e => setForm({ ...form, clarity_after: Number(e.target.value) })} data-testid="feedback-clarity-after" /></div>
+          </div>
+          <label className="flex items-center gap-2"><Checkbox checked={form.understands_next_actions} onCheckedChange={v => setForm({ ...form, understands_next_actions: !!v })} data-testid="feedback-understands" />I understand my next three actions</label>
+          <label className="flex items-center gap-2"><Checkbox checked={form.summary_useful} onCheckedChange={v => setForm({ ...form, summary_useful: !!v })} data-testid="feedback-useful" />The review summary is useful</label>
+          <label className="flex items-center gap-2"><Checkbox checked={form.wants_expert_review} onCheckedChange={v => setForm({ ...form, wants_expert_review: !!v })} data-testid="feedback-wants-expert" />I would like expert review</label>
+          <div><Label>Remaining unanswered questions</Label>
+            <Textarea value={form.unanswered_questions} onChange={e => setForm({ ...form, unanswered_questions: e.target.value })} data-testid="feedback-unanswered" /></div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" className="eden-btn-ghost rounded-full" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button className="eden-btn-primary rounded-full" onClick={submit} data-testid="feedback-submit-btn">Submit feedback</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ExpertDialog({ open, onOpenChange, projectId }) {
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  async function submit() {
+    try {
+      await requestExpert({ project_id: projectId, ...form });
+      toast.success("Expert review requested — Awakening Eden will follow up");
+      onOpenChange(false);
+    } catch { toast.error("Could not send"); }
+  }
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="bg-[color:var(--parchment-soft)]" data-testid="expert-dialog">
+        <DialogHeader><DialogTitle className="serif text-2xl text-[color:var(--forest-dark)]">Request expert review</DialogTitle></DialogHeader>
+        <div className="space-y-3 text-sm">
+          <div><Label>Your name</Label><Input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} data-testid="expert-name" /></div>
+          <div><Label>Email (optional)</Label><Input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} data-testid="expert-email" /></div>
+          <div><Label>What would you like the expert to focus on?</Label><Textarea value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} data-testid="expert-message" /></div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" className="eden-btn-ghost rounded-full" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button className="eden-btn-primary rounded-full" onClick={submit} data-testid="expert-submit-btn">Send request</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

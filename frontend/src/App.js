@@ -1,0 +1,28 @@
+import "@/App.css";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { Toaster } from "sonner";
+import Landing from "@/pages/Landing";
+import Intake from "@/pages/Intake";
+import Workspace from "@/pages/Workspace";
+import Summary from "@/pages/Summary";
+import Impact from "@/pages/Impact";
+import Projects from "@/pages/Projects";
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Toaster position="top-center" richColors closeButton />
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/projects" element={<Projects />} />
+        <Route path="/project/:id/intake" element={<Intake />} />
+        <Route path="/project/:id/workspace" element={<Workspace />} />
+        <Route path="/project/:id/summary" element={<Summary />} />
+        <Route path="/impact" element={<Impact />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
