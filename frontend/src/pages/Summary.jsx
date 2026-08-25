@@ -132,7 +132,16 @@ export default function Summary() {
 
           <Section title="Safety">
             <div>Water/earthworks safety acknowledgement: <strong>{state.waterSafetyAck ? "recorded" : "not recorded"}</strong>.</div>
-            <div className="text-[color:var(--ink-soft)] mt-1">This summary is a design conversation, not engineering authority. Construction requires qualified professional review.</div>
+            <div className="mt-1">Fire-resilient edge check: <strong>{state.fireSafetyAck?.acknowledged ? `recorded ${new Date(state.fireSafetyAck.at).toLocaleString()}` : "not recorded"}</strong>.</div>
+            {state.fireSafetyAck?.acknowledged && (
+              <div className="mt-1 text-xs text-[color:var(--ink-soft)]">
+                {state.fireSafetyAck.notes && <div><em>Notes:</em> {state.fireSafetyAck.notes}</div>}
+                {state.fireSafetyAck.observations?.access && <div><em>Access:</em> {state.fireSafetyAck.observations.access}</div>}
+                {state.fireSafetyAck.observations?.dry_windy && <div><em>Dry/windy areas:</em> {state.fireSafetyAck.observations.dry_windy}</div>}
+                {state.fireSafetyAck.observations?.buildings_routes && <div><em>Buildings &amp; routes:</em> {state.fireSafetyAck.observations.buildings_routes}</div>}
+              </div>
+            )}
+            <div className="text-[color:var(--ink-soft)] mt-1">This summary is a design conversation, not engineering, legal, or emergency authority. Site-specific fire assessments require qualified local advice.</div>
           </Section>
 
           <div className="mt-6 flex flex-wrap gap-3 print:hidden">

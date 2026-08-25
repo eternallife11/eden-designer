@@ -37,17 +37,18 @@ Builder Fest challenge MVP for **Awakening Eden — Eden Designer**. Long-term s
 - Resumable intake (10 sections), persists after every step to Mongo + localStorage.
 - Living 2D canvas (SVG): select / add tree / add zone / add water concept — water concept gated behind safety acknowledgement.
 - Water & earthworks safety gate dialog with 3 explicit acknowledgements before enabling water elements.
-- Curated 16-plant set with stratum × life-cycle metadata, evidence category, protection flag.
+- **Mediterranean Fire-resilient edge check gate** — mandatory before adding fire-sensitive canvas elements (trees, zones). 3 acknowledgements + 3 non-prescriptive observation prompts + optional notes, timestamped. Amber "Fire check completed" badges on affected items. Included fire-retardant / firebreak / fuel-risk plant guidance drawn from regenerative/syntropic/permaculture Mediterranean practice — labelled clearly as *not a substitute for local assessment*. Two new plant records (Atriplex halimus, Opuntia ficus-indica) and `fire_role` field added to all existing plants. New Design Key `fire_break_plants`. No invented regulations, distances, or risk scores.
+- Curated 18-plant set with stratum × life-cycle metadata, evidence category, protection flag, fire_role.
 - Editable syntropic row + strata × life-cycle matrix view.
 - Conceptual succession timeline: Years 0 / 1 / 3 / 5 / 10.
 - Deterministic Context (opportunities / constraints / conflicts) + Important unknowns.
 - Exactly three priorities, each with rationale + next action + Design Key link.
 - 90-day plan in 3 phases of 30 days.
-- Learning Drawer with 5 Design Keys (opens over plan, returns unchanged).
-- Consultation-ready summary, browser-printable (Ctrl/Cmd+P → PDF).
+- Learning Drawer with 6 Design Keys (opens over plan, returns unchanged).
+- Consultation-ready summary now records fire check status + observations, browser-printable.
 - Private pilot feedback capture + Founder impact view showing only real data.
 - Expert-review request captured to Mongo.
-- Eden Whispers ticker (4 voices: Field Note, Soil Mystery, Tiny Celebration, Sacred Pause).
+- Eden Whispers ticker (4 voices).
 
 ## Tested acceptance path (verified)
 1. `/` → "Open Central Portugal demo" → Workspace loads with 12 intake fields seeded, Context tab shows 4 opportunities + 4 constraints + 1 conflict, 9 important unknowns listed.

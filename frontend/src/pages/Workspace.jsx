@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { PLANTS, DEFAULT_SYNTROPIC_ROW, STRATA } from "@/data/plants";
 import { DESIGN_KEYS } from "@/data/designKeys";
 import { WHISPERS } from "@/data/whispers";
@@ -14,7 +16,7 @@ import { analyseContext, collectUnknowns, computePriorities, ninetyDayPlan, isWa
 import { toast } from "sonner";
 
 // ---- Canvas ---------------------------------------------------------------
-function Canvas({ features, onChange, safetyAck }) {
+function Canvas({ features, onChange, safetyAck, fireAck, onNeedFireAck }) {
   const [tool, setTool] = useState("select");
   const [selected, setSelected] = useState(null);
 
@@ -24,12 +26,14 @@ function Canvas({ features, onChange, safetyAck }) {
     const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
     const { x, y } = pt.matrixTransform(svg.getScreenCTM().inverse());
     if (tool === "tree") {
-      onChange([...features, { id: `t${Date.now()}`, type: "tree", label: "Tree (new)", cx: x, cy: y, kind: "generic" }]);
+      if (!fireAck) { onNeedFireAck(); return; }
+      onChange([...features, { id: `t${Date.now()}`, type: "tree", label: "Tree (new)", cx: x, cy: y, kind: "generic", fireChecked: true }]);
     } else if (tool === "waterConcept") {
       if (!safetyAck) { toast.warning("Water/earthworks safety acknowledgement required before adding water concepts."); return; }
       onChange([...features, { id: `w${Date.now()}`, type: "waterConcept", label: "Water concept — needs engineer", cx: x, cy: y, r: 40 }]);
     } else if (tool === "zone") {
-      onChange([...features, { id: `z${Date.now()}`, type: "zone", label: "Zone", x: x - 60, y: y - 40, w: 120, h: 80 }]);
+      if (!fireAck) { onNeedFireAck(); return; }
+      onChange([...features, { id: `z${Date.now()}`, type: "zone", label: "Zone", x: x - 60, y: y - 40, w: 120, h: 80, fireChecked: true }]);
     }
   }
 
@@ -64,6 +68,7 @@ function Canvas({ features, onChange, safetyAck }) {
             <g key={f.id} onClick={(e) => { e.stopPropagation(); setSelected(f.id); }}>
               <rect className="zone" x={f.x} y={f.y} width={f.w} height={f.h} rx="8" stroke={stroke || undefined} />
               <text x={f.x + 8} y={f.y + 18} fontSize="11" fill="#4A4A44">{f.label}</text>
+              {(f.fireChecked || fireAck) && <text x={f.x + 8} y={f.y + f.h - 8} fontSize="9" fill="#7a5514">🜂 Fire check completed</text>}
             </g>
           );
           if (f.type === "waterConcept") return (
@@ -77,6 +82,7 @@ function Canvas({ features, onChange, safetyAck }) {
             <g key={f.id} className="tree" onClick={(e) => { e.stopPropagation(); setSelected(f.id); }}>
               <circle cx={f.cx} cy={f.cy} r="9" fill="#2F5D3A" stroke={stroke || "#24462D"} strokeWidth={isSel ? 2 : 1} />
               {f.label && <text x={f.cx + 12} y={f.cy + 3} fontSize="10" fill="#4A4A44">{f.label}</text>}
+              {(f.fireChecked || fireAck) && <text x={f.cx + 12} y={f.cy + 15} fontSize="8" fill="#7a5514">🜂 fire check</text>}
             </g>
           );
           return null;
@@ -115,6 +121,105 @@ function SafetyGate({ open, onOpenChange, onConfirm }) {
           <Button variant="outline" className="eden-btn-ghost rounded-full" onClick={() => onOpenChange(false)} data-testid="safety-cancel-btn">Not now</Button>
           <Button className="eden-btn-primary rounded-full" disabled={!ok} onClick={onConfirm} data-testid="safety-confirm-btn">
             I understand — enable water concepts
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ---- Fire safety gate -----------------------------------------------------
+function FireSafetyGate({ open, onOpenChange, onConfirm, currentAck }) {
+  const [c1, setC1] = useState(false); const [c2, setC2] = useState(false); const [c3, setC3] = useState(false);
+  const [obs1, setObs1] = useState(""); const [obs2, setObs2] = useState(""); const [obs3, setObs3] = useState("");
+  const [notes, setNotes] = useState("");
+  const ok = c1 && c2 && c3;
+  const retardant = PLANTS.filter(p => p.fire_role === "retardant").slice(0, 6);
+  const firebreak = PLANTS.filter(p => p.fire_role === "firebreak");
+  const fuelRisk = PLANTS.filter(p => p.fire_role === "fuel_risk");
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent data-testid="fire-safety-gate-dialog" className="bg-[color:var(--parchment-soft)] max-w-2xl max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="serif text-2xl text-[color:var(--forest-dark)]">Fire-resilient edge check</DialogTitle>
+          <DialogDescription className="text-[color:var(--ink-soft)]">
+            In hot, dry Mediterranean landscapes, design choices near homes, access routes and dense vegetation can affect fire risk.
+            This is a planning reminder, not a site-specific fire assessment.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-3 text-sm">
+          <label className="flex items-start gap-3"><Checkbox data-testid="fire-check-1" checked={c1} onCheckedChange={setC1} />
+            <span>I will check local Portuguese fire rules and emergency guidance for this site.</span></label>
+          <label className="flex items-start gap-3"><Checkbox data-testid="fire-check-2" checked={c2} onCheckedChange={setC2} />
+            <span>I understand that vegetation spacing, access, maintenance and fuel management need site-specific assessment.</span></label>
+          <label className="flex items-start gap-3"><Checkbox data-testid="fire-check-3" checked={c3} onCheckedChange={setC3} />
+            <span>I will seek qualified local advice before relying on this plan for fire safety decisions.</span></label>
+        </div>
+
+        <div className="mt-4 parchment-card rounded-xl p-3">
+          <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">Observation prompts — non-prescriptive</div>
+          <div className="mt-2 space-y-3 text-sm">
+            <div>
+              <Label className="text-xs">Where could a fire vehicle or people safely access and turn?</Label>
+              <Textarea data-testid="fire-obs-1" value={obs1} onChange={e => setObs1(e.target.value)} rows={2} className="mt-1 bg-white/60" />
+            </div>
+            <div>
+              <Label className="text-xs">Which areas become driest, windiest or most fuel-heavy in summer?</Label>
+              <Textarea data-testid="fire-obs-2" value={obs2} onChange={e => setObs2(e.target.value)} rows={2} className="mt-1 bg-white/60" />
+            </div>
+            <div>
+              <Label className="text-xs">Where are the buildings, neighbours, evacuation routes, water points and maintained edges?</Label>
+              <Textarea data-testid="fire-obs-3" value={obs3} onChange={e => setObs3(e.target.value)} rows={2} className="mt-1 bg-white/60" />
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 parchment-card rounded-xl p-3">
+          <div className="flex items-center justify-between">
+            <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">Fire-retardant &amp; firebreak plants — regenerative guidance</div>
+            <span className="chip chip-warn">not a substitute for local assessment</span>
+          </div>
+          <p className="text-xs text-[color:var(--ink-soft)] mt-2">
+            Traditional Iberian regenerative practice uses a layered edge: kept-green ground → dense retardant band → living firebreak hedge on the windward side. Volatile-oil scrub (rosemary, lavender, cistus) sits away from structures.
+          </p>
+          <div className="grid sm:grid-cols-3 gap-2 mt-3 text-xs">
+            <div>
+              <div className="chip">Retardant (near structures)</div>
+              <ul className="mt-1 space-y-0.5">{retardant.map(p => <li key={p.id}>{p.common} <em className="text-[color:var(--ink-soft)]">({p.latin.split(" ")[0]})</em></li>)}</ul>
+            </div>
+            <div>
+              <div className="chip">Living firebreak hedge</div>
+              <ul className="mt-1 space-y-0.5">{firebreak.map(p => <li key={p.id}>{p.common}</li>)}</ul>
+              <div className="text-[color:var(--ink-soft)] italic mt-1">Windward, dense, kept moist/green.</div>
+            </div>
+            <div>
+              <div className="chip chip-danger">Fuel-load risk — place away from homes</div>
+              <ul className="mt-1 space-y-0.5">{fuelRisk.map(p => <li key={p.id}>{p.common}</li>)}</ul>
+            </div>
+          </div>
+          <p className="text-[10px] text-[color:var(--ink-soft)] mt-2">Evidence: Practitioner Observation from regenerative/syntropic/permaculture Mediterranean literature. Not engineering, not legal, not emergency advice.</p>
+        </div>
+
+        <div className="mt-4">
+          <Label className="text-xs">Optional notes for the record</Label>
+          <Textarea data-testid="fire-notes" value={notes} onChange={e => setNotes(e.target.value)} rows={2} className="mt-1 bg-white/60" />
+        </div>
+
+        {currentAck?.acknowledged && (
+          <div className="mt-2 text-[10px] text-[color:var(--ink-soft)]">Previously acknowledged {new Date(currentAck.at).toLocaleString()}. Confirming again will update the timestamp.</div>
+        )}
+
+        <DialogFooter>
+          <Button variant="outline" className="eden-btn-ghost rounded-full" onClick={() => onOpenChange(false)} data-testid="fire-cancel-btn">Not now</Button>
+          <Button className="eden-btn-primary rounded-full" disabled={!ok} data-testid="fire-confirm-btn"
+            onClick={() => onConfirm({
+              acknowledged: true,
+              at: new Date().toISOString(),
+              notes,
+              observations: { access: obs1, dry_windy: obs2, buildings_routes: obs3 },
+            })}>
+            I acknowledge — record fire check
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -300,6 +405,7 @@ export default function Workspace() {
   const [state, setState] = useState(null);
   const [saving, setSaving] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
+  const [fireGateOpen, setFireGateOpen] = useState(false);
   const [learningKey, setLearningKey] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [whisperIdx, setWhisperIdx] = useState(0);
@@ -330,6 +436,7 @@ export default function Workspace() {
   const plan = useMemo(() => state ? ninetyDayPlan(state) : [], [state]);
   const requiresGate = useMemo(() => state ? isWaterEarthworksConcept(state) : false, [state]);
   const gateSatisfied = !!state?.waterSafetyAck;
+  const fireAck = !!state?.fireSafetyAck?.acknowledged;
 
   function openLearning(k) { setLearningKey(k); setDrawerOpen(true); }
 
@@ -398,18 +505,25 @@ export default function Workspace() {
 
           <TabsContent value="canvas" className="mt-5">
             <div className="parchment-card rounded-2xl p-4">
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex flex-wrap items-center justify-between mb-2 gap-2">
                 <div className="serif text-xl text-[color:var(--forest-dark)]">Living canvas</div>
-                <div className="flex items-center gap-2 text-xs">
+                <div className="flex items-center gap-2 text-xs flex-wrap">
                   <span className={`chip ${gateSatisfied ? "" : "chip-warn"}`} data-testid="canvas-safety-status">
-                    Water/earthworks safety: {gateSatisfied ? "acknowledged" : "not yet acknowledged"}
+                    Water/earthworks: {gateSatisfied ? "acknowledged" : "not acknowledged"}
+                  </span>
+                  <span className={`chip ${fireAck ? "chip-warn" : "chip-danger"}`} data-testid="canvas-fire-status" style={fireAck ? { background: "rgba(229,166,76,0.22)", color: "#7a5514", borderColor: "rgba(229,166,76,0.6)" } : {}}>
+                    🜂 Fire check: {fireAck ? `completed ${new Date(state.fireSafetyAck.at).toLocaleDateString()}` : "not completed"}
                   </span>
                   <Button size="sm" variant="outline" className="eden-btn-ghost rounded-full" onClick={() => setGateOpen(true)} data-testid="open-safety-gate-btn">
-                    {gateSatisfied ? "Review safety" : "Open safety gate"}
+                    {gateSatisfied ? "Review water safety" : "Water safety gate"}
+                  </Button>
+                  <Button size="sm" variant="outline" className="eden-btn-ghost rounded-full" onClick={() => setFireGateOpen(true)} data-testid="open-fire-gate-btn">
+                    {fireAck ? "Review fire check" : "Fire-resilient edge check"}
                   </Button>
                 </div>
               </div>
-              <Canvas features={canvasFeatures} safetyAck={gateSatisfied}
+              <Canvas features={canvasFeatures} safetyAck={gateSatisfied} fireAck={fireAck}
+                onNeedFireAck={() => { toast.warning("Fire-resilient edge check required before adding this element."); setFireGateOpen(true); }}
                 onChange={(next) => persist({ canvas: { ...(state.canvas || {}), features: next } })} />
             </div>
           </TabsContent>
@@ -503,6 +617,8 @@ export default function Workspace() {
       </section>
 
       <SafetyGate open={gateOpen} onOpenChange={setGateOpen} onConfirm={() => { persist({ waterSafetyAck: true }); setGateOpen(false); toast.success("Safety acknowledgement recorded"); }} />
+      <FireSafetyGate open={fireGateOpen} onOpenChange={setFireGateOpen} currentAck={state?.fireSafetyAck}
+        onConfirm={(ack) => { persist({ fireSafetyAck: ack }); setFireGateOpen(false); toast.success("Fire-resilient edge check recorded"); }} />
       <LearningDrawer keyId={learningKey} open={drawerOpen} onOpenChange={setDrawerOpen} />
       {/* Track t0 as first-usable-plan reference for pilot feedback */}
       <div className="hidden" data-testid="workspace-t0" data-t0={t0} />
