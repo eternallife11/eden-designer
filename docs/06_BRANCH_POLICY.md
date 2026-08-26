@@ -2,43 +2,55 @@
 
 Canonical date: 2026-08-26
 
-This file supersedes any older branch-specific wording in `README.md`, `docs/00_START_HERE.md`, `docs/02_EMERGENT_WORKFLOW.md`, and `docs/05_TOMORROW_ACTIVATION_CHECKLIST.md`.
-
 ## Canonical target
 
-`main` is the single canonical branch for the Eden Designer application and handoff once the existing Emergent app has been safely imported.
+`main` is the single canonical branch for Eden Designer.
 
-## Current safety state
+The existing Emergent application has already been safely imported and merged with the planning/knowledge files. `emergent-import` is currently synced to `main` and may be kept temporarily as the Emergent-connected branch if that is what the current Emergent project uses.
 
-Before importing the existing Emergent app, the current handoff-only state of `main` was snapshotted to:
+## Safety snapshots
 
-`safety/pre-emergent-import-2026-08-26`
+Preserve:
 
-The older `emergent/continuation` branch currently points to the same handoff state and is not the canonical target.
+- `safety/raw-emergent-import-2026-08-26` — untouched imported Emergent application
+- `safety/pre-emergent-import-2026-08-26` — handoff/planning state before the app import
 
-## Safe first import from the existing Emergent project
+These exist so the merge can be reversed or inspected without losing either source history.
 
-1. Continue the EXISTING Emergent project. Do not create a new blank app.
-2. Connect GitHub account/repository `eternallife11/eden-designer`.
-3. Desired final destination is `main`.
-4. If Emergent can push cleanly to `main`, use `main`.
-5. If Emergent reports a push conflict, DO NOT force-overwrite `main`.
-6. In Emergent, create a NEW temporary branch such as `emergent-import` and push the current live app there. This follows Emergent's official troubleshooting guidance for GitHub push conflicts.
-7. Review/merge `emergent-import` into `main` in GitHub, preserving the handoff docs/knowledge files.
-8. After the merge, pull `main` back into Emergent before continuing development.
-9. From then on, solo development may continue directly on `main` with frequent checkpoints. Use feature branches only for risky experiments or parallel work.
+## Normal solo workflow
+
+Preferred:
+
+`sync latest main → scope one milestone → implement → test → save/checkpoint to main → next milestone`
+
+If Emergent is still configured to push to `emergent-import`, keep that branch synchronized with `main`, make one tested change at a time, then merge/fast-forward to `main`. Do not maintain two divergent long-lived product branches.
+
+## Risky experiments
+
+Use a short-lived feature branch only when needed:
+
+`main → feature branch → test → merge to main → sync main back into Emergent`
 
 ## Never do this
 
-- Do not force-push over `main` merely to clear a conflict.
+- Do not force-push over `main` just to clear a conflict.
 - Do not delete the current live Emergent project.
-- Do not start from the handoff-only repo and accidentally replace the existing Emergent app.
-- Do not let two GPTs/agents write different branches at the same time without coordination.
+- Do not create a second blank Eden Designer project.
+- Do not let separate GPTs/agents independently evolve different long-lived branches without coordination.
+- Do not treat old conceptual docs as more current than verified working code.
 
-## Credit-safe loop after import
+## Source-of-truth rule
 
-`pull latest main → one milestone → test → Save to GitHub/main → checkpoint → next milestone`
+For implementation conflicts, use this order:
 
-If a risky experiment is needed:
+1. current verified working code on `main`
+2. `docs/07_CURRENT_STATE_AND_NEXT.md`
+3. current Benjy/Sofia decisions
+4. canonical Eden Designer/Awakening Eden docs and knowledge
+5. older conceptual plans only where compatible
 
-`main → feature branch → test → merge to main → pull main in Emergent`
+## Credit-safe loop
+
+**Audit → one milestone → test → checkpoint → next milestone.**
+
+If a change touches safety-critical water/earthworks logic, persistence, project state, routing or major data structures, checkpoint first and test before merging.
