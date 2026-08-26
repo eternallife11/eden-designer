@@ -1,78 +1,95 @@
-# Tomorrow — Activation Checklist
+# Tomorrow — Eden Designer Continuation Checklist
 
-## 1. Before paying for the 7-day Emergent offer
+Canonical date: 2026-08-26
 
-- Open the current Eden Designer project in Emergent.
-- Confirm the live preview still works: `https://eden-intake.preview.emergentagent.com/`.
-- Confirm this GitHub repo is visible: `eternallife11/eden-designer`.
-- Connect the existing Emergent project to this repo if Emergent allows it without replacing the current code.
-- Choose/use branch `emergent/continuation` for active work if branch selection is available.
-- Do not create a new blank project.
+## Current state
 
-## 2. First prompt after connection
+The existing Emergent application has already been safely imported and merged with the canonical Eden Designer planning/knowledge files.
 
-Use the AUDIT ONLY prompt from `docs/02_EMERGENT_WORKFLOW.md`.
+- Canonical repo: `eternallife11/eden-designer`
+- Canonical branch: `main`
+- `emergent-import` is synced to `main`
+- Live preview: `https://eden-intake.preview.emergentagent.com/`
+- Raw import safety snapshot: `safety/raw-emergent-import-2026-08-26`
+- Pre-import safety snapshot: `safety/pre-emergent-import-2026-08-26`
 
-Do not approve code changes until the audit shows what already exists.
+Do not create a new app and do not repeat the import.
 
-## 3. Create the KEEP / IMPROVE / BUILD NEXT / LATER table
+## 1. Open and sync
 
-### KEEP
-Anything already working and aligned.
+1. Open the EXISTING Eden Designer project in Emergent.
+2. Confirm the live preview still works.
+3. Confirm GitHub connection to `eternallife11/eden-designer`.
+4. Sync/pull latest `main` before editing.
+5. Confirm the app code plus `docs/` and `knowledge/` are present.
 
-### IMPROVE
-Existing screens/features that mainly need hierarchy, copy, responsiveness, data quality or polish.
+## 2. Read before building
 
-### BUILD NEXT
-Only the smallest features needed to complete the primary demo journey.
+Read:
 
-### LATER
-GIS, advanced hydrology, marketplace, native apps, massive datasets, social network and other expansion layers.
+1. `docs/07_CURRENT_STATE_AND_NEXT.md`
+2. `docs/00_START_HERE.md`
+3. `docs/02_EMERGENT_WORKFLOW.md`
+4. `docs/01_PRODUCT_MASTER_PLAN.md`
+5. `knowledge/RESEARCH_AND_AI_RULES.md`
+6. `knowledge/DATA_SOURCE_REGISTRY.md`
+
+## 3. First prompt: AUDIT ONLY
+
+> Continue the existing Eden Designer application. Do not rebuild or redesign yet. First inspect the current code and read `docs/07_CURRENT_STATE_AND_NEXT.md`, `docs/01_PRODUCT_MASTER_PLAN.md`, `knowledge/RESEARCH_AND_AI_RULES.md`, and `knowledge/DATA_SOURCE_REGISTRY.md`. Return a concise KEEP / IMPROVE / BUILD NEXT / LATER audit covering existing working features, reusable components, current stack/data model, UX, mobile behavior, deterministic rules/AI behavior, technical risks, missing pieces and dead/duplicated code. Preserve the deterministic truth/safety layer. Propose the smallest high-impact implementation sequence. Do not modify code until approved.
 
 ## 4. Credit-saving discipline
 
 For every milestone ask Emergent to:
+
 1. name the files it expects to touch
 2. reuse existing components
 3. leave unrelated features unchanged
-4. implement one milestone
+4. implement one milestone only
 5. run relevant tests
-6. report what changed
-7. checkpoint to GitHub
+6. report exactly what changed
+7. save/checkpoint to GitHub
 
-If the same issue is unsuccessfully attempted twice, stop using credits and diagnose through GitHub before continuing.
+If the same issue is unsuccessfully attempted twice, stop spending credits and diagnose from GitHub before continuing.
 
-## 5. Daily target
+## 5. Build order
 
-### Day 1
-Audit + visual/product foundation
+### First
+Primary demo journey + visual/mobile polish
 
-### Day 2
-Tell Eden About Your Land + Living Land Profile
+### Then
+Living Land Profile clarity
 
-### Day 3
-Mediterranean plant data + templates/system generator
+### Then
+Mediterranean templates and editable plant/system recommendations
 
-### Day 4
-Living Canvas
+### Then
+Improve the existing Living Canvas
 
-### Day 5
-Eden AI + Regenerate My Design + low-cost/existing-abundance logic
+### Then
+Source-aware Eden AI around the deterministic core + `Regenerate My Design`
 
-### Day 6
+### Then
 Succession + Regeneration Plan + export/share
 
-### Day 7
-Polish + mobile + accessibility + persistence + demo QA
+### Finally
+Mobile/field refinement, accessibility, persistence, errors, QA and demo polish
 
-## 6. Do not spend Day 7 adding new modules
+## 6. Do not build yet
 
-Day 7 is for making the core flow beautiful, stable and convincing.
+- full GIS/DEM hydrology
+- exact earthworks engineering
+- native iOS/Android apps
+- huge global plant database
+- marketplace
+- full social network
+- carbon-credit/certification claims
+- complex financial modelling
 
 ## 7. Finish line
 
-The demo is ready when a stranger can:
+The next demo is ready when a stranger can:
 
-**Begin with my land → describe context → receive a Living Land Profile → choose a regenerative pathway → generate/edit a starter design → understand why → improve it through Regenerate My Design → view succession → create a phased Regeneration Plan → save/share → learn or ask an expert.**
+**Begin with my land → describe context → receive a Living Land Profile → choose a regenerative pathway → generate/edit a starter design → understand why → improve it through Regenerate My Design → view succession → create a phased Regeneration Plan → save/share → learn in the Living Library or ask an expert.**
 
-That is enough. Stop there and present it well.
+Make that ten-minute journey beautiful, clear, truthful and useful before expanding the forest.
