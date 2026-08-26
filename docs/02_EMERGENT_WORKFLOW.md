@@ -1,69 +1,62 @@
 # Emergent Workflow — Credit-Safe Continuation
 
+Canonical date: 2026-08-26
+
 ## Objective
 
-Continue the existing Emergent prototype efficiently and safely. Preserve what works, spend credits on high-impact changes, and keep GitHub as the permanent source of truth.
+Continue the existing Eden Designer prototype efficiently and safely. Preserve what works, spend credits on high-impact changes, and keep GitHub `main` as the permanent source of truth.
 
 Live prototype:
 `https://eden-intake.preview.emergentagent.com/`
 
-Repo:
+Repository:
 `eternallife11/eden-designer`
 
-Working branch:
-`emergent/continuation`
+Canonical branch:
+`main`
 
-## Before activating the 7-day offer
+The original Emergent import has already been safely merged with the planning/knowledge files. `emergent-import` is synced to `main`; safety snapshots are preserved.
 
-- Confirm you can open the current Emergent project.
+## Before using more Emergent credits
+
+- Open the current EXISTING Emergent project.
 - Confirm the live prototype still loads.
-- Connect this GitHub repo from within Emergent if supported by the current project.
-- Ensure Emergent works on `emergent/continuation`, not directly on `main` if branch selection is available.
-- Keep `main` as the stable checkpoint.
+- Confirm GitHub repo `eternallife11/eden-designer` is connected.
+- Sync/pull latest `main` before editing.
+- Confirm application code, `docs/` and `knowledge/` are all visible.
+- Do not create a new blank project.
 - Do not upload copyrighted books or unknown-licence datasets into the app knowledge base.
-- Gather 3–6 authentic Awakening Eden land photos and the exact approved Lotus SVG if visual assets are needed.
 
-## First Emergent prompt — AUDIT ONLY
+## First prompt — AUDIT ONLY
 
-> You are continuing an existing Eden Designer prototype. Do not rebuild or redesign yet. First inspect the current application and this repository. Read `docs/00_START_HERE.md`, `docs/01_PRODUCT_MASTER_PLAN.md`, `knowledge/RESEARCH_AND_AI_RULES.md`, and `knowledge/DATA_SOURCE_REGISTRY.md`. Return a concise KEEP / IMPROVE / BUILD NEXT / LATER audit covering existing working features, reusable components, current stack/data model, UX, mobile behavior, AI features, technical risks, missing pieces, and any duplicated or dead code. Propose the smallest high-impact implementation sequence. Do not modify code until I approve the audit.
+> Continue the existing Eden Designer application. Do not rebuild or redesign yet. First inspect the current code and read `docs/07_CURRENT_STATE_AND_NEXT.md`, `docs/01_PRODUCT_MASTER_PLAN.md`, `knowledge/RESEARCH_AND_AI_RULES.md`, and `knowledge/DATA_SOURCE_REGISTRY.md`. Return a concise KEEP / IMPROVE / BUILD NEXT / LATER audit covering existing working features, reusable components, current stack/data model, UX, mobile behavior, deterministic rules/AI behavior, technical risks, missing pieces, and any duplicated or dead code. Preserve the current deterministic truth and safety layer. Propose the smallest high-impact implementation sequence. Do not modify code until I approve the audit.
 
 ## Approval rule
 
-After the audit, approve **one milestone only**.
+After the audit, approve one milestone only.
 
 Use this loop:
 
-**1. Scope one milestone → 2. Implement → 3. Test → 4. Fix regressions → 5. Show result → 6. Checkpoint → 7. Continue.**
+**1. Scope one milestone → 2. Implement → 3. Test → 4. Fix regressions → 5. Show result → 6. Save/checkpoint to GitHub → 7. Continue.**
 
 Do not combine unrelated features in one prompt.
 
-## Suggested seven-day order
+## Recommended next build sequence
 
-### Day 1 — Foundation + visual coherence
-- audit current prototype
-- connect/check GitHub
-- clean obvious duplicated/dead code only if identified
-- stabilize navigation/dashboard
-- apply Awakening Eden UI system
-- confirm mobile shell
-- preserve existing working features
+### Milestone 1 — Primary journey polish
+- first-screen clarity
+- visual hierarchy
+- onboarding flow
+- mobile responsiveness
+- preserve all working routes/data
 
-### Day 2 — Tell Eden About Your Land
-- onboarding wizard
-- relationship-to-land question
-- goals/context
-- upload map/photo if already feasible
-- Living Land Profile
-- uncertainty/missing-observations handling
+### Milestone 2 — Living Land Profile
+- clearer synthesis of knowns/unknowns
+- goals/opportunities/constraints/conflicts
+- no invented site facts
 
-### Day 3 — Living Systems + templates
-- starter Mediterranean plant/schema data
-- plant cards
-- first six high-value templates
-- context-sensitive template chooser
-- editable recommendations
-
-Priority templates:
+### Milestone 3 — Mediterranean templates
+Priority starting patterns:
 1. Olive Orchard Regeneration
 2. Mediterranean Food Forest
 3. 10 m Syntropic Row
@@ -71,47 +64,49 @@ Priority templates:
 5. Abundant Edge
 6. Dryland Biomass Belt
 
-### Day 4 — Living Canvas
-- base image/background
-- simple scale calibration
-- drag/drop plants/system elements
-- water/biomass/path elements
+### Milestone 4 — Living Canvas improvement
+- improve existing SVG canvas rather than replacing it
+- background map/image workflow if feasible
+- easier select/place/edit
+- water/biomass/path/system elements
 - inspector
-- zoom/pan/undo/save
+- save
 
-No full GIS.
+No full GIS yet.
 
-### Day 5 — Eden AI
+### Milestone 5 — Eden intelligence around the deterministic core
 - Explain / Design / Observe / Act
-- project-context awareness
 - source/confidence labels
 - plant alternatives
-- Regenerate My Design
-- Unlock My Existing Abundance
-- Low-cost mode
+- `Regenerate My Design`
+- `Unlock My Existing Abundance`
+- low-cost mode
 
-### Day 6 — Time + action
-- Planting / Year 1 / Year 3 / Year 5 / Mature states
+Do not let an LLM silently replace deterministic context/safety/priorities.
+
+### Milestone 6 — Time + action
+- strengthen Planting / Year 1 / Year 3 / Year 5 / Mature states
 - phased Regeneration Plan
 - tasks, seasons, dependencies and approximate quantities
 - export/share summary
 
-### Day 7 — WOW + QA
+### Milestone 7 — WOW + QA
 No major new modules.
-- polish hierarchy, spacing and mobile
+- polish hierarchy/spacing/mobile
 - improve empty/loading/error states
-- verify save/persistence
-- test AI failure paths
-- test accessibility
-- test responsive behavior
-- test links/actions
+- verify persistence
+- test deterministic/rules failure paths
+- test future AI failure paths where present
+- accessibility
+- responsive behavior
+- links/actions
 - final GitHub checkpoint
 - capture demo screenshots/video
 
 ## Credit-saving prompt style
 
 Good:
-> Implement only the Living Land Profile milestone described below. Reuse existing components and styles. Do not change unrelated pages. Before coding, list the files you expect to touch. After coding, run relevant tests and report exactly what changed.
+> Implement only the Living Land Profile milestone described below. Reuse existing components and styles. Preserve the deterministic rules engine and all unrelated working screens. Before coding, list the files you expect to touch. After coding, run relevant tests and report exactly what changed.
 
 Bad:
 > Make the app amazing and build everything.
@@ -124,39 +119,34 @@ Include:
 - acceptance criteria
 - files/features explicitly out of scope
 - test requirement
-- request for a brief post-change report
+- brief post-change report
 
-## Checkpoint strategy
+## Git workflow
 
-After each successful milestone:
-- commit changes on `emergent/continuation`
-- use a descriptive commit message
-- do not merge to `main` until the milestone is tested
+Normal solo flow:
 
-Recommended commit labels:
-- `feat: living land profile`
-- `feat: mediterranean templates`
-- `feat: living canvas`
-- `feat: eden ai regenerate design`
-- `feat: succession and action plan`
-- `fix: mobile and accessibility qa`
+`sync latest main → one milestone → test → Save to GitHub/main → checkpoint → next milestone`
+
+For risky experiments:
+
+`main → temporary feature branch → test → merge to main → sync main in Emergent`
+
+Never force-overwrite `main` to clear a conflict.
 
 ## When to stop spending credits
 
-Stop and inspect manually if:
+Stop and inspect if:
 - the same bug has been attempted twice without progress
-- the agent proposes a full rewrite unexpectedly
+- the agent unexpectedly proposes a full rewrite
 - unrelated working screens regress
-- it starts inventing APIs/data licences
-- it claims tests passed without showing what was run
-- it introduces complicated GIS/native-app architecture into the MVP
-
-At that point, checkpoint and use GitHub/another coding assistant for diagnosis before continuing.
+- it invents APIs/data licences
+- it claims tests passed without showing what ran
+- it introduces complex GIS/native-app architecture into the MVP
 
 ## Final MVP demo
 
-A stranger should be able to complete this flow:
+A stranger should be able to complete:
 
-**Begin with my land → Living Land Profile → choose orchard/food forest/syntropic pathway → generate starter pattern → edit visually → ask why → add water/biomass → Regenerate My Design → move through simple time stages → Create My Regeneration Plan → save/share → Living Library or expert review.**
+**Begin with my land → Living Land Profile → choose orchard/food forest/syntropic pathway → generate/edit a starter pattern → understand why → add water/biomass → Regenerate My Design → move through simple time stages → Create My Regeneration Plan → save/share → Living Library or expert review.**
 
-If this works beautifully, stop adding features and prepare the demo.
+If this works beautifully, stop adding features and present it well.
