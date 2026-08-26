@@ -2,54 +2,69 @@
 
 Canonical date: 2026-08-26
 
-## Tomorrow's goal
+## Current state
 
-Continue the **existing** Emergent prototype. Do not start a new app and do not ask Emergent to recreate work that already exists.
+The existing Emergent application and the canonical Eden Designer handoff files are now united in one Git history.
 
-Live prototype:
-`https://eden-intake.preview.emergentagent.com/`
+- Live prototype: `https://eden-intake.preview.emergentagent.com/`
+- Canonical repository: `eternallife11/eden-designer`
+- Canonical branch: `main`
+- `emergent-import` is currently synced to `main`
+- Raw imported Emergent snapshot: `safety/raw-emergent-import-2026-08-26`
+- Pre-import handoff snapshot: `safety/pre-emergent-import-2026-08-26`
 
-Canonical GitHub repository:
-`eternallife11/eden-designer`
+Do not create a new Eden Designer app. Continue the existing Emergent project.
 
-Working branch for Emergent:
-`emergent/continuation`
+## Read in this order
+
+1. `docs/07_CURRENT_STATE_AND_NEXT.md`
+2. `docs/06_BRANCH_POLICY.md`
+3. `docs/02_EMERGENT_WORKFLOW.md`
+4. `docs/01_PRODUCT_MASTER_PLAN.md`
+5. `knowledge/RESEARCH_AND_AI_RULES.md`
+6. `knowledge/DATA_SOURCE_REGISTRY.md`
 
 ## Source-of-truth split
 
 ### GitHub = canonical operational source
 Keep here:
 - application code
-- database/schema migrations
+- database/schema changes
 - product master plan
 - prompts/workflow
-- machine-readable template/plant data
+- machine-readable plant/template data
 - source/licence registry
 - tests
 - release notes
 
 ### Google Drive = human source library
 Keep there:
-- Awakening Eden canonical guidance PDFs/docs
+- Awakening Eden canonical guidance
 - Design + Illustration Bibles
 - workshop/course materials
 - source/reference PDFs
 - images/photos/videos
-- research notes and larger human-readable working files
+- larger research notes and human-readable working files
 
-Do **not** duplicate copyrighted books into the repository. Reference them in the knowledge/source registry and use only material we have permission/licence to ingest.
+Do not silently duplicate copyrighted books or unknown-licence datasets into the repository or model training data.
 
-## First action after connecting Emergent to GitHub
+## First action tomorrow
 
-Paste this before asking it to edit anything:
+1. Open the EXISTING Emergent project.
+2. Confirm GitHub connection to `eternallife11/eden-designer`.
+3. Sync/pull the latest `main` before editing.
+4. Confirm the app code plus `docs/` and `knowledge/` are present.
+5. Run an AUDIT ONLY prompt before making changes.
 
-> You are continuing an existing Eden Designer prototype. Do not rebuild or redesign yet. First inspect the current application and this repository. Return a concise KEEP / IMPROVE / BUILD NEXT / LATER audit covering existing working features, reusable components, data model, UX, mobile behavior, AI features, technical risks and missing pieces. Compare the current build against `docs/01_PRODUCT_MASTER_PLAN.md`. Propose the smallest high-impact implementation sequence. Do not modify code until I approve the audit.
+Use:
+
+> Continue the existing Eden Designer application. Do not rebuild or redesign yet. First inspect the current code and read `docs/07_CURRENT_STATE_AND_NEXT.md`, `docs/01_PRODUCT_MASTER_PLAN.md`, `knowledge/RESEARCH_AND_AI_RULES.md`, and `knowledge/DATA_SOURCE_REGISTRY.md`. Return a concise KEEP / IMPROVE / BUILD NEXT / LATER audit covering existing working features, reusable components, data model, UX, mobile behavior, rules/AI behavior, technical risks, missing pieces and dead/duplicated code. Preserve the deterministic truth/safety layer. Propose the smallest high-impact implementation sequence. Do not modify code until approved.
 
 ## Credit-saving rule
 
 **Audit → one milestone → test → checkpoint → next milestone.**
 
-Never ask Emergent to “build the whole ecosystem” in one run.
+Never ask Emergent to rebuild the whole ecosystem in one run.
 
 ## Product north star
 
@@ -61,7 +76,7 @@ to:
 
 **“I understand the main patterns, I have a regenerative first design, I know why the elements are there, and I know what to do first.”**
 
-## Keep the demo journey extraordinary
+## Core demo journey
 
 1. Begin with my land.
 2. Tell Eden about the place.
@@ -76,4 +91,4 @@ to:
 11. Save/share/export.
 12. Enter the Living Library or ask an expert.
 
-If these twelve steps work beautifully, the prototype is successful.
+If these steps work beautifully, the next prototype is ready to present.
