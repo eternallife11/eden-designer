@@ -154,7 +154,7 @@ export default function Summary() {
             ))}
           </Section>
 
-          <Section title="Make it real — actions">
+          <Section title="Calm next steps — actions">
             {deckSections.map(s => (
               <div key={s.id} className="mb-2">
                 <div className="font-semibold">{s.label}</div>

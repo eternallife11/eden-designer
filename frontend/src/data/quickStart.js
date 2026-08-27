@@ -24,7 +24,7 @@ export const QUICK_GOALS = [
 
 export const START_MODES = [
   { id: "blank", label: "Blank canvas", desc: "Start with an empty plan and sketch freely." },
-  { id: "underlay", label: "Private image underlay", desc: "Trace over your own photo or sketch. Stays inside this project — never uploaded anywhere else." },
+  { id: "underlay", label: "Private image underlay", desc: "Trace over your own photo or sketch. Processed in your browser and saved inside this private project. It is not sent to a third-party image service." },
   { id: "sample", label: "Central Portugal sample", desc: "Open the demonstration site and adapt it." },
   { id: "guided", label: "Guided questions", desc: "Answer the friendly ten-step intake first." },
 ];
@@ -149,11 +149,11 @@ export function makeItRealDeck(state) {
     title: "Water & earthworks stay concept-only",
     why: "Moving water or earth can harm land, neighbours and people. The plan holds concepts, never construction approval.",
     action: waterAck
-      ? "Water safety acknowledged — concepts may be sketched. Qualified review is still required before any construction."
-      : "Open the water & earthworks safety gate before adding any water concept.",
+      ? "Water & earthworks check acknowledged — concept sketching only. Qualified review is still required before any construction."
+      : "Open the Water & earthworks check before adding any water concept.",
     evidence: EVIDENCE.established, designKey: "water_before_planting",
     blocked: !waterAck,
-    blockReason: "Blocked until the water & earthworks safety gate is acknowledged.",
+    blockReason: "Blocked until the Water & earthworks check is acknowledged.",
   });
 
   before.push({
@@ -161,11 +161,11 @@ export function makeItRealDeck(state) {
     title: "Fire-resilient edges before dense planting",
     why: "In hot, dry landscapes, spacing, access, maintenance and fuel management need site-specific assessment.",
     action: fireAck
-      ? "Fire check recorded — keep edges observable and maintainable as you plant."
-      : "Complete the fire-resilient edge check before adding trees or dense zones.",
+      ? "Fire planting check recorded — keep edges observable and maintainable as you plant."
+      : "Complete the Fire-resilient planting check before adding trees or dense zones.",
     evidence: EVIDENCE.practitioner, designKey: "fire_break_plants",
     blocked: !fireAck,
-    blockReason: "Blocked until the fire-resilient edge check is completed.",
+    blockReason: "Blocked until the Fire-resilient planting check is completed.",
   });
 
   before.push({

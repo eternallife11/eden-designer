@@ -14,6 +14,7 @@ import { DESIGN_KEYS } from "@/data/designKeys";
 import { WHISPERS } from "@/data/whispers";
 import { analyseContext, collectUnknowns, computePriorities, ninetyDayPlan, isWaterEarthworksConcept } from "@/rules/engine";
 import { makeItRealDeck, typeLabel, goalLabel } from "@/data/quickStart";
+import { LeafSprig } from "@/components/LeafSprig";
 import { toast } from "sonner";
 
 // ---- Canvas ---------------------------------------------------------------
@@ -121,15 +122,15 @@ function SafetyGate({ open, onOpenChange, onConfirm }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent data-testid="safety-gate-dialog" className="bg-[color:var(--parchment-soft)]">
         <DialogHeader>
-          <DialogTitle className="serif text-2xl text-[color:var(--forest-dark)]">Water & earthworks safety</DialogTitle>
+          <DialogTitle className="serif text-2xl text-[color:var(--forest-dark)]">Water &amp; earthworks check</DialogTitle>
           <DialogDescription className="text-[color:var(--ink-soft)]">
-            Anything moving earth or water can harm land, neighbours, and people. Eden Designer produces <em>concept only</em> —
-            never engineering approval.
+            Water flow and changes to the ground depend on real slope, soil, seasonal conditions, neighbouring land,
+            local rules and qualified review. Eden can help you explore a concept, but it does not authorise construction.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3 text-sm">
           <label className="flex items-start gap-3"><Checkbox data-testid="safety-check-1" checked={c1} onCheckedChange={setC1} />
-            <span>I understand water/earthwork elements on this plan are <strong>concept only</strong>.</span></label>
+            <span>I understand this unlocks <strong>concept sketching only</strong> — it is not approval to dig, dam, divert water or build earthworks.</span></label>
           <label className="flex items-start gap-3"><Checkbox data-testid="safety-check-2" checked={c2} onCheckedChange={setC2} />
             <span>I will consult a qualified civil / hydrological / geotechnical professional before any construction.</span></label>
           <label className="flex items-start gap-3"><Checkbox data-testid="safety-check-3" checked={c3} onCheckedChange={setC3} />
@@ -138,7 +139,7 @@ function SafetyGate({ open, onOpenChange, onConfirm }) {
         <DialogFooter>
           <Button variant="outline" className="eden-btn-ghost rounded-full" onClick={() => onOpenChange(false)} data-testid="safety-cancel-btn">Not now</Button>
           <Button className="eden-btn-primary rounded-full" disabled={!ok} onClick={onConfirm} data-testid="safety-confirm-btn">
-            I understand — enable water concepts
+            I understand — enable concept sketching
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -159,10 +160,10 @@ function FireSafetyGate({ open, onOpenChange, onConfirm, currentAck }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent data-testid="fire-safety-gate-dialog" className="bg-[color:var(--parchment-soft)] max-w-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="serif text-2xl text-[color:var(--forest-dark)]">Fire-resilient edge check</DialogTitle>
+          <DialogTitle className="serif text-2xl text-[color:var(--forest-dark)]">Fire-resilient planting check</DialogTitle>
           <DialogDescription className="text-[color:var(--ink-soft)]">
-            In hot, dry Mediterranean landscapes, design choices near homes, access routes and dense vegetation can affect fire risk.
-            This is a planning reminder, not a site-specific fire assessment.
+            Before dense planting, consider buildings, access, prevailing wind, fuel continuity, spacing, maintenance
+            and current local fire guidance. This check supports safer planning; it is not a fire-safety certification.
           </DialogDescription>
         </DialogHeader>
 
@@ -450,20 +451,20 @@ function DeckCard({ card, st, onStatus, onLearn }) {
           {!card.blocked && status === "postponed" && <span className="chip chip-warn">postponed</span>}
         </div>
       </div>
-      <p className="text-xs text-[color:var(--ink-soft)] mt-1">{card.why}</p>
-      <p className="text-xs mt-2"><span className="uppercase tracking-widest text-[10px] text-[color:var(--moss)]">next · </span>{card.action}</p>
+      <p className="text-sm text-[color:var(--ink-soft)] mt-1">{card.why}</p>
+      <p className="text-sm mt-2"><span className="uppercase tracking-widest text-xs text-[color:var(--moss)]">next · </span>{card.action}</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <span className="chip">{card.evidence}</span>
         {card.designKey && (
-          <button onClick={() => onLearn(card.designKey)} className="text-xs underline text-[color:var(--forest)]" data-testid={`deck-learn-${card.id}`}>Design Key →</button>
+          <button onClick={() => onLearn(card.designKey)} className="text-xs underline text-[color:var(--forest)] tap" data-testid={`deck-learn-${card.id}`}>Design Key →</button>
         )}
       </div>
-      {card.blocked && <p className="text-xs mt-2" style={{ color: "#7a3620" }}>{card.blockReason}</p>}
+      {card.blocked && <p className="text-sm mt-2" style={{ color: "#7a3620" }}>{card.blockReason}</p>}
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <button disabled={card.blocked} onClick={() => onStatus(card.id, { status: status === "done" ? null : "done" })}
-          className="text-xs px-2.5 py-1 rounded-full eden-btn-ghost disabled:opacity-40" data-testid={`deck-done-${card.id}`} aria-label={`Mark ${card.title} done`}>Done</button>
+          className="text-xs px-3.5 py-2 rounded-full eden-btn-ghost disabled:opacity-40" data-testid={`deck-done-${card.id}`} aria-label={`Mark ${card.title} done`}>Done</button>
         <button disabled={card.blocked} onClick={() => onStatus(card.id, { status: status === "postponed" ? null : "postponed" })}
-          className="text-xs px-2.5 py-1 rounded-full eden-btn-ghost disabled:opacity-40" data-testid={`deck-postpone-${card.id}`} aria-label={`Postpone ${card.title}`}>Postpone</button>
+          className="text-xs px-3.5 py-2 rounded-full eden-btn-ghost disabled:opacity-40" data-testid={`deck-postpone-${card.id}`} aria-label={`Postpone ${card.title}`}>Postpone</button>
         <input value={note} placeholder="optional note"
           onChange={e => onNoteChange(e.target.value)}
           onBlur={onNoteBlur}
@@ -478,11 +479,11 @@ function MakeItRealDeck({ sections, deckState, onStatus, onLearn }) {
   const [open, setOpen] = useState(true);
   const blocked = sections.flatMap(s => s.cards).filter(c => c.blocked);
   return (
-    <div className="parchment-card rounded-2xl p-4 mt-4" data-testid="make-it-real-deck">
+    <div id="calm-next-steps" className="parchment-card rounded-2xl p-4 mt-4 scroll-anchor" data-testid="make-it-real-deck">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <div className="serif text-xl text-[color:var(--forest-dark)]">Make it real</div>
-          <div className="text-xs text-[color:var(--ink-soft)]">Calm next steps, grouped by when. Blocked safety warnings stay visible even when folded.</div>
+          <div className="serif text-xl text-[color:var(--forest-dark)] flex items-center gap-2">Calm next steps <LeafSprig /></div>
+          <div className="text-xs text-[color:var(--ink-soft)]">A practical path from observation to thoughtful action. Blocked safety warnings stay visible even when folded.</div>
         </div>
         <button onClick={() => setOpen(o => !o)} data-testid="deck-toggle-btn" className="text-xs underline text-[color:var(--forest)] flex-shrink-0"
           aria-expanded={open}>
@@ -579,10 +580,10 @@ export default function Workspace() {
         {/* Whisper */}
         <div className="parchment-card rounded-2xl px-4 py-3 mb-5 flex items-start justify-between gap-4" data-testid="eden-whisper">
           <div>
-            <div className="uppercase tracking-widest text-[10px] text-[color:var(--moss)]">Eden Whisper · {WHISPERS[whisperIdx].kind}</div>
+            <div className="uppercase tracking-widest text-xs text-[color:var(--moss)]">Eden Whisper — {WHISPERS[whisperIdx].kind}</div>
             <div className="hand text-lg text-[color:var(--forest-dark)] mt-1">{WHISPERS[whisperIdx].text}</div>
           </div>
-          <button onClick={() => setWhisperIdx(i => (i + 1) % WHISPERS.length)} className="text-xs underline text-[color:var(--ink-soft)]">next</button>
+          <button onClick={() => setWhisperIdx(i => (i + 1) % WHISPERS.length)} className="text-xs underline text-[color:var(--ink-soft)] tap" data-testid="whisper-next-btn">next</button>
         </div>
 
         {state.quick && (
@@ -606,7 +607,7 @@ export default function Workspace() {
                 <div key={t} className="parchment-card rounded-2xl p-4">
                   <div className="serif text-xl text-[color:var(--forest-dark)]">{t}</div>
                   <ul className="mt-3 space-y-2 text-sm">
-                    {arr.length === 0 ? <li className="text-[color:var(--ink-soft)] italic">None detected from current intake.</li> :
+                    {arr.length === 0 ? <li className="text-[color:var(--ink-soft)] italic">{hasIntakeAnswers ? "None detected from current intake." : "Not assessed yet — Quick Start has no site intake."}</li> :
                       arr.map((x, i) => <li key={i} className="flex gap-2"><span className={`chip ${cls}`}>·</span><span>{x}</span></li>)}
                   </ul>
                 </div>
@@ -629,7 +630,10 @@ export default function Workspace() {
           <TabsContent value="canvas" className="mt-5">
             <div className="parchment-card rounded-2xl p-4">
               <div className="flex flex-wrap items-center justify-between mb-2 gap-2">
-                <div className="serif text-xl text-[color:var(--forest-dark)]">Living canvas</div>
+                <div className="flex items-center gap-3 flex-wrap">
+                  <div className="serif text-xl text-[color:var(--forest-dark)] flex items-center gap-2">Living canvas <LeafSprig /></div>
+                  <a href="#calm-next-steps" data-testid="see-calm-next-steps-link" className="text-xs underline text-[color:var(--forest)] tap">See calm next steps ↓</a>
+                </div>
                 <div className="flex items-center gap-2 text-xs flex-wrap">
                   <span className={`chip ${gateSatisfied ? "" : "chip-warn"}`} data-testid="canvas-safety-status">
                     Water/earthworks: {gateSatisfied ? "acknowledged" : "not acknowledged"}
@@ -638,17 +642,17 @@ export default function Workspace() {
                     🜂 Fire check: {fireAck ? `completed ${new Date(state.fireSafetyAck.at).toLocaleDateString()}` : "not completed"}
                   </span>
                   <Button size="sm" variant="outline" className="eden-btn-ghost rounded-full" onClick={() => setGateOpen(true)} data-testid="open-safety-gate-btn">
-                    {gateSatisfied ? "Review water safety" : "Water safety gate"}
+                    {gateSatisfied ? "Review water & earthworks check" : "Water & earthworks check"}
                   </Button>
                   <Button size="sm" variant="outline" className="eden-btn-ghost rounded-full" onClick={() => setFireGateOpen(true)} data-testid="open-fire-gate-btn">
-                    {fireAck ? "Review fire check" : "Fire-resilient edge check"}
+                    {fireAck ? "Review fire planting check" : "Fire-resilient planting check"}
                   </Button>
                 </div>
               </div>
               <Canvas features={canvasFeatures} safetyAck={gateSatisfied} fireAck={fireAck}
                 underlay={state.canvas?.underlay}
                 onUnderlay={(patch) => persist({ canvas: { ...(state.canvas || {}), features: canvasFeatures, underlay: { ...(state.canvas?.underlay || {}), ...patch } } })}
-                onNeedFireAck={() => { toast.warning("Fire-resilient edge check required before adding this element."); setFireGateOpen(true); }}
+                onNeedFireAck={() => { toast.warning("Complete the Fire-resilient planting check before adding this element."); setFireGateOpen(true); }}
                 onChange={(next) => persist({ canvas: { ...(state.canvas || {}), features: next } })} />
             </div>
             <MakeItRealDeck sections={deckSections} deckState={state.deck}
@@ -695,7 +699,7 @@ export default function Workspace() {
 
           <TabsContent value="priorities" className="mt-5">
             <div className="parchment-card rounded-2xl p-4">
-              <div className="serif text-xl text-[color:var(--forest-dark)]">Exactly three priorities</div>
+              <div className="serif text-xl text-[color:var(--forest-dark)] flex items-center gap-2">Exactly three priorities <LeafSprig /></div>
               <div className="text-xs text-[color:var(--ink-soft)] mb-3">Deterministic and grounded in your intake. Nothing invented.</div>
               <ol className="space-y-3">
                 {priorities.map((p, i) => (
@@ -713,7 +717,7 @@ export default function Workspace() {
                           {p.requiresSafetyGate && !gateSatisfied && (
                             <button onClick={() => setGateOpen(true)} data-testid={`priority-open-gate-${i}`}
                               className="text-xs underline text-[color:var(--terracotta)]">
-                              Open water/earthworks safety gate →
+                              Open the Water &amp; earthworks check →
                             </button>
                           )}
                         </div>

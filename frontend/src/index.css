@@ -56,6 +56,7 @@
   h1, h2, h3, h4, .serif {
     font-family: 'Cormorant Garamond', Georgia, serif;
     letter-spacing: -0.01em;
+    font-weight: 600;
   }
   .hand { font-family: 'Caveat', cursive; }
 }
@@ -126,8 +127,8 @@
     var(--parchment);
 }
 
-/* focus ring override */
-:focus-visible { outline: 2px solid var(--teal-water); outline-offset: 2px; border-radius: 6px; }
+/* focus ring override — clearly visible keyboard focus */
+:focus-visible { outline: 3px solid var(--teal-water); outline-offset: 2px; border-radius: 6px; box-shadow: 0 0 0 5px rgba(59,123,126,0.18); }
 
 /* reduce motion */
 @media (prefers-reduced-motion: reduce) {
@@ -147,3 +148,15 @@
 
 .tabs-eden [role="tab"] { color: var(--ink-soft); }
 .tabs-eden [role="tab"][data-state="active"] { background: var(--forest); color: var(--parchment-soft); }
+
+/* Hierarchy polish — modest, calm */
+.serif.text-xl { font-size: 1.42rem; }
+.serif.text-2xl { letter-spacing: -0.015em; }
+
+/* Comfortable tap targets for small controls */
+.tap { min-height: 34px; display: inline-flex; align-items: center; padding: 0 0.75rem; }
+
+/* Smooth anchor scrolling for the calm next steps deck */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.scroll-anchor { scroll-margin-top: 96px; }

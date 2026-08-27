@@ -51,7 +51,11 @@ export default function QuickStart() {
   const [busy, setBusy] = useState(false);
 
   function toggleGoal(id) {
-    setGoals(prev => prev.includes(id) ? prev.filter(g => g !== id) : (prev.length >= 3 ? prev : [...prev, id]));
+    setGoals(prev => {
+      if (prev.includes(id)) return prev.filter(g => g !== id);
+      if (prev.length >= 3) { toast.message("Choose up to three goals for this first plan."); return prev; }
+      return [...prev, id];
+    });
   }
 
   async function onFile(e) {
@@ -167,7 +171,7 @@ export default function QuickStart() {
               <input id="quick-underlay" data-testid="quick-underlay-input" type="file" accept="image/png,image/jpeg,image/webp"
                 onChange={onFile} className="mt-2 text-xs block w-full" />
               <p className="text-xs text-[color:var(--ink-soft)] mt-2">
-                Resized privately in your browser to at most 1600px. Never uploaded to any external service.
+                Processed in your browser and saved inside this private project. It is not sent to a third-party image service.
                 It is a private approximate visual reference — not surveyed.
               </p>
               {underlay && <div className="chip mt-2" data-testid="quick-underlay-ready">Underlay ready: {underlay.name}</div>}
