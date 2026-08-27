@@ -12,6 +12,7 @@ import { PLANTS, DEFAULT_SYNTROPIC_ROW } from "@/data/plants";
 import { analyseContext, collectUnknowns, computePriorities, ninetyDayPlan, contextEmptyMessage } from "@/rules/engine";
 import { makeItRealDeck, typeLabel, goalLabel } from "@/data/quickStart";
 import { groupObservationsForSummary, statusLine, EMPTY_OBSERVATIONS_TEXT } from "@/data/observations";
+import { OLIVE_GROVE_COMPANION_ROW, hasOliveGroveCompanionRow } from "@/data/starterPatterns";
 import { toast } from "sonner";
 
 function Section({ title, children }) {
@@ -47,6 +48,7 @@ export default function Summary() {
   const obsGroups = useMemo(() => groupObservationsForSummary(state.canvas?.features), [state]);
   const obsCount = useMemo(() => (state.canvas?.features || []).filter(f => f.type === "observation").length, [state]);
   const concepts = useMemo(() => (state.canvas?.features || []).filter(f => f.type === "waterConcept" || f.type === "zone"), [state]);
+  const oliveStarterApplied = useMemo(() => hasOliveGroveCompanionRow(state), [state]);
 
   if (!project) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm">Loading…</div></div>;
 
@@ -119,6 +121,15 @@ export default function Summary() {
             )}
           </Section>
 
+          {oliveStarterApplied && (
+            <Section title="Applied starter pattern">
+              <div data-testid="summary-olive-starter">
+                <strong>{OLIVE_GROVE_COMPANION_ROW.title}</strong> — <em>{OLIVE_GROVE_COMPANION_ROW.truthLabel}</em>
+                <div className="mt-1 text-[color:var(--ink-soft)]">This editable planting pilot belongs to the illustrative Central Portugal demo. It is a design concept, not an observed, surveyed, or construction-ready fact.</div>
+              </div>
+            </Section>
+          )}
+
           <Section title="Field observations">
             <p className="text-xs text-[color:var(--ink-soft)] mb-2">
               Recorded by the land steward while reading the land. Not surveyed, calculated or professionally verified.
@@ -172,7 +183,7 @@ export default function Summary() {
 
           {showSyntropicRow && (
             <Section title="Syntropic row">
-              <div><strong>{row.name}</strong> — {row.length_m} m, avg spacing {row.spacing_m} m</div>
+              <div><strong>{row.name}</strong>{row.length_m ? ` — ${row.length_m} m` : ""}{row.spacing_m ? `, avg spacing ${row.spacing_m} m` : ""}</div>
               <ul className="mt-1 list-disc list-inside">
                 {row.members.map((m, i) => {
                   const p = PLANTS.find(pp => pp.id === m.plantId);

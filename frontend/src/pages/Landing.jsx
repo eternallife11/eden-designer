@@ -22,7 +22,7 @@ export default function Landing() {
     try {
       const p = await createProject({ name: "Untitled Land", pathway, state: {} });
       toast.success("New project created");
-      nav(pathway === "canvas" ? `/project/${p.id}/workspace` : `/project/${p.id}/intake`);
+      nav(pathway === "guided" ? `/project/${p.id}/intake` : `/project/${p.id}/workspace`);
     } catch (e) { toast.error("Could not create project. Try again."); setBusy(false); }
   }
 

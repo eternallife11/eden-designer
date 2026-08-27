@@ -16,6 +16,14 @@ import { WHISPERS } from "@/data/whispers";
 import { analyseContext, collectUnknowns, computePriorities, ninetyDayPlan, isWaterEarthworksConcept, contextEmptyMessage } from "@/rules/engine";
 import { makeItRealDeck, typeLabel, goalLabel } from "@/data/quickStart";
 import {
+  OLIVE_GROVE_COMPANION_ROW,
+  applyOliveGroveCompanionRow,
+  canApplyOliveGroveCompanionRow,
+  hasOliveGroveCompanionRow,
+  isOliveGroveCompanionRowAvailable,
+  removeOliveGroveCompanionRow,
+} from "@/data/starterPatterns";
+import {
   OBS_GROUPS, OBS_TYPES, OBS_TYPE_MAP, OBS_GROUP_COLORS, OBS_GLYPHS, OBS_FILL_GLYPHS,
   OBS_STATUS, OBS_SEASONS, WIND_DIRECTIONS, WIND_ANGLES,
   newObservation, updateObservation, moveObservation, removeObservation, statusLine, todayISO,
@@ -356,7 +364,7 @@ function SyntropicPlanner({ row, onChange }) {
         <div className="flex items-center justify-between">
           <div>
             <div className="serif text-xl text-[color:var(--forest-dark)]">{r.name}</div>
-            <div className="text-xs text-[color:var(--ink-soft)]">Length {r.length_m} m · avg spacing {r.spacing_m} m · edit the one demo row below</div>
+            <div className="text-xs text-[color:var(--ink-soft)]">{r.length_m ? `Length ${r.length_m} m · ` : ""}{r.spacing_m ? `avg spacing ${r.spacing_m} m · ` : ""}edit the one demo row below</div>
           </div>
           <Button size="sm" onClick={addMember} className="eden-btn-primary rounded-full" data-testid="syntropic-add-member-btn">+ Add member</Button>
         </div>
@@ -387,7 +395,7 @@ function SyntropicPlanner({ row, onChange }) {
               </select>
               <input value={m.role} onChange={e => updateMember(i, { role: e.target.value })}
                 className="bg-white/60 border border-[color:var(--stone-dark)] rounded px-2 py-1 text-sm" />
-              <input type="number" value={m.spacing} onChange={e => updateMember(i, { spacing: Number(e.target.value) })}
+              <input type="number" value={m.spacing ?? ""} onChange={e => updateMember(i, { spacing: e.target.value === "" ? undefined : Number(e.target.value) })}
                 className="bg-white/60 border border-[color:var(--stone-dark)] rounded px-2 py-1 text-sm" placeholder="spacing m" />
               <input value={m.note || ""} onChange={e => updateMember(i, { note: e.target.value })}
                 className="bg-white/60 border border-[color:var(--stone-dark)] rounded px-2 py-1 text-sm sm:col-span-1" placeholder="note" />
@@ -703,6 +711,8 @@ export default function Workspace() {
   const requiresGate = useMemo(() => state ? isWaterEarthworksConcept(state) : false, [state]);
   const gateSatisfied = !!state?.waterSafetyAck;
   const fireAck = !!state?.fireSafetyAck?.acknowledged;
+  const showOliveStarter = isOliveGroveCompanionRowAvailable(state);
+  const oliveStarterApplied = hasOliveGroveCompanionRow(state);
   const deckSections = useMemo(() => state ? makeItRealDeck(state) : [], [state]);
   const hasIntakeAnswers = useMemo(() => Object.values(state?.intake || {}).some(v => v && typeof v === "object" && Object.keys(v).length > 0), [state]);
 
@@ -712,6 +722,21 @@ export default function Workspace() {
     const cur = state?.shortlist || [];
     const nx = cur.includes(pid) ? cur.filter(x => x !== pid) : [...cur, pid];
     persist({ shortlist: nx });
+  }
+
+  function applyOliveStarter() {
+    if (!canApplyOliveGroveCompanionRow(state)) {
+      toast.warning("Complete the Fire-resilient planting check before applying this planting pilot.");
+      setFireGateOpen(true);
+      return;
+    }
+    persist(applyOliveGroveCompanionRow(state));
+    toast.success("Olive-grove companion-row starter applied");
+  }
+
+  function removeOliveStarter() {
+    persist(removeOliveGroveCompanionRow(state));
+    toast.message("Starter pattern removed; unrelated edits were kept");
   }
 
   if (!project || !state) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm">Loading…</div></div>;
@@ -801,6 +826,26 @@ export default function Workspace() {
                   </Button>
                 </div>
               </div>
+              {showOliveStarter && (
+                <div className="mt-3 rounded-xl border border-[color:var(--stone-dark)] bg-white/50 p-3" data-testid="olive-starter-card">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-[200px] flex-1">
+                      <div className="serif text-lg text-[color:var(--forest-dark)]">{OLIVE_GROVE_COMPANION_ROW.title}</div>
+                      <p className="mt-1 text-xs text-[color:var(--ink-soft)]"><strong>{OLIVE_GROVE_COMPANION_ROW.truthLabel}</strong> {OLIVE_GROVE_COMPANION_ROW.description}</p>
+                    </div>
+                    {oliveStarterApplied ? (
+                      <Button size="sm" variant="outline" className="eden-btn-ghost rounded-full" onClick={removeOliveStarter} data-testid="remove-olive-starter-btn">
+                        Remove starter
+                      </Button>
+                    ) : (
+                      <Button size="sm" className="eden-btn-primary rounded-full" onClick={applyOliveStarter} data-testid="apply-olive-starter-btn">
+                        Apply planting pilot
+                      </Button>
+                    )}
+                  </div>
+                  {!fireAck && <p className="mt-2 text-xs" style={{ color: "#7a3620" }}>Complete the Fire-resilient planting check before applying this pilot.</p>}
+                </div>
+              )}
               <Canvas features={canvasFeatures} safetyAck={gateSatisfied} fireAck={fireAck}
                 underlay={state.canvas?.underlay}
                 onUnderlay={(patch) => persist({ canvas: { ...(state.canvas || {}), features: canvasFeatures, underlay: { ...(state.canvas?.underlay || {}), ...patch } } })}
