@@ -41,6 +41,8 @@ export default function Summary() {
   const priorities = useMemo(() => computePriorities(state), [state]);
   const plan = useMemo(() => ninetyDayPlan(state), [state]);
   const deckSections = useMemo(() => makeItRealDeck(state), [state]);
+  const intakeEmpty = useMemo(() => !Object.values(state.intake || {}).some(v => v && typeof v === "object" && Object.keys(v).length > 0), [state]);
+  const showSyntropicRow = !!state.syntropicRow || !!state.demo || ["syntropic_row", "food_forest"].includes(state.quick?.type);
 
   if (!project) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm">Loading…</div></div>;
 
@@ -99,10 +101,18 @@ export default function Summary() {
           </Section>
 
           <Section title="Important unknowns">
-            {unknowns.length === 0 ? <div className="italic text-[color:var(--ink-soft)]">None flagged.</div> :
+            {intakeEmpty ? (
+              <div className="text-[color:var(--ink)]" data-testid="summary-unknowns-empty">
+                Site conditions remain unknown — no intake answers have been given yet.
+                Start with the observation tasks in the "Make it real" deck beneath the canvas; unknown information stays unknown and is never invented.
+              </div>
+            ) : unknowns.length === 0 ? (
+              <div className="italic text-[color:var(--ink-soft)]">No additional unknowns flagged from your answers.</div>
+            ) : (
               <ul className="grid sm:grid-cols-2 gap-1 list-disc list-inside">
                 {unknowns.map((u, i) => <li key={i}><span className="uppercase tracking-widest text-[10px]">{u.section}</span> · {u.item}</li>)}
-              </ul>}
+              </ul>
+            )}
           </Section>
 
           <Section title="Exactly three priorities">
@@ -113,15 +123,17 @@ export default function Summary() {
             </ol>
           </Section>
 
-          <Section title="Syntropic row (demo)">
-            <div><strong>{row.name}</strong> — {row.length_m} m, avg spacing {row.spacing_m} m</div>
-            <ul className="mt-1 list-disc list-inside">
-              {row.members.map((m, i) => {
-                const p = PLANTS.find(pp => pp.id === m.plantId);
-                return <li key={i}>{p?.common} <em>({p?.stratum} / {p?.lifecycle})</em> — {m.role}{m.note ? ` — ${m.note}` : ""}</li>;
-              })}
-            </ul>
-          </Section>
+          {showSyntropicRow && (
+            <Section title="Syntropic row">
+              <div><strong>{row.name}</strong> — {row.length_m} m, avg spacing {row.spacing_m} m</div>
+              <ul className="mt-1 list-disc list-inside">
+                {row.members.map((m, i) => {
+                  const p = PLANTS.find(pp => pp.id === m.plantId);
+                  return <li key={i}>{p?.common} <em>({p?.stratum} / {p?.lifecycle})</em> — {m.role}{m.note ? ` — ${m.note}` : ""}</li>;
+                })}
+              </ul>
+            </Section>
+          )}
 
           {shortlist.length > 0 && (
             <Section title="Plant shortlist">

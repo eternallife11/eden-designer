@@ -12,12 +12,25 @@ import { toast } from "sonner";
 const MAX_DIM = 1600;
 const MAX_URL_LEN = 1200 * 1024; // ~1.2MB measured on the data URL string
 
+async function loadImage(file) {
+  if (window.createImageBitmap) return createImageBitmap(file);
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("unsupported")); };
+    img.src = url;
+  });
+}
+
 async function processUnderlay(file) {
   if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) throw new Error("unsupported");
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, MAX_DIM / Math.max(bitmap.width, bitmap.height));
-  const w = Math.max(1, Math.round(bitmap.width * scale));
-  const h = Math.max(1, Math.round(bitmap.height * scale));
+  const bitmap = await loadImage(file);
+  const bw = bitmap.width || bitmap.naturalWidth;
+  const bh = bitmap.height || bitmap.naturalHeight;
+  const scale = Math.min(1, MAX_DIM / Math.max(bw, bh));
+  const w = Math.max(1, Math.round(bw * scale));
+  const h = Math.max(1, Math.round(bh * scale));
   const c = document.createElement("canvas");
   c.width = w; c.height = h;
   c.getContext("2d").drawImage(bitmap, 0, 0, w, h);

@@ -103,7 +103,7 @@ export function makeItRealDeck(state) {
       title: "Feed the soil, carefully",
       why: "Materials help or harm depending on source, maturity and place — there is no universal recipe.",
       action: "Clean, untreated woody biomass only. Treat carbon-rich and nitrogen-rich materials as a balancing lens, not a fixed formula. Compost or manure only when mature, from a known source, with contamination and food-safety in mind. Any charcoal/biochar is a small source-tracked trial beside a comparison area — not a magic amendment.",
-      evidence: EVIDENCE.established,
+      evidence: EVIDENCE.practitioner,
     });
     season.push({
       id: "soil_cover",
@@ -129,7 +129,7 @@ export function makeItRealDeck(state) {
       id: "leave_wild",
       title: "Leave some wild on purpose",
       why: "Habitat value often lives in what we would tidy away.",
-      action: "Mark one area to leave undisturbed this season — standing deadwood, a bramble patch, or an unmown corner.",
+      action: "Mark one area to leave undisturbed this season — standing deadwood, a bramble patch, or an unmown corner — only where that stays compatible with access, buildings, seasonal fuel management and local fire guidance.",
       evidence: EVIDENCE.practitioner,
     });
   }
