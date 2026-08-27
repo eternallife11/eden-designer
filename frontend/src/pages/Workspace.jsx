@@ -8,25 +8,33 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTr
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PLANTS, DEFAULT_SYNTROPIC_ROW, STRATA } from "@/data/plants";
 import { DESIGN_KEYS } from "@/data/designKeys";
 import { WHISPERS } from "@/data/whispers";
 import { analyseContext, collectUnknowns, computePriorities, ninetyDayPlan, isWaterEarthworksConcept } from "@/rules/engine";
 import { makeItRealDeck, typeLabel, goalLabel } from "@/data/quickStart";
+import {
+  OBS_GROUPS, OBS_TYPES, OBS_TYPE_MAP, OBS_GROUP_COLORS, OBS_GLYPHS, OBS_FILL_GLYPHS,
+  OBS_STATUS, OBS_SEASONS, WIND_DIRECTIONS, WIND_ANGLES,
+  newObservation, updateObservation, moveObservation, removeObservation, statusLine, todayISO,
+} from "@/data/observations";
 import { LeafSprig } from "@/components/LeafSprig";
 import { toast } from "sonner";
 
 // ---- Canvas ---------------------------------------------------------------
-function Canvas({ features, onChange, safetyAck, fireAck, onNeedFireAck, underlay, onUnderlay }) {
+function Canvas({ features, onChange, safetyAck, fireAck, onNeedFireAck, underlay, onUnderlay, onPlaceObs, onEditObs, moveObsId, onMoveDone }) {
   const [tool, setTool] = useState("select");
   const [selected, setSelected] = useState(null);
 
   function addAt(e) {
-    if (tool === "select") return;
     const svg = e.currentTarget;
     const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
     const { x, y } = pt.matrixTransform(svg.getScreenCTM().inverse());
+    if (moveObsId) { onMoveDone(x, y); return; }
+    if (tool === "select") return;
+    if (tool === "observation") { onPlaceObs({ cx: x, cy: y }); return; }
     if (tool === "tree") {
       if (!fireAck) { onNeedFireAck(); return; }
       onChange([...features, { id: `t${Date.now()}`, type: "tree", label: "Tree (new)", cx: x, cy: y, kind: "generic", fireChecked: true }]);
@@ -45,7 +53,7 @@ function Canvas({ features, onChange, safetyAck, fireAck, onNeedFireAck, underla
     <div>
       <div className="flex flex-wrap gap-2 mb-3">
         {[
-          ["select", "Select"], ["tree", "+ Tree"], ["zone", "+ Zone"], ["waterConcept", "+ Water (concept)"],
+          ["select", "Select"], ["observation", "+ Field observation"], ["tree", "+ Tree"], ["zone", "+ Zone"], ["waterConcept", "+ Water (concept)"],
         ].map(([k, label]) => (
           <button key={k} onClick={() => setTool(k)}
             data-testid={`canvas-tool-${k}-btn`}
@@ -104,6 +112,40 @@ function Canvas({ features, onChange, safetyAck, fireAck, onNeedFireAck, underla
               {(f.fireChecked || fireAck) && <text x={f.cx + 12} y={f.cy + 15} fontSize="8" fill="#7a5514">🜂 fire check</text>}
             </g>
           );
+          if (f.type === "observation") {
+            const meta = OBS_TYPE_MAP[f.obsType];
+            if (!meta) return null;
+            const color = OBS_GROUP_COLORS[meta.category];
+            const glyphs = OBS_GLYPHS[f.obsType] || [];
+            const checking = f.status === "needs_checking";
+            const filled = OBS_FILL_GLYPHS.includes(f.obsType);
+            return (
+              <g key={f.id} style={{ cursor: "pointer" }} role="button" tabIndex={0}
+                aria-label={`${meta.label} observation — ${statusLine(f)}`}
+                data-testid={`obs-marker-${f.id}`}
+                onClick={(e) => { e.stopPropagation(); onEditObs(f); }}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onEditObs(f); } }}>
+                <circle cx={f.cx} cy={f.cy} r="19" fill="transparent" />
+                <circle cx={f.cx} cy={f.cy} r="13" fill="rgba(251,247,236,0.9)" stroke={color} strokeWidth="1.6"
+                  strokeDasharray={checking ? "3 3" : undefined} />
+                <g transform={`translate(${f.cx},${f.cy})`} stroke={color} strokeWidth="1.3" fill="none" strokeLinecap="round">
+                  {glyphs.map((d, i) => (
+                    <path key={i} d={d} fill={filled ? color : "none"} stroke={filled ? "none" : color} />
+                  ))}
+                </g>
+                {f.windDir && WIND_ANGLES[f.windDir] !== undefined && (
+                  <g transform={`rotate(${WIND_ANGLES[f.windDir]} ${f.cx} ${f.cy})`}>
+                    <line x1={f.cx} y1={f.cy - 23} x2={f.cx} y2={f.cy - 15.5} stroke={color} strokeWidth="1.5" />
+                    <path d={`M${f.cx - 3.2},${f.cy - 18} L${f.cx},${f.cy - 14} L${f.cx + 3.2},${f.cy - 18} Z`} fill={color} />
+                  </g>
+                )}
+                <text x={f.cx} y={f.cy + 27} textAnchor="middle" fontSize="9.5" fill="#2A2A26"
+                  stroke="#FBF7EC" strokeWidth="3" paintOrder="stroke">
+                  {meta.label}{checking ? " — check" : ""}
+                </text>
+              </g>
+            );
+          }
           return null;
         })}
       </svg>
@@ -453,6 +495,7 @@ function DeckCard({ card, st, onStatus, onLearn }) {
       </div>
       <p className="text-sm text-[color:var(--ink-soft)] mt-1">{card.why}</p>
       <p className="text-sm mt-2"><span className="uppercase tracking-widest text-xs text-[color:var(--moss)]">next · </span>{card.action}</p>
+      {card.fieldNote && <p className="hand text-base text-[color:var(--forest)] mt-2">{card.fieldNote}</p>}
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <span className="chip">{card.evidence}</span>
         {card.designKey && (
@@ -512,6 +555,113 @@ function MakeItRealDeck({ sections, deckState, onStatus, onLearn }) {
   );
 }
 
+// ---- Read the land — field observation panel ------------------------------
+function ReadTheLandPanel({ panel, onClose, onSave, onDelete, onArmMove }) {
+  const [draft, setDraft] = useState(panel?.draft || null);
+  useEffect(() => { setDraft(panel?.draft || null); }, [panel]);
+  if (!panel || !draft) return null;
+  const meta = OBS_TYPE_MAP[draft.obsType];
+  return (
+    <Dialog open={!!panel} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent className="bg-[color:var(--parchment-soft)] max-w-2xl max-h-[85vh] overflow-y-auto" data-testid="obs-panel">
+        <DialogHeader>
+          <DialogTitle className="serif text-2xl text-[color:var(--forest-dark)] flex items-center gap-2">Read the land <LeafSprig /></DialogTitle>
+          <DialogDescription className="text-[color:var(--ink-soft)]">
+            Mark what you notice. A living landscape changes through the day and seasons, so observations can be updated whenever you return.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          {OBS_GROUPS.map(g => (
+            <div key={g.id}>
+              <div className="divider-leaf mb-2"><span className="text-xs uppercase tracking-widest flex items-center gap-2">{g.label} <LeafSprig /></span></div>
+              <div className="grid sm:grid-cols-2 gap-2" role="radiogroup" aria-label={g.label}>
+                {OBS_TYPES.filter(t => t.category === g.id).map(t => (
+                  <button key={t.key} onClick={() => setDraft({ ...draft, obsType: t.key })}
+                    aria-pressed={draft.obsType === t.key} data-testid={`obs-type-${t.key}-btn`}
+                    className={`text-left px-3 py-2 rounded-xl border transition-colors ${draft.obsType === t.key ? "bg-[color:var(--forest)] text-white border-[color:var(--forest-dark)]" : "eden-btn-ghost"}`}>
+                    <div className="text-sm font-medium">{t.label}</div>
+                    <div className={`text-xs mt-0.5 ${draft.obsType === t.key ? "text-white/80" : "text-[color:var(--ink-soft)]"}`}>{t.explanation}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          <div>
+            <Label className="text-sm">Observation status</Label>
+            <div className="flex gap-2 mt-1">
+              {OBS_STATUS.map(s => (
+                <button key={s.id} onClick={() => setDraft({ ...draft, status: s.id })}
+                  aria-pressed={draft.status === s.id} data-testid={`obs-status-${s.id}-btn`}
+                  className={`text-sm px-4 py-2 rounded-full border ${draft.status === s.id ? "bg-[color:var(--forest)] text-white border-[color:var(--forest-dark)]" : "eden-btn-ghost"}`}>
+                  {s.label}
+                </button>
+              ))}
+            </div>
+            {draft.status === "needs_checking" && (
+              <p className="text-xs text-[color:var(--ink-soft)] mt-1">Kept as something to verify — never treated as confirmed site knowledge.</p>
+            )}
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div>
+              <Label htmlFor="obs-season" className="text-sm">Season</Label>
+              <select id="obs-season" data-testid="obs-season-select" value={draft.season}
+                onChange={e => setDraft({ ...draft, season: e.target.value })}
+                className="mt-1 w-full bg-white/60 border border-[color:var(--stone-dark)] rounded-lg px-3 py-2 text-sm">
+                {OBS_SEASONS.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <Label htmlFor="obs-date" className="text-sm">Observation date</Label>
+              <Input id="obs-date" type="date" data-testid="obs-date-input" value={draft.date}
+                onChange={e => setDraft({ ...draft, date: e.target.value })} className="mt-1 bg-white/60" />
+            </div>
+          </div>
+
+          {meta?.hasWindDir && (
+            <div>
+              <Label className="text-sm">Wind usually comes from:</Label>
+              <div className="flex flex-wrap gap-1.5 mt-1" role="radiogroup" aria-label="Wind direction">
+                {WIND_DIRECTIONS.map(d => (
+                  <button key={d} onClick={() => setDraft({ ...draft, windDir: d })}
+                    aria-pressed={(draft.windDir || "Unknown") === d} data-testid={`obs-wind-${d}-btn`}
+                    className={`text-xs px-3 py-2 rounded-full border ${(draft.windDir || "Unknown") === d ? "bg-[color:var(--teal-water)] text-white border-[color:var(--teal-water)]" : "eden-btn-ghost"}`}>
+                    {d}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-[color:var(--ink-soft)] mt-2">Wind can change with weather, season, slope and vegetation. Record the pattern you actually notice.</p>
+            </div>
+          )}
+
+          <div>
+            <Label htmlFor="obs-note" className="text-sm">Short note <span className="text-[color:var(--ink-soft)]">(optional)</span></Label>
+            <Textarea id="obs-note" data-testid="obs-note-input" rows={2} value={draft.note}
+              onChange={e => setDraft({ ...draft, note: e.target.value })} className="mt-1 bg-white/60" />
+          </div>
+
+          <p className="text-xs text-[color:var(--ink-soft)]">An observation is something you recorded. It is not a survey result, professional assessment or automatic conclusion.</p>
+        </div>
+
+        <DialogFooter className="flex-wrap gap-2">
+          {panel.mode === "edit" && (
+            <>
+              <Button variant="outline" className="eden-btn-ghost rounded-full" onClick={() => onArmMove(draft.id)} data-testid="obs-move-btn">Move marker</Button>
+              <Button variant="outline" className="rounded-full border-[color:var(--terracotta)] text-[color:var(--terracotta)]" onClick={() => onDelete(draft.id)} data-testid="obs-delete-btn">Delete</Button>
+            </>
+          )}
+          <Button variant="outline" className="eden-btn-ghost rounded-full" onClick={onClose} data-testid="obs-cancel-btn">Cancel</Button>
+          <Button className="eden-btn-primary rounded-full" onClick={() => onSave(draft)} data-testid="obs-save-btn">
+            {panel.mode === "edit" ? "Save changes" : "Save observation"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 // ---- Workspace top-level --------------------------------------------------
 export default function Workspace() {
   const { id } = useParams();
@@ -520,6 +670,8 @@ export default function Workspace() {
   const [saving, setSaving] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
   const [fireGateOpen, setFireGateOpen] = useState(false);
+  const [obsPanel, setObsPanel] = useState(null);
+  const [moveObsId, setMoveObsId] = useState(null);
   const [learningKey, setLearningKey] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [whisperIdx, setWhisperIdx] = useState(0);
@@ -653,6 +805,14 @@ export default function Workspace() {
                 underlay={state.canvas?.underlay}
                 onUnderlay={(patch) => persist({ canvas: { ...(state.canvas || {}), features: canvasFeatures, underlay: { ...(state.canvas?.underlay || {}), ...patch } } })}
                 onNeedFireAck={() => { toast.warning("Complete the Fire-resilient planting check before adding this element."); setFireGateOpen(true); }}
+                onPlaceObs={({ cx, cy }) => setObsPanel({ mode: "new", draft: { obsType: "morning_sun", status: "seen", season: "not_recorded", date: todayISO(), note: "", windDir: "Unknown", cx, cy } })}
+                onEditObs={(f) => setObsPanel({ mode: "edit", draft: { ...f, windDir: f.windDir || "Unknown" } })}
+                moveObsId={moveObsId}
+                onMoveDone={(x, y) => {
+                  persist({ canvas: { ...(state.canvas || {}), features: moveObservation(canvasFeatures, moveObsId, x, y) } });
+                  setMoveObsId(null);
+                  toast.success("Observation moved");
+                }}
                 onChange={(next) => persist({ canvas: { ...(state.canvas || {}), features: next } })} />
             </div>
             <MakeItRealDeck sections={deckSections} deckState={state.deck}
@@ -751,6 +911,26 @@ export default function Workspace() {
       <SafetyGate open={gateOpen} onOpenChange={setGateOpen} onConfirm={() => { persist({ waterSafetyAck: true }); setGateOpen(false); toast.success("Safety acknowledgement recorded"); }} />
       <FireSafetyGate open={fireGateOpen} onOpenChange={setFireGateOpen} currentAck={state?.fireSafetyAck}
         onConfirm={(ack) => { persist({ fireSafetyAck: ack }); setFireGateOpen(false); toast.success("Fire-resilient edge check recorded"); }} />
+      <ReadTheLandPanel panel={obsPanel} onClose={() => setObsPanel(null)}
+        onSave={(draft) => {
+          const feats = obsPanel.mode === "edit"
+            ? updateObservation(canvasFeatures, draft.id, draft)
+            : [...canvasFeatures, newObservation(draft)];
+          persist({ canvas: { ...(state.canvas || {}), features: feats } });
+          setObsPanel(null);
+          toast.success(obsPanel.mode === "edit" ? "Observation updated" : "Observation recorded");
+        }}
+        onDelete={(id) => {
+          persist({ canvas: { ...(state.canvas || {}), features: removeObservation(canvasFeatures, id) } });
+          setObsPanel(null);
+          toast.success("Observation removed");
+        }}
+        onArmMove={(id) => {
+          setMoveObsId(id);
+          setObsPanel(null);
+          toast.message("Tap the canvas where this observation belongs");
+        }}
+      />
       <LearningDrawer keyId={learningKey} open={drawerOpen} onOpenChange={setDrawerOpen} />
       {/* Track t0 as first-usable-plan reference for pilot feedback */}
       <div className="hidden" data-testid="workspace-t0" data-t0={t0} />

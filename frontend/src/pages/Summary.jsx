@@ -11,6 +11,7 @@ import { getProject, submitFeedback, requestExpert, cacheProject, readCache } fr
 import { PLANTS, DEFAULT_SYNTROPIC_ROW } from "@/data/plants";
 import { analyseContext, collectUnknowns, computePriorities, ninetyDayPlan } from "@/rules/engine";
 import { makeItRealDeck, typeLabel, goalLabel } from "@/data/quickStart";
+import { groupObservationsForSummary, statusLine, EMPTY_OBSERVATIONS_TEXT } from "@/data/observations";
 import { toast } from "sonner";
 
 function Section({ title, children }) {
@@ -43,6 +44,9 @@ export default function Summary() {
   const deckSections = useMemo(() => makeItRealDeck(state), [state]);
   const intakeEmpty = useMemo(() => !Object.values(state.intake || {}).some(v => v && typeof v === "object" && Object.keys(v).length > 0), [state]);
   const showSyntropicRow = !!state.syntropicRow || !!state.demo || ["syntropic_row", "food_forest"].includes(state.quick?.type);
+  const obsGroups = useMemo(() => groupObservationsForSummary(state.canvas?.features), [state]);
+  const obsCount = useMemo(() => (state.canvas?.features || []).filter(f => f.type === "observation").length, [state]);
+  const concepts = useMemo(() => (state.canvas?.features || []).filter(f => f.type === "waterConcept" || f.type === "zone"), [state]);
 
   if (!project) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm">Loading…</div></div>;
 
@@ -112,6 +116,49 @@ export default function Summary() {
               <ul className="grid sm:grid-cols-2 gap-1 list-disc list-inside">
                 {unknowns.map((u, i) => <li key={i}><span className="uppercase tracking-widest text-[10px]">{u.section}</span> · {u.item}</li>)}
               </ul>
+            )}
+          </Section>
+
+          <Section title="Field observations">
+            <p className="text-xs text-[color:var(--ink-soft)] mb-2">
+              Recorded by the land steward while reading the land. Not surveyed, calculated or professionally verified.
+            </p>
+            {obsCount === 0 ? (
+              <div className="italic text-[color:var(--ink-soft)]" data-testid="summary-observations-empty">{EMPTY_OBSERVATIONS_TEXT}</div>
+            ) : (
+              <div data-testid="summary-observations">
+                {[["Seen on site", obsGroups.seen], ["Needs checking", obsGroups.checking]].map(([groupLabel, bucket]) => (
+                  Object.keys(bucket).length > 0 && (
+                    <div key={groupLabel} className="mb-2">
+                      <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">{groupLabel}</div>
+                      {Object.entries(bucket).map(([obsLabel, items]) => (
+                        <div key={obsLabel} className="ml-2">
+                          <strong>{obsLabel}</strong>
+                          <ul className="list-disc list-inside">
+                            {items.map(o => (
+                              <li key={o.id}>
+                                {statusLine(o)}{o.date ? ` · ${o.date}` : ""}
+                                {o.windDir ? ` · wind usually comes from ${o.windDir}` : ""}
+                                {o.note ? ` — ${o.note}` : ""}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  )
+                ))}
+              </div>
+            )}
+            {concepts.length > 0 && (
+              <div className="mt-3">
+                <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">Design concepts — concept only, not observed facts</div>
+                <ul className="list-disc list-inside ml-2">
+                  {concepts.map(c => (
+                    <li key={c.id}>{c.label || c.type}{c.type === "waterConcept" ? " (requires qualified review before any construction)" : ""}</li>
+                  ))}
+                </ul>
+              </div>
             )}
           </Section>
 

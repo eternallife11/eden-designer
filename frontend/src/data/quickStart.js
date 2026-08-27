@@ -70,9 +70,10 @@ export function makeItRealDeck(state) {
   if (goals.includes("shade") || goals.includes("food")) {
     now.push({
       id: "sun_wind_map",
-      title: "Map sun and wind on the canvas",
-      why: "Shade, cooling and plant survival are decided by exposure, not by plant choice.",
-      action: "Mark where morning and afternoon sun fall, and where the strong wind arrives from.",
+      title: "Map the small climates of your land",
+      why: "Sun, shade, wind, heat, water and cold can change within a few steps. These small climates help reveal where different plants and activities may belong.",
+      action: "Mark morning and afternoon sun, seasonal shade, the usual wind direction, wind-prone areas, wet or slow-drying ground, and places where cold air settles or frost persists.",
+      fieldNote: "Return in another season—the pattern may change.",
       evidence: EVIDENCE.observation, designKey: "observation",
     });
   }
@@ -81,8 +82,8 @@ export function makeItRealDeck(state) {
     now.push({
       id: "water_watch",
       title: "Watch water, change nothing yet",
-      why: "In a Mediterranean climate water decides almost everything — but you need to see how it behaves on this land first.",
-      action: "Note sources, runoff lines and the driest spots. Do not dig, dam or divert anything.",
+      why: "Water shows the shape and condition of the land most clearly during and after rain.",
+      action: "Within a day of useful rain, mark runoff lines, pooling, wet ground, erosion signs and the places that remain damp longest. Observe before proposing changes to water or earth.",
       evidence: EVIDENCE.observation, designKey: "water_before_planting",
     });
   }
