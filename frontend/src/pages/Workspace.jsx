@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { PLANTS, DEFAULT_SYNTROPIC_ROW, STRATA } from "@/data/plants";
 import { DESIGN_KEYS } from "@/data/designKeys";
 import { WHISPERS } from "@/data/whispers";
-import { analyseContext, collectUnknowns, computePriorities, ninetyDayPlan, isWaterEarthworksConcept } from "@/rules/engine";
+import { analyseContext, collectUnknowns, computePriorities, ninetyDayPlan, isWaterEarthworksConcept, contextEmptyMessage } from "@/rules/engine";
 import { makeItRealDeck, typeLabel, goalLabel } from "@/data/quickStart";
 import {
   OBS_GROUPS, OBS_TYPES, OBS_TYPE_MAP, OBS_GROUP_COLORS, OBS_GLYPHS, OBS_FILL_GLYPHS,
@@ -125,7 +125,7 @@ function Canvas({ features, onChange, safetyAck, fireAck, onNeedFireAck, underla
                 data-testid={`obs-marker-${f.id}`}
                 onClick={(e) => { e.stopPropagation(); onEditObs(f); }}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onEditObs(f); } }}>
-                <circle cx={f.cx} cy={f.cy} r="19" fill="transparent" />
+                <circle cx={f.cx} cy={f.cy} r="24" fill="transparent" />
                 <circle cx={f.cx} cy={f.cy} r="13" fill="rgba(251,247,236,0.9)" stroke={color} strokeWidth="1.6"
                   strokeDasharray={checking ? "3 3" : undefined} />
                 <g transform={`translate(${f.cx},${f.cy})`} stroke={color} strokeWidth="1.3" fill="none" strokeLinecap="round">
@@ -759,7 +759,7 @@ export default function Workspace() {
                 <div key={t} className="parchment-card rounded-2xl p-4">
                   <div className="serif text-xl text-[color:var(--forest-dark)]">{t}</div>
                   <ul className="mt-3 space-y-2 text-sm">
-                    {arr.length === 0 ? <li className="text-[color:var(--ink-soft)] italic">{hasIntakeAnswers ? "None detected from current intake." : "Not assessed yet — Quick Start has no site intake."}</li> :
+                    {arr.length === 0 ? <li className="text-[color:var(--ink-soft)] italic">{contextEmptyMessage(state)}</li> :
                       arr.map((x, i) => <li key={i} className="flex gap-2"><span className={`chip ${cls}`}>·</span><span>{x}</span></li>)}
                   </ul>
                 </div>
@@ -769,7 +769,7 @@ export default function Workspace() {
               <div className="serif text-xl text-[color:var(--forest-dark)]">Important unknowns</div>
               <p className="text-xs text-[color:var(--ink-soft)] mt-1">These are not gaps to fear — they are your first observation tasks. Unknown information stays unknown; we never invent it.</p>
               <ul className="mt-3 grid sm:grid-cols-2 gap-2 text-sm" data-testid="context-unknowns">
-                {unknowns.length === 0 && !hasIntakeAnswers && <li className="text-[color:var(--ink-soft)] italic">No intake answers yet — treat every site condition as unknown. Start with the observation tasks in the "Make it real" deck beneath the canvas.</li>}
+                {unknowns.length === 0 && !hasIntakeAnswers && <li className="text-[color:var(--ink-soft)] italic">No intake answers yet — treat every site condition as unknown. Start with the observation tasks in the "Calm next steps" deck beneath the canvas.</li>}
                 {unknowns.length === 0 && hasIntakeAnswers && <li className="text-[color:var(--ink-soft)] italic">You have answered enough for a first plan.</li>}
                 {unknowns.map((u, i) => <li key={i} className="text-[color:var(--ink)]"><span className="chip chip-warn mr-2">{u.section}</span>{u.item}</li>)}
               </ul>
@@ -910,7 +910,7 @@ export default function Workspace() {
 
       <SafetyGate open={gateOpen} onOpenChange={setGateOpen} onConfirm={() => { persist({ waterSafetyAck: true }); setGateOpen(false); toast.success("Safety acknowledgement recorded"); }} />
       <FireSafetyGate open={fireGateOpen} onOpenChange={setFireGateOpen} currentAck={state?.fireSafetyAck}
-        onConfirm={(ack) => { persist({ fireSafetyAck: ack }); setFireGateOpen(false); toast.success("Fire-resilient edge check recorded"); }} />
+        onConfirm={(ack) => { persist({ fireSafetyAck: ack }); setFireGateOpen(false); toast.success("Fire-resilient planting check recorded"); }} />
       <ReadTheLandPanel panel={obsPanel} onClose={() => setObsPanel(null)}
         onSave={(draft) => {
           const feats = obsPanel.mode === "edit"

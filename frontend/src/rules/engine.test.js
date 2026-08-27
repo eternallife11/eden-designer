@@ -1,4 +1,4 @@
-import { computePriorities, ninetyDayPlan, isQuickWithoutIntake } from "./engine";
+import { computePriorities, ninetyDayPlan, isQuickWithoutIntake, contextEmptyMessage, QUICK_START_NOT_ASSESSED_TEXT } from "./engine";
 
 const quickState = (type, goals = []) => ({ quick: { type, goals, startMode: "blank" }, canvas: { features: [] } });
 const blob = (priorities) => priorities.map(x => `${x.title} ${x.rationale} ${x.action}`.toLowerCase()).join(" ");
@@ -40,6 +40,10 @@ describe("quick projects without intake", () => {
     });
   });
 
+  test("Quick Start context uses truthful not-assessed wording instead of none", () => {
+    expect(contextEmptyMessage(quickState("garden"))).toBe(QUICK_START_NOT_ASSESSED_TEXT);
+  });
+
   test("syntropic_row quick project keeps a row-appropriate pilot; unrelated types do not default to it", () => {
     expect(computePriorities(quickState("syntropic_row"))[1].action.toLowerCase()).toMatch(/pilot row/);
     ["garden", "orchard_renewal", "vegetable_beds", "land_restoration"].forEach(t => {
@@ -76,6 +80,10 @@ describe("guided/demo projects unchanged", () => {
     expect(isQuickWithoutIntake(demoState)).toBe(false);
     expect(isQuickWithoutIntake({})).toBe(false);
     expect(isQuickWithoutIntake({ quick: { type: "garden" }, intake: { soil: { texture: "loam" } } })).toBe(false);
+  });
+
+  test("guided and demo context-empty wording stays unchanged", () => {
+    expect(contextEmptyMessage(demoState)).toBe("None detected from current intake.");
   });
 
   test("intake projects keep the original priority flow including the syntropic pilot row", () => {

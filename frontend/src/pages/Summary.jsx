@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getProject, submitFeedback, requestExpert, cacheProject, readCache } from "@/lib/api";
 import { PLANTS, DEFAULT_SYNTROPIC_ROW } from "@/data/plants";
-import { analyseContext, collectUnknowns, computePriorities, ninetyDayPlan } from "@/rules/engine";
+import { analyseContext, collectUnknowns, computePriorities, ninetyDayPlan, contextEmptyMessage } from "@/rules/engine";
 import { makeItRealDeck, typeLabel, goalLabel } from "@/data/quickStart";
 import { groupObservationsForSummary, statusLine, EMPTY_OBSERVATIONS_TEXT } from "@/data/observations";
 import { toast } from "sonner";
@@ -97,7 +97,7 @@ export default function Summary() {
                 <div key={t}>
                   <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">{t}</div>
                   <ul className="mt-1 space-y-1 list-disc list-inside">
-                    {arr.length === 0 ? <li className="italic text-[color:var(--ink-soft)]">none</li> : arr.map((x, i) => <li key={i}>{x}</li>)}
+                    {arr.length === 0 ? <li className="italic text-[color:var(--ink-soft)]">{contextEmptyMessage(state)}</li> : arr.map((x, i) => <li key={i}>{x}</li>)}
                   </ul>
                 </div>
               ))}
@@ -108,7 +108,7 @@ export default function Summary() {
             {intakeEmpty ? (
               <div className="text-[color:var(--ink)]" data-testid="summary-unknowns-empty">
                 Site conditions remain unknown — no intake answers have been given yet.
-                Start with the observation tasks in the "Make it real" deck beneath the canvas; unknown information stays unknown and is never invented.
+                Start with the observation tasks in the "Calm next steps" deck beneath the canvas; unknown information stays unknown and is never invented.
               </div>
             ) : unknowns.length === 0 ? (
               <div className="italic text-[color:var(--ink-soft)]">No additional unknowns flagged from your answers.</div>
@@ -224,7 +224,7 @@ export default function Summary() {
 
           <Section title="Safety">
             <div>Water/earthworks safety acknowledgement: <strong>{state.waterSafetyAck ? "recorded" : "not recorded"}</strong>.</div>
-            <div className="mt-1">Fire-resilient edge check: <strong>{state.fireSafetyAck?.acknowledged ? `recorded ${new Date(state.fireSafetyAck.at).toLocaleString()}` : "not recorded"}</strong>.</div>
+            <div className="mt-1">Fire-resilient planting check: <strong>{state.fireSafetyAck?.acknowledged ? `recorded ${new Date(state.fireSafetyAck.at).toLocaleString()}` : "not recorded"}</strong>.</div>
             {state.fireSafetyAck?.acknowledged && (
               <div className="mt-1 text-xs text-[color:var(--ink-soft)]">
                 {state.fireSafetyAck.notes && <div><em>Notes:</em> {state.fireSafetyAck.notes}</div>}

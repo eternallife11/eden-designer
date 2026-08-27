@@ -70,8 +70,11 @@ export const OBS_FILL_GLYPHS = ["seasonal_shade"];
 
 export const EMPTY_OBSERVATIONS_TEXT = "No field observations recorded yet.";
 
-export function todayISO() {
-  return new Date().toISOString().slice(0, 10);
+export function todayISO(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 let obsCounter = 0;
@@ -101,10 +104,18 @@ export function updateObservation(features, id, patch) {
   return features.map(f => {
     if (f.id !== id || f.type !== "observation") return f;
     const next = { ...f };
+    const nextType = patch.obsType && OBS_TYPE_MAP[patch.obsType] ? patch.obsType : next.obsType;
+    const nextMeta = OBS_TYPE_MAP[nextType];
+    if (patch.obsType !== undefined && nextMeta) {
+      next.obsType = nextMeta.key;
+      next.category = nextMeta.category;
+    }
     ["note", "status", "season", "date"].forEach(k => { if (patch[k] !== undefined) next[k] = patch[k]; });
     if (patch.windDir !== undefined) {
-      if (patch.windDir && patch.windDir !== "Unknown" && OBS_TYPE_MAP[next.obsType]?.hasWindDir) next.windDir = patch.windDir;
+      if (patch.windDir && patch.windDir !== "Unknown" && nextMeta?.hasWindDir) next.windDir = patch.windDir;
       else delete next.windDir;
+    } else if (!nextMeta?.hasWindDir) {
+      delete next.windDir;
     }
     return next;
   });

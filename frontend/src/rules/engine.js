@@ -51,6 +51,12 @@ export function isQuickWithoutIntake(state) {
   return !Object.values(intake).some(v => v && typeof v === "object" && Object.keys(v).length > 0);
 }
 
+export const QUICK_START_NOT_ASSESSED_TEXT = "Not assessed yet — Quick Start has no site intake.";
+
+export function contextEmptyMessage(state) {
+  return isQuickWithoutIntake(state) ? QUICK_START_NOT_ASSESSED_TEXT : "None detected from current intake.";
+}
+
 // One small reversible pilot per project type. No universal prescriptions.
 const QUICK_PILOTS = {
   garden: "Choose one small, reversible trial that fits a garden — a single tended bed or a few containers you can move. Observe it before expanding.",

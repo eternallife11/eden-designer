@@ -29,6 +29,16 @@ describe("field observations — create", () => {
     const edited = updateObservation([o], o.id, { date: "2026-01-15" })[0];
     expect(edited.date).toBe("2026-01-15");
   });
+
+  test("todayISO uses the device-local calendar date at a timezone boundary", () => {
+    const localNewYear = {
+      getFullYear: () => 2026,
+      getMonth: () => 0,
+      getDate: () => 1,
+      toISOString: () => "2025-12-31T23:30:00.000Z",
+    };
+    expect(todayISO(localNewYear)).toBe("2026-01-01");
+  });
 });
 
 describe("field observations — status and truth", () => {
@@ -77,6 +87,20 @@ describe("field observations — wind direction", () => {
     const w = newObservation(draft("prevailing_wind", { windDir: "NW" }));
     const cleared = updateObservation([w], w.id, { windDir: "Unknown" })[0];
     expect(cleared.windDir).toBeUndefined();
+  });
+  test("changing type persists its category and removes wind direction when unsupported", () => {
+    const wind = newObservation(draft("prevailing_wind", { windDir: "NW" }));
+    const changed = updateObservation([wind], wind.id, { obsType: "runoff" })[0];
+    expect(changed.obsType).toBe("runoff");
+    expect(changed.category).toBe("water_ground");
+    expect(changed.windDir).toBeUndefined();
+  });
+  test("changing type to prevailing wind can retain the selected direction", () => {
+    const runoff = newObservation(draft("runoff"));
+    const changed = updateObservation([runoff], runoff.id, { obsType: "prevailing_wind", windDir: "SE" })[0];
+    expect(changed.obsType).toBe("prevailing_wind");
+    expect(changed.category).toBe("air_cold");
+    expect(changed.windDir).toBe("SE");
   });
 });
 
