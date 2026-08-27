@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useCallback } from "react";
+import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Nav } from "@/components/Nav";
 import { getProject, updateProject, cacheProject, readCache } from "@/lib/api";
@@ -13,10 +13,11 @@ import { PLANTS, DEFAULT_SYNTROPIC_ROW, STRATA } from "@/data/plants";
 import { DESIGN_KEYS } from "@/data/designKeys";
 import { WHISPERS } from "@/data/whispers";
 import { analyseContext, collectUnknowns, computePriorities, ninetyDayPlan, isWaterEarthworksConcept } from "@/rules/engine";
+import { makeItRealDeck, typeLabel, goalLabel } from "@/data/quickStart";
 import { toast } from "sonner";
 
 // ---- Canvas ---------------------------------------------------------------
-function Canvas({ features, onChange, safetyAck, fireAck, onNeedFireAck }) {
+function Canvas({ features, onChange, safetyAck, fireAck, onNeedFireAck, underlay, onUnderlay }) {
   const [tool, setTool] = useState("select");
   const [selected, setSelected] = useState(null);
 
@@ -56,8 +57,25 @@ function Canvas({ features, onChange, safetyAck, fireAck, onNeedFireAck }) {
             className="text-xs px-3 py-1.5 rounded-full border border-[color:var(--terracotta)] text-[color:var(--terracotta)]">Delete selected</button>
         )}
       </div>
+      {underlay?.dataUrl && (
+        <div className="flex flex-wrap items-center gap-3 mb-2 text-xs">
+          <span className="chip chip-warn" data-testid="underlay-label">Private approximate visual reference — not surveyed</span>
+          <button onClick={() => onUnderlay({ visible: !(underlay.visible !== false) })} data-testid="underlay-toggle-btn"
+            className="underline text-[color:var(--forest)]" aria-label="Toggle underlay visibility">
+            {underlay.visible !== false ? "Hide" : "Show"}
+          </button>
+          <label className="flex items-center gap-2">opacity
+            <input type="range" min="0.15" max="0.9" step="0.05" value={underlay.opacity ?? 0.6}
+              onChange={e => onUnderlay({ opacity: Number(e.target.value) })} data-testid="underlay-opacity" aria-label="Underlay opacity" />
+          </label>
+        </div>
+      )}
       <svg viewBox="0 0 800 500" className="plan-svg w-full" onClick={addAt} role="img"
         aria-label="Editable 2D land plan" data-testid="canvas-svg">
+        {underlay?.dataUrl && underlay.visible !== false && (
+          <image href={underlay.dataUrl} x="0" y="0" width="800" height="500" opacity={underlay.opacity ?? 0.6}
+            preserveAspectRatio="xMidYMid meet" data-testid="underlay-image" />
+        )}
         <path className="contour" d="M20,90 C 200,60 420,120 780,90" />
         <path className="contour" d="M20,220 C 220,190 460,250 780,215" />
         <path className="contour" d="M20,360 C 240,330 480,400 780,350" />
@@ -398,6 +416,101 @@ function LearningDrawer({ keyId, open, onOpenChange }) {
   );
 }
 
+// ---- Make it real deck ----------------------------------------------------
+function DeckCard({ card, st, onStatus, onLearn }) {
+  const [note, setNote] = useState(st?.note || "");
+  const timer = useRef(null);
+  const latest = useRef({ note, onStatus, id: card.id });
+  latest.current = { note, onStatus, id: card.id };
+  useEffect(() => () => {
+    if (timer.current) {
+      clearTimeout(timer.current);
+      const { note: n, onStatus: fn, id } = latest.current;
+      fn(id, { note: n });
+    }
+  }, []);
+  const status = st?.status;
+
+  function onNoteChange(v) {
+    setNote(v);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => onStatus(card.id, { note: v }), 700);
+  }
+  function onNoteBlur() {
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    onStatus(card.id, { note });
+  }
+  return (
+    <div className="bg-white/60 border border-[color:var(--stone-dark)] rounded-xl p-3" data-testid={`deck-card-${card.id}`}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="serif text-base text-[color:var(--forest-dark)]">{card.title}</div>
+        <div className="flex gap-1 flex-shrink-0 flex-wrap justify-end">
+          {card.blocked && <span className="chip chip-danger">blocked</span>}
+          {!card.blocked && status === "done" && <span className="chip">done</span>}
+          {!card.blocked && status === "postponed" && <span className="chip chip-warn">postponed</span>}
+        </div>
+      </div>
+      <p className="text-xs text-[color:var(--ink-soft)] mt-1">{card.why}</p>
+      <p className="text-xs mt-2"><span className="uppercase tracking-widest text-[10px] text-[color:var(--moss)]">next · </span>{card.action}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <span className="chip">{card.evidence}</span>
+        {card.designKey && (
+          <button onClick={() => onLearn(card.designKey)} className="text-xs underline text-[color:var(--forest)]" data-testid={`deck-learn-${card.id}`}>Design Key →</button>
+        )}
+      </div>
+      {card.blocked && <p className="text-xs mt-2" style={{ color: "#7a3620" }}>{card.blockReason}</p>}
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <button disabled={card.blocked} onClick={() => onStatus(card.id, { status: status === "done" ? null : "done" })}
+          className="text-xs px-2.5 py-1 rounded-full eden-btn-ghost disabled:opacity-40" data-testid={`deck-done-${card.id}`} aria-label={`Mark ${card.title} done`}>Done</button>
+        <button disabled={card.blocked} onClick={() => onStatus(card.id, { status: status === "postponed" ? null : "postponed" })}
+          className="text-xs px-2.5 py-1 rounded-full eden-btn-ghost disabled:opacity-40" data-testid={`deck-postpone-${card.id}`} aria-label={`Postpone ${card.title}`}>Postpone</button>
+        <input value={note} placeholder="optional note"
+          onChange={e => onNoteChange(e.target.value)}
+          onBlur={onNoteBlur}
+          className="flex-1 min-w-[120px] bg-white/60 border border-[color:var(--stone-dark)] rounded px-2 py-1 text-xs"
+          data-testid={`deck-note-${card.id}`} aria-label={`Note for ${card.title}`} />
+      </div>
+    </div>
+  );
+}
+
+function MakeItRealDeck({ sections, deckState, onStatus, onLearn }) {
+  const [open, setOpen] = useState(true);
+  const blocked = sections.flatMap(s => s.cards).filter(c => c.blocked);
+  return (
+    <div className="parchment-card rounded-2xl p-4 mt-4" data-testid="make-it-real-deck">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <div className="serif text-xl text-[color:var(--forest-dark)]">Make it real</div>
+          <div className="text-xs text-[color:var(--ink-soft)]">Calm next steps, grouped by when. Blocked safety warnings stay visible even when folded.</div>
+        </div>
+        <button onClick={() => setOpen(o => !o)} data-testid="deck-toggle-btn" className="text-xs underline text-[color:var(--forest)] flex-shrink-0"
+          aria-expanded={open}>
+          {open ? "Fold away" : "Open deck"}
+        </button>
+      </div>
+      {blocked.length > 0 && (
+        <div className="mt-3 space-y-1" data-testid="deck-blocked-strip">
+          {blocked.map(c => (
+            <div key={c.id} className="text-xs flex gap-2 items-start" style={{ color: "#7a3620" }}>
+              <span className="chip chip-danger flex-shrink-0">blocked</span>
+              <span>{c.title} — {c.blockReason}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {open && sections.map(s => (
+        <div key={s.id} className="mt-4" data-testid={`deck-section-${s.id}`}>
+          <div className="divider-leaf mb-2"><span className="text-xs uppercase tracking-widest">{s.label}</span></div>
+          <div className="grid md:grid-cols-2 gap-3">
+            {s.cards.map(c => <DeckCard key={c.id} card={c} st={deckState?.[c.id]} onStatus={onStatus} onLearn={onLearn} />)}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // ---- Workspace top-level --------------------------------------------------
 export default function Workspace() {
   const { id } = useParams();
@@ -437,6 +550,8 @@ export default function Workspace() {
   const requiresGate = useMemo(() => state ? isWaterEarthworksConcept(state) : false, [state]);
   const gateSatisfied = !!state?.waterSafetyAck;
   const fireAck = !!state?.fireSafetyAck?.acknowledged;
+  const deckSections = useMemo(() => state ? makeItRealDeck(state) : [], [state]);
+  const hasIntakeAnswers = useMemo(() => Object.values(state?.intake || {}).some(v => v && typeof v === "object" && Object.keys(v).length > 0), [state]);
 
   function openLearning(k) { setLearningKey(k); setDrawerOpen(true); }
 
@@ -470,6 +585,13 @@ export default function Workspace() {
           <button onClick={() => setWhisperIdx(i => (i + 1) % WHISPERS.length)} className="text-xs underline text-[color:var(--ink-soft)]">next</button>
         </div>
 
+        {state.quick && (
+          <div className="flex flex-wrap gap-2 mb-4" data-testid="quick-project-chip">
+            <span className="chip">Quick start · {typeLabel(state.quick.type)}</span>
+            {(state.quick.goals || []).map(g => <span key={g} className="chip chip-water">{goalLabel(g)}</span>)}
+          </div>
+        )}
+
         <Tabs defaultValue="context" className="tabs-eden">
           <TabsList className="bg-[color:var(--stone)] flex flex-wrap gap-1 p-1 rounded-full">
             {[
@@ -494,7 +616,8 @@ export default function Workspace() {
               <div className="serif text-xl text-[color:var(--forest-dark)]">Important unknowns</div>
               <p className="text-xs text-[color:var(--ink-soft)] mt-1">These are not gaps to fear — they are your first observation tasks. Unknown information stays unknown; we never invent it.</p>
               <ul className="mt-3 grid sm:grid-cols-2 gap-2 text-sm" data-testid="context-unknowns">
-                {unknowns.length === 0 && <li className="text-[color:var(--ink-soft)] italic">You have answered enough for a first plan.</li>}
+                {unknowns.length === 0 && !hasIntakeAnswers && <li className="text-[color:var(--ink-soft)] italic">No intake answers yet — treat every site condition as unknown. Start with the observation tasks in the "Make it real" deck beneath the canvas.</li>}
+                {unknowns.length === 0 && hasIntakeAnswers && <li className="text-[color:var(--ink-soft)] italic">You have answered enough for a first plan.</li>}
                 {unknowns.map((u, i) => <li key={i} className="text-[color:var(--ink)]"><span className="chip chip-warn mr-2">{u.section}</span>{u.item}</li>)}
               </ul>
               <button onClick={() => openLearning("observation")} className="text-xs underline mt-3 text-[color:var(--forest)]" data-testid="learn-observation">
@@ -523,9 +646,14 @@ export default function Workspace() {
                 </div>
               </div>
               <Canvas features={canvasFeatures} safetyAck={gateSatisfied} fireAck={fireAck}
+                underlay={state.canvas?.underlay}
+                onUnderlay={(patch) => persist({ canvas: { ...(state.canvas || {}), features: canvasFeatures, underlay: { ...(state.canvas?.underlay || {}), ...patch } } })}
                 onNeedFireAck={() => { toast.warning("Fire-resilient edge check required before adding this element."); setFireGateOpen(true); }}
                 onChange={(next) => persist({ canvas: { ...(state.canvas || {}), features: next } })} />
             </div>
+            <MakeItRealDeck sections={deckSections} deckState={state.deck}
+              onStatus={(cid, patch) => persist({ deck: { ...(state.deck || {}), [cid]: { ...(state.deck?.[cid] || {}), ...patch } } })}
+              onLearn={openLearning} />
           </TabsContent>
 
           <TabsContent value="plants" className="mt-5">

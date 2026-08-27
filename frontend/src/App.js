@@ -7,6 +7,7 @@ import Workspace from "@/pages/Workspace";
 import Summary from "@/pages/Summary";
 import Impact from "@/pages/Impact";
 import Projects from "@/pages/Projects";
+import QuickStart from "@/pages/QuickStart";
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
       <Toaster position="top-center" richColors closeButton />
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/quick" element={<QuickStart />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/project/:id/intake" element={<Intake />} />
         <Route path="/project/:id/workspace" element={<Workspace />} />

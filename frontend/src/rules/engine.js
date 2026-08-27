@@ -73,9 +73,9 @@ export function computePriorities(state) {
 
   // 3) One demonstration syntropic row to learn the site
   priorities.push({
-    title: "One demonstration syntropic row",
-    rationale: "A single 24 m row of five strata teaches you more than a whole plan on paper.",
-    action: "Locate one demonstration row on gentle slope, near existing olives if any, and observe for one summer before scaling.",
+    title: "One small pilot syntropic row",
+    rationale: "A single small pilot row of five strata teaches you more than a whole plan on paper.",
+    action: "Locate a small pilot row sized to the site, on gentle ground, near existing trees if any, and observe for one summer before scaling.",
     key: "syntropic_strata",
   });
 
@@ -100,8 +100,8 @@ export function ninetyDayPlan(state) {
       window: "Days 31–60 — Small safe trials",
       items: [
         "On the canvas, draw a concept water chain (ridges → basins → overflow). Concept only.",
-        "Locate one 24 m demonstration syntropic row and confirm species with the curated plant set.",
-        "Prune ladder-fuels within any defensible fire edge you have identified.",
+        "Locate one small pilot row sized to the site and confirm species with the curated plant set.",
+        "Observe where fuels form ladders near structures and check local fire guidance before any cutting.",
         "Prepare a small nursery / heeling-in bed for pioneer species.",
       ],
     },
@@ -109,7 +109,7 @@ export function ninetyDayPlan(state) {
       window: "Days 61–90 — Plant and review",
       items: [
         hasWinterAhead ? "Plant the demonstration row at the start of the wet season, ground cover first." : "Sow ground cover; delay woody planting to next wet season.",
-        "Mulch heavily around every young plant.",
+        "Choose cover or mulch that fits the season — enough to hold moisture, pulled back where pests harbour, and kept clear of fine-fuel build-up near structures in the dry months.",
         "Book a qualified engineer review of any water/earthworks concept before construction.",
         "Book an Eden Designer expert review of the plan and the 90-day observations.",
       ],

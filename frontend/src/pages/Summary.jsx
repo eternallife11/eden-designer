@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { getProject, submitFeedback, requestExpert, cacheProject, readCache } from "@/lib/api";
 import { PLANTS, DEFAULT_SYNTROPIC_ROW } from "@/data/plants";
 import { analyseContext, collectUnknowns, computePriorities, ninetyDayPlan } from "@/rules/engine";
+import { makeItRealDeck, typeLabel, goalLabel } from "@/data/quickStart";
 import { toast } from "sonner";
 
 function Section({ title, children }) {
@@ -39,6 +40,7 @@ export default function Summary() {
   const unknowns = useMemo(() => collectUnknowns(state.intake || {}), [state]);
   const priorities = useMemo(() => computePriorities(state), [state]);
   const plan = useMemo(() => ninetyDayPlan(state), [state]);
+  const deckSections = useMemo(() => makeItRealDeck(state), [state]);
 
   if (!project) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm">Loading…</div></div>;
 
@@ -63,6 +65,16 @@ export default function Summary() {
             </div>
             <span className="chip">Concept only</span>
           </div>
+
+          {state.quick && (
+            <Section title="Quick project">
+              <div><strong>Type:</strong> {typeLabel(state.quick.type)}</div>
+              <div><strong>Goals:</strong> {(state.quick.goals || []).map(goalLabel).join(", ") || "none selected"}</div>
+              {state.canvas?.underlay?.dataUrl && (
+                <div className="mt-1"><strong>Image underlay:</strong> private approximate reference (image data is not printed).</div>
+              )}
+            </Section>
+          )}
 
           <Section title="Context">
             <div><strong>Region:</strong> {state.intake?.locate?.region || "not answered"}</div>
@@ -125,6 +137,27 @@ export default function Summary() {
                 <div className="font-semibold">{phase.window}</div>
                 <ul className="list-disc list-inside">
                   {phase.items.map((x, j) => <li key={j}>{x}</li>)}
+                </ul>
+              </div>
+            ))}
+          </Section>
+
+          <Section title="Make it real — actions">
+            {deckSections.map(s => (
+              <div key={s.id} className="mb-2">
+                <div className="font-semibold">{s.label}</div>
+                <ul className="list-disc list-inside">
+                  {s.cards.map(c => {
+                    const st = state.deck?.[c.id];
+                    const status = c.blocked ? "blocked" : (st?.status || "open");
+                    return (
+                      <li key={c.id}>
+                        <strong>{c.title}</strong> — {status}
+                        {st?.note ? ` — note: ${st.note}` : ""}
+                        {c.blocked && c.blockReason ? ` (${c.blockReason})` : ""}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ))}

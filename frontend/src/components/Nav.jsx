@@ -4,7 +4,7 @@ import { LotusMark } from "./LotusMark";
 export function Nav({ project, right }) {
   return (
     <header className="w-full border-b border-[color:var(--stone-dark)] bg-[color:var(--parchment-soft)]/80 backdrop-blur">
-      <div className="max-w-6xl mx-auto px-5 py-3 flex items-center justify-between gap-4">
+      <div className="max-w-6xl mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <Link to="/" className="flex items-center gap-2" data-testid="nav-home-link">
           <LotusMark size={28} />
           <div className="flex flex-col leading-tight">
@@ -12,7 +12,7 @@ export function Nav({ project, right }) {
             <span className="text-[10px] uppercase tracking-[0.18em] text-[color:var(--ink-soft)]">Awakening Eden</span>
           </div>
         </Link>
-        <div className="flex items-center gap-3 text-sm">
+        <div className="flex flex-wrap items-center justify-end gap-3 text-sm">
           {project && (
             <span className="hidden sm:inline text-[color:var(--ink-soft)]">
               <span className="hand text-base text-[color:var(--forest)]">{project.name}</span>

@@ -111,6 +111,20 @@ export default function Landing() {
         </div>
       </section>
 
+      <section className="max-w-6xl mx-auto px-5 pb-16 -mt-10">
+        <Link to="/quick" data-testid="landing-quick-project-btn"
+          className="block parchment-card rounded-2xl p-5 hover:-translate-y-0.5 transition-transform">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <span className="serif text-2xl text-[color:var(--forest-dark)]">Quick project</span>
+              <span className="chip ml-3">about five minutes</span>
+              <p className="mt-2 text-sm text-[color:var(--ink-soft)]">Choose a project type, three goals and a start mode — straight into an editable canvas with a calm "Make it real" deck.</p>
+            </div>
+            <span className="text-xs text-[color:var(--forest)]">Open →</span>
+          </div>
+        </Link>
+      </section>
+
       <section className="max-w-6xl mx-auto px-5 pb-24 grid md:grid-cols-3 gap-5">
         {[
           { title: "Truthful by default", body: "Unknowns stay unknown. No invented measurements or outcomes." },
