@@ -1,0 +1,33 @@
+{
+  "summary": "End-to-end verification of the Eden Designer correctness/safety repair on the live preview. Backend: created /app/backend/tests/backend_test.py (11 pytest cases covering health, project CRUD+persistence, 404s, defaults, feedback create/summary, validation 422, expert requests) — 11/11 passed. Frontend (Playwright on preview URL): verified all 9 requested scenarios — quick food_forest priorities (exactly 3 truthful titles, no 'water chain'/'demonstration syntropic row'), observation-first type-aware 90-day plan (photo points/sun-shade/wind/signs of water/existing life; no water chain, nursery or 'Plant the demonstration row'), summary 'Site conditions remain unknown' via data-testid summary-unknowns-empty with no 'None flagged', syntropic_row quick project shows Syntropic row section + 'pilot row' action, vegetable_beds shows 'trial bed' and NO Syntropic row section, land_restoration habitat+soil deck cards contain the fire/access compatibility clause and 'practitioner-informed' label, Central Portugal demo regression intact (Water strategy before planting + One small pilot syntropic row; summary has Syntropic row and Cork oak), underlay PNG upload -> underlay-image render + show/hide toggle works, water safety gate dialog opens, fire gate intercepts adding a tree when unacknowledged. No functional defects found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "/app/frontend/src/pages/Workspace.jsx is 756 lines and contains Canvas, SafetyGate, FireSafetyGate, PlantLibrary, SyntropicPlanner, Timeline, LearningDrawer and MakeItRealDeck in one file — split into components/ modules (>700 line guideline).",
+    "/app/frontend/src/rules/engine.js ninetyDayPlan (non-quick branch) still hardcodes `const hasWinterAhead = true;` making the else branch dead code — replace with real month/region logic or drop the ternary.",
+    "isQuickWithoutIntake / intakeEmpty (Summary.jsx:44) / hasIntake (quickStart.js:51) implement the same 'no intake answers' predicate three times — export one helper from engine.js and reuse to avoid drift.",
+    "DELETE /api/projects/{id} returns 200 with {\"deleted\": 0} for a non-existent id instead of 404; consider 404 for consistency with GET/PUT (minor, not user-facing today)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "Created and then deleted 5 temporary projects (QA_ff_blank, QA_syn_blank, QA_veg_blank, QA_lr_blank, QA_garden_underlay*) plus TEST_ projects from pytest; all cleaned up. One TEST_ feedback record and one TEST_qa expert request remain in the pilot dataset (no delete endpoints exist).",
+  "should_call_test_agent_after_fix": false,
+  "should_main_agent_self_test": true,
+  "test_credentials": "None required (no auth in app)",
+  "context_for_next_testing_agent": "Backend regression suite lives at /app/backend/tests/backend_test.py (run: pytest tests/backend_test.py from /app/backend; pytest.ini is preconfigured with xdist). Quick-project flow selectors: /quick -> quick-name-input, quick-type-{id}-btn, quick-goal-{id}-btn, quick-start-{blank|underlay|sample|guided}-btn, quick-begin-btn; workspace tabs workspace-tab-{context|canvas|plants|syntropic|timeline|priorities|plan}; priorities li[data-testid=priority-N]; plan phases plan-phase-N; deck cards deck-card-{id}; gates open-safety-gate-btn / safety-gate-dialog and fire-safety-gate-dialog (triggered by canvas-tool-tree-btn + click on canvas-svg). NOTE: use a real PNG for the underlay input (a truncated/invalid base64 PNG makes processUnderlay reject it and no quick-underlay-ready chip appears — that is expected app behaviour, not a bug). Also avoid `page.locator('ol').first` when reading priorities: the sonner toast can be matched instead.",
+  "rca_of_the_issue": "No defects reproduced. Two initial test-script failures were self-inflicted: (1) a corrupt inline base64 PNG was correctly rejected by processUnderlay's size/decode path, and (2) a non-specific `ol` locator matched the toast container instead of the priorities list. Both were fixed in the test script and the flows then passed."
+}
