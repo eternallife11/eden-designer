@@ -6,7 +6,7 @@ Eden Designer is the regenerative land-design companion of Awakening Eden. It he
 
 ## Current canonical state — 26 Aug 2026
 
-- Live prototype: `https://eden-intake.preview.emergentagent.com/`
+- Live prototype: `https://pre-build-verify.preview.emergentagent.com/`
 - Canonical repository: `eternallife11/eden-designer`
 - Canonical branch: `main`
 - `emergent-import` is synced to the same current commit as `main`

@@ -12,7 +12,7 @@ The existing Emergent application and the canonical Eden Designer planning/knowl
 - Current shared commit after merge: `727ed5518a886ee9d1ba35abf19ca3856dcac677`
 - Raw Emergent snapshot preserved at: `safety/raw-emergent-import-2026-08-26`
 - Pre-import planning snapshot preserved at: `safety/pre-emergent-import-2026-08-26`
-- Live preview: `https://eden-intake.preview.emergentagent.com/`
+- Live preview: `https://pre-build-verify.preview.emergentagent.com/`
 
 `main` and `emergent-import` were verified identical immediately after the merge.
 
