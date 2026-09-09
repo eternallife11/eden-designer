@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { LotusMark } from "./LotusMark";
+import { LINKS } from "@/data/links";
 
 export function Nav({ project, right }) {
   return (
@@ -18,8 +19,9 @@ export function Nav({ project, right }) {
               <span className="hand text-base text-[color:var(--forest)]">{project.name}</span>
             </span>
           )}
+          <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" className="eden-btn-ghost px-3 py-1.5 rounded-full text-xs hidden sm:inline" data-testid="nav-library-link">Living Library</a>
+          <a href={LINKS.workWithBenjy} target="_blank" rel="noreferrer" className="eden-btn-ghost px-3 py-1.5 rounded-full text-xs hidden sm:inline" data-testid="nav-benjy-link">Work with Benjy</a>
           <Link to="/projects" className="eden-btn-ghost px-3 py-1.5 rounded-full text-xs" data-testid="nav-projects-link">Projects</Link>
-          <Link to="/impact" className="eden-btn-ghost px-3 py-1.5 rounded-full text-xs" data-testid="nav-impact-link">Founder impact</Link>
           {right}
         </div>
       </div>

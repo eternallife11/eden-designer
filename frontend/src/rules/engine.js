@@ -195,5 +195,5 @@ export function ninetyDayPlan(state) {
 }
 
 export function isWaterEarthworksConcept(state) {
-  return (state?.canvas?.features || []).some(f => f.type === "waterConcept" || f.type === "swale" || f.type === "pond");
+  return (state?.canvas?.features || []).some(f => f.type === "waterConcept" || f.type === "swale" || f.type === "pond" || f.type === "keyline");
 }

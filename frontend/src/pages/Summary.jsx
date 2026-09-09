@@ -8,11 +8,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getProject, submitFeedback, requestExpert, cacheProject, readCache } from "@/lib/api";
-import { PLANTS, DEFAULT_SYNTROPIC_ROW } from "@/data/plants";
+import { PLANTS, PLANT_MAP, DEFAULT_SYNTROPIC_ROW } from "@/data/plants";
 import { analyseContext, collectUnknowns, computePriorities, ninetyDayPlan, contextEmptyMessage } from "@/rules/engine";
+import { regenerate } from "@/rules/regenerate";
 import { makeItRealDeck, typeLabel, goalLabel } from "@/data/quickStart";
-import { groupObservationsForSummary, statusLine, EMPTY_OBSERVATIONS_TEXT } from "@/data/observations";
+import { groupObservationsForSummary, statusLine, EMPTY_OBSERVATIONS_TEXT, OBS_TYPE_MAP } from "@/data/observations";
 import { OLIVE_GROVE_COMPANION_ROW, hasOliveGroveCompanionRow } from "@/data/starterPatterns";
+import { LINKS } from "@/data/links";
 import { toast } from "sonner";
 
 function Section({ title, children }) {
@@ -49,11 +51,14 @@ export default function Summary() {
   const obsCount = useMemo(() => (state.canvas?.features || []).filter(f => f.type === "observation").length, [state]);
   const concepts = useMemo(() => (state.canvas?.features || []).filter(f => f.type === "waterConcept" || f.type === "zone"), [state]);
   const oliveStarterApplied = useMemo(() => hasOliveGroveCompanionRow(state), [state]);
+  const findings = useMemo(() => regenerate(state), [state]);
+  const needsChecking = useMemo(() => (state.canvas?.features || []).filter(f => f.type === "observation" && f.status === "needs_checking"), [state]);
 
   if (!project) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm">Loading…</div></div>;
 
   const shortlist = (state.shortlist || []).map(id => PLANTS.find(p => p.id === id)).filter(Boolean);
   const row = state.syntropicRow || DEFAULT_SYNTROPIC_ROW;
+  const vision = state.intake?.goals?.three_years || state.quick?.goals?.map(goalLabel).join(", ") || state.intake?.welcome?.goal;
 
   return (
     <div className="min-h-screen">
@@ -67,12 +72,18 @@ export default function Summary() {
         <div className="parchment-card rounded-2xl p-6 print:shadow-none print:rounded-none">
           <div className="flex items-start justify-between">
             <div>
-              <div className="text-xs uppercase tracking-widest text-[color:var(--moss)]">Consultation-ready summary</div>
+              <div className="text-xs uppercase tracking-widest text-[color:var(--moss)]">Your first regeneration plan</div>
               <h1 className="serif text-4xl text-[color:var(--forest-dark)] mt-1">{project.name}</h1>
               <p className="text-xs text-[color:var(--ink-soft)] mt-1">Generated {new Date().toLocaleString()} · Pathway: {project.pathway}</p>
             </div>
             <span className="chip">Concept only</span>
           </div>
+
+          {vision && (
+            <Section title="Vision">
+              <p className="hand text-lg text-[color:var(--forest)]">{vision}</p>
+            </Section>
+          )}
 
           {state.quick && (
             <Section title="Quick project">
@@ -181,6 +192,58 @@ export default function Summary() {
             </ol>
           </Section>
 
+          <Section title="Regeneration roadmap">
+            <p className="text-xs text-[color:var(--ink-soft)] mb-2">A phased path. Timings are indicative and depend on season, capacity and local checks.</p>
+            <div className="grid sm:grid-cols-4 gap-3">
+              {[
+                { t: "Now", items: ["Observe and mark what is already alive.", "Protect and cover any bare soil.", plan[0]?.items?.[1]].filter(Boolean) },
+                { t: "Next season", items: ["Establish living ground cover and biomass.", "Place structural trees at wide spacing.", "Sketch water as concept only (if on slope)."] },
+                { t: "Year 1", items: ["Add mid-canopy fruit and support species.", "Begin chop-and-drop and first pruning.", "Review what lived through the first summer."] },
+                { t: "Years 2\u20135", items: ["Fill lower strata; thin pioneers.", "Deepen shade, diversity and yields.", "Confirm any earthworks with qualified review before building."] },
+              ].map((p, i) => (
+                <div key={i} className="parchment-card rounded-xl p-3" data-testid={`roadmap-phase-${i}`}>
+                  <div className="serif text-lg text-[color:var(--forest-dark)]">{p.t}</div>
+                  <ul className="mt-1 list-disc list-inside text-xs space-y-1">{p.items.map((x, j) => <li key={j}>{x}</li>)}</ul>
+                </div>
+              ))}
+            </div>
+          </Section>
+
+          {findings.length > 0 && (
+            <Section title="Top opportunities to regenerate">
+              <ul className="space-y-2" data-testid="summary-regenerate">
+                {findings.map(f => (
+                  <li key={f.id}><strong>{f.title}.</strong> {f.suggestion} <em className="text-[color:var(--ink-soft)]">Why: {f.why}</em></li>
+                ))}
+              </ul>
+            </Section>
+          )}
+
+          <Section title="What to observe next · What still needs verifying">
+            <div className="grid sm:grid-cols-2 gap-3">
+              <div>
+                <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">Observe next</div>
+                <ul className="mt-1 list-disc list-inside text-sm">
+                  <li>Where water moves and lingers after the next rain.</li>
+                  <li>Which existing plants self-seed and thrive unaided.</li>
+                  <li>Where summer heat, wind and dryness concentrate.</li>
+                </ul>
+              </div>
+              <div>
+                <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">Still needs verifying</div>
+                {unknowns.length === 0 && needsChecking.length === 0 ? (
+                  <div className="italic text-[color:var(--ink-soft)] text-sm mt-1">Nothing flagged \u2014 keep observing.</div>
+                ) : (
+                  <ul className="mt-1 list-disc list-inside text-sm">
+                    {unknowns.slice(0, 6).map((u, i) => <li key={`u${i}`}><span className="uppercase tracking-widest text-[10px]">{u.section}</span> · {u.item}</li>)}
+                    {needsChecking.map(o => <li key={o.id}>Observation to check: {OBS_TYPE_MAP[o.obsType]?.label || o.obsType}{o.note ? ` — ${o.note}` : ""}</li>)}
+                  </ul>
+                )}
+              </div>
+            </div>
+            <p className="text-xs text-[color:var(--ink-soft)] mt-2">Never invented precision. Unknown information stays unknown until you verify it on the land.</p>
+          </Section>
+
           {showSyntropicRow && (
             <Section title="Syntropic row">
               <div><strong>{row.name}</strong>{row.length_m ? ` — ${row.length_m} m` : ""}{row.spacing_m ? `, avg spacing ${row.spacing_m} m` : ""}</div>
@@ -249,6 +312,8 @@ export default function Summary() {
 
           <div className="mt-6 flex flex-wrap gap-3 print:hidden">
             <Button onClick={() => setExpertOpen(true)} className="eden-btn-primary rounded-full" data-testid="summary-request-expert-btn">Request expert review</Button>
+            <a href={LINKS.workWithBenjy} target="_blank" rel="noreferrer" data-testid="summary-benjy-link"><Button variant="outline" className="eden-btn-ghost rounded-full">Work with Benjy →</Button></a>
+            <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" data-testid="summary-library-link"><Button variant="outline" className="eden-btn-ghost rounded-full">Learn in the Living Library →</Button></a>
             <Link to={`/project/${id}/workspace`}><Button variant="outline" className="eden-btn-ghost rounded-full">← Back to plan</Button></Link>
           </div>
         </div>

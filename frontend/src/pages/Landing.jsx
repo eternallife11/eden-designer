@@ -5,6 +5,8 @@ import { LotusMark } from "@/components/LotusMark";
 import { Nav } from "@/components/Nav";
 import { createProject } from "@/lib/api";
 import { PORTUGAL_DEMO } from "@/data/portugalDemo";
+import { LINKS } from "@/data/links";
+import { TreeSymbol, ShrubSymbol, PondConcept } from "@/components/Botanical";
 import { toast } from "sonner";
 
 const PATHWAYS = [
@@ -52,11 +54,11 @@ export default function Landing() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button data-testid="landing-start-guided-btn" disabled={busy} onClick={() => begin("guided")}
-              className="eden-btn-primary rounded-full px-6 py-6 text-sm">Begin a project — guided</Button>
+              className="eden-btn-primary rounded-full px-6 py-6 text-sm">Design my land</Button>
             <Button data-testid="landing-open-demo-btn" disabled={busy} onClick={openDemo}
-              variant="outline" className="eden-btn-ghost rounded-full px-6 py-6 text-sm">Open Central Portugal demo</Button>
+              variant="outline" className="eden-btn-ghost rounded-full px-6 py-6 text-sm">Explore demo land</Button>
           </div>
-          <p className="hand text-[color:var(--forest)] text-xl mt-6">a useful result within five minutes.</p>
+          <p className="hand text-[color:var(--forest)] text-xl mt-6">design · understand · regenerate · see it grow · build it.</p>
         </div>
         <div className="relative enter">
           <div className="parchment-card rounded-3xl p-6 relative overflow-hidden">
@@ -74,15 +76,14 @@ export default function Landing() {
               <path className="contour" d="M20,410 C 260,370 480,410 780,410" />
               <rect className="zone" x="110" y="190" width="150" height="90" rx="8" />
               <rect className="zone" x="300" y="250" width="220" height="140" rx="8" />
-              <circle className="water" cx="580" cy="220" r="52" />
-              <g fill="#2F5D3A">
-                <circle cx="180" cy="120" r="10" />
-                <circle cx="620" cy="130" r="10" />
-                <circle cx="340" cy="290" r="8" />
-                <circle cx="400" cy="330" r="8" />
-                <circle cx="700" cy="400" r="9" />
-              </g>
-              <text x="586" y="223" textAnchor="middle" fontSize="10" fill="#23545a" fontFamily="Source Sans 3">concept</text>
+              <PondConcept cx={585} cy={210} r={48} stateLabel="concept" />
+              <TreeSymbol cx={175} cy={120} r={30} kind="cork" />
+              <TreeSymbol cx={630} cy={130} r={26} kind="olive" />
+              <TreeSymbol cx={345} cy={300} r={24} kind="olive" />
+              <TreeSymbol cx={415} cy={335} r={22} kind="fig" />
+              <TreeSymbol cx={700} cy={395} r={28} kind="chestnut" />
+              <ShrubSymbol cx={250} cy={330} r={14} />
+              <ShrubSymbol cx={470} cy={350} r={13} />
             </svg>
             <div className="mt-4 grid grid-cols-3 gap-2 text-xs text-[color:var(--ink-soft)]">
               <div><span className="chip chip-water">water — concept</span></div>
@@ -138,8 +139,26 @@ export default function Landing() {
         ))}
       </section>
 
+      <section className="max-w-6xl mx-auto px-5 pb-16">
+        <div className="divider-leaf mb-6"><span className="serif text-lg">Learn · Regenerate</span></div>
+        <div className="grid md:grid-cols-2 gap-5">
+          <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" data-testid="landing-library-link"
+            className="block parchment-card rounded-2xl p-5 hover:-translate-y-0.5 transition-transform">
+            <div className="serif text-2xl text-[color:var(--forest-dark)]">Learn in the Living Library</div>
+            <p className="mt-2 text-sm text-[color:var(--ink-soft)]">Films, guides, teachers and regenerative resources behind the principles used in your design.</p>
+            <div className="mt-3 text-xs text-[color:var(--forest)]">Open the Awakening Eden Living Library →</div>
+          </a>
+          <a href={LINKS.workWithBenjy} target="_blank" rel="noreferrer" data-testid="landing-benjy-link"
+            className="block parchment-card rounded-2xl p-5 hover:-translate-y-0.5 transition-transform">
+            <div className="serif text-2xl text-[color:var(--forest-dark)]">Need human eyes on your land?</div>
+            <p className="mt-2 text-sm text-[color:var(--ink-soft)]">Ask a regenerative designer. Eden empowers you to design it yourself — with a clear path to experienced human review.</p>
+            <div className="mt-3 text-xs text-[color:var(--forest)]">Work with Benjy →</div>
+          </a>
+        </div>
+      </section>
+
       <footer className="border-t border-[color:var(--stone-dark)] py-6 text-center text-xs text-[color:var(--ink-soft)]">
-        Awakening Eden · Eden Designer · Builder Fest MVP · <Link to="/impact" className="underline">founder impact</Link>
+        Awakening Eden · Eden Designer · Builder's Fest MVP · <Link to="/impact" className="underline">founder impact</Link>
       </footer>
     </div>
   );
