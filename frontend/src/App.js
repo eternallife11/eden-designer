@@ -8,6 +8,7 @@ import Summary from "@/pages/Summary";
 import Impact from "@/pages/Impact";
 import Projects from "@/pages/Projects";
 import QuickStart from "@/pages/QuickStart";
+import QuickAdvice from "@/pages/QuickAdvice";
 import PlantPalette from "@/pages/PlantPalette";
 import ExpertNetwork from "@/pages/ExpertNetwork";
 import FieldMode from "@/pages/FieldMode";
@@ -17,6 +18,7 @@ import PlantingList from "@/pages/PlantingList";
 import Foundations from "@/pages/Foundations";
 import SyntropicDesigner from "@/pages/SyntropicDesigner";
 import VisualPlanner from "@/pages/VisualPlanner";
+import MapMode from "@/pages/MapMode";
 import MentorPage from "@/pages/MentorPage";
 import WaterJourney from "@/pages/WaterJourney";
 import ScenarioStudio from "@/pages/ScenarioStudio";
@@ -30,10 +32,12 @@ function App() {
         <Route path="/quick" element={<QuickStart />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/project/:id/intake" element={<Intake />} />
+        <Route path="/project/:id/quick-advice" element={<QuickAdvice />} />
         <Route path="/project/:id/foundations" element={<Foundations />} />
         <Route path="/project/:id/water" element={<WaterJourney />} />
         <Route path="/project/:id/workspace" element={<Workspace />} />
         <Route path="/project/:id/visual-plan" element={<VisualPlanner />} />
+        <Route path="/project/:id/map" element={<MapMode />} />
         <Route path="/project/:id/scenarios" element={<ScenarioStudio />} />
         <Route path="/project/:id/mentor" element={<MentorPage />} />
         <Route path="/project/:id/field" element={<FieldMode />} />
