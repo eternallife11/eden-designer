@@ -14,6 +14,7 @@ import FieldMode from "@/pages/FieldMode";
 import FoodForestTemplates from "@/pages/FoodForestTemplates";
 import DesignPathways from "@/pages/DesignPathways";
 import PlantingList from "@/pages/PlantingList";
+import Foundations from "@/pages/Foundations";
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
         <Route path="/quick" element={<QuickStart />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/project/:id/intake" element={<Intake />} />
+        <Route path="/project/:id/foundations" element={<Foundations />} />
         <Route path="/project/:id/workspace" element={<Workspace />} />
         <Route path="/project/:id/field" element={<FieldMode />} />
         <Route path="/project/:id/pathways" element={<DesignPathways />} />
