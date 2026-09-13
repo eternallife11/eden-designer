@@ -18,6 +18,7 @@ import Foundations from "@/pages/Foundations";
 import SyntropicDesigner from "@/pages/SyntropicDesigner";
 import VisualPlanner from "@/pages/VisualPlanner";
 import MentorPage from "@/pages/MentorPage";
+import WaterJourney from "@/pages/WaterJourney";
 
 function App() {
   return (
@@ -29,6 +30,7 @@ function App() {
         <Route path="/projects" element={<Projects />} />
         <Route path="/project/:id/intake" element={<Intake />} />
         <Route path="/project/:id/foundations" element={<Foundations />} />
+        <Route path="/project/:id/water" element={<WaterJourney />} />
         <Route path="/project/:id/workspace" element={<Workspace />} />
         <Route path="/project/:id/visual-plan" element={<VisualPlanner />} />
         <Route path="/project/:id/mentor" element={<MentorPage />} />
