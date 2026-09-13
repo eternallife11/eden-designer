@@ -7,6 +7,7 @@ import { SYSTEMS, SYSTEM_FAMILIES, instantiateSystem } from "@/data/systems";
 import { PLANTS, STRATA, LIFECYCLES } from "@/data/plants";
 import { TEMPLATE_TRUTH, TEMPLATE_PRINCIPLES, TEMPLATE_SOURCE_NOTES, TEMPLATE_COPYRIGHT_NOTE } from "@/data/templateGuide";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
+import { SystemPreview } from "@/components/SystemPreview";
 import { toast } from "sonner";
 
 const FAMILY_INTRO = {
@@ -52,6 +53,7 @@ function TemplateCard({ system, onAdd, busy, fireReady }) {
   const [open, setOpen] = useState(false);
   return (
     <article className="botanical-card rounded-3xl overflow-hidden" data-testid={`template-${system.id}`}>
+      <SystemPreview system={system} className="h-40 border-b border-[color:var(--stone-dark)]" />
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
