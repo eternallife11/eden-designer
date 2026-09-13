@@ -4,31 +4,47 @@
 
 Eden Designer is a visual regenerative land-design companion that helps people move from **“I have land and I don’t know where to begin”** to **“I understand the main patterns, I can design a living system, and I know what to do next.”**
 
-## Builder's Fest v1 — 13 Sep 2026
+## Current branches
 
-- Live preview: `https://pre-build-verify.preview.emergentagent.com/`
-- Builder's Fest release branch: `release/builders-fest-v1`
-- Frozen pre-Emergent safety branch: `safety/pre-emergent-builders-fest-2026-09-13`
-- Post-contest continuation branch: `codex/eden-designer-v2`
+- Builder's Fest snapshot: `release/builders-fest-v1`
+- Living continuation: `codex/eden-designer-v2`
+- Pre-Emergent safety snapshot: `safety/pre-emergent-builders-fest-2026-09-13`
+- Emergent preview of the v1 build: `https://pre-build-verify.preview.emergentagent.com/`
 
-The current app includes a tactile visual canvas, plant/system palette, starter systems, Plant Inspector, deterministic **Regenerate My Design**, succession, field observations, water/fire safety gates, **How Do I Build This?**, micro-learning, priorities and a first Regeneration Plan.
+The release branch is a known-good snapshot, not a dead end. `codex/eden-designer-v2` contains that foundation and is where new work continues.
+
+## What the living v2 branch now includes
+
+- tactile SVG Living Canvas with botanical plant symbols and land/water concepts
+- Quick Project + guided intake + image underlay
+- field observations with clear **seen / needs checking** states
+- phone-first **Field Mode** with compressed photo notes, trees, soil, water, problems, opportunities and ideas
+- context-aware **Create My Plant Palette** with truthful unknowns and site-fit labels
+- functional companion suggestions + editable guild generation
+- Plant Inspector with function, establishment, management, cautions and evidence labels
+- starter regenerative systems + **How Do I Build This?**
+- deterministic **Regenerate My Design**
+- succession slider from planting toward maturity
+- priorities, phased actions and first Regeneration Plan
+- **Find Regenerative Help** with transparent verification states and project-review requests
+- Living Library + Work with Benjy pathways
+- evidence vocabulary that keeps science, practitioner experience, tradition, emerging ideas and worldview separate
 
 ## Product promise
 
 **Tell Eden about your land → Read the land → Create My Plant Palette → design visually → add plants/guilds/systems/water concepts → Regenerate My Design → understand why → see succession → How Do I Build This? → Regeneration Plan → learn more → ask a human expert.**
 
-## Vision and roadmap
-
-Read these first:
+## Read first
 
 1. `VISION.md` — full mission and long-term direction
 2. `ROADMAP.md` — Now / Next / Later
 3. `docs/PRODUCT_ECOSYSTEM.md` — product architecture and business layers
 4. `docs/FIELD_MODE_AND_NOTES.md` — field notes, photo pins and Eden Steward vision
 5. `docs/PLANT_PALETTE_AND_EXPERT_NETWORK.md` — plant palette, guilds and regenerative expert network
-6. `docs/BUILDERS_FEST.md` — contest story and two-minute demo
-7. `knowledge/RESEARCH_AND_AI_RULES.md` — truth/evidence protocol
-8. `knowledge/DATA_SOURCE_REGISTRY.md` — data provenance and licensing
+6. `docs/REGENERATIVE_RESEARCH_COMPASS_v2.md` — books, teachers, consulting patterns, evidence and licensing
+7. `docs/BUILDERS_FEST.md` — contest story and two-minute demo
+8. `knowledge/RESEARCH_AND_AI_RULES.md` — truth/evidence protocol
+9. `knowledge/DATA_SOURCE_REGISTRY.md` — data provenance and licensing
 
 ## Regenerative design lens
 
@@ -49,14 +65,12 @@ Unknowns remain unknown. The app must never pretend it has physically observed a
 
 ## Continue development
 
-Do not rebuild the app from scratch.
-
-Continue from:
+Do not rebuild from scratch. Continue from:
 
 `codex/eden-designer-v2`
 
-using the rule:
+using:
 
 **one high-value milestone → test → checkpoint → next milestone.**
 
-The Builder's Fest release should remain stable while v2 evolves.
+Before public deployment, verify current production URLs, run frontend lint/tests/build, smoke-test persistence and mobile, and review the most safety-sensitive ecological copy.
