@@ -16,16 +16,17 @@ export function Nav({ project, right }) {
         <div className="flex flex-wrap items-center justify-end gap-2 text-sm">
           {project && (
             <>
-              <span className="hidden lg:inline text-[color:var(--ink-soft)] mr-1">
+              <span className="hidden xl:inline text-[color:var(--ink-soft)] mr-1">
                 <span className="hand text-base text-[color:var(--forest)]">{project.name}</span>
               </span>
               <Link to={`/project/${project.id}/workspace`} className="eden-nav-pill" data-testid="nav-design-link">Design</Link>
+              <Link to={`/project/${project.id}/field`} className="eden-nav-pill" data-testid="nav-field-link">Field notes</Link>
               <Link to={`/project/${project.id}/palette`} className="eden-nav-pill" data-testid="nav-palette-link">Plant palette</Link>
               <Link to={`/project/${project.id}/experts`} className="eden-nav-pill" data-testid="nav-experts-link">Find help</Link>
             </>
           )}
           <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" className="eden-nav-pill hidden sm:inline-flex" data-testid="nav-library-link">Living Library</a>
-          <a href={LINKS.workWithBenjy} target="_blank" rel="noreferrer" className="eden-nav-pill hidden md:inline-flex" data-testid="nav-benjy-link">Work with Benjy</a>
+          <a href={LINKS.workWithBenjy} target="_blank" rel="noreferrer" className="eden-nav-pill hidden lg:inline-flex" data-testid="nav-benjy-link">Work with Benjy</a>
           <Link to="/projects" className="eden-nav-pill" data-testid="nav-projects-link">Projects</Link>
           {right}
         </div>
