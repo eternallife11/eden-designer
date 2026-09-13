@@ -14,6 +14,7 @@ jobs:
     defaults:
       run:
         working-directory: frontend
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,30 +22,44 @@ jobs:
           node-version: 20
           cache: npm
           cache-dependency-path: frontend/package.json
+      - name: Prepare diagnostics
+        run: mkdir -p ../ci-logs
       - name: Install dependencies
-        run: npm install --include=dev --legacy-peer-deps
+        run: npm install --include=dev --legacy-peer-deps 2>&1 | tee ../ci-logs/npm-install.log
       - name: Observation truth tests
+        if: always()
         env:
           CI: "true"
-        run: npm test -- --watchAll=false --runInBand src/data/observations.test.js
+        run: set -o pipefail; npm test -- --watchAll=false --runInBand src/data/observations.test.js 2>&1 | tee ../ci-logs/observations-test.log
       - name: Starter pattern safety tests
+        if: always()
         env:
           CI: "true"
-        run: npm test -- --watchAll=false --runInBand src/data/starterPatterns.test.js
+        run: set -o pipefail; npm test -- --watchAll=false --runInBand src/data/starterPatterns.test.js 2>&1 | tee ../ci-logs/starter-patterns-test.log
       - name: Regenerative engine tests
+        if: always()
         env:
           CI: "true"
-        run: npm test -- --watchAll=false --runInBand src/rules/engine.test.js
+        run: set -o pipefail; npm test -- --watchAll=false --runInBand src/rules/engine.test.js 2>&1 | tee ../ci-logs/engine-test.log
       - name: Template integrity tests
+        if: always()
         env:
           CI: "true"
-        run: npm test -- --watchAll=false --runInBand src/data/systems.test.js
+        run: set -o pipefail; npm test -- --watchAll=false --runInBand src/data/systems.test.js 2>&1 | tee ../ci-logs/systems-test.log
       - name: Production build
         if: always()
         env:
           CI: "false"
           REACT_APP_BACKEND_URL: http://localhost:8000
-        run: npm run build
+        run: set -o pipefail; npm run build 2>&1 | tee ../ci-logs/frontend-build.log
+      - name: Upload frontend diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-ci-logs
+          path: ci-logs
+          if-no-files-found: warn
+          retention-days: 3
 
   backend:
     name: Backend API regression tests
