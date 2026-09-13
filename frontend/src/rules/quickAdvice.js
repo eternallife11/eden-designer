@@ -99,7 +99,7 @@ export function buildQuickAdvice(state={}, opts={}){
   const next=uniqueByCategory(scored.filter(x=>x.window!=="plant-now"),6);
   const climate=state?.intake?.climate||{};
   const siteMin=n(climate.min_winter_temp_c);
-  const band=climateBandFromSiteMin(siteMin);
+  const band=siteMin===null?null:climateBandFromSiteMin(siteMin);
   const existingTrees=Math.max(0,Number(opts.existingTrees||0));
   const area=n(opts.areaM2);
   const photoNote=state?.visualPlan?.underlay || state?.canvas?.underlay
