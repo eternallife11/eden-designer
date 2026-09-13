@@ -36,6 +36,7 @@ function App() {
         <Route path="/project/:id/pathways" element={<DesignPathways />} />
         <Route path="/project/:id/templates" element={<FoodForestTemplates />} />
         <Route path="/project/:id/syntropic-designer" element={<SyntropicDesigner />} />
+        <Route path="/project/:id/syntropic" element={<SyntropicDesigner />} />
         <Route path="/project/:id/palette" element={<PlantPalette />} />
         <Route path="/project/:id/planting-list" element={<PlantingList />} />
         <Route path="/project/:id/experts" element={<ExpertNetwork />} />
