@@ -67,6 +67,7 @@ Original Eden template family:
 6. Olive Orchard Regeneration
 7. 10 m Syntropic Row
 8. 30 m Syntropic Row
+9. 50 m Syntropic Row
 
 Each template is:
 
@@ -78,7 +79,15 @@ Each template is:
 - gated by the fire-aware planting acknowledgement before dense template placement
 - designed for pilot → observe → adapt → scale
 
-The Template Studio also includes a lifecycle × stratum matrix built from the current curated plant set.
+The syntropic family is intentionally progressive: **10 m learning row → 30 m repeated pattern → 50 m scaling concept after the smaller row and management rhythm are proven.** These are design-scale concepts, not surveyed dimensions.
+
+The Template Studio also includes:
+
+- lifecycle × stratum matrix built from the current curated plant set
+- living botanical mini-previews of every starter system
+- visible plant-role count and editable status
+- build sequence + before-you-scale checks
+- public reference / copyright boundary panel
 
 ### Plant Palette
 
@@ -276,17 +285,16 @@ A release candidate is ready only when:
 
 ## Next round after stabilization
 
-Do not add all of these at once. Prioritize one milestone at a time:
+Visual template previews are now implemented. Continue one milestone at a time:
 
-1. visual template previews / side-view cross sections
-2. stronger template-to-site matching
-3. additional verified Mediterranean plant records
-4. soil-test interpreter
-5. richer succession management calendar
-6. optional AI copilot with retrieval + source citations
-7. generated Year-5 concept visual based on deterministic design
-8. expert comments / review workflow
-9. Mycelium project sharing layer
+1. stronger deterministic template-to-site matching
+2. additional verified Mediterranean plant records
+3. soil-test interpreter
+4. richer succession management calendar
+5. optional AI copilot with retrieval + source citations
+6. generated Year-5 concept visual based on deterministic design
+7. expert comments / review workflow
+8. Mycelium project sharing layer
 
 The rule is:
 
