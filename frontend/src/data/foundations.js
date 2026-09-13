@@ -129,6 +129,7 @@ export function foundationFacts(state = {}) {
     fireAccess: intake.built?.fire_access || "",
     soil: intake.soil?.texture || "",
     drainage: intake.soil?.drainage || "",
+    compaction: intake.soil?.compaction || "",
     erosion: intake.landform?.erosion_notes || "",
     waterSources: intake.water?.sources || "",
     waterStorage: intake.water?.storage || "",
@@ -148,12 +149,17 @@ export function suggestedAccessMode(state = {}) {
 export function soilPrepGuidance(state = {}) {
   const f = foundationFacts(state);
   const text = [f.erosion, f.soil, f.drainage].join(" ").toLowerCase();
+  const compaction = String(f.compaction || "").toLowerCase();
+  const confirmed = compaction.includes("confirmed");
+  const suspected = compaction.includes("suspected");
   const warnings = [];
   if (/erosion|gully|wash|bare/.test(text)) warnings.push("Erosion is already mentioned, so avoid broad disturbance until runoff pathways and cover are understood.");
   if (/poor/.test(f.drainage.toLowerCase())) warnings.push("Poor drainage is recorded. Deep machine work can worsen smearing when soil is wet.");
+  if (suspected) warnings.push("Compaction is only suspected. Verify depth and continuity in the field before choosing deep ripping/subsoiling.");
+  if (confirmed) warnings.push("A restrictive layer is recorded as field-confirmed. Deep ripping can enter the design conversation, but depth, soil moisture, roots, utilities, access and hydrology still need checking.");
   return {
     defaultOption: "cover_first",
-    deepRipStatus: "candidate_only_after_confirmed_restrictive_layer",
+    deepRipStatus: confirmed ? "field_confirmed_candidate" : "candidate_only_after_confirmed_restrictive_layer",
     warnings,
     note: "Eden does not infer compaction from soil type, slope or a photograph. Confirm it in the field before selecting deep ripping/subsoiling.",
   };
@@ -161,13 +167,14 @@ export function soilPrepGuidance(state = {}) {
 
 export function biomassMixFit(mix, state = {}) {
   const f = foundationFacts(state);
-  const minTemp = Number(state.intake?.climate?.min_winter_temp_c);
-  const frostKnown = Number.isFinite(minTemp);
+  const minTempRaw = state.intake?.climate?.min_winter_temp_c;
+  const frostKnown = minTempRaw !== "" && minTempRaw !== undefined && minTempRaw !== null && Number.isFinite(Number(minTempRaw));
+  const minTemp = frostKnown ? Number(minTempRaw) : null;
   const lowIrr = /low/i.test(f.irrigation);
   const cautions = [...(mix.cautions || [])];
   let fit = "GOOD";
   if (mix.id === "warm_season_biomass" && frostKnown && minTemp <= 0) cautions.unshift("This site records winter frost. Treat warm-season species as annual biomass crops in the frost-free growing window, not winter survivors.");
   if (mix.id === "warm_season_biomass" && lowIrr) { fit = "CONTEXT"; cautions.unshift("Low irrigation appetite is recorded. Only sow a high-biomass summer mix when establishment moisture is realistically available."); }
-  if (mix.id === "cool_season_green_manure" && f.dryMonths !== "" && Number(f.dryMonths) >= 3) cautions.unshift("Finish/terminate in time to avoid unnecessary spring water competition before the dry season.");
+  if (mix.id === "cool_season_green_manure" && f.dryMonths !== "" && f.dryMonths !== undefined && Number(f.dryMonths) >= 3) cautions.unshift("Finish/terminate in time to avoid unnecessary spring water competition before the dry season.");
   return { fit, cautions: Array.from(new Set(cautions)) };
 }
