@@ -7,7 +7,7 @@ describe("Mediterranean Abundance plant catalog",()=>{
   test("catalog has unique ids and a substantial curated set",()=>{
     const ids=PLANTS.map(p=>p.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(PLANTS.length).toBeGreaterThanOrEqual(115);
+    expect(PLANTS.length).toBeGreaterThanOrEqual(125);
   });
   test("every catalog plant carries basic ecological and climate metadata",()=>{
     for(const p of PLANTS){
@@ -22,6 +22,13 @@ describe("Mediterranean Abundance plant catalog",()=>{
     expect(PLANT_MAP.a01.common).toMatch(/Elder/); expect(PLANT_MAP.a01.collections).toContain("BENJI_PICK");
     expect(PLANT_MAP.a40.common).toBe("Comfrey"); expect(PLANT_MAP.a40.collections).toContain("SOIL_HEALTH");
     expect(PLANT_MAP.a62.common).toBe("Cranberry hibiscus"); expect(PLANT_MAP.a62.collections).toContain("WARM_MED");
+  });
+  test("biomass engine includes core cool and warm season workhorses",()=>{
+    expect(PLANT_MAP.a103.common).toBe("Cowpea"); expect(PLANT_MAP.a103.collections).toContain("SYNTROPIC");
+    expect(PLANT_MAP.a104.common).toBe("Sorghum-sudangrass"); expect(PLANT_MAP.a104.functions).toContain("BIOMASS");
+    expect(PLANT_MAP.a105.common).toBe("Oats");
+    expect(PLANT_MAP.a106.common).toBe("Triticale");
+    expect(PLANT_MAP.a110.common).toBe("Burr medic");
   });
   test("hard-frost project hides climate-blocked warm perennials from simple recommendations",()=>{
     const state={quick:{location:"Central Portugal",goals:["food"]},intake:{climate:{min_winter_temp_c:-8,frost_pattern:"regular hard frost"},soil:{texture:"loam",drainage:"good"},capacity:{irrigation_appetite:"low — dry-tolerant preferred"}}};
