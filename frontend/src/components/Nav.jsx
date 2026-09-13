@@ -4,8 +4,8 @@ import { LINKS } from "@/data/links";
 
 export function Nav({ project, right }) {
   return (
-    <header className="w-full border-b border-[color:var(--stone-dark)] bg-[color:var(--parchment-soft)]/80 backdrop-blur">
-      <div className="max-w-6xl mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <header className="w-full border-b border-[color:var(--stone-dark)] bg-[color:var(--parchment-soft)]/88 backdrop-blur sticky top-0 z-40">
+      <div className="max-w-6xl mx-auto px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <Link to="/" className="flex items-center gap-2" data-testid="nav-home-link">
           <LotusMark size={28} />
           <div className="flex flex-col leading-tight">
@@ -13,15 +13,20 @@ export function Nav({ project, right }) {
             <span className="text-[10px] uppercase tracking-[0.18em] text-[color:var(--ink-soft)]">Awakening Eden</span>
           </div>
         </Link>
-        <div className="flex flex-wrap items-center justify-end gap-3 text-sm">
+        <div className="flex flex-wrap items-center justify-end gap-2 text-sm">
           {project && (
-            <span className="hidden sm:inline text-[color:var(--ink-soft)]">
-              <span className="hand text-base text-[color:var(--forest)]">{project.name}</span>
-            </span>
+            <>
+              <span className="hidden lg:inline text-[color:var(--ink-soft)] mr-1">
+                <span className="hand text-base text-[color:var(--forest)]">{project.name}</span>
+              </span>
+              <Link to={`/project/${project.id}/workspace`} className="eden-nav-pill" data-testid="nav-design-link">Design</Link>
+              <Link to={`/project/${project.id}/palette`} className="eden-nav-pill" data-testid="nav-palette-link">Plant palette</Link>
+              <Link to={`/project/${project.id}/experts`} className="eden-nav-pill" data-testid="nav-experts-link">Find help</Link>
+            </>
           )}
-          <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" className="eden-btn-ghost px-3 py-1.5 rounded-full text-xs hidden sm:inline" data-testid="nav-library-link">Living Library</a>
-          <a href={LINKS.workWithBenjy} target="_blank" rel="noreferrer" className="eden-btn-ghost px-3 py-1.5 rounded-full text-xs hidden sm:inline" data-testid="nav-benjy-link">Work with Benjy</a>
-          <Link to="/projects" className="eden-btn-ghost px-3 py-1.5 rounded-full text-xs" data-testid="nav-projects-link">Projects</Link>
+          <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" className="eden-nav-pill hidden sm:inline-flex" data-testid="nav-library-link">Living Library</a>
+          <a href={LINKS.workWithBenjy} target="_blank" rel="noreferrer" className="eden-nav-pill hidden md:inline-flex" data-testid="nav-benjy-link">Work with Benjy</a>
+          <Link to="/projects" className="eden-nav-pill" data-testid="nav-projects-link">Projects</Link>
           {right}
         </div>
       </div>
