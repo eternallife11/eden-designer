@@ -1,6 +1,8 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { functionsFor, whatLater, alternativesFor } from "@/data/plants";
+import { EvidenceBadge } from "@/components/EvidenceBadge";
+import { evidenceMeta } from "@/data/evidence";
 
 function Row({ label, children }) {
   if (!children) return null;
@@ -13,10 +15,10 @@ function Row({ label, children }) {
 }
 
 const FIRE_CAUTION = {
-  fuel_risk: "High fuel-load / volatile oils \u2014 keep well away from buildings and ladder-fuel positions.",
-  firebreak: "Used as a living firebreak hedge \u2014 keep dense and green on the windward edge.",
-  retardant: "Relatively fire-retardant when kept green and pruned \u2014 still no substitute for local fire assessment.",
-  moderate: "Moderate flammability \u2014 cure or graze short in summer to reduce fine fuel.",
+  fuel_risk: "Can contribute volatile oils or dry fuel — keep well away from buildings and confirm current local fire guidance.",
+  firebreak: "Sometimes used by Mediterranean practitioners as part of a managed green edge. This is not a fire-safety guarantee; confirm site-specific guidance.",
+  retardant: "Often considered lower-flammability when green and managed, but no plant is fire-proof and this never replaces local fire assessment.",
+  moderate: "Manage dead material and dry-season fine fuel according to the site and current local guidance.",
 };
 
 export function PlantInspector({ plant, open, onOpenChange, inShortlist, onToggleShortlist, onSelectAlternative }) {
@@ -24,8 +26,9 @@ export function PlantInspector({ plant, open, onOpenChange, inShortlist, onToggl
   const badges = functionsFor(plant);
   const alts = alternativesFor(plant);
   const cautions = [];
-  if (plant.protected) cautions.push("Protected species in Portugal \u2014 legal check required before any works nearby.");
+  if (plant.protected) cautions.push("Protected species in Portugal — check current legal requirements before works that could affect it.");
   if (plant.fire_role && FIRE_CAUTION[plant.fire_role]) cautions.push(FIRE_CAUTION[plant.fire_role]);
+  const ev = evidenceMeta(plant.evidence);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -35,7 +38,6 @@ export function PlantInspector({ plant, open, onOpenChange, inShortlist, onToggl
           <DialogDescription className="italic text-[color:var(--ink-soft)]">{plant.latin}</DialogDescription>
         </DialogHeader>
 
-        {/* function badges */}
         <div className="flex flex-wrap gap-1.5" data-testid="inspector-badges">
           {badges.map(b => (
             <span key={b.key} className="text-[10px] uppercase tracking-wide px-2 py-1 rounded-full"
@@ -52,7 +54,7 @@ export function PlantInspector({ plant, open, onOpenChange, inShortlist, onToggl
         </div>
 
         <div className="mt-3 space-y-3">
-          <Row label="Functions">{plant.uses?.join(" \u00b7 ")}</Row>
+          <Row label="Functions">{plant.uses?.join(" · ")}</Row>
           <Row label="Why it may fit">{plant.whyFit}</Row>
           <Row label="Establishment">{plant.establishment}</Row>
           <Row label="Management / pruning">{plant.management}</Row>
@@ -80,8 +82,15 @@ export function PlantInspector({ plant, open, onOpenChange, inShortlist, onToggl
           </div>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <span className="chip">Source / confidence: {plant.evidence}</span>
+        <div className="mt-4 rounded-xl border border-[color:var(--stone-dark)] bg-white/45 p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <EvidenceBadge value={plant.evidence} />
+            <span className="text-xs text-[color:var(--ink-soft)]">{ev.description}</span>
+          </div>
+          <p className="text-[11px] text-[color:var(--ink-soft)] mt-2">Plant suitability still depends on the actual soil, water, microclimate, fire context and management of your site.</p>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
           {onToggleShortlist && (
             <Button size="sm" onClick={() => onToggleShortlist(plant.id)} data-testid="inspector-shortlist-btn"
               className={inShortlist ? "eden-btn-primary rounded-full" : "eden-btn-ghost rounded-full"}>
