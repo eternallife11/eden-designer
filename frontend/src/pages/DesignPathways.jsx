@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { getProject, updateProject, cacheProject, readCache } from "@/lib/api";
 import { ABUNDANCE_SYSTEMS, instantiateAbundanceSystem } from "@/data/abundanceSystems";
 import { SystemPreview } from "@/components/SystemPreview";
+import { LearningShelf } from "@/components/LearningShelf";
 import { toast } from "sonner";
 
 const SIMPLE_IDS = ["five_row_food_forest","abundant_edge","soil_health_layer","raised_bed_abundance","cool_season_raised_bed"];
@@ -51,6 +52,7 @@ export default function DesignPathways(){
   const summary=useMemo(()=>knownSummary(state||{}),[state]);
   const simple=ABUNDANCE_SYSTEMS.filter(s=>SIMPLE_IDS.includes(s.id));
   const fireReady=!!state?.fireSafetyAck?.acknowledged;
+  const foundationsStarted=!!state?.foundations?.accessMode||!!state?.foundations?.soilPrep||(state?.foundations?.biomassMixes||[]).length>0;
 
   async function addSystem(system){
     if(!state||!fireReady)return;
@@ -73,7 +75,12 @@ export default function DesignPathways(){
     <section className="mt-6 parchment-card rounded-2xl p-4">
       <div className="uppercase tracking-widest text-[10px] text-[color:var(--moss)]">What Eden currently knows</div>
       <div className="mt-2 grid sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs"><div><strong>Place</strong><br/>{summary.location}</div><div><strong>Soil</strong><br/>{summary.soil}</div><div><strong>Drainage</strong><br/>{summary.drainage}</div><div><strong>Winter</strong><br/>{summary.winter===""||summary.winter===undefined?summary.climate:`${summary.winter}°C`}</div><div><strong>Goals</strong><br/>{summary.goals}</div></div>
-      <div className="mt-3 flex gap-3"><Link to={`/project/${id}/intake`} className="text-xs underline text-[color:var(--forest)]">Improve land context</Link><Link to={`/project/${id}/palette`} className="text-xs underline text-[color:var(--forest)]">Create my plant palette</Link></div>
+      <div className="mt-3 flex flex-wrap gap-3"><Link to={`/project/${id}/intake`} className="text-xs underline text-[color:var(--forest)]">Improve land context</Link><Link to={`/project/${id}/foundations`} className="text-xs underline text-[color:var(--forest)]">Plan foundations</Link><Link to={`/project/${id}/palette`} className="text-xs underline text-[color:var(--forest)]">Create my plant palette</Link></div>
+    </section>
+
+    <section className="mt-5 botanical-card rounded-3xl p-5 grid md:grid-cols-[1fr_auto] gap-4 items-center">
+      <div><span className="chip">Before permanent planting</span><h2 className="serif text-2xl text-[color:var(--forest-dark)] mt-2">Water · access · soil · biomass</h2><p className="text-sm text-[color:var(--ink-soft)] mt-1">Food forests become easier to live with when water movement, wheelbarrow/machine access, resource drops, soil preparation and a biomass engine are planned first. Eden never auto-prescribes deep ripping or earthworks from a map.</p>{foundationsStarted&&<p className="text-xs text-[color:var(--forest)] mt-2">✓ Your foundations plan has started and stays attached to this project.</p>}</div>
+      <Link to={`/project/${id}/foundations`} className="eden-btn-primary rounded-full px-4 py-2 text-sm">{foundationsStarted?"Review foundations →":"Plan foundations first →"}</Link>
     </section>
 
     {!fireReady&&<section className="mt-5 rounded-2xl p-4 border border-[color:var(--honey)]/60 bg-[color:var(--honey)]/10"><div className="serif text-xl text-[color:var(--forest-dark)]">One check before dense planting</div><p className="text-sm text-[color:var(--ink-soft)] mt-1">Eden keeps planting density behind the existing fire-aware check. It does not claim a generic food forest is automatically fire-safe.</p><Link to={`/project/${id}/workspace`} className="inline-block mt-2 text-xs underline text-[color:var(--forest)]">Open the canvas safety check →</Link></section>}
@@ -87,5 +94,9 @@ export default function DesignPathways(){
       <article className="botanical-card rounded-3xl p-6"><span className="chip">Orchard regeneration</span><h2 className="serif text-3xl text-[color:var(--forest-dark)] mt-2">Regenerate what is already alive</h2><p className="text-sm text-[color:var(--ink-soft)] mt-2">Existing olives and orchard trees become anchors. Cover, roots, biomass and additional strata are added only where light, access, water and management allow.</p><Link to={`/project/${id}/templates`} className="inline-flex mt-4 eden-btn-ghost rounded-full px-4 py-2 text-sm">Open orchard patterns →</Link></article>
       <article className="botanical-card rounded-3xl p-6"><span className="chip">Living design loop</span><h2 className="serif text-3xl text-[color:var(--forest-dark)] mt-2">Pattern → palette → canvas → regenerate</h2><p className="text-sm text-[color:var(--ink-soft)] mt-2">Use a pattern as scaffolding, replace species with site-fit plants, move everything on the canvas, then run Regenerate My Design and succession views.</p><Link to={`/project/${id}/workspace`} className="inline-flex mt-4 eden-btn-ghost rounded-full px-4 py-2 text-sm">Open living canvas →</Link></article>
     </section>}
+
+    <LearningShelf topics={["food_forest","syntropy","agroforestry","mediterranean","teachers","books"]} limit={6}
+      title="Go deeper when you want to"
+      intro="The simple layer stays simple. When you want more, open the exact teachers, projects, books and syntropic examples that illuminate the system you are designing." />
   </main></div>;
 }
