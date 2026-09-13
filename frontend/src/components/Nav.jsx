@@ -13,6 +13,7 @@ export function Nav({ project, right }) {
         <div className="flex flex-wrap items-center justify-end gap-2 text-sm">
           {project && <>
             <span className="hidden xl:inline text-[color:var(--ink-soft)] mr-1"><span className="hand text-base text-[color:var(--forest)]">{project.name}</span></span>
+            <Link to={`/project/${project.id}/foundations`} className="eden-nav-pill" data-testid="nav-foundations-link">Foundations</Link>
             <Link to={`/project/${project.id}/pathways`} className="eden-nav-pill" data-testid="nav-pathways-link">Start a system</Link>
             <Link to={`/project/${project.id}/palette`} className="eden-nav-pill" data-testid="nav-palette-link">Plants</Link>
             <Link to={`/project/${project.id}/workspace`} className="eden-nav-pill" data-testid="nav-design-link">Canvas</Link>
