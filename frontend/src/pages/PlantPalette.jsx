@@ -79,7 +79,6 @@ export default function PlantPalette() {
 
   const palette = useMemo(() => state ? computePalette(state, { foodFocus }) : null, [state, foodFocus]);
   const inspectPlant = inspectId ? PLANT_MAP[inspectId] : null;
-  const companionPlant = companionsId ? PLANT_MAP[companionsId] : null;
 
   async function persist(nextState) {
     setBusy(true);
@@ -131,7 +130,7 @@ export default function PlantPalette() {
 
   if (!project || !state || !palette) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm">Loading…</div></div>;
 
-  const region = state.intake?.locate?.region || state.intake?.locate?.country || "Location not confirmed";
+  const region = state.intake?.locate?.region || state.intake?.locate?.country || state.quick?.location || "Location not confirmed";
 
   return (
     <div className="min-h-screen botanical-page-wash">
