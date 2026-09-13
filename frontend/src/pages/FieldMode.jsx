@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { getProject, updateProject, cacheProject, readCache } from "@/lib/api";
-import { OBS_TYPES, OBS_TYPE_MAP, newObservation, statusLine, todayISO } from "@/data/observations";
+import { OBS_TYPE_MAP, newObservation, statusLine, todayISO } from "@/data/observations";
 import { toast } from "sonner";
 
 const MAX_DIM = 900;
