@@ -112,16 +112,18 @@ export function computePalette(state, opts = {}) {
   const base = siteContext(intake, quick, state);
   const goals = [
     ...((quick?.goals) || []),
+    quick?.vision || "",
     ...((intake?.goals?.ranked) || []).map(g => String(g).toLowerCase()),
+    intake?.goals?.vision || "",
   ];
   const goalStr = goals.join(" ").toLowerCase();
   const goalKeys = [
-    /food|resilien|abundan/.test(goalStr) && "food",
+    /food|fruit|nut|vegetable|crop|resilien|abundan|harvest/.test(goalStr) && "food",
     /shade|cool/.test(goalStr) && "shade",
-    /soil/.test(goalStr) && "soil",
-    /water/.test(goalStr) && "water",
-    /habitat|biodivers/.test(goalStr) && "habitat",
-    /beaut/.test(goalStr) && "beauty",
+    /soil|organic matter|fertil/.test(goalStr) && "soil",
+    /water|drought|dry/.test(goalStr) && "water",
+    /habitat|biodivers|wildlife|bird|insect/.test(goalStr) && "habitat",
+    /beaut|flower|colour|color/.test(goalStr) && "beauty",
     ...((quick?.goals) || []),
   ].filter(Boolean);
 
