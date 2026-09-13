@@ -15,6 +15,7 @@ export function Nav({ project, right }) {
             <span className="hidden xl:inline text-[color:var(--ink-soft)] mr-1"><span className="hand text-base text-[color:var(--forest)]">{project.name}</span></span>
             <Link to={`/project/${project.id}/foundations`} className="eden-nav-pill" data-testid="nav-foundations-link">Foundations</Link>
             <Link to={`/project/${project.id}/pathways`} className="eden-nav-pill" data-testid="nav-pathways-link">Start a system</Link>
+            <Link to={`/project/${project.id}/syntropic-designer`} className="eden-nav-pill hidden lg:inline-flex" data-testid="nav-syntropic-link">Size rows</Link>
             <Link to={`/project/${project.id}/palette`} className="eden-nav-pill" data-testid="nav-palette-link">Plants</Link>
             <Link to={`/project/${project.id}/workspace`} className="eden-nav-pill" data-testid="nav-design-link">Canvas</Link>
             <Link to={`/project/${project.id}/field`} className="eden-nav-pill hidden sm:inline-flex" data-testid="nav-field-link">Field notes</Link>
