@@ -10,15 +10,15 @@ import { TreeSymbol, ShrubSymbol, PondConcept, HerbSymbol, ContourLine } from "@
 import { toast } from "sonner";
 
 const PATHWAYS = [
-  { id: "guided", title: "Design + guidance", tag: "Recommended", desc: "Tell Eden about the place, then move from context to plants, design and practical next actions." },
-  { id: "canvas", title: "Canvas first", tag: "Freeform", desc: "Start drawing immediately. Add plants, systems, observations, water concepts and learning as you go." },
-  { id: "learn", title: "Learn & explore", tag: "No pressure", desc: "Explore regenerative design keys and the curated Mediterranean plant set before making a plan." },
+  { id: "guided", title: "Design + guidance", tag: "Recommended", desc: "Tell Eden about the place, then move from context to templates, plants, design and practical next actions." },
+  { id: "canvas", title: "Canvas first", tag: "Freeform", desc: "Start drawing immediately. Add plants, original food-forest templates, observations, water concepts and learning as you go." },
+  { id: "learn", title: "Learn & explore", tag: "No pressure", desc: "Explore regenerative design keys, food-forest patterns and the curated Mediterranean plant set before making a plan." },
 ];
 
 const VALUE_STEPS = [
   ["01", "Read the land", "Photos, maps, field notes, context and unknowns stay visible."],
-  ["02", "Design living systems", "Drag plants, food-forest patterns, syntropic rows and landscape elements."],
-  ["03", "See it grow", "Explore succession from planting through Year 1, Year 3, Year 5 and maturity."],
+  ["02", "Start with a living pattern", "Use original Eden food-forest, orchard or syntropic templates, then adapt them instead of copying recipes."],
+  ["03", "Design + see succession", "Move plants and systems, then explore how the design changes through time."],
   ["04", "Make it real", "Turn the design into priorities, phased actions, learning and human support."],
 ];
 
@@ -55,10 +55,11 @@ export default function Landing() {
             Design land that becomes <span className="ink-underline">more alive.</span>
           </h1>
           <p className="mt-6 text-base sm:text-lg text-[color:var(--ink-soft)] max-w-xl">
-            Turn your place, goals, maps, photos and observations into an editable regenerative design. Explore plant palettes, food forests, syntropic systems, water concepts, succession and the next right actions without pretending unknowns are facts.
+            Turn your place, goals, maps, photos and observations into an editable regenerative design. Read the land, begin with original food-forest and syntropic patterns, build a site-aware plant palette, explore succession, and move toward practical action without pretending unknowns are facts.
           </p>
           <div className="mt-5 flex flex-wrap gap-2 text-xs">
-            <span className="chip">🌿 plant palette</span>
+            <span className="chip">🌿 food-forest templates</span>
+            <span className="chip">🌱 plant palette</span>
             <span className="chip">💧 water concepts</span>
             <span className="chip">🌳 succession</span>
             <span className="chip">📝 field notes</span>
@@ -148,7 +149,7 @@ export default function Landing() {
             <div>
               <span className="serif text-2xl text-[color:var(--forest-dark)]">Quick project</span>
               <span className="chip ml-3">about five minutes</span>
-              <p className="mt-2 text-sm text-[color:var(--ink-soft)]">Choose a project type, three goals and a start mode, then step directly into an editable living canvas.</p>
+              <p className="mt-2 text-sm text-[color:var(--ink-soft)]">Choose a project type, three goals and a start mode, then step directly into an editable living canvas and Template Studio.</p>
             </div>
             <span className="text-xs text-[color:var(--forest)]">Open →</span>
           </div>
@@ -157,8 +158,8 @@ export default function Landing() {
 
       <section className="max-w-6xl mx-auto px-5 pb-20 grid md:grid-cols-3 gap-5">
         {[
-          { title: "Truthful by default", body: "Measured, observed, practitioner, traditional and emerging knowledge stay clearly labelled. Unknowns stay unknown." },
-          { title: "Safety before spectacle", body: "Water, earthworks and fire-sensitive decisions remain concept-level until the right local checks are made." },
+          { title: "Truthful by default", body: "Measured, observed, established evidence, practitioner experience, traditional practice and emerging ideas stay clearly labelled. Unknowns stay unknown." },
+          { title: "Templates, not recipes", body: "Eden patterns remove blank-page overwhelm, but the land, climate, water, succession and management capacity still decide the final design." },
           { title: "From DIY to human help", body: "Design it yourself, learn as you go, then bring a clearer project to a regenerative practitioner when you need deeper eyes." },
         ].map((c, i) => (
           <div key={i} className="parchment-card rounded-2xl p-5">
