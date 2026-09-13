@@ -2,6 +2,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { functionsFor, whatLater, alternativesFor } from "@/data/plants";
 import { CLIMATE_BANDS, ABUNDANCE_SOURCE_NOTES } from "@/data/abundancePlants";
+import { spacingLabel, spacingTruth } from "@/data/plantSpacing";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
 import { evidenceMeta } from "@/data/evidence";
 
@@ -53,9 +54,15 @@ export function PlantInspector({ plant, open, onOpenChange, inShortlist, onToggl
           <Row label="Seasonality">{plant.seasonality}</Row>
           <Row label="Water need">{plant.water}</Row>
           <Row label="Sun">{plant.sun}</Row>
+          <Row label="Planning spacing">{spacingLabel(plant)}</Row>
           <Row label="Approx. winter filter">{tempText(plant)}</Row>
           <Row label="Soil tags">{plant.soil?.join(" · ")}</Row>
           <Row label="Climate windows">{climate.map(c => c.short).join(" · ")}</Row>
+        </div>
+
+        <div className="mt-3 rounded-xl border border-[color:var(--moss)]/40 bg-[color:var(--moss)]/10 p-3">
+          <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">Spacing truth note</div>
+          <p className="text-xs text-[color:var(--ink-soft)] mt-1">{spacingTruth(plant)}</p>
         </div>
 
         <div className="mt-3 rounded-xl border border-[color:var(--honey)]/50 bg-[color:var(--honey)]/10 p-3">
