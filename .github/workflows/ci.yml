@@ -44,6 +44,11 @@ jobs:
         env:
           CI: "true"
         run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/systems.test.js 2>&1 | tee ../ci-logs/systems-test.log
+      - name: Template matching truth tests
+        if: always()
+        env:
+          CI: "true"
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/rules/templateMatch.test.js 2>&1 | tee ../ci-logs/template-match-test.log
       - name: Production build
         if: always()
         env:
