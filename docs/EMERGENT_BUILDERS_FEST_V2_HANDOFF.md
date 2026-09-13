@@ -8,7 +8,7 @@ Development / stabilization branch:
 
 `codex/eden-designer-v2`
 
-Release branch after CI passes:
+Current green release branch for Emergent / Builder's Fest:
 
 `release/builders-fest-v2`
 
@@ -88,6 +88,10 @@ The Template Studio also includes:
 - visible plant-role count and editable status
 - build sequence + before-you-scale checks
 - public reference / copyright boundary panel
+- deterministic **Best starting match / Good starting match / Possible match / Needs more site context / Scale later** guidance based only on known project information
+- automatic family doorway for Food Forest, Orchard Renewal or Syntropic Row when the user explicitly selected that project type
+- explicit verification notes when wind, climate, irrigation or other relevant context is still unknown
+- a hard truth rule that the 50 m syntropic row remains **Scale later** because software cannot infer that a shorter real-world row has actually succeeded
 
 ### Plant Palette
 
@@ -261,6 +265,7 @@ Before making any change:
 - Fire-aware planting gate remains visible.
 - Third-party copyrighted templates are not copied.
 - Plant recommendations stay explicit about context and uncertainty.
+- Template recommendations explain why and expose missing context.
 - Human expert support augments AI / software rather than being replaced by it.
 
 ## Stabilization acceptance
@@ -268,12 +273,14 @@ Before making any change:
 A release candidate is ready only when:
 
 - frontend tests pass
+- template matching truth tests pass
 - frontend production build passes
 - backend tests pass
 - project creation works
 - demo project opens
 - field note can be saved
 - Template Studio loads
+- contextual template ordering remains truthful
 - a template can be added after the fire check
 - Plant Palette loads
 - guild can be added after the fire check
@@ -285,16 +292,15 @@ A release candidate is ready only when:
 
 ## Next round after stabilization
 
-Visual template previews are now implemented. Continue one milestone at a time:
+Visual template previews and deterministic template-to-site matching are now implemented. Continue one milestone at a time:
 
-1. stronger deterministic template-to-site matching
-2. additional verified Mediterranean plant records
-3. soil-test interpreter
-4. richer succession management calendar
-5. optional AI copilot with retrieval + source citations
-6. generated Year-5 concept visual based on deterministic design
-7. expert comments / review workflow
-8. Mycelium project sharing layer
+1. additional verified Mediterranean plant records and productive staples
+2. soil-test interpreter
+3. richer succession management calendar
+4. optional AI copilot with retrieval + source citations
+5. generated Year-5 concept visual based on deterministic design
+6. expert comments / review workflow
+7. Mycelium project sharing layer
 
 The rule is:
 
