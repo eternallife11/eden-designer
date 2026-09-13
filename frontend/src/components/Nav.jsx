@@ -13,12 +13,14 @@ export function Nav({ project, right }) {
         <div className="flex flex-wrap items-center justify-end gap-2 text-sm">
           {project && <>
             <span className="hidden 2xl:inline text-[color:var(--ink-soft)] mr-1"><span className="hand text-base text-[color:var(--forest)]">{project.name}</span></span>
-            <Link to={`/project/${project.id}/visual-plan`} className="eden-nav-pill" data-testid="nav-visual-plan-link">Visual plan</Link>
+            <Link to={`/project/${project.id}/quick-advice`} className="eden-nav-pill" data-testid="nav-quick-advice-link">Quick advice</Link>
+            <Link to={`/project/${project.id}/visual-plan`} className="eden-nav-pill" data-testid="nav-visual-plan-link">Photo plan</Link>
+            <Link to={`/project/${project.id}/map`} className="eden-nav-pill" data-testid="nav-map-link">Map</Link>
             <Link to={`/project/${project.id}/pathways`} className="eden-nav-pill" data-testid="nav-pathways-link">Systems</Link>
             <Link to={`/project/${project.id}/palette`} className="eden-nav-pill" data-testid="nav-palette-link">Plants</Link>
             <Link to={`/project/${project.id}/workspace`} className="eden-nav-pill" data-testid="nav-design-link">Canvas</Link>
-            <Link to={`/project/${project.id}/mentor`} className="eden-nav-pill" data-testid="nav-mentor-link">Eden Mentor</Link>
-            <Link to={`/project/${project.id}/water`} className="eden-nav-pill hidden lg:inline-flex" data-testid="nav-water-link">Water journey</Link>
+            <Link to={`/project/${project.id}/mentor`} className="eden-nav-pill" data-testid="nav-mentor-link">Mentor</Link>
+            <Link to={`/project/${project.id}/water`} className="eden-nav-pill hidden lg:inline-flex" data-testid="nav-water-link">Water</Link>
             <Link to={`/project/${project.id}/scenarios`} className="eden-nav-pill hidden lg:inline-flex" data-testid="nav-scenarios-link">Compare</Link>
             <Link to={`/project/${project.id}/foundations`} className="eden-nav-pill hidden xl:inline-flex" data-testid="nav-foundations-link">Foundations</Link>
             <Link to={`/project/${project.id}/syntropic-designer`} className="eden-nav-pill hidden xl:inline-flex" data-testid="nav-syntropic-link">Size rows</Link>
