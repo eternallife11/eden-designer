@@ -8,6 +8,8 @@ import Summary from "@/pages/Summary";
 import Impact from "@/pages/Impact";
 import Projects from "@/pages/Projects";
 import QuickStart from "@/pages/QuickStart";
+import PlantPalette from "@/pages/PlantPalette";
+import ExpertNetwork from "@/pages/ExpertNetwork";
 
 function App() {
   return (
@@ -19,6 +21,8 @@ function App() {
         <Route path="/projects" element={<Projects />} />
         <Route path="/project/:id/intake" element={<Intake />} />
         <Route path="/project/:id/workspace" element={<Workspace />} />
+        <Route path="/project/:id/palette" element={<PlantPalette />} />
+        <Route path="/project/:id/experts" element={<ExpertNetwork />} />
         <Route path="/project/:id/summary" element={<Summary />} />
         <Route path="/impact" element={<Impact />} />
         <Route path="*" element={<Navigate to="/" replace />} />
