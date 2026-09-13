@@ -1,175 +1,131 @@
-# Eden Designer — Builder's Fest v2 Story
+# Eden Designer — Builder's Fest Story
 
-## One-line pitch
+## One-line promise
 
-**A visual regenerative land-design companion that turns land observations, goals and maps into editable living systems, explainable ecological choices and practical next actions.**
+**From overwhelmed landowner to a regenerative first plan.**
 
-## The problem
+Eden Designer helps people turn land observations, goals, photos/maps and regenerative knowledge into an editable living design, compare possible futures, understand why each move matters, and leave with a practical phased plan.
 
-People with land are often caught between two extremes:
+## Current contest journey
 
-- beautiful garden visualizers that do not understand living systems
-- deep regenerative knowledge that is hard for a beginner to translate into a clear, editable plan
+**Tell Eden about the land → Read the land → plan water/access/soil/biomass foundations → upload a photo/map or sketch → draw and compare ideas → choose a regenerative system → create a Mediterranean plant palette → measure syntropic rows → Regenerate My Design → see succession → build a planting list and phased plan → keep learning → ask Eden Mentor or a human expert.**
 
-The result is scattered notes, plant lists, maps, videos and advice with no calm pathway from **what is here now** to **what should I do next?**
+## What makes it different
 
-## The solution
+Eden Designer is not generic landscape software. It combines:
 
-Eden Designer brings the journey into one place:
+- regenerative land-reading
+- Mediterranean-first context
+- editable food-forest, orchard, raised-bed and syntropic systems
+- visual sketching over private images
+- field notes + photos
+- deterministic plant/context logic
+- strata + succession
+- measured syntropic-row planning
+- biomass/green-manure strategy
+- water/access/soil foundations
+- explainable Regenerate My Design suggestions
+- Living Library learning doors
+- human expert pathways
+- Eden Mentor, a project-aware design copilot with a deterministic fallback
 
-**Tell Eden about the land → Read the land → Field notes → choose an editable living template → Create My Plant Palette → design visually → Regenerate My Design → understand why → see succession → build in phases → export a Regeneration Plan → learn more → ask a human expert.**
+## New visual WOW layer
 
-It is designed for beginners first, while exposing deeper layers for people who want to understand strata, succession, water, biomass, soil, fire context and management.
+### Visual Planner
 
-## Builder's Fest v2 feature set
+Users can upload a field photo, drone image, lawful aerial/map screenshot, topographic/survey image or hand drawing and sketch directly over it with a mouse or finger.
 
-### Read the land
+They can draw:
+- food-forest / syntropic rows
+- biomass/support strips
+- level water/infiltration concepts
+- graded water-conveyance concepts
+- access paths
+- fencing/boundaries
+- habitat/wild edges
+- free notes
 
-- Quick Project + guided intake
-- project location / region
-- goals + 5-year thriving vision
-- private image underlay
-- existing life, water, landform and unknowns kept visible
+They can place regenerative elements including tree guilds, raised beds, chicken coops, mobile chicken tractors, duck shelters, beehives, compost, worm farms, ponds, tanks, gates, windbreaks, pollinator patches and biomass banks.
 
-### Field Mode
+### Scenario Studio
 
-- phone-first field observations
-- existing trees
-- runoff
-- soil notes
-- erosion
-- habitat
-- biomass resources
-- problems
-- opportunities
-- ideas
-- optional compressed field photo
-- **Seen on site** vs **Needs checking** truth states
+Users can save the same land as three editable futures:
 
-### Food Forest Template Studio
+- **A — Minimal intervention**
+- **B — Abundant food forest**
+- **C — Syntropic regeneration**
 
-Original Eden starting patterns:
+A user can calibrate approximate image scale from one distance they genuinely know, then compare scenarios without pretending the image is surveyed.
 
-1. Mediterranean Food Forest
-2. One-Tree Food Forest Guild
-3. Pilot Food Forest Module
-4. Dryland Food Forest Island
-5. Edible Windbreak Edge
-6. Olive Orchard Regeneration
-7. 10 m Syntropic Row
-8. 30 m Syntropic Row
+### Water Journey
 
-The Studio also includes a lifecycle × stratum species matrix and explains the checks behind every template.
+Eden visually teaches the difference between:
+- level contour infiltration swales
+- graded diversion/conveyance lines
+- swale cascades with controlled overflow
+- swale/diversion → pond → controlled lower overflow
+- zig-zag water-spreading concepts
+- half-moon basins
+- infiltration islands
+- Keyline-informed whole-landscape patterning
 
-Templates are **editable beginnings, not universal recipes**. They keep mature structure, succession, management, fire context and what still needs verifying visible.
+Critical truth rule: **a permaculture infiltration swale is level/on contour. A deliberately graded feature is a diversion or conveyance line, not the same tool.**
 
-### Plant intelligence
+## Truth is a feature
 
-- context-aware Create My Plant Palette
-- truthful unknowns
-- site-fit labels
-- plant strata / lifecycle / water / functions
-- establishment and management guidance
-- companion roles based on ecological functions
-- editable guild generation
-- evidence / practice / tradition labels
+Eden is deliberately designed not to hallucinate land.
 
-### Living Canvas
+- Unknowns stay unknown.
+- Photos/maps are visual references, not surveys.
+- Water/earthworks remain concept-only until field checked, surveyed where needed and professionally reviewed where consequence or regulation requires it.
+- Plant temperature and spacing are planning ranges, not guarantees.
+- Companion planting distinguishes ecological function from folklore/tradition.
+- AI cannot silently override deterministic safety and context logic.
 
-- place / drag / move
-- duplicate / inspect / delete
-- undo / redo
-- botanical tree, shrub, herb, climber and ground-cover symbols
-- regenerative starter systems
-- water / infiltration concepts
-- paths / structures / compost / tanks
-- field observation markers
+## Two-minute demo flow
 
-### Succession + regenerative reasoning
+**0:00** — “Design landscapes that become more alive over time.”
 
-- Planting → Year 1 → Year 3 → Year 5 → later stage
-- educational visualisation, not prediction
-- deterministic **Regenerate My Design**
-- soil cover
-- living roots
-- biomass
-- diversity
-- strata
-- shade
-- water
-- fire context
-- explainable alternatives and learning links
+**0:08** — Create/open Central Portugal project.
 
-### Make it real
+**0:15** — Show field photo/aerial underlay in Visual Planner.
 
-- How Do I Build This?
-- priorities
-- phased action path
-- first Regeneration Plan
-- print / PDF pathway
-- Living Library
-- Find Regenerative Help
-- Work with Benjy
+**0:23** — Draw one food-forest row with a finger, place a guild or chicken tractor.
 
-## The truth layer
+**0:33** — Add an editable regenerative concept: contour bands / islands / half-moons.
 
-Eden deliberately keeps different kinds of knowledge separate:
+**0:43** — Open Water Journey briefly, show level swale vs graded diversion truth.
 
-- Established evidence / scientific guidance
-- Practitioner observation
-- Traditional / folk practice
-- Context-dependent / emerging ideas
-- Worldview / spiritual meaning
+**0:52** — Open Plant Palette, show context-fit Mediterranean plants and ecological roles.
 
-Unknown site information stays unknown.
+**1:04** — Open measured Syntropic Designer, show real row length, spacing, strata and seasonal establishment.
 
-Water and earthworks remain concept-level until suitable local assessment / professional review.
+**1:17** — Regenerate My Design, surface explainable improvements.
 
-Dense Mediterranean planting keeps fire-aware access, maintenance and local guidance visible.
+**1:28** — Move succession Planting → Year 1 → Year 3 → Year 5.
 
-## Template research and originality
+**1:38** — Open Scenario Studio A/B/C and show a different future without losing the original.
 
-Public Food-Forestry.com and Food Forest Family materials were reviewed for the high-level **Species Matrix → Module → adapt to site** learning flow and practical syntropic framing.
+**1:47** — Ask Eden Mentor a project-aware question.
 
-Eden does not copy their paid, gated or personal-use template layouts. The patterns inside Eden Designer are original.
+**1:55** — Regeneration Plan / Living Library / Find regenerative help.
 
-The deeper regenerative framework also draws from the Awakening Eden source library, including Bill Mollison, David Holmgren, Rosemary Morrow, Dave Jacke, Eric Toensmeier, Martin Crawford, Ernst Götsch / Agenda Götsch, P.A. Yeomans, Brad Lancaster, Gabe Brown, Nicole Masters, Christine Jones, Walter Jehne, Elaine Ingham, Mark Shepard, Richard Perkins and related regenerative practitioners / researchers.
+End:
 
-Priority sources are not treated as infallible authorities. Claims stay evidence-aware and place-aware.
+**“From overwhelmed landowner to a regenerative first plan.”**
 
-## Two-minute demo
+## 200-character description
 
-1. Open the Central Portugal demonstration project.
-2. Show one field observation and the Seen / Needs checking distinction.
-3. Open **Food Forest Templates** and choose the Mediterranean Food Forest or One-Tree Guild.
-4. Add the editable pattern to the canvas.
-5. Open **Create My Plant Palette** and show why plants are ranked as they are.
-6. Add or move a plant / guild.
-7. Run **Regenerate My Design** and open a Why / Alternative explanation.
-8. Move the succession slider from planting toward Year 5.
-9. Open **How Do I Build This?**
-10. Finish on the **Regeneration Plan** and human-help / Living Library pathway.
+Turn land observations, goals and photos into an editable regenerative design. Compare futures, understand plants and succession, learn water patterns, and leave with a practical phased regeneration plan.
 
-## Why it is different
+## Longer contest description
 
-Eden Designer is not merely a landscape visualizer, a static food-forest template collection, or an AI chat window.
+Eden Designer helps landowners and regenerative practitioners move from “I know this land could be healthier” to a visual, actionable first plan. Read the land, photograph and sketch ideas, plan access/water/soil/biomass foundations, choose food-forest or syntropic patterns, create a Mediterranean plant palette, calculate measured row quantities, explore succession over time, compare alternative design futures, and generate phased actions. A project-aware Eden Mentor explains decisions while deterministic truth and safety rules keep unknowns explicit. Built first for Mediterranean realities such as drought, concentrated winter rain, degraded orchards, soil cover, biomass, biodiversity and wildfire-aware management.
 
-It connects:
+## Release branches
 
-**observation + editable visual design + regenerative systems thinking + education + succession + implementation + human judgment.**
+- `release/builders-fest-v1` — original preserved contest snapshot
+- `release/builders-fest-v2` — current contest release candidate after green CI
+- `codex/eden-designer-v2` — living development branch
 
-The aim is empowerment rather than dependence. The tool helps a land steward see relationships, test a smaller pattern, learn from the land and make better decisions over time.
-
-## Wider vision
-
-Eden Designer can become the practical design heart of the wider Awakening Eden ecosystem:
-
-**Living Library → Eden Designer → Eden AI → Regenerative Expert Network → Eden Steward → Eden Mycelium.**
-
-Future layers can include soil-test interpretation, richer bioregional plant packs, monitoring, sourced AI assistance, concept visualisation, professional review and a network connecting regenerative projects and people.
-
-## Mission
-
-Help more people move from overwhelm to observation, from observation to living design, and from design to grounded regenerative action.
-
-**Design → Understand → Regenerate → See it grow → Build it → Learn → Share.**
+Do not delete the v1 rollback snapshot.
