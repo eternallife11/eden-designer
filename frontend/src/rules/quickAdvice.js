@@ -31,7 +31,8 @@ export function plantingWindow(plant, month){
 
 function climateFits(plant, siteMin){
   const p=n(plant?.minTempC);
-  if (siteMin===null || p===null) return {ok:true, unknown:true};
+  if (siteMin===null) return {ok:true, unknown:p===null};
+  if (p===null) return {ok:false, unknown:true};
   return {ok:siteMin>=p, unknown:false};
 }
 
