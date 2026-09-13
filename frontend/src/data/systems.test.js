@@ -20,6 +20,18 @@ describe("regenerative template integrity", () => {
     expect(FOOD_FOREST_SYSTEMS.length).toBeGreaterThanOrEqual(5);
   });
 
+  test("syntropic family includes the 10 m, 30 m and 50 m learning progression", () => {
+    const ids = SYSTEMS.filter(s => s.family === "syntropic").map(s => s.id);
+    expect(ids).toEqual(expect.arrayContaining([
+      "syntropic_10",
+      "syntropic_30",
+      "syntropic_50",
+    ]));
+    expect(SYSTEM_MAP.syntropic_10.stage).toBe("Grow");
+    expect(SYSTEM_MAP.syntropic_30.stage).toBe("Pro");
+    expect(SYSTEM_MAP.syntropic_50.stage).toBe("Pro");
+  });
+
   test("every template has truth, evidence and site checks", () => {
     for (const s of SYSTEMS) {
       expect(s.title).toBeTruthy();
