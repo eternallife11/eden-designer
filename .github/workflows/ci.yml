@@ -5,6 +5,7 @@ on:
     branches:
       - codex/eden-designer-v2
       - codex/syntropic-sizing-v1-impl3
+      - codex/visual-planner-eden-mentor-v1
       - release/builders-fest-v2
   pull_request:
 
@@ -27,58 +28,51 @@ jobs:
         run: set -o pipefail; yarn install --non-interactive --ignore-engines 2>&1 | tee ../ci-logs/yarn-install.log
       - name: Observation truth tests
         if: always()
-        env:
-          CI: "true"
+        env: { CI: "true" }
         run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/observations.test.js 2>&1 | tee ../ci-logs/observations-test.log
       - name: Starter pattern safety tests
         if: always()
-        env:
-          CI: "true"
+        env: { CI: "true" }
         run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/starterPatterns.test.js 2>&1 | tee ../ci-logs/starter-patterns-test.log
       - name: Regenerative engine tests
         if: always()
-        env:
-          CI: "true"
+        env: { CI: "true" }
         run: set -o pipefail; yarn test --watchAll=false --runInBand src/rules/engine.test.js 2>&1 | tee ../ci-logs/engine-test.log
       - name: Regenerate My Design truth tests
         if: always()
-        env:
-          CI: "true"
+        env: { CI: "true" }
         run: set -o pipefail; yarn test --watchAll=false --runInBand src/rules/regenerate.test.js 2>&1 | tee ../ci-logs/regenerate-test.log
       - name: Measured syntropic design truth tests
         if: always()
-        env:
-          CI: "true"
+        env: { CI: "true" }
         run: set -o pipefail; yarn test --watchAll=false --runInBand src/rules/syntropicDesign.test.js 2>&1 | tee ../ci-logs/syntropic-design-test.log
+      - name: Visual planner truth tests
+        if: always()
+        env: { CI: "true" }
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/visualPlanning.test.js 2>&1 | tee ../ci-logs/visual-planning-test.log
       - name: Template integrity tests
         if: always()
-        env:
-          CI: "true"
+        env: { CI: "true" }
         run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/systems.test.js 2>&1 | tee ../ci-logs/systems-test.log
       - name: Template matching truth tests
         if: always()
-        env:
-          CI: "true"
+        env: { CI: "true" }
         run: set -o pipefail; yarn test --watchAll=false --runInBand src/rules/templateMatch.test.js 2>&1 | tee ../ci-logs/template-match-test.log
       - name: Mediterranean Abundance plant tests
         if: always()
-        env:
-          CI: "true"
+        env: { CI: "true" }
         run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/abundancePlants.test.js 2>&1 | tee ../ci-logs/abundance-plants-test.log
       - name: Abundance pathway integrity tests
         if: always()
-        env:
-          CI: "true"
+        env: { CI: "true" }
         run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/abundanceSystems.test.js 2>&1 | tee ../ci-logs/abundance-systems-test.log
       - name: Foundation planning truth tests
         if: always()
-        env:
-          CI: "true"
+        env: { CI: "true" }
         run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/foundations.test.js 2>&1 | tee ../ci-logs/foundations-test.log
       - name: Learning resource doorway tests
         if: always()
-        env:
-          CI: "true"
+        env: { CI: "true" }
         run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/learningResources.test.js 2>&1 | tee ../ci-logs/learning-resources-test.log
       - name: Production build
         if: always()
@@ -101,8 +95,7 @@ jobs:
     services:
       mongo:
         image: mongo:7
-        ports:
-          - 27017:27017
+        ports: ["27017:27017"]
         options: >-
           --health-cmd "mongosh --eval 'db.runCommand({ ping: 1 })'"
           --health-interval 10s
