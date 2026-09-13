@@ -160,7 +160,7 @@ export function calculateSyntropicDesign(input={},state={},month=(new Date()).ge
     if(spacing.mode==="area"){
       return {plantId:plant.id,common:plant.common,latin:plant.latin,stratum:plant.stratum,lifecycle:plant.lifecycle,role,spacingM:along,spacingRange:spacing.range,spacingBasis:spacing.basis,quantityMode:"area",effectiveRows:rows,areaM2:Math.round(length*rows*stripWidth*10)/10,window};
     }
-    const perRow=length>0?Math.max(1,Math.floor(length/along)+1):0;
+    const perRow=length>0?Math.max(1,Math.ceil(length/along)):0;
     return {plantId:plant.id,common:plant.common,latin:plant.latin,stratum:plant.stratum,lifecycle:plant.lifecycle,role,spacingM:along,spacingRange:spacing.range,spacingBasis:spacing.basis,quantityMode:"count",effectiveRows:rows,perRow,total:perRow*rows,window};
   });
 
@@ -171,6 +171,7 @@ export function calculateSyntropicDesign(input={},state={},month=(new Date()).ge
   if(chosen.length>0)warnings.push(`${chosen.length} plant choice${chosen.length===1?"":"s"} from your Plant Palette are included. Return to Plants if you want to change those species before ordering.`);
   if(n(state.intake?.climate?.min_winter_temp_c)===null && !state.intake?.climate?.climate_profile)warnings.push("Climate/frost context is still thin. Planting windows and species fit become stronger after recording a realistic winter minimum or climate profile.");
   if(layoutMode==="alternating")warnings.push("Alternating strata rows are a management strategy, not a universal syntropic rule. Eden divides row roles for planning only; adjust from actual shade and harvest access.");
+  warnings.push("Woody-plant quantities use evenly distributed planning counts within the measured line. End setbacks, existing trees, gates, bends and real field geometry can change a count by one or more plants.");
   warnings.push("Dense syntropic establishment counts are not mature-retention counts. Pruning, selection, thinning and succession are part of the design.");
 
   return {templateId,lengthM:length,widthM:width,rowSpacingM:rowSpacing,rowCount,totalLineM,areaM2:Math.round(areaM2*10)/10,biomassStripWidthM:stripWidth,layoutMode,items,orientation,warnings,month,chosenPlantIds:chosen.map(p=>p.id)};
