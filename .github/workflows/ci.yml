@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - codex/eden-designer-v2
+      - codex/syntropic-sizing-v1-impl3
       - release/builders-fest-v2
   pull_request:
 
@@ -44,6 +45,11 @@ jobs:
         env:
           CI: "true"
         run: set -o pipefail; yarn test --watchAll=false --runInBand src/rules/regenerate.test.js 2>&1 | tee ../ci-logs/regenerate-test.log
+      - name: Measured syntropic design truth tests
+        if: always()
+        env:
+          CI: "true"
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/rules/syntropicDesign.test.js 2>&1 | tee ../ci-logs/syntropic-design-test.log
       - name: Template integrity tests
         if: always()
         env:
