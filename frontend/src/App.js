@@ -1,4 +1,5 @@
 import "@/App.css";
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 import Landing from "@/pages/Landing";
@@ -18,10 +19,15 @@ import PlantingList from "@/pages/PlantingList";
 import Foundations from "@/pages/Foundations";
 import SyntropicDesigner from "@/pages/SyntropicDesigner";
 import VisualPlanner from "@/pages/VisualPlanner";
-import MapMode from "@/pages/MapMode";
 import MentorPage from "@/pages/MentorPage";
 import WaterJourney from "@/pages/WaterJourney";
 import ScenarioStudio from "@/pages/ScenarioStudio";
+
+const MapMode = lazy(() => import("@/pages/MapMode"));
+
+function MapFallback(){
+  return <div className="min-h-screen botanical-page-wash"><div className="max-w-7xl mx-auto px-5 py-10 text-sm text-[color:var(--ink-soft)]">Opening geographic Map Mode…</div></div>;
+}
 
 function App() {
   return (
@@ -37,7 +43,7 @@ function App() {
         <Route path="/project/:id/water" element={<WaterJourney />} />
         <Route path="/project/:id/workspace" element={<Workspace />} />
         <Route path="/project/:id/visual-plan" element={<VisualPlanner />} />
-        <Route path="/project/:id/map" element={<MapMode />} />
+        <Route path="/project/:id/map" element={<Suspense fallback={<MapFallback/>}><MapMode /></Suspense>} />
         <Route path="/project/:id/scenarios" element={<ScenarioStudio />} />
         <Route path="/project/:id/mentor" element={<MentorPage />} />
         <Route path="/project/:id/field" element={<FieldMode />} />
