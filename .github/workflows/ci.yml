@@ -39,6 +39,11 @@ jobs:
         env:
           CI: "true"
         run: set -o pipefail; yarn test --watchAll=false --runInBand src/rules/engine.test.js 2>&1 | tee ../ci-logs/engine-test.log
+      - name: Regenerate My Design truth tests
+        if: always()
+        env:
+          CI: "true"
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/rules/regenerate.test.js 2>&1 | tee ../ci-logs/regenerate-test.log
       - name: Template integrity tests
         if: always()
         env:
