@@ -12,6 +12,7 @@ import PlantPalette from "@/pages/PlantPalette";
 import ExpertNetwork from "@/pages/ExpertNetwork";
 import FieldMode from "@/pages/FieldMode";
 import FoodForestTemplates from "@/pages/FoodForestTemplates";
+import DesignPathways from "@/pages/DesignPathways";
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
         <Route path="/project/:id/intake" element={<Intake />} />
         <Route path="/project/:id/workspace" element={<Workspace />} />
         <Route path="/project/:id/field" element={<FieldMode />} />
+        <Route path="/project/:id/pathways" element={<DesignPathways />} />
         <Route path="/project/:id/templates" element={<FoodForestTemplates />} />
         <Route path="/project/:id/palette" element={<PlantPalette />} />
         <Route path="/project/:id/experts" element={<ExpertNetwork />} />
