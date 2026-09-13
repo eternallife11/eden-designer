@@ -2,51 +2,61 @@
 
 **Awakening Eden · Grow Back Eden**
 
-Eden Designer is the regenerative land-design companion of Awakening Eden. It helps people understand their land, create context-sensitive regenerative systems, learn while designing, turn plans into phased action, and optionally invite human expert review.
+Eden Designer is a visual regenerative land-design companion that helps people move from **“I have land and I don’t know where to begin”** to **“I understand the main patterns, I can design a living system, and I know what to do next.”**
 
-## Current canonical state — 26 Aug 2026
+## Builder's Fest v1 — 13 Sep 2026
 
-- Live prototype: `https://pre-build-verify.preview.emergentagent.com/`
-- Canonical repository: `eternallife11/eden-designer`
-- Canonical branch: `main`
-- `emergent-import` is synced to the same current commit as `main`
-- Raw imported Emergent snapshot: `safety/raw-emergent-import-2026-08-26`
-- Pre-import planning snapshot: `safety/pre-emergent-import-2026-08-26`
+- Live preview: `https://pre-build-verify.preview.emergentagent.com/`
+- Builder's Fest release branch: `release/builders-fest-v1`
+- Frozen pre-Emergent safety branch: `safety/pre-emergent-builders-fest-2026-09-13`
+- Post-contest continuation branch: `codex/eden-designer-v2`
 
-The existing Emergent application and the canonical Eden Designer planning/knowledge files have been safely united in one Git history. Do not restart from a blank project.
-
-## Read first
-
-1. `docs/07_CURRENT_STATE_AND_NEXT.md` — verified current implementation and canonical next steps
-2. `docs/00_START_HERE.md` — continuation handoff
-3. `docs/06_BRANCH_POLICY.md` — branch/source-of-truth rules
-4. `docs/02_EMERGENT_WORKFLOW.md` — credit-safe build loop
-5. `docs/01_PRODUCT_MASTER_PLAN.md` — future product direction
-6. `knowledge/RESEARCH_AND_AI_RULES.md` — truth/evidence rules
-7. `knowledge/DATA_SOURCE_REGISTRY.md` — licensing/data provenance
+The current app includes a tactile visual canvas, plant/system palette, starter systems, Plant Inspector, deterministic **Regenerate My Design**, succession, field observations, water/fire safety gates, **How Do I Build This?**, micro-learning, priorities and a first Regeneration Plan.
 
 ## Product promise
 
-**Tell Eden about your land → Read the land → Choose a regenerative pathway → Design visually → Regenerate the design → See succession → Create priorities and action phases → Save/share → Learn more → Ask an expert.**
+**Tell Eden about your land → Read the land → Create My Plant Palette → design visually → add plants/guilds/systems/water concepts → Regenerate My Design → understand why → see succession → How Do I Build This? → Regeneration Plan → learn more → ask a human expert.**
 
-## Verified working foundation
+## Vision and roadmap
 
-The imported app already includes a React frontend, FastAPI backend, MongoDB persistence, local cache/fallback, resumable 10-step intake, workspace/canvas, plant and syntropic data, deterministic context/conflict/priority/90-day logic, water/earthworks safety acknowledgement, fire-awareness prompts, feedback and expert-review pathways.
+Read these first:
 
-## Truth lock
+1. `VISION.md` — full mission and long-term direction
+2. `ROADMAP.md` — Now / Next / Later
+3. `docs/PRODUCT_ECOSYSTEM.md` — product architecture and business layers
+4. `docs/FIELD_MODE_AND_NOTES.md` — field notes, photo pins and Eden Steward vision
+5. `docs/PLANT_PALETTE_AND_EXPERT_NETWORK.md` — plant palette, guilds and regenerative expert network
+6. `docs/BUILDERS_FEST.md` — contest story and two-minute demo
+7. `knowledge/RESEARCH_AND_AI_RULES.md` — truth/evidence protocol
+8. `knowledge/DATA_SOURCE_REGISTRY.md` — data provenance and licensing
 
-The core site interpretation/priorities/action logic is currently deterministic. Keep unknowns explicit. Future Eden AI may explain, retrieve cited knowledge, compare options and create clearly labelled concept visualisations, but must not silently replace the deterministic safety/truth layer or pretend it observed the land.
+## Regenerative design lens
 
-## Canonical workflow
+The product is built around:
 
-`main` is the single source of truth.
+**succession · stratification · living roots · soil cover · photosynthesis · biomass · water cycling · biodiversity · relationships · nutrient cycling · resilience · long-term system health**
 
-For normal solo continuation:
+Unknowns remain unknown. The app must never pretend it has physically observed a property it has not visited.
 
-**pull/sync latest main → audit/scope one milestone → implement → test → save/checkpoint to main → continue**
+## Wider Awakening Eden ecosystem
 
-Use feature branches only for risky experiments or parallel work.
+**Living Library** → learn  
+**Eden Designer** → design  
+**Eden AI** → understand + improve  
+**Regenerative Expert Network** → get human help  
+**Eden Steward** → manage regeneration through time  
+**Eden Mycelium** → connect projects and people
 
-## Wider ecosystem
+## Continue development
 
-GitHub holds application code, machine-readable data/config, tests and product documentation. Google Drive holds the larger human source library, Awakening Eden canonical guidance, Design/Illustration Bibles, workshops/courses, images, videos and reference PDFs. The Awakening Eden Living Library remains the wider learning/community ecosystem connected to Eden Designer.
+Do not rebuild the app from scratch.
+
+Continue from:
+
+`codex/eden-designer-v2`
+
+using the rule:
+
+**one high-value milestone → test → checkpoint → next milestone.**
+
+The Builder's Fest release should remain stable while v2 evolves.
