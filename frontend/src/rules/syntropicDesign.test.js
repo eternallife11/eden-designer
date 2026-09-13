@@ -9,13 +9,14 @@ describe("measured syntropic food forest design",()=>{
     expect(r.items.filter(x=>x.quantityMode==="count").every(x=>x.total===0)).toBe(true);
   });
 
-  test("calculates row count and species quantities from spacing",()=>{
+  test("calculates row count and centered species quantities from spacing",()=>{
     const r=calculateSyntropicDesign({lengthM:24,widthM:8,rowSpacingM:4,templateId:"syntropic_10",includeSupport:false},{intake:{climate:{climate_profile:"cool Mediterranean"}}});
     expect(r.rowCount).toBe(3);
     const olive=r.items.find(x=>x.plantId==="p01");
     expect(olive.spacingM).toBe(6);
-    expect(olive.perRow).toBe(5);
-    expect(olive.total).toBe(15);
+    expect(olive.perRow).toBe(4);
+    expect(olive.total).toBe(12);
+    expect(r.warnings.join(" ")).toMatch(/End setbacks/);
   });
 
   test("Plant Palette choices carry into the measured design without duplicates",()=>{
