@@ -13,6 +13,7 @@ import ExpertNetwork from "@/pages/ExpertNetwork";
 import FieldMode from "@/pages/FieldMode";
 import FoodForestTemplates from "@/pages/FoodForestTemplates";
 import DesignPathways from "@/pages/DesignPathways";
+import PlantingList from "@/pages/PlantingList";
 
 function App() {
   return (
@@ -28,6 +29,7 @@ function App() {
         <Route path="/project/:id/pathways" element={<DesignPathways />} />
         <Route path="/project/:id/templates" element={<FoodForestTemplates />} />
         <Route path="/project/:id/palette" element={<PlantPalette />} />
+        <Route path="/project/:id/planting-list" element={<PlantingList />} />
         <Route path="/project/:id/experts" element={<ExpertNetwork />} />
         <Route path="/project/:id/summary" element={<Summary />} />
         <Route path="/impact" element={<Impact />} />
