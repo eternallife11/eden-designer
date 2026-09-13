@@ -1,9 +1,8 @@
 // CREATE MY PLANT PALETTE — deterministic, context-aware plant matching.
-// Uses only what the project already knows. Never invents missing site facts.
-// No LLM. Built on the curated PLANTS set.
+// Uses only what the project actually knows. Unknown site facts stay unknown.
+// No LLM. Built on the curated Mediterranean demonstration set.
 import { PLANTS, PLANT_MAP } from "@/data/plants";
 
-// Primary palette category per curated plant (single home to avoid duplicate clutter).
 const PALETTE_CAT = {
   p01: "FRUIT_NUT", p02: "FRUIT_NUT", p03: "STRUCTURAL", p04: "NATIVE", p05: "SHRUB_BERRY",
   p06: "SHRUB_BERRY", p07: "FRUIT_NUT", p08: "CLIMBER", p09: "HERB", p10: "HERB",
@@ -25,106 +24,129 @@ export const PALETTE_GROUPS = [
 
 const FOOD_CATS = ["FRUIT_NUT", "PERENNIAL_FOOD", "SHRUB_BERRY"];
 
-function dryContext(intake, quick) {
-  const dry = (intake?.climate?.dry_season_months ?? (quick ? 4 : 0)) >= 3;
-  const lowIrr = intake?.capacity?.irrigation_appetite === "low" || quick?.goals?.includes("water");
-  return { dry, lowIrr };
+function normaliseRegion(intake, state) {
+  return [
+    intake?.locate?.region,
+    intake?.locate?.country,
+    intake?.locate?.municipality,
+    state?.demo ? "Portugal" : "",
+  ].filter(Boolean).join(" ").toLowerCase();
 }
 
-// Score one plant against the project context. Returns { fit, reasons[], cautions[] }.
+function siteContext(intake, quick, state) {
+  const dryMonths = intake?.climate?.dry_season_months;
+  const climateKnown = Number.isFinite(Number(dryMonths));
+  const region = normaliseRegion(intake, state);
+  const mediterraneanKnown = /portugal|mediterr|iberia|spain/.test(region);
+  const dry = climateKnown ? Number(dryMonths) >= 3 : mediterraneanKnown;
+  const lowIrr = intake?.capacity?.irrigation_appetite === "low";
+  const locationKnown = !!region;
+  return { dry, lowIrr, climateKnown, mediterraneanKnown, locationKnown, region, quickOnly: !!quick && !locationKnown && !climateKnown };
+}
+
 function assess(plant, ctx) {
   const reasons = [];
   const cautions = [];
-  let score = 2; // baseline GOOD for the curated Mediterranean set
+  let score = 2;
   const fns = plant.functions || [];
   const goals = ctx.goals;
+  const lowWater = /very low|none|^low/i.test(plant.water || "");
 
-  // Water / drought
-  const lowWater = /very low|none|^low/i.test(plant.water);
   if (ctx.dry || ctx.lowIrr) {
-    if (lowWater) { score += 1; reasons.push("Drought-tolerant once established — suits the long dry summer."); }
-    else if (/med/i.test(plant.water)) { score -= 1; cautions.push("Needs more water than the site easily offers — site near stored water or shade."); }
+    if (lowWater) { score += 1; reasons.push("Low water demand once established supports a dry-site or low-irrigation strategy."); }
+    else if (/med/i.test(plant.water || "")) { score -= 1; cautions.push("Moderate water demand — confirm establishment water and summer access before placement."); }
   }
 
-  // Goals
-  if (goals.includes("food") && fns.includes("FOOD")) { score += 1; reasons.push("Produces food, a stated goal."); }
-  if (goals.includes("shade") && fns.includes("SHADE")) { score += 1; reasons.push("Gives shade and cooling."); }
-  if (goals.includes("soil") && (fns.includes("BIOMASS") || fns.includes("N_FIX"))) { score += 1; reasons.push("Builds soil through biomass / nitrogen."); }
-  if (goals.includes("habitat") && fns.includes("HABITAT")) { score += 1; reasons.push("Supports habitat and wildlife."); }
-  if (goals.includes("beauty") && fns.includes("POLLINATOR")) { score += 1; reasons.push("Flowers for pollinators and beauty."); }
-  if (goals.includes("water") && lowWater) { reasons.push("Water-wise choice for a resilient system."); }
+  if (goals.includes("food") && fns.includes("FOOD")) { score += 1; reasons.push("Produces food, one of your stated goals."); }
+  if (goals.includes("shade") && fns.includes("SHADE")) { score += 1; reasons.push("Contributes shade and summer cooling."); }
+  if (goals.includes("soil") && (fns.includes("BIOMASS") || fns.includes("N_FIX"))) { score += 1; reasons.push("Supports soil-building through biomass and/or nitrogen fixation."); }
+  if (goals.includes("habitat") && fns.includes("HABITAT")) { score += 1; reasons.push("Adds habitat structure or ecological resources."); }
+  if (goals.includes("beauty") && fns.includes("POLLINATOR")) { score += 1; reasons.push("Adds flowering resources for pollinators and seasonal beauty."); }
+  if (goals.includes("water") && lowWater) reasons.push("A water-wise option within this curated Mediterranean set.");
 
-  // Existing vegetation — build around what is alive
   const existing = (ctx.existingTrees || []).join(" ").toLowerCase();
-  if (plant.common.toLowerCase().split(" ")[0] && existing.includes(plant.common.toLowerCase().split(" ")[0])) {
-    score += 1; reasons.push("You already have this on site — build the design around it.");
+  const firstName = (plant.common || "").toLowerCase().split(" ")[0];
+  if (firstName && existing.includes(firstName)) {
+    score += 1;
+    reasons.push("You recorded this plant on site — existing healthy plants are worth designing around.");
   }
 
-  // Cautions
-  if (plant.protected) { score = Math.min(score, 2); cautions.push("Protected in Portugal — legal check required before any works nearby."); }
-  if (plant.fire_role === "fuel_risk") cautions.push("Volatile oils / fuel load — keep well away from buildings."); 
-  if (plant.id === "p16" && /frost/i.test(ctx.frost || "")) { score -= 1; cautions.push("Very early blossom is frost-sensitive — avoid frost pockets."); }
+  if (plant.protected) {
+    score = Math.min(score, 2);
+    cautions.push("Protected in Portugal — check current legal requirements before works that could affect it.");
+  }
+  if (plant.fire_role === "fuel_risk") cautions.push("Can contribute volatile or dry fuel — keep away from structures and confirm local fire guidance.");
+  if (plant.id === "p16" && /frost/i.test(ctx.frost || "")) {
+    score -= 1;
+    cautions.push("Very early blossom can be frost-sensitive — avoid known frost pockets.");
+  }
 
-  if (ctx.foodFocus && fns.includes("FOOD")) { score += 1; reasons.push("Boosts food production."); }
+  if (ctx.foodFocus && fns.includes("FOOD")) { score += 1; reasons.push("Supports your extra food-production focus."); }
 
-  if (reasons.length === 0) reasons.push("Well-adapted to a Central-Portugal / Mediterranean context.");
+  if (reasons.length === 0) {
+    reasons.push(ctx.mediterraneanKnown
+      ? "Included in Eden's curated Mediterranean starter set; verify the exact microclimate and soil before final placement."
+      : "Included in Eden's Mediterranean starter set; location and site conditions still need checking before treating this as a strong fit.");
+  }
 
   let fit = "GOOD";
   if (score >= 4) fit = "EXCELLENT";
-  else if (score <= 1 || cautions.some(c => /protected|frost|more water/i.test(c))) fit = "CONTEXT";
+  if (score <= 1 || cautions.some(c => /protected|frost|moderate water/i.test(c))) fit = "CONTEXT";
+
+  // Without a known location/climate, never present a recommendation as an excellent site fit.
+  if (!ctx.locationKnown && !ctx.climateKnown && fit === "EXCELLENT") fit = "GOOD";
+  if (ctx.quickOnly && reasons.length <= 1) fit = "CONTEXT";
+
   return { fit, reasons: reasons.slice(0, 3), cautions };
 }
 
 export const FIT_META = {
   EXCELLENT: { label: "Excellent fit", tone: "#2F5D3A" },
-  GOOD: { label: "Good fit", tone: "#6B8F5A" },
+  GOOD: { label: "Good starting fit", tone: "#6B8F5A" },
   CONTEXT: { label: "Context dependent", tone: "#E5A64C" },
 };
 
-// Build the palette from project state.
 export function computePalette(state, opts = {}) {
   const intake = state?.intake || {};
   const quick = state?.quick;
-  const { dry, lowIrr } = dryContext(intake, quick);
+  const base = siteContext(intake, quick, state);
   const goals = [
     ...((quick?.goals) || []),
-    ...((intake?.goals?.ranked) || []).map(g => g.toLowerCase()),
+    ...((intake?.goals?.ranked) || []).map(g => String(g).toLowerCase()),
   ];
-  // map ranked goal words to our goal keys
   const goalStr = goals.join(" ").toLowerCase();
   const goalKeys = [
     /food|resilien|abundan/.test(goalStr) && "food",
     /shade|cool/.test(goalStr) && "shade",
     /soil/.test(goalStr) && "soil",
     /water/.test(goalStr) && "water",
-    /habitat|biodivers|beaut/.test(goalStr) && "habitat",
+    /habitat|biodivers/.test(goalStr) && "habitat",
     /beaut/.test(goalStr) && "beauty",
     ...((quick?.goals) || []),
   ].filter(Boolean);
 
   const ctx = {
-    dry, lowIrr, foodFocus: !!opts.foodFocus,
+    ...base,
+    foodFocus: !!opts.foodFocus,
     goals: Array.from(new Set(goalKeys)),
     existingTrees: intake?.life?.existing_trees || [],
     frost: intake?.climate?.frost_risk || "",
   };
 
   const items = PLANTS.map(p => ({ plant: p, cat: PALETTE_CAT[p.id] || "NATIVE", ...assess(p, ctx) }));
-
   const order = { EXCELLENT: 0, GOOD: 1, CONTEXT: 2 };
   const groups = PALETTE_GROUPS.map(g => ({
     ...g,
     items: items.filter(it => it.cat === g.id).sort((a, b) => order[a.fit] - order[b.fit]),
   })).filter(g => g.items.length > 0);
 
-  // Food focus: surface food categories first.
   if (opts.foodFocus) groups.sort((a, b) => (FOOD_CATS.includes(b.id) ? 1 : 0) - (FOOD_CATS.includes(a.id) ? 1 : 0));
 
-  // Unknowns worth stating (never invented).
   const unknownNotes = [];
-  if (!intake?.soil?.texture && !quick) unknownNotes.push("Soil is not yet described — suggestions assume typical Central-Portugal sandy/schist ground.");
-  if (intake?.water?.rights === "unknown" || (!intake?.water && quick)) unknownNotes.push("Water availability is unconfirmed — drought-tolerant choices are favoured to be safe.");
-  if (!intake?.landform?.aspect && !quick) unknownNotes.push("Sun / exposure not recorded — verify aspect before final placement.");
+  if (!ctx.locationKnown) unknownNotes.push("Location / region is not confirmed — this is a Mediterranean starter palette, not a site-specific species prescription yet.");
+  if (!intake?.soil?.texture) unknownNotes.push("Soil texture is not described — no soil type is assumed. Verify soil depth, texture, drainage and pH where relevant before final planting.");
+  if (!intake?.water || intake?.water?.rights === "unknown") unknownNotes.push("Water availability is not fully confirmed — verify establishment water before planting anything that depends on summer irrigation.");
+  if (!intake?.landform?.aspect) unknownNotes.push("Sun / aspect is not recorded — verify exposure and frost pockets before final placement.");
 
   return { groups, ctx, unknownNotes };
 }
