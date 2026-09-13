@@ -59,6 +59,16 @@ jobs:
         env:
           CI: "true"
         run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/abundanceSystems.test.js 2>&1 | tee ../ci-logs/abundance-systems-test.log
+      - name: Foundation planning truth tests
+        if: always()
+        env:
+          CI: "true"
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/foundations.test.js 2>&1 | tee ../ci-logs/foundations-test.log
+      - name: Learning resource doorway tests
+        if: always()
+        env:
+          CI: "true"
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/learningResources.test.js 2>&1 | tee ../ci-logs/learning-resources-test.log
       - name: Production build
         if: always()
         env:
