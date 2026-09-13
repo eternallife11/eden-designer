@@ -1,5 +1,5 @@
-// REGENERATE MY DESIGN \u2014 deterministic regenerative analysis of the user's OWN design.
-// No LLM, no random redesign. Reads the placed features + intake and returns 3\u20135 meaningful,
+// REGENERATE MY DESIGN — deterministic regenerative analysis of the user's OWN design.
+// No LLM, no random redesign. Reads the placed features + intake and returns 3–5 meaningful,
 // explainable improvements. Each finding can optionally add concrete concept features.
 import { PLANT_MAP } from "@/data/plants";
 
@@ -29,6 +29,7 @@ export function regenerate(state) {
   const features = state?.canvas?.features || [];
   const intake = state?.intake || {};
   const quick = state?.quick || {};
+  const foundations = state?.foundations || {};
   const goals = quick.goals || [];
   const plants = features.filter(f => f.type === "plant" || f.type === "tree");
   const groundAreas = features.filter(f => f.type === "groundcoverArea");
@@ -49,13 +50,28 @@ export function regenerate(state) {
       id: "start", weight: 100,
       title: "The canvas is still open ground",
       observation: "No plants or systems have been placed yet.",
-      suggestion: "Drop a starter system \u2014 or a single structural tree \u2014 to begin.",
-      why: "A design grows from a first anchor. Starting patterns give you something honest to adapt.",
-      alternative: "Add one olive or carob as a structural anchor and build outward.",
+      suggestion: "Read the foundations first, then drop a starter system or a single structural tree.",
+      why: "Water, access, soil and biomass make the later planting pattern easier to establish and manage.",
+      alternative: "If you only want to sketch, add one anchor plant now and keep the rest provisional.",
       learning: "food_forest",
       target: { x: 300, y: 220, w: 200, h: 160 },
       addLabel: "Add living ground cover",
       add: () => [{ id: uid("rg"), type: "groundcoverArea", label: "living ground cover", x: 320, y: 250, w: 180, h: 60 }],
+    });
+  }
+
+  // Foundation check. The software can notice that planning choices are missing, not decide them for the user.
+  const foundationsStarted = !!foundations.accessMode || !!foundations.soilPrep || (foundations.biomassMixes || []).length > 0;
+  if (plants.length > 0 && !foundationsStarted) {
+    findings.push({
+      id: "foundations", weight: 96,
+      title: "Planting is ahead of the foundations plan",
+      observation: "Plants are on the canvas, but access, soil preparation and the biomass strategy have not been recorded yet.",
+      suggestion: "Open Foundations and check water movement, wheelbarrow / machine access, soil disturbance and how fertility will be grown on site.",
+      why: "Permanent planting is easier to live with when movement, water and maintenance are designed before rows close access.",
+      alternative: "Keep the current planting provisional and field-check the site before scaling it.",
+      learning: "biomass",
+      target: { x: c.x - 110, y: c.y - 80, w: 220, h: 160 },
     });
   }
 
@@ -66,8 +82,8 @@ export function regenerate(state) {
       title: "Large exposed ground under your plants",
       observation: "Trees and shrubs are placed, but no living or mulched soil cover.",
       suggestion: "Add a temporary biomass / ground-cover layer beneath the canopy.",
-      why: "Bare Mediterranean soil bakes and loses water in summer. Living roots and cover keep it cool, alive and spongy.",
-      alternative: "If you cannot plant cover yet, mulch heavily with clean woody material instead.",
+      why: "Bare Mediterranean soil bakes and loses water in summer. Living roots and cover keep it cooler and protect the soil surface.",
+      alternative: "If you cannot plant cover yet, use suitable clean mulch while preparing a living layer.",
       learning: "cover_soil",
       target: { x: c.x - 100, y: c.y + 10, w: 200, h: 60 },
       addLabel: "Add ground-cover layer",
@@ -80,13 +96,13 @@ export function regenerate(state) {
     findings.push({
       id: "biomass", weight: 84,
       title: "No biomass or nitrogen engine yet",
-      observation: "None of your placed plants build fertility on site.",
-      suggestion: "Add a biomass belt of alfalfa and vetch to chop-and-drop.",
-      why: "Support species fix nitrogen and grow fast for mulch \u2014 feeding the soil without imported inputs.",
-      alternative: "A clover ground cover alone will still add nitrogen if you prefer a lower layer.",
+      observation: "None of your placed plants are carrying an explicit biomass or nitrogen-fixing support role.",
+      suggestion: "Choose a site-fit biomass layer: a cool-season green manure, warm-season biomass mix, or managed perennial support strip.",
+      why: "Support plants keep photosynthesis and roots working while growing mulch and fertility close to the productive system.",
+      alternative: "Start smaller with lucerne / vetch or another locally proven cover, then observe before expanding.",
       learning: "biomass",
       target: { x: c.x - 70, y: c.y + 30, w: 150, h: 50 },
-      addLabel: "Add biomass belt",
+      addLabel: "Add simple biomass belt",
       add: () => [plantFeat("p12", c.x - 40, c.y + 55), plantFeat("p14", c.x + 30, c.y + 58)],
     });
   }
@@ -96,10 +112,10 @@ export function regenerate(state) {
     findings.push({
       id: "pollinators", weight: 70,
       title: "Few flowers for pollinators",
-      observation: "Your design has little nectar or pollen through the seasons.",
-      suggestion: "Add a pollinator edge \u2014 strawberry tree and almond spread the flowering season.",
-      why: "Pollinators lift fruit set and bring in the predators that keep pests in balance.",
-      alternative: "Aromatic rosemary or lavender also feed bees \u2014 kept well away from structures.",
+      observation: "Your design has little explicit nectar or pollen support through the seasons.",
+      suggestion: "Add flowering layers that suit this site and extend the bloom season.",
+      why: "Flowering resources support pollinators and other beneficial insects while adding seasonal diversity.",
+      alternative: "A locally suitable aromatic or flowering edge can provide a simpler first layer.",
       learning: "support_species",
       target: { x: c.x + 60, y: c.y - 40, w: 140, h: 90 },
       addLabel: "Add pollinator edge",
@@ -113,9 +129,9 @@ export function regenerate(state) {
       id: "strata", weight: 66,
       title: "Missing the lower strata",
       observation: "Your planting sits mostly in the upper canopy.",
-      suggestion: "Fill the low and ground layers so light and space are fully used.",
-      why: "A stratified planting stacks plants by height instead of letting them compete \u2014 more yield, less bare ground.",
-      alternative: "Even one aromatic low layer plus clover begins the stratification.",
+      suggestion: "Fill low and ground niches where light, access and management allow.",
+      why: "Stratification can use vertical space more completely while protecting soil and diversifying functions.",
+      alternative: "Even one low flowering layer plus a managed ground cover begins the transition.",
       learning: "stratification",
       target: { x: c.x - 80, y: c.y + 20, w: 160, h: 55 },
       addLabel: "Add lower strata",
@@ -129,9 +145,9 @@ export function regenerate(state) {
       id: "diversity", weight: 55,
       title: "Low species diversity",
       observation: `Only ${species.size} species across ${plants.length} plants.`,
-      suggestion: "Introduce two or three more species to spread risk and season.",
-      why: "Diversity buffers pests, disease and weather, and lengthens the harvest window.",
-      alternative: "If keeping it simple, prioritise one more fruiting tree and one support species.",
+      suggestion: "Introduce two or three additional site-fit species to spread functions, harvest windows and ecological roles.",
+      why: "Functional and species diversity can improve resilience when the plants are genuinely suited to the site and management.",
+      alternative: "If keeping it simple, prioritise one more productive plant and one support species.",
       learning: "succession",
       target: { x: c.x - 90, y: c.y - 60, w: 180, h: 120 },
       addLabel: "Add diversity",
@@ -146,10 +162,10 @@ export function regenerate(state) {
     findings.push({
       id: "shade", weight: 60,
       title: "Little canopy for shade",
-      observation: "Hot exposure noted, but few structural trees to cast shade.",
-      suggestion: "Add structural trees \u2014 mulberry gives deep, fast summer shade.",
-      why: "Shade cools the soil and understorey, cutting summer water stress dramatically.",
-      alternative: "A vine on a simple trellis gives quick seasonal shade while trees establish.",
+      observation: "Hot exposure is part of the project context, but few structural trees are placed.",
+      suggestion: "Explore site-fit structural trees or a temporary vertical shade layer.",
+      why: "Appropriate shade can cool soil and understory and reduce summer stress, while too much shade can reduce production in other layers.",
+      alternative: "A vine on a simple trellis can provide quick seasonal shade while trees establish.",
       learning: "living_roots",
       target: { x: c.x - 60, y: c.y - 70, w: 120, h: 90 },
       addLabel: "Add shade tree",
@@ -157,15 +173,15 @@ export function regenerate(state) {
     });
   }
 
-  // 7. Water cycling (never auto-adds gated earthworks \u2014 points to the check)
+  // 7. Water cycling (never auto-adds gated earthworks — points to the check)
   if (slope > 3 && rainfall >= 500 && water.length === 0 && (goals.includes("water") || goals.length === 0)) {
     findings.push({
       id: "water", weight: 50,
-      title: "Water leaves the land unslowed",
-      observation: "Slope and winter rainfall, but no water-slowing concept sketched.",
-      suggestion: "Open the Water & earthworks check, then sketch a swale or basin concept.",
-      why: "On slope, where water lingers decides the whole design. Slow, spread and sink it \u2014 as a concept only.",
-      alternative: "Start by simply observing and marking runoff after the next rain.",
+      title: "Water movement deserves a design check",
+      observation: "Slope and rainfall are recorded, but no water-slowing concept is sketched.",
+      suggestion: "Observe runoff first, then use the Water & earthworks check before sketching any infiltration or storage concept.",
+      why: "On sloping land, water, roads and overflow routes influence almost every permanent design decision.",
+      alternative: "Start by marking where runoff concentrates and where it safely leaves the property after rain.",
       learning: "living_roots",
       target: { x: 120, y: 360, w: 560, h: 60 },
       // no add(): earthworks stay behind the safety gate
@@ -179,9 +195,9 @@ export function regenerate(state) {
       id: "fire", weight: 45,
       title: "Dense planting without a fire check",
       observation: "Several plants are placed but the fire-resilient planting check is not recorded.",
-      suggestion: "Complete the Fire-resilient planting check and plan a green edge on the windward side.",
-      why: "In Central Portugal, spacing, access and a kept-green edge are life-safety planning \u2014 not decoration.",
-      alternative: "A dense saltbush hedge on the windward edge is the traditional living firebreak.",
+      suggestion: "Complete the Fire-resilient planting check and preserve access, spacing and dry-season biomass management.",
+      why: "In Mediterranean fire landscapes, planting density, dead fuel, access and maintenance are safety constraints as well as ecological design questions.",
+      alternative: "Keep dense planting provisional until the fire context has been checked on site.",
       learning: "cover_soil",
       target: { x: c.x - 110, y: c.y - 90, w: 220, h: 180 },
     });
