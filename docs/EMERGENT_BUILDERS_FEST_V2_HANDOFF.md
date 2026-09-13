@@ -8,7 +8,7 @@ Development / stabilization branch:
 
 `codex/eden-designer-v2`
 
-Current green release branch for Emergent / Builder's Fest:
+Current Builder's Fest branch that should only be advanced after the development checkpoint is green:
 
 `release/builders-fest-v2`
 
@@ -18,13 +18,13 @@ Keep the original contest snapshot untouched for rollback:
 
 ## Product vision
 
-**Eden Designer helps people read land, design regenerative living systems, understand why the design works, see succession through time, and move toward real-world action without inventing certainty.**
+**Eden Designer helps people read land, plan its foundations, design regenerative living systems, understand why the design works, see succession through time, learn from trusted regenerative sources, and move toward real-world action without inventing certainty.**
 
 Core journey:
 
-**Tell Eden about the land → Read the land → Field notes → Food Forest Template Studio → Create My Plant Palette → Living Canvas → Regenerate My Design → succession → practical build steps → Regeneration Plan → Living Library → human regenerative help.**
+**Tell Eden about the land → Read the land + field notes → Plan water / access / soil / biomass foundations → choose a living system → Mediterranean Abundance Plant Palette → Living Canvas → Regenerate My Design → succession → practical build steps → Planting List + Regeneration Plan → Living Library → human regenerative help.**
 
-This is not decorative landscape software. It is a regenerative land-design companion.
+This is not decorative landscape software. It is a regenerative land-design and learning companion.
 
 ## Current living features
 
@@ -35,6 +35,10 @@ This is not decorative landscape software. It is a regenerative land-design comp
 - project location / region
 - goals + 5-year thriving vision
 - private image underlay
+- climate / realistic winter minimum and summer maximum
+- soil texture + drainage
+- explicit restrictive-layer / compaction status: not checked / no layer noticed / suspected / confirmed in field
+- built/access and fire-access notes
 
 ### Field mode
 
@@ -50,6 +54,63 @@ This is not decorative landscape software. It is a regenerative land-design comp
 - idea
 - optional compressed field photo
 - Seen on site vs Needs checking
+
+### Whole-property Foundations
+
+Route:
+
+`/project/:id/foundations`
+
+Planning sequence:
+
+1. Read the land + vision
+2. Water movement + risk
+3. Access + movement
+4. Diagnose soil before disturbing it
+5. Build the biomass engine
+6. Place productive systems
+7. Put resources where work happens
+8. Phase → observe → adapt
+
+The foundations experience includes:
+
+- human / wheelbarrow / mower / small-machine / tractor access lenses
+- harvest, compost, mulch, tool and water-point logistics
+- fire / emergency access checks
+- road / track runoff reminder
+- soil-preparation decision support
+- explicit **Cover + roots first** default
+- broadfork / targeted loosening option
+- one-time shallow cultivation as a context-dependent establishment tool
+- deep ripping / subsoiling only as a candidate after a restrictive layer is field-confirmed
+- no automatic keyline / contour ripping prescription from maps
+- cool-season Mediterranean green-manure mix
+- warm-season biomass + nitrogen mix including sorghum-sudangrass, cowpea, sunn hemp, sunflower and buckwheat
+- managed syntropic biomass strip
+- dryland perennial soil-building layer
+- frost / irrigation / dry-season cautions
+
+Read:
+
+`docs/FOUNDATIONS_BIOMASS_AND_LEARNING.md`
+
+### Simple design pathways
+
+Route:
+
+`/project/:id/pathways`
+
+Beginner-facing systems include:
+
+- Five-Row Food Forest Starter
+- The Abundant Edge
+- Soil Health Layer
+- Warm-Season Raised Bed
+- Cool-Season Abundance Bed
+
+The Five-Row Food Forest uses five **role bands**, not five straight imposed lines. Users are told to adapt the pattern to contour, access, water movement and the actual site.
+
+The same page offers a **Detailed + syntropic** doorway for users who want deeper succession, strata, support-species and pruning-management logic.
 
 ### Food Forest Template Studio
 
@@ -83,25 +144,65 @@ The syntropic family is intentionally progressive: **10 m learning row → 30 m 
 
 The Template Studio also includes:
 
-- lifecycle × stratum matrix built from the current curated plant set
-- living botanical mini-previews of every starter system
+- lifecycle × stratum matrix
+- living botanical mini-previews
 - visible plant-role count and editable status
 - build sequence + before-you-scale checks
 - public reference / copyright boundary panel
 - deterministic **Best starting match / Good starting match / Possible match / Needs more site context / Scale later** guidance based only on known project information
-- automatic family doorway for Food Forest, Orchard Renewal or Syntropic Row when the user explicitly selected that project type
 - explicit verification notes when wind, climate, irrigation or other relevant context is still unknown
-- a hard truth rule that the 50 m syntropic row remains **Scale later** because software cannot infer that a shorter real-world row has actually succeeded
+- hard truth rule that the 50 m syntropic row remains **Scale later** because software cannot infer real-world pilot success
 
-### Plant Palette
+### Mediterranean Abundance Plant Palette
+
+Route:
+
+`/project/:id/palette`
+
+The current catalog combines the original contest-proven core with a much larger Mediterranean / permaculture / community-garden library.
+
+Collections include:
+
+- Permie-picked by Benji
+- Permaculture classics
+- Mediterranean Abundance
+- Cold Mediterranean
+- Warm Mediterranean + exotics
+- Community Garden
+- Raised Beds
+- Staples + Resilience
+- Soil Health
+- Syntropic Support
+- Pollinator Layer
+- Specialty Crops
+- Biomass Engines
+- Nitrogen-fixing Support
+
+The palette includes fruit / nut trees, berries, perennial foods, staple crops, vegetables, herbs, climbers, groundcovers, green-manure / biomass plants and warm-climate specialty crops.
+
+Important product rules:
 
 - deterministic, not LLM-generated
-- context-aware
-- never invents location, soil, water or aspect
-- fit labels: Excellent / Good starting fit / Context dependent
-- botanical plant cards
-- companions grouped by ecological function
-- one-click editable guild generation
+- never invents location, soil, water, frost or aspect
+- temperature values are conservative **design filters**, never lethal-temperature guarantees
+- Simple Picks keeps the beginner experience calm
+- Explore Full Library opens the deeper permaculture / syntropic layer
+- fit labels remain explicit about confidence
+- botanical plant cards remain editable
+- companions are grouped by ecological function, not folklore certainty
+- one-click guild generation remains editable
+
+### Planting + propagation list
+
+Route:
+
+`/project/:id/planting-list`
+
+- counts plant objects already placed in the design
+- groups them by role
+- carries approximate climate notes
+- prompts local sourcing / propagation and cultivar / rootstock checks
+- explicitly refuses to pretend those are final nursery quantities until canvas scale and mature spacing are verified
 
 ### Living Canvas
 
@@ -144,9 +245,34 @@ Educational visualisation only, never a biological prediction.
 - fire
 - alternatives + why
 
-### Learning layer
+### Learn while designing
 
-Evidence / truth categories stay separate:
+The app now has contextual learning doorways rather than making users leave the design journey and search randomly.
+
+Examples include:
+
+- Awakening Eden Living Library rooms: Films, Books, Teachers / Voices, Syntropic Agroforestry, Tools
+- Andrew Millison / Oregon State University permaculture learning
+- Regrarians Platform
+- Agenda Götsch
+- Terra Sintrópica in Mértola
+- Quinta das Abelhas project profile
+- *Kiss the Ground*
+- *Common Ground*
+- *Dirt to Soil*
+- *Earth Restorer's Guide to Permaculture*
+- *Restoration Agriculture*
+- *Water for Every Farm*
+- Brad Lancaster / rainwater harvesting
+- NRCS soil-health / cover-crop guidance
+
+Keep the design workspace curated. The full catalogue belongs in Awakening Eden's Living Library.
+
+External teachers / projects are references for learning, not endorsements of every claim or practice.
+
+### Evidence / truth layer
+
+Keep separate:
 
 - Established evidence / scientific guidance
 - Practitioner Observation
@@ -169,11 +295,11 @@ Do not merge these into one vague "regenerative truth" label.
 
 Read:
 
-`docs/FOOD_FOREST_TEMPLATE_VERIFICATION.md`
-
-and:
-
-`docs/REGENERATIVE_RESEARCH_COMPASS_v2.md`
+- `docs/FOOD_FOREST_TEMPLATE_VERIFICATION.md`
+- `docs/REGENERATIVE_RESEARCH_COMPASS_v2.md`
+- `docs/MEDITERRANEAN_ABUNDANCE_PALETTE.md`
+- `docs/DESIGN_APP_BENCHMARK_2026.md`
+- `docs/FOUNDATIONS_BIOMASS_AND_LEARNING.md`
 
 Food-Forestry.com and the public Food Forest Family community were reviewed for their publicly described Species Matrix / Module Design workflow and syntropic learning framing. Do **not** reproduce gated, paid, personal-use or no-derivatives third-party layouts.
 
@@ -191,6 +317,7 @@ Priority project sources include:
 - Darren Doherty / Regrarians
 - P.A. Yeomans
 - Brad Lancaster
+- Andrew Millison
 - Dave Jacke
 - Eric Toensmeier
 - Martin Crawford
@@ -254,19 +381,22 @@ Before making any change:
 1. Read this file.
 2. Read `README.md`.
 3. Read `docs/CODEX_V2_ACCEPTANCE_PASS.md`.
-4. Read `docs/FOOD_FOREST_TEMPLATE_VERIFICATION.md`.
+4. Read the five current research/design documents listed above.
 5. Run the existing tests / build.
 6. Fix regressions before adding new features.
 
 ### Keep these behaviours
 
 - Unknown information remains unknown.
-- Water / earthworks remain concept-only until qualified review.
+- Water / earthworks remain concept-only until qualified review where required.
+- Compaction is never inferred from soil type, slope, photo or map.
+- Deep ripping is never an automatic food-forest recommendation.
 - Fire-aware planting gate remains visible.
 - Third-party copyrighted templates are not copied.
-- Plant recommendations stay explicit about context and uncertainty.
+- Plant recommendations stay explicit about climate/context uncertainty.
 - Template recommendations explain why and expose missing context.
-- Human expert support augments AI / software rather than being replaced by it.
+- Learn-while-designing links stay curated rather than becoming a giant resource wall.
+- Human expert support augments software rather than being replaced by it.
 
 ## Stabilization acceptance
 
@@ -274,31 +404,40 @@ A release candidate is ready only when:
 
 - frontend tests pass
 - template matching truth tests pass
+- Mediterranean Abundance tests pass
+- foundation planning truth tests pass
+- contextual learning-resource tests pass
 - frontend production build passes
 - backend tests pass
 - project creation works
+- guided intake reaches Foundations
+- Foundations route loads and saves choices
+- no deep-rip recommendation appears without the truth boundary
 - demo project opens
 - field note can be saved
+- simple Design Pathways load
 - Template Studio loads
 - contextual template ordering remains truthful
 - a template can be added after the fire check
 - Plant Palette loads
 - guild can be added after the fire check
 - canvas drag / undo / redo still work
-- summary / print route loads
+- Planting List and summary / print routes load
 - mobile navigation remains usable
 - no route is orphaned
 - no recommendation invents site conditions
 
 ## Next round after stabilization
 
-Visual template previews and deterministic template-to-site matching are now implemented. Continue one milestone at a time:
+The priority is now quality and coherence rather than feature sprawl.
 
-1. additional verified Mediterranean plant records and productive staples
-2. soil-test interpreter
-3. richer succession management calendar
-4. optional AI copilot with retrieval + source citations
-5. generated Year-5 concept visual based on deterministic design
+Strong next milestones include:
+
+1. scale calibration + mature-spacing guidance
+2. seasonal sow / plant / harvest calendar for raised beds and green manures
+3. richer succession / pruning management calendar
+4. soil-test interpreter
+5. optional AI copilot with retrieval + source citations
 6. expert comments / review workflow
 7. Mycelium project sharing layer
 
