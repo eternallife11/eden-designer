@@ -6,13 +6,20 @@ import { Nav } from "@/components/Nav";
 import { createProject } from "@/lib/api";
 import { PORTUGAL_DEMO } from "@/data/portugalDemo";
 import { LINKS } from "@/data/links";
-import { TreeSymbol, ShrubSymbol, PondConcept } from "@/components/Botanical";
+import { TreeSymbol, ShrubSymbol, PondConcept, HerbSymbol, ContourLine } from "@/components/Botanical";
 import { toast } from "sonner";
 
 const PATHWAYS = [
-  { id: "guided", title: "Design + guidance", tag: "Recommended", desc: "A friendly intake, a living plan, a 90-day action list. Best if this is your first plan." },
-  { id: "canvas", title: "Canvas first", tag: "Freeform", desc: "Skip the questions. Sketch on the plan and pull in learning as you need it." },
-  { id: "learn", title: "Learn & explore", tag: "No pressure", desc: "Read the Design Keys and the curated plant set. Nothing is expected of you." },
+  { id: "guided", title: "Design + guidance", tag: "Recommended", desc: "Tell Eden about the place, then move from context to plants, design and practical next actions." },
+  { id: "canvas", title: "Canvas first", tag: "Freeform", desc: "Start drawing immediately. Add plants, systems, observations, water concepts and learning as you go." },
+  { id: "learn", title: "Learn & explore", tag: "No pressure", desc: "Explore regenerative design keys and the curated Mediterranean plant set before making a plan." },
+];
+
+const VALUE_STEPS = [
+  ["01", "Read the land", "Photos, maps, field notes, context and unknowns stay visible."],
+  ["02", "Design living systems", "Drag plants, food-forest patterns, syntropic rows and landscape elements."],
+  ["03", "See it grow", "Explore succession from planting through Year 1, Year 3, Year 5 and maturity."],
+  ["04", "Make it real", "Turn the design into priorities, phased actions, learning and human support."],
 ];
 
 export default function Landing() {
@@ -25,7 +32,7 @@ export default function Landing() {
       const p = await createProject({ name: "Untitled Land", pathway, state: {} });
       toast.success("New project created");
       nav(pathway === "guided" ? `/project/${p.id}/intake` : `/project/${p.id}/workspace`);
-    } catch (e) { toast.error("Could not create project. Try again."); setBusy(false); }
+    } catch { toast.error("Could not create project. Try again."); setBusy(false); }
   }
 
   async function openDemo() {
@@ -34,49 +41,59 @@ export default function Landing() {
       const p = await createProject({ name: PORTUGAL_DEMO.name, pathway: "guided", state: PORTUGAL_DEMO });
       toast.success("Central Portugal demonstration opened");
       nav(`/project/${p.id}/workspace`);
-    } catch (e) { toast.error("Could not open demonstration"); setBusy(false); }
+    } catch { toast.error("Could not open demonstration"); setBusy(false); }
   }
 
   return (
     <div className="min-h-screen relative overflow-hidden hero-vignette">
       <Nav />
-      <section className="max-w-6xl mx-auto px-5 pt-16 pb-10 grid md:grid-cols-2 gap-10 items-center relative">
+      <section className="max-w-6xl mx-auto px-5 pt-14 sm:pt-16 pb-10 grid md:grid-cols-2 gap-10 items-center relative">
         <div className="grain absolute inset-0 pointer-events-none" />
         <div className="relative enter">
-          <span className="chip mb-5" data-testid="landing-tagline-chip">A regenerative land-design companion</span>
-          <h1 className="serif text-4xl sm:text-5xl lg:text-6xl leading-tight text-[color:var(--forest-dark)]">
-            The <span className="ink-underline">real</span> reason plans fail is scattered context.
+          <span className="chip mb-5" data-testid="landing-tagline-chip">Awakening Eden · regenerative land design</span>
+          <h1 className="serif text-5xl sm:text-6xl lg:text-7xl leading-[0.95] text-[color:var(--forest-dark)]">
+            Design land that becomes <span className="ink-underline">more alive.</span>
           </h1>
           <p className="mt-6 text-base sm:text-lg text-[color:var(--ink-soft)] max-w-xl">
-            Awakening Eden gathers land context through calls, photos, maps and notes.
-            Clients rarely know which information matters or what to do first. Eden Designer turns that mess into
-            a calm, living plan you can continue with — or bring to a designer.
+            Turn your place, goals, maps, photos and observations into an editable regenerative design. Explore plant palettes, food forests, syntropic systems, water concepts, succession and the next right actions without pretending unknowns are facts.
           </p>
+          <div className="mt-5 flex flex-wrap gap-2 text-xs">
+            <span className="chip">🌿 plant palette</span>
+            <span className="chip">💧 water concepts</span>
+            <span className="chip">🌳 succession</span>
+            <span className="chip">📝 field notes</span>
+            <span className="chip">🤝 human review</span>
+          </div>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button data-testid="landing-start-guided-btn" disabled={busy} onClick={() => begin("guided")}
               className="eden-btn-primary rounded-full px-6 py-6 text-sm">Design my land</Button>
             <Button data-testid="landing-open-demo-btn" disabled={busy} onClick={openDemo}
               variant="outline" className="eden-btn-ghost rounded-full px-6 py-6 text-sm">Explore demo land</Button>
           </div>
-          <p className="hand text-[color:var(--forest)] text-xl mt-6">design · understand · regenerate · see it grow · build it.</p>
+          <p className="hand text-[color:var(--forest)] text-xl mt-6">understand · design · regenerate · see it grow · build it.</p>
         </div>
+
         <div className="relative enter">
-          <div className="parchment-card rounded-3xl p-6 relative overflow-hidden">
-            <div className="flex items-center justify-between">
+          <div className="parchment-card rounded-[28px] p-5 sm:p-6 relative overflow-hidden botanical-edge-card">
+            <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <LotusMark size={30} />
-                <span className="serif text-lg text-[color:var(--forest-dark)]">Living Canvas</span>
+                <div>
+                  <span className="serif text-lg text-[color:var(--forest-dark)] block">Living Canvas</span>
+                  <span className="text-[10px] uppercase tracking-widest text-[color:var(--ink-soft)]">a field journal you can move</span>
+                </div>
               </div>
-              <span className="chip">demonstration</span>
+              <span className="chip">demo</span>
             </div>
             <svg viewBox="0 0 800 460" className="plan-svg w-full mt-4">
               <path className="contour" d="M20,90 C 200,60 420,120 780,90" />
               <path className="contour" d="M20,180 C 220,150 460,210 780,175" />
               <path className="contour" d="M20,300 C 240,270 480,340 780,290" />
               <path className="contour" d="M20,410 C 260,370 480,410 780,410" />
-              <rect className="zone" x="110" y="190" width="150" height="90" rx="8" />
-              <rect className="zone" x="300" y="250" width="220" height="140" rx="8" />
+              <rect className="zone" x="105" y="188" width="160" height="92" rx="12" />
+              <rect className="zone" x="300" y="250" width="220" height="140" rx="12" />
               <PondConcept cx={585} cy={210} r={48} stateLabel="concept" />
+              <ContourLine x1={315} y1={225} x2={540} y2={210} kind="swale" />
               <TreeSymbol cx={175} cy={120} r={30} kind="cork" />
               <TreeSymbol cx={630} cy={130} r={26} kind="olive" />
               <TreeSymbol cx={345} cy={300} r={24} kind="olive" />
@@ -84,13 +101,27 @@ export default function Landing() {
               <TreeSymbol cx={700} cy={395} r={28} kind="chestnut" />
               <ShrubSymbol cx={250} cy={330} r={14} />
               <ShrubSymbol cx={470} cy={350} r={13} />
+              <HerbSymbol cx={520} cy={368} r={12} />
+              <HerbSymbol cx={560} cy={355} r={10} />
             </svg>
-            <div className="mt-4 grid grid-cols-3 gap-2 text-xs text-[color:var(--ink-soft)]">
-              <div><span className="chip chip-water">water — concept</span></div>
-              <div><span className="chip">syntropic row</span></div>
-              <div><span className="chip chip-warn">unknowns tracked</span></div>
+            <div className="mt-4 grid sm:grid-cols-3 gap-2 text-xs text-[color:var(--ink-soft)]">
+              <div><span className="chip chip-water">water · concept</span></div>
+              <div><span className="chip">editable systems</span></div>
+              <div><span className="chip chip-warn">unknowns visible</span></div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="max-w-6xl mx-auto px-5 pb-14">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {VALUE_STEPS.map(([n, title, body]) => (
+            <div key={n} className="botanical-card rounded-2xl p-4">
+              <div className="text-[10px] uppercase tracking-[0.18em] text-[color:var(--moss)]">{n}</div>
+              <div className="serif text-xl text-[color:var(--forest-dark)] mt-1">{title}</div>
+              <p className="text-xs text-[color:var(--ink-soft)] mt-2">{body}</p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -98,10 +129,9 @@ export default function Landing() {
         <div className="divider-leaf mb-6"><span className="serif text-lg">Choose your doorway</span></div>
         <div className="grid md:grid-cols-3 gap-5">
           {PATHWAYS.map((p) => (
-            <button key={p.id} disabled={busy} onClick={() => begin(p.id)}
-              data-testid={`landing-pathway-${p.id}-btn`}
-              className="text-left parchment-card rounded-2xl p-5 hover:-translate-y-0.5 transition-transform">
-              <div className="flex items-center justify-between">
+            <button key={p.id} disabled={busy} onClick={() => begin(p.id)} data-testid={`landing-pathway-${p.id}-btn`}
+              className="text-left botanical-card rounded-2xl p-5">
+              <div className="flex items-center justify-between gap-2">
                 <span className="serif text-2xl text-[color:var(--forest-dark)]">{p.title}</span>
                 <span className="chip">{p.tag}</span>
               </div>
@@ -112,25 +142,24 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="max-w-6xl mx-auto px-5 pb-16 -mt-10">
-        <Link to="/quick" data-testid="landing-quick-project-btn"
-          className="block parchment-card rounded-2xl p-5 hover:-translate-y-0.5 transition-transform">
+      <section className="max-w-6xl mx-auto px-5 pb-16 -mt-8">
+        <Link to="/quick" data-testid="landing-quick-project-btn" className="block botanical-card rounded-2xl p-5">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
               <span className="serif text-2xl text-[color:var(--forest-dark)]">Quick project</span>
               <span className="chip ml-3">about five minutes</span>
-              <p className="mt-2 text-sm text-[color:var(--ink-soft)]">Choose a project type, three goals and a start mode — straight into an editable canvas with a calm "Make it real" deck.</p>
+              <p className="mt-2 text-sm text-[color:var(--ink-soft)]">Choose a project type, three goals and a start mode, then step directly into an editable living canvas.</p>
             </div>
             <span className="text-xs text-[color:var(--forest)]">Open →</span>
           </div>
         </Link>
       </section>
 
-      <section className="max-w-6xl mx-auto px-5 pb-24 grid md:grid-cols-3 gap-5">
+      <section className="max-w-6xl mx-auto px-5 pb-20 grid md:grid-cols-3 gap-5">
         {[
-          { title: "Truthful by default", body: "Unknowns stay unknown. No invented measurements or outcomes." },
-          { title: "Safety gates", body: "Water and earthworks are concept-only until a qualified engineer confirms." },
-          { title: "Yours to keep", body: "Your project data is saved and can be exported as a review-ready summary." },
+          { title: "Truthful by default", body: "Measured, observed, practitioner, traditional and emerging knowledge stay clearly labelled. Unknowns stay unknown." },
+          { title: "Safety before spectacle", body: "Water, earthworks and fire-sensitive decisions remain concept-level until the right local checks are made." },
+          { title: "From DIY to human help", body: "Design it yourself, learn as you go, then bring a clearer project to a regenerative practitioner when you need deeper eyes." },
         ].map((c, i) => (
           <div key={i} className="parchment-card rounded-2xl p-5">
             <div className="serif text-xl text-[color:var(--forest-dark)]">{c.title}</div>
@@ -140,25 +169,23 @@ export default function Landing() {
       </section>
 
       <section className="max-w-6xl mx-auto px-5 pb-16">
-        <div className="divider-leaf mb-6"><span className="serif text-lg">Learn · Regenerate</span></div>
+        <div className="divider-leaf mb-6"><span className="serif text-lg">Learn · Regenerate · Connect</span></div>
         <div className="grid md:grid-cols-2 gap-5">
-          <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" data-testid="landing-library-link"
-            className="block parchment-card rounded-2xl p-5 hover:-translate-y-0.5 transition-transform">
+          <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" data-testid="landing-library-link" className="block botanical-card rounded-2xl p-5">
             <div className="serif text-2xl text-[color:var(--forest-dark)]">Learn in the Living Library</div>
-            <p className="mt-2 text-sm text-[color:var(--ink-soft)]">Films, guides, teachers and regenerative resources behind the principles used in your design.</p>
+            <p className="mt-2 text-sm text-[color:var(--ink-soft)]">Films, books, teachers, field examples and regenerative resources behind the principles used in your design.</p>
             <div className="mt-3 text-xs text-[color:var(--forest)]">Open the Awakening Eden Living Library →</div>
           </a>
-          <a href={LINKS.workWithBenjy} target="_blank" rel="noreferrer" data-testid="landing-benjy-link"
-            className="block parchment-card rounded-2xl p-5 hover:-translate-y-0.5 transition-transform">
+          <a href={LINKS.workWithBenjy} target="_blank" rel="noreferrer" data-testid="landing-benjy-link" className="block botanical-card rounded-2xl p-5">
             <div className="serif text-2xl text-[color:var(--forest-dark)]">Need human eyes on your land?</div>
-            <p className="mt-2 text-sm text-[color:var(--ink-soft)]">Ask a regenerative designer. Eden empowers you to design it yourself — with a clear path to experienced human review.</p>
+            <p className="mt-2 text-sm text-[color:var(--ink-soft)]">Move from a first concept toward food forests, syntropic agroforestry, orchard regeneration and practical implementation guidance.</p>
             <div className="mt-3 text-xs text-[color:var(--forest)]">Work with Benjy →</div>
           </a>
         </div>
       </section>
 
       <footer className="border-t border-[color:var(--stone-dark)] py-6 text-center text-xs text-[color:var(--ink-soft)]">
-        Awakening Eden · Eden Designer · Builder's Fest MVP · <Link to="/impact" className="underline">founder impact</Link>
+        Awakening Eden · Eden Designer · Grow Back Eden · <Link to="/impact" className="underline">founder impact</Link>
       </footer>
     </div>
   );
