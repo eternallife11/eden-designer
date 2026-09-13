@@ -1,0 +1,91 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { Map as MapLibreMap, NavigationControl } from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import {
+  TerraDraw,
+  TerraDrawPointMode,
+  TerraDrawLineStringMode,
+  TerraDrawPolygonMode,
+  TerraDrawFreehandLineStringMode,
+  TerraDrawSelectMode,
+} from "terra-draw";
+import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
+import { Nav } from "@/components/Nav";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { getProject, updateProject, cacheProject, readCache } from "@/lib/api";
+import { toast } from "sonner";
+
+const DEFAULT_CENTER=[-8.0,39.5];
+const MAP_STYLE="https://tiles.openfreemap.org/styles/bright";
+
+function haversine(a,b){
+  const R=6371000, rad=Math.PI/180;
+  const lat1=a[1]*rad, lat2=b[1]*rad, dLat=(b[1]-a[1])*rad, dLon=(b[0]-a[0])*rad;
+  const h=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function lineLength(coords=[]){let m=0;for(let i=1;i<coords.length;i++)m+=haversine(coords[i-1],coords[i]);return m;}
+function cleanFeatures(features=[]){return features.filter(f=>!f?.properties?.midPoint&&!f?.properties?.selectionPoint);}
+
+export default function MapMode(){
+  const { id }=useParams();
+  const mapEl=useRef(null), mapRef=useRef(null), drawRef=useRef(null);
+  const [project,setProject]=useState(null), [state,setState]=useState(null);
+  const [features,setFeatures]=useState([]), [mode,setMode]=useState("linestring");
+  const [lng,setLng]=useState(DEFAULT_CENTER[0]), [lat,setLat]=useState(DEFAULT_CENTER[1]), [zoom,setZoom]=useState(14);
+  const [ready,setReady]=useState(false), [busy,setBusy]=useState(false);
+
+  useEffect(()=>{(async()=>{try{const p=await getProject(id);hydrate(p);}catch{const c=readCache(id);if(c)hydrate(c);else toast.error("Could not load project");}})();},[id]);
+  function hydrate(p){const s=p.state||{}, m=s.mapPlan||{};setProject(p);setState(s);setFeatures(m.features||[]);const c=m.center||DEFAULT_CENTER;setLng(c[0]);setLat(c[1]);setZoom(m.zoom||14);cacheProject(p);}
+
+  useEffect(()=>{
+    if(!project||!mapEl.current||mapRef.current)return;
+    const map=new MapLibreMap({container:mapEl.current,style:MAP_STYLE,center:[Number(lng),Number(lat)],zoom:Number(zoom),attributionControl:true});
+    map.addControl(new NavigationControl({showCompass:true,showZoom:true}),"top-right");
+    mapRef.current=map;
+    map.once("load",()=>{
+      const draw=new TerraDraw({
+        adapter:new TerraDrawMapLibreGLAdapter({map}),
+        modes:[
+          new TerraDrawPointMode({editable:true}),
+          new TerraDrawLineStringMode({editable:true,showCoordinatePoints:true,styles:{lineStringColor:"#2F5D3A",lineStringWidth:4}}),
+          new TerraDrawPolygonMode({editable:true,showCoordinatePoints:true}),
+          new TerraDrawFreehandLineStringMode({styles:{lineStringColor:"#3B7B7E",lineStringWidth:4}}),
+          new TerraDrawSelectMode(),
+        ],
+      });
+      draw.start();
+      if(features.length){try{draw.addFeatures(features);}catch{toast.message("Some saved map geometry could not be restored; the stored copy is still preserved.");}}
+      draw.setMode(mode);
+      draw.on("change",()=>setFeatures(cleanFeatures(draw.getSnapshot())));
+      draw.on("finish",()=>setFeatures(cleanFeatures(draw.getSnapshot())));
+      drawRef.current=draw; setReady(true);
+    });
+    map.on("moveend",()=>{const c=map.getCenter();setLng(Number(c.lng.toFixed(6)));setLat(Number(c.lat.toFixed(6)));setZoom(Number(map.getZoom().toFixed(2)));});
+    return()=>{try{drawRef.current?.stop();}catch{} drawRef.current=null;map.remove();mapRef.current=null;setReady(false);};
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[project]);
+
+  useEffect(()=>{if(ready&&drawRef.current){try{drawRef.current.setMode(mode);}catch{}}},[mode,ready]);
+  const metrics=useMemo(()=>{let lines=0,meters=0,polygons=0,points=0;for(const f of features){if(f.geometry?.type==="LineString"){lines++;meters+=lineLength(f.geometry.coordinates||[]);}else if(f.geometry?.type==="Polygon")polygons++;else if(f.geometry?.type==="Point")points++;}return{lines,meters,polygons,points};},[features]);
+
+  function goToCoordinates(){const x=Number(lng),y=Number(lat);if(!Number.isFinite(x)||!Number.isFinite(y)||x<-180||x>180||y<-90||y>90)return toast.error("Enter valid longitude and latitude");mapRef.current?.flyTo({center:[x,y],zoom:Math.max(12,Number(zoom)||14)});}
+  function useDevicePosition(){if(!navigator.geolocation)return toast.error("Geolocation is not available in this browser");navigator.geolocation.getCurrentPosition(pos=>{const x=pos.coords.longitude,y=pos.coords.latitude;setLng(x);setLat(y);mapRef.current?.flyTo({center:[x,y],zoom:17});},()=>toast.error("Location permission was not granted"),{enableHighAccuracy:true,timeout:12000});}
+  function clearMap(){if(!window.confirm("Clear the editable Map Mode geometry?"))return;drawRef.current?.clear();setFeatures([]);}
+  async function save(){if(!state)return;const snapshot=cleanFeatures(drawRef.current?.getSnapshot?.()||features);const c=mapRef.current?.getCenter();const mapPlan={features:snapshot,center:c?[c.lng,c.lat]:[Number(lng),Number(lat)],zoom:mapRef.current?.getZoom?.()||zoom,style:MAP_STYLE,updatedAt:new Date().toISOString(),truthStatus:"user-drawn geographic geometry"};const next={...state,mapPlan};setBusy(true);try{const p=await updateProject(id,{state:next});setProject(p);setState(next);setFeatures(snapshot);cacheProject(p);toast.success("Geographic map plan saved");}catch{toast.error("Could not save map plan right now");}finally{setBusy(false);}}
+
+  if(!project||!state)return <div className="min-h-screen"><Nav/><div className="p-6 text-sm">Loading…</div></div>;
+  return <div className="min-h-screen botanical-page-wash"><Nav project={project}/><main className="max-w-7xl mx-auto px-4 sm:px-5 py-7">
+    <section className="grid lg:grid-cols-[1fr_370px] gap-5 items-start"><div><span className="chip">Map Mode · MapLibre + Terra Draw</span><h1 className="serif text-5xl text-[color:var(--forest-dark)] mt-2">Draw the real geography. Keep the design editable.</h1><p className="mt-3 text-[color:var(--ink-soft)] max-w-3xl">Use an open geographic basemap for boundaries, rows, access and observation geometry. Terra Draw stores the editable GeoJSON. For a drone photo, hand sketch or Google/other imagery you are allowed to use, switch to Photo / Canvas mode and calibrate it from a known distance.</p></div><aside className="parchment-card rounded-3xl p-5"><div className="text-[10px] uppercase tracking-widest text-[color:var(--moss)]">Map truth</div><p className="text-xs text-[color:var(--ink-soft)] mt-2">Map geometry can provide real coordinates and approximate distances. It still does not establish legal boundaries, surveyed contour, underground services or safe earthworks.</p><div className="mt-3 text-xs"><strong>{features.length}</strong> features · <strong>{metrics.meters.toFixed(1)} m</strong> of drawn lines</div></aside></section>
+
+    <section className="mt-6 parchment-card rounded-3xl p-4"><div className="grid sm:grid-cols-[1fr_1fr_auto_auto] gap-2 items-end"><label className="text-xs">Longitude<Input value={lng} onChange={e=>setLng(e.target.value)} className="mt-1 bg-white/70"/></label><label className="text-xs">Latitude<Input value={lat} onChange={e=>setLat(e.target.value)} className="mt-1 bg-white/70"/></label><Button variant="outline" className="eden-btn-ghost rounded-full" onClick={goToCoordinates}>Go to coordinates</Button><Button variant="outline" className="eden-btn-ghost rounded-full" onClick={useDevicePosition}>Use device position</Button></div></section>
+
+    <section className="mt-4 parchment-card rounded-3xl p-3 sm:p-4"><div className="flex flex-wrap gap-2 items-center pb-3"><span className="text-[10px] uppercase tracking-widest text-[color:var(--ink-soft)]">Terra Draw</span>{[["linestring","Row / line"],["polygon","Area / zone"],["point","Point / tree"],["freehand-linestring","Freehand"],["select","Select / edit"]].map(([id,label])=><button key={id} onClick={()=>setMode(id)} className={`rounded-full px-3 py-1.5 text-xs border ${mode===id?"bg-[color:var(--forest)] text-white border-[color:var(--forest)]":"eden-btn-ghost"}`}>{label}</button>)}<button onClick={clearMap} className="eden-btn-ghost rounded-full px-3 py-1.5 text-xs">Clear geometry</button></div><div ref={mapEl} className="w-full h-[62vh] min-h-[440px] rounded-2xl overflow-hidden border border-[color:var(--stone-dark)]" data-testid="maplibre-map"/></section>
+
+    <section className="mt-5 grid md:grid-cols-3 gap-3"><div className="botanical-card rounded-2xl p-4"><div className="text-[10px] uppercase tracking-widest text-[color:var(--moss)]">Lines</div><div className="serif text-3xl">{metrics.lines}</div><div className="text-xs text-[color:var(--ink-soft)]">≈ {metrics.meters.toFixed(1)} m total</div></div><div className="botanical-card rounded-2xl p-4"><div className="text-[10px] uppercase tracking-widest text-[color:var(--moss)]">Areas</div><div className="serif text-3xl">{metrics.polygons}</div><div className="text-xs text-[color:var(--ink-soft)]">zones / blocks / boundaries</div></div><div className="botanical-card rounded-2xl p-4"><div className="text-[10px] uppercase tracking-widest text-[color:var(--moss)]">Points</div><div className="serif text-3xl">{metrics.points}</div><div className="text-xs text-[color:var(--ink-soft)]">trees / observations / reference points</div></div></section>
+
+    <section className="mt-6 flex flex-wrap gap-3 justify-between items-center"><div className="flex flex-wrap gap-2"><Button onClick={save} disabled={busy||!ready} className="eden-btn-primary rounded-full px-5">{busy?"Saving…":"Save Map Mode"}</Button><Link to={`/project/${id}/visual-plan`} className="eden-btn-ghost rounded-full px-4 py-2 text-sm">Photo / Canvas mode →</Link><Link to={`/project/${id}/scenarios`} className="eden-btn-ghost rounded-full px-4 py-2 text-sm">Scale + A/B/C scenarios →</Link></div><p className="text-xs text-[color:var(--ink-soft)] max-w-lg">Basemap: OpenFreeMap via MapLibre. Keep provider attribution visible. Uploaded third-party imagery stays a separate user-supplied workflow.</p></section>
+  </main></div>;
+}
