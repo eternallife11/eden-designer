@@ -2,7 +2,7 @@ import { PLANT_MAP } from "@/data/plants";
 import { SYSTEM_MAP } from "@/data/systems";
 import { spacingForPlant } from "@/data/plantSpacing";
 
-export const SYNTHETIC_SUPPORT_IDS = ["a40","p14","p13","a47","a51","a103","a104","a48"];
+export const SYNTROPIC_SUPPORT_IDS = ["a40","p14","p13","a47","a51","a103","a104","a48"];
 
 export const SYNTHROPIC_DESIGN_SOURCES = [
   {
@@ -132,7 +132,7 @@ function speciesFromTemplate(templateId){
   return uniq((sys?.spec?.plants||[]).map(x=>x.plantId)).map(id=>PLANT_MAP[id]).filter(Boolean);
 }
 
-function supportSpecies(){return SYNTHETIC_SUPPORT_IDS.map(id=>PLANT_MAP[id]).filter(Boolean);}
+function supportSpecies(){return SYNTROPIC_SUPPORT_IDS.map(id=>PLANT_MAP[id]).filter(Boolean);}
 
 export function calculateSyntropicDesign(input={},state={},month=(new Date()).getMonth()+1){
   const length=clamp(n(input.lengthM,0),0,5000);
@@ -153,7 +153,6 @@ export function calculateSyntropicDesign(input={},state={},month=(new Date()).ge
     const spacing=spacingForPlant(plant);
     const along=clamp(n(spacingOverrides[plant.id],spacing.alongM),0.1,30);
     const rows=effectiveRows(rowCount,layoutMode,plant);
-    const linearM=length*rows;
     const window=plantingWindowFor(plant,state,month);
     const role=roleForPlant(plant);
     if(spacing.mode==="area"){
@@ -167,7 +166,7 @@ export function calculateSyntropicDesign(input={},state={},month=(new Date()).ge
   const warnings=[];
   if(length<=0)warnings.push("Measure the actual row/food-forest length before using quantities.");
   if(width<=0)warnings.push("Width is blank, so Eden is calculating one measured planting row rather than a multi-row block.");
-  if(!state.intake?.climate?.min_winter_temp_c && !state.intake?.climate?.climate_profile)warnings.push("Climate/frost context is still thin. Planting windows and species fit become stronger after recording a realistic winter minimum or climate profile.");
+  if(n(state.intake?.climate?.min_winter_temp_c)===null && !state.intake?.climate?.climate_profile)warnings.push("Climate/frost context is still thin. Planting windows and species fit become stronger after recording a realistic winter minimum or climate profile.");
   if(layoutMode==="alternating")warnings.push("Alternating strata rows are a management strategy, not a universal syntropic rule. Eden divides row roles for planning only; adjust from actual shade and harvest access.");
   warnings.push("Dense syntropic establishment counts are not mature-retention counts. Pruning, selection, thinning and succession are part of the design.");
 
