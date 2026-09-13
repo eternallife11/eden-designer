@@ -46,6 +46,10 @@ jobs:
         if: always()
         env: { CI: "true" }
         run: set -o pipefail; yarn test --watchAll=false --runInBand src/rules/syntropicDesign.test.js 2>&1 | tee ../ci-logs/syntropic-design-test.log
+      - name: Quick advice truth tests
+        if: always()
+        env: { CI: "true" }
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/rules/quickAdvice.test.js 2>&1 | tee ../ci-logs/quick-advice-test.log
       - name: Visual planner truth tests
         if: always()
         env: { CI: "true" }
