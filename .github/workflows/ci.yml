@@ -28,13 +28,14 @@ jobs:
           CI: "true"
         run: npm test -- --watchAll=false --runInBand
       - name: Production build
+        if: always()
         env:
           CI: "true"
           REACT_APP_BACKEND_URL: http://localhost:8000
         run: npm run build
 
   backend:
-    name: Backend tests
+    name: Backend API regression tests
     runs-on: ubuntu-latest
     services:
       mongo:
@@ -50,12 +51,48 @@ jobs:
       MONGO_URL: mongodb://127.0.0.1:27017
       DB_NAME: eden_test
       CORS_ORIGINS: "*"
+      REACT_APP_BACKEND_URL: http://127.0.0.1:8000
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install backend dependencies
-        run: pip install -r backend/requirements.txt
+      - name: Install API test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install \
+            fastapi==0.110.1 \
+            uvicorn==0.25.0 \
+            python-dotenv>=1.0.1 \
+            pymongo==4.6.3 \
+            motor==3.3.1 \
+            'pydantic>=2.6.4' \
+            'requests>=2.31.0' \
+            'pytest>=8.0.0'
+      - name: Start Eden API
+        working-directory: backend
+        run: |
+          nohup uvicorn server:app --host 127.0.0.1 --port 8000 > /tmp/eden-api.log 2>&1 &
+          echo $! > /tmp/eden-api.pid
+      - name: Wait for API health
+        run: |
+          python - <<'PY'
+          import time, requests
+          url = 'http://127.0.0.1:8000/api/'
+          for _ in range(40):
+              try:
+                  r = requests.get(url, timeout=2)
+                  if r.status_code == 200:
+                      print('API healthy')
+                      raise SystemExit(0)
+              except Exception:
+                  pass
+              time.sleep(0.5)
+          print(open('/tmp/eden-api.log').read())
+          raise SystemExit('API did not become healthy')
+          PY
       - name: Run backend tests
         run: pytest backend/tests -q
+      - name: Show API log on failure
+        if: failure()
+        run: cat /tmp/eden-api.log || true
