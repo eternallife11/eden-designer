@@ -133,6 +133,7 @@ function speciesFromTemplate(templateId){
 }
 
 function supportSpecies(){return SYNTROPIC_SUPPORT_IDS.map(id=>PLANT_MAP[id]).filter(Boolean);}
+function paletteSpecies(state={}){return uniq(state.plantPaletteSelections||[]).map(id=>PLANT_MAP[id]).filter(Boolean);}
 
 export function calculateSyntropicDesign(input={},state={},month=(new Date()).getMonth()+1){
   const length=clamp(n(input.lengthM,0),0,5000);
@@ -145,8 +146,9 @@ export function calculateSyntropicDesign(input={},state={},month=(new Date()).ge
   const layoutMode=input.layoutMode||"integrated";
   const templateId=input.templateId||"syntropic_10";
   const permanent=speciesFromTemplate(templateId);
+  const chosen=input.includePaletteSelections===false?[]:paletteSpecies(state);
   const includeSupport=input.includeSupport!==false;
-  const plants=[...permanent,...(includeSupport?supportSpecies():[])].filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i);
+  const plants=[...permanent,...chosen,...(includeSupport?supportSpecies():[])].filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i);
   const spacingOverrides=input.spacingOverrides||{};
 
   const items=plants.map(plant=>{
@@ -166,11 +168,12 @@ export function calculateSyntropicDesign(input={},state={},month=(new Date()).ge
   const warnings=[];
   if(length<=0)warnings.push("Measure the actual row/food-forest length before using quantities.");
   if(width<=0)warnings.push("Width is blank, so Eden is calculating one measured planting row rather than a multi-row block.");
+  if(chosen.length>0)warnings.push(`${chosen.length} plant choice${chosen.length===1?"":"s"} from your Plant Palette are included. Return to Plants if you want to change those species before ordering.`);
   if(n(state.intake?.climate?.min_winter_temp_c)===null && !state.intake?.climate?.climate_profile)warnings.push("Climate/frost context is still thin. Planting windows and species fit become stronger after recording a realistic winter minimum or climate profile.");
   if(layoutMode==="alternating")warnings.push("Alternating strata rows are a management strategy, not a universal syntropic rule. Eden divides row roles for planning only; adjust from actual shade and harvest access.");
   warnings.push("Dense syntropic establishment counts are not mature-retention counts. Pruning, selection, thinning and succession are part of the design.");
 
-  return {templateId,lengthM:length,widthM:width,rowSpacingM:rowSpacing,rowCount,totalLineM,areaM2:Math.round(areaM2*10)/10,biomassStripWidthM:stripWidth,layoutMode,items,orientation,warnings,month};
+  return {templateId,lengthM:length,widthM:width,rowSpacingM:rowSpacing,rowCount,totalLineM,areaM2:Math.round(areaM2*10)/10,biomassStripWidthM:stripWidth,layoutMode,items,orientation,warnings,month,chosenPlantIds:chosen.map(p=>p.id)};
 }
 
 export function seasonalGroups(result){
