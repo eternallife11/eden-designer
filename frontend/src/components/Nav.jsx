@@ -18,10 +18,11 @@ export function Nav({ project, right }) {
             <Link to={`/project/${project.id}/palette`} className="eden-nav-pill" data-testid="nav-palette-link">Plants</Link>
             <Link to={`/project/${project.id}/workspace`} className="eden-nav-pill" data-testid="nav-design-link">Canvas</Link>
             <Link to={`/project/${project.id}/mentor`} className="eden-nav-pill" data-testid="nav-mentor-link">Eden Mentor</Link>
+            <Link to={`/project/${project.id}/water`} className="eden-nav-pill hidden lg:inline-flex" data-testid="nav-water-link">Water journey</Link>
             <Link to={`/project/${project.id}/foundations`} className="eden-nav-pill hidden lg:inline-flex" data-testid="nav-foundations-link">Foundations</Link>
-            <Link to={`/project/${project.id}/syntropic-designer`} className="eden-nav-pill hidden lg:inline-flex" data-testid="nav-syntropic-link">Size rows</Link>
+            <Link to={`/project/${project.id}/syntropic-designer`} className="eden-nav-pill hidden xl:inline-flex" data-testid="nav-syntropic-link">Size rows</Link>
             <Link to={`/project/${project.id}/field`} className="eden-nav-pill hidden xl:inline-flex" data-testid="nav-field-link">Field notes</Link>
-            <Link to={`/project/${project.id}/planting-list`} className="eden-nav-pill hidden xl:inline-flex" data-testid="nav-list-link">Planting list</Link>
+            <Link to={`/project/${project.id}/planting-list`} className="eden-nav-pill hidden 2xl:inline-flex" data-testid="nav-list-link">Planting list</Link>
             <Link to={`/project/${project.id}/experts`} className="eden-nav-pill hidden sm:inline-flex" data-testid="nav-experts-link">Find help</Link>
           </>}
           <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" className="eden-nav-pill hidden 2xl:inline-flex" data-testid="nav-library-link">Living Library</a>
