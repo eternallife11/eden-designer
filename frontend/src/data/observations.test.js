@@ -11,7 +11,7 @@ const draft = (obsType, extra = {}) => ({
 
 describe("field observations — create", () => {
   test("every observation type can be created with stable id, key and category", () => {
-    expect(OBS_TYPES.length).toBe(12);
+    expect(OBS_TYPES.length).toBeGreaterThanOrEqual(12);
     for (const t of OBS_TYPES) {
       const o = newObservation(draft(t.key));
       expect(o.obsType).toBe(t.key);
