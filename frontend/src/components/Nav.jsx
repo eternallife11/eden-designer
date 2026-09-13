@@ -8,24 +8,18 @@ export function Nav({ project, right }) {
       <div className="max-w-6xl mx-auto px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <Link to="/" className="flex items-center gap-2" data-testid="nav-home-link">
           <LotusMark size={28} />
-          <div className="flex flex-col leading-tight">
-            <span className="serif text-lg text-[color:var(--forest-dark)]">Eden Designer</span>
-            <span className="text-[10px] uppercase tracking-[0.18em] text-[color:var(--ink-soft)]">Awakening Eden</span>
-          </div>
+          <div className="flex flex-col leading-tight"><span className="serif text-lg text-[color:var(--forest-dark)]">Eden Designer</span><span className="text-[10px] uppercase tracking-[0.18em] text-[color:var(--ink-soft)]">Awakening Eden</span></div>
         </Link>
         <div className="flex flex-wrap items-center justify-end gap-2 text-sm">
-          {project && (
-            <>
-              <span className="hidden xl:inline text-[color:var(--ink-soft)] mr-1">
-                <span className="hand text-base text-[color:var(--forest)]">{project.name}</span>
-              </span>
-              <Link to={`/project/${project.id}/workspace`} className="eden-nav-pill" data-testid="nav-design-link">Design</Link>
-              <Link to={`/project/${project.id}/field`} className="eden-nav-pill" data-testid="nav-field-link">Field notes</Link>
-              <Link to={`/project/${project.id}/templates`} className="eden-nav-pill" data-testid="nav-templates-link">Templates</Link>
-              <Link to={`/project/${project.id}/palette`} className="eden-nav-pill" data-testid="nav-palette-link">Plant palette</Link>
-              <Link to={`/project/${project.id}/experts`} className="eden-nav-pill" data-testid="nav-experts-link">Find help</Link>
-            </>
-          )}
+          {project && <>
+            <span className="hidden xl:inline text-[color:var(--ink-soft)] mr-1"><span className="hand text-base text-[color:var(--forest)]">{project.name}</span></span>
+            <Link to={`/project/${project.id}/pathways`} className="eden-nav-pill" data-testid="nav-pathways-link">Start a system</Link>
+            <Link to={`/project/${project.id}/palette`} className="eden-nav-pill" data-testid="nav-palette-link">Plants</Link>
+            <Link to={`/project/${project.id}/workspace`} className="eden-nav-pill" data-testid="nav-design-link">Canvas</Link>
+            <Link to={`/project/${project.id}/field`} className="eden-nav-pill hidden sm:inline-flex" data-testid="nav-field-link">Field notes</Link>
+            <Link to={`/project/${project.id}/templates`} className="eden-nav-pill hidden lg:inline-flex" data-testid="nav-templates-link">Detailed templates</Link>
+            <Link to={`/project/${project.id}/experts`} className="eden-nav-pill" data-testid="nav-experts-link">Find help</Link>
+          </>}
           <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" className="eden-nav-pill hidden sm:inline-flex" data-testid="nav-library-link">Living Library</a>
           <a href={LINKS.workWithBenjy} target="_blank" rel="noreferrer" className="eden-nav-pill hidden lg:inline-flex" data-testid="nav-benjy-link">Work with Benjy</a>
           <Link to="/projects" className="eden-nav-pill" data-testid="nav-projects-link">Projects</Link>
