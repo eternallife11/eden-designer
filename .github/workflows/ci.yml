@@ -49,6 +49,16 @@ jobs:
         env:
           CI: "true"
         run: set -o pipefail; yarn test --watchAll=false --runInBand src/rules/templateMatch.test.js 2>&1 | tee ../ci-logs/template-match-test.log
+      - name: Mediterranean Abundance plant tests
+        if: always()
+        env:
+          CI: "true"
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/abundancePlants.test.js 2>&1 | tee ../ci-logs/abundance-plants-test.log
+      - name: Abundance pathway integrity tests
+        if: always()
+        env:
+          CI: "true"
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/abundanceSystems.test.js 2>&1 | tee ../ci-logs/abundance-systems-test.log
       - name: Production build
         if: always()
         env:
