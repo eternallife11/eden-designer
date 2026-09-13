@@ -29,6 +29,7 @@ function normaliseRegion(intake, state) {
     intake?.locate?.region,
     intake?.locate?.country,
     intake?.locate?.municipality,
+    state?.quick?.location,
     state?.demo ? "Portugal" : "",
   ].filter(Boolean).join(" ").toLowerCase();
 }
@@ -93,7 +94,6 @@ function assess(plant, ctx) {
   if (score >= 4) fit = "EXCELLENT";
   if (score <= 1 || cautions.some(c => /protected|frost|moderate water/i.test(c))) fit = "CONTEXT";
 
-  // Without a known location/climate, never present a recommendation as an excellent site fit.
   if (!ctx.locationKnown && !ctx.climateKnown && fit === "EXCELLENT") fit = "GOOD";
   if (ctx.quickOnly && reasons.length <= 1) fit = "CONTEXT";
 
