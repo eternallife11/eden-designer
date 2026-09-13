@@ -18,6 +18,14 @@ describe("measured syntropic food forest design",()=>{
     expect(olive.total).toBe(15);
   });
 
+  test("Plant Palette choices carry into the measured design without duplicates",()=>{
+    const state={plantPaletteSelections:["p16","p01"],intake:{climate:{climate_profile:"cool Mediterranean"}}};
+    const r=calculateSyntropicDesign({lengthM:20,widthM:0,templateId:"syntropic_10",includeSupport:false},state);
+    expect(r.items.some(x=>x.plantId==="p16")).toBe(true);
+    expect(r.items.filter(x=>x.plantId==="p01")).toHaveLength(1);
+    expect(r.chosenPlantIds).toEqual(expect.arrayContaining(["p16","p01"]));
+  });
+
   test("alternating rows distribute strata without pretending every line is identical",()=>{
     const r=calculateSyntropicDesign({lengthM:30,widthM:12,rowSpacingM:4,templateId:"syntropic_30",includeSupport:false,layoutMode:"alternating"},{intake:{}});
     expect(r.rowCount).toBe(4);
