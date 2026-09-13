@@ -100,8 +100,11 @@ These are priority sources, not infallible authorities. Factual claims should be
 6. Olive Orchard Regeneration
 7. 10 m Syntropic Row
 8. 30 m Syntropic Row
+9. 50 m Syntropic Row
 
-Each is:
+The syntropic family is deliberately progressive: **10 m to learn → 30 m to repeat a proven module → 50 m only after the site's behaviour and management rhythm are understood.** The stated lengths are conceptual design scales, not surveyed dimensions. Species, spacing, density and timing remain editable and site-dependent.
+
+Each pattern is:
 
 - editable
 - concept-level
