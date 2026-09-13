@@ -4,7 +4,7 @@ const COOL_MONTHS = new Set([9,10,11,12,1,2,3]);
 const WOODY_MONTHS = new Set([10,11,12,1,2,3]);
 const WARM_MONTHS = new Set([4,5,6,7]);
 
-function n(v){ const x=Number(v); return Number.isFinite(x)?x:null; }
+function n(v){ if(v===null||v===undefined||v==="") return null; const x=Number(v); return Number.isFinite(x)?x:null; }
 function text(v){ return String(v||"").toLowerCase(); }
 function hasAny(s, words){ return words.some(w=>s.includes(w)); }
 
