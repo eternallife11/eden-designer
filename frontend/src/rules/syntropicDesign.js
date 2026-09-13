@@ -2,7 +2,7 @@ import { PLANT_MAP } from "@/data/plants";
 import { SYSTEM_MAP } from "@/data/systems";
 import { spacingForPlant } from "@/data/plantSpacing";
 
-export const SYNTROPIC_SUPPORT_IDS = ["a40","p14","p13","a47","a51","a103","a104","a48"];
+export const SYNTROPIC_SUPPORT_IDS = ["a40","p14","p13","p12","a45","a47","a46","a51","a103","a104","a48"];
 
 export const SYNTHROPIC_DESIGN_SOURCES = [
   {
