@@ -3,6 +3,7 @@ import { BERRY_SUPPORT_PLANTS } from "@/data/plantPacks/berriesSupport";
 import { PERENNIAL_SPECIALTY_PLANTS } from "@/data/plantPacks/perennialsSpecialty";
 import { COMMUNITY_STAPLE_PLANTS } from "@/data/plantPacks/communityStaples";
 import { HERB_PLANTS } from "@/data/plantPacks/herbs";
+import { BIOMASS_ENGINE_PLANTS } from "@/data/plantPacks/biomassEngines";
 
 // Mediterranean Abundance Palette
 //
@@ -123,6 +124,7 @@ export const ABUNDANCE_PLANTS = [
   ...PERENNIAL_SPECIALTY_PLANTS,
   ...COMMUNITY_STAPLE_PLANTS,
   ...HERB_PLANTS,
+  ...BIOMASS_ENGINE_PLANTS,
 ];
 
 export const ABUNDANCE_PLANT_MAP = Object.fromEntries(ABUNDANCE_PLANTS.map(p => [p.id, p]));
