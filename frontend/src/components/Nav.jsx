@@ -21,6 +21,7 @@ export function Nav({ project, right }) {
               </span>
               <Link to={`/project/${project.id}/workspace`} className="eden-nav-pill" data-testid="nav-design-link">Design</Link>
               <Link to={`/project/${project.id}/field`} className="eden-nav-pill" data-testid="nav-field-link">Field notes</Link>
+              <Link to={`/project/${project.id}/templates`} className="eden-nav-pill" data-testid="nav-templates-link">Templates</Link>
               <Link to={`/project/${project.id}/palette`} className="eden-nav-pill" data-testid="nav-palette-link">Plant palette</Link>
               <Link to={`/project/${project.id}/experts`} className="eden-nav-pill" data-testid="nav-experts-link">Find help</Link>
             </>
