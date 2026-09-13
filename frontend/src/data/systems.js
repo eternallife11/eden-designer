@@ -303,6 +303,42 @@ export const SYSTEMS = [
       ],
     },
   },
+  {
+    id: "syntropic_50",
+    family: "syntropic",
+    stage: "Pro",
+    title: "50 m Syntropic Row",
+    truthLabel: "Large-row concept. Scale only after a smaller row and management rhythm have been proven.",
+    description: "A longer Mediterranean row concept for experienced users, extending lifecycle, strata and biomass roles while keeping access and pruning capacity visible.",
+    bestFor: "A proven site where a 10 m or 30 m pilot has already taught you how the plants and management rhythm behave.",
+    evidence: "Practitioner observation / syntropic framework",
+    checks: [
+      "Treat 50 m as a conceptual length, not surveyed geometry.",
+      "Verify slope, contour, access and irrigation in the field before installation.",
+      "Scale only after a shorter row has survived a dry season and the pruning workload is realistic.",
+      "Adapt species, spacing and lifecycle timing to the actual climate, soil and labour available.",
+    ],
+    learning: ["syntropy", "succession", "biomass", "stratification"],
+    strata: "Repeated long-cycle anchors + productive high/medium layers + temporary biomass/support plants over continuous living cover.",
+    howToBuild: [
+      { step: 1, text: "Use a successful smaller pilot as the reference, not a copied species recipe." },
+      { step: 2, text: "Field-check the route of the row, access points, turning space and water before planting." },
+      { step: 3, text: "Repeat functional modules while preserving gaps for access, replacement and future canopy." },
+      { step: 4, text: "Stage planting if needed so establishment water and labour do not exceed capacity." },
+      { step: 5, text: "Prune and cycle biomass in sections rather than treating the whole row as one event." },
+      { step: 6, text: "Record survival, vigour, labour and yield, then adapt the next section instead of forcing uniformity." },
+    ],
+    spec: {
+      zone: { label: "50 m syntropic row: concept", dx: -230, dy: -38, w: 460, h: 76 },
+      ground: [{ label: "continuous living cover", dx: -220, dy: 9, w: 440, h: 24 }],
+      plants: [
+        { plantId: "p03", dx: -205, dy: -12 }, { plantId: "p01", dx: -160, dy: -8 }, { plantId: "p06", dx: -118, dy: -3 },
+        { plantId: "p14", dx: -78, dy: 4 }, { plantId: "p07", dx: -35, dy: -11 }, { plantId: "p05", dx: 8, dy: -4 },
+        { plantId: "p12", dx: 50, dy: 5 }, { plantId: "p01", dx: 92, dy: -9 }, { plantId: "p06", dx: 135, dy: -3 },
+        { plantId: "p13", dx: 175, dy: 5 }, { plantId: "p03", dx: 210, dy: -12 },
+      ],
+    },
+  },
 ];
 
 export const SYSTEM_MAP = Object.fromEntries(SYSTEMS.map(s => [s.id, s]));
