@@ -62,7 +62,7 @@ export default function ExpertNetwork() {
 
   const location = useMemo(() => {
     const locate = state?.intake?.locate || {};
-    return [locate.municipality, locate.region, locate.country].filter(Boolean).join(", ");
+    return [locate.municipality, locate.region, locate.country, state?.quick?.location].filter(Boolean).join(", ");
   }, [state]);
   const matched = useMemo(() => matchExperts(location), [location]);
 
