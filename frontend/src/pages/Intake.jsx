@@ -43,6 +43,7 @@ const STEPS = [
   { id: "soil", title: "Soil", fields: [
     { k: "texture", label: "Soil feel", type: "select", options: ["sandy", "loam", "clay", "mixed / variable", "I don't know"] },
     { k: "drainage", label: "Drainage", type: "select", options: ["good", "moderate", "poor", "varies across the site", "I don't know"] },
+    { k: "compaction", label: "Restrictive / compacted layer", type: "select", options: ["not checked", "no restrictive layer noticed", "suspected", "confirmed in the field", "I don't know"] },
     { k: "ph_estimate", label: "pH estimate, leave blank if unknown", type: "number" },
     { k: "contamination", label: "Any known contamination or fill?", type: "select", options: ["no", "possible", "unknown"] },
   ]},
@@ -100,9 +101,9 @@ export default function Intake() {
     } catch { toast.error("Could not save. Your work is kept locally."); }
     finally { setSaving(false); }
   }
-  async function next() { await persist(values); if (step < STEPS.length - 1) setStep(step + 1); else { toast.success("Intake complete, opening your living plan"); nav(`/project/${id}/workspace`); } }
+  async function next() { await persist(values); if (step < STEPS.length - 1) setStep(step + 1); else { toast.success("Intake complete. Now plan the foundations before permanent planting."); nav(`/project/${id}/foundations`); } }
   async function back() { await persist(values); if (step > 0) setStep(step - 1); }
-  async function skipToPlan() { await persist(values); nav(`/project/${id}/workspace`); }
+  async function skipToPlan() { await persist(values); nav(`/project/${id}/foundations`); }
 
   if (!project) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm text-[color:var(--ink-soft)]">Loading…</div></div>;
   const secValues = values[current.id] || {};
@@ -119,6 +120,7 @@ export default function Intake() {
           <div className="chip mb-3">Partial answers and “I don’t know” are welcome</div>
           <h2 className="serif text-3xl text-[color:var(--forest-dark)]">{current.title}</h2>
           {current.id === "climate" && <p className="text-xs text-[color:var(--ink-soft)] mt-2">Temperature helps Eden separate hardy inland plants from warm-climate experiments. Use a realistic site minimum if you know it, not a city average.</p>}
+          {current.id === "soil" && <p className="text-xs text-[color:var(--ink-soft)] mt-2">Eden never infers compaction just from soil type or a photo. Choose “confirmed” only when you have actually checked the soil profile or restrictive layer in the field.</p>}
           <div className="mt-5 space-y-5">
             {current.fields.map(f => (
               <div key={f.k}>
@@ -131,8 +133,8 @@ export default function Intake() {
           </div>
           <div className="mt-6 flex flex-wrap gap-3 items-center">
             <Button variant="outline" className="eden-btn-ghost rounded-full" onClick={back} disabled={step === 0} data-testid="intake-back-btn">← Back</Button>
-            <Button className="eden-btn-primary rounded-full" onClick={next} data-testid="intake-next-btn">{step === STEPS.length - 1 ? "Open my living plan" : "Continue"} →</Button>
-            <button onClick={skipToPlan} className="text-xs underline text-[color:var(--ink-soft)] ml-auto" data-testid="intake-skip-btn">I have enough, take me to the plan</button>
+            <Button className="eden-btn-primary rounded-full" onClick={next} data-testid="intake-next-btn">{step === STEPS.length - 1 ? "Plan my foundations" : "Continue"} →</Button>
+            <button onClick={skipToPlan} className="text-xs underline text-[color:var(--ink-soft)] ml-auto" data-testid="intake-skip-btn">I have enough, take me to foundations</button>
           </div>
         </div>
       </section>
