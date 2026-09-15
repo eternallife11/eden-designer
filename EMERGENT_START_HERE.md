@@ -4,25 +4,24 @@ Use this exact branch in Emergent:
 
 `codex/emergent-builders-fest-v2`
 
-This branch exists because Emergent's New Task picker currently surfaces `codex/...` branches more reliably than `release/...` branches. It began as an exact copy of the green `release/builders-fest-v2` checkpoint and then received only handoff / experience-language documentation for the final Emergent pass.
+This is now the **canonical Emergent import branch** for the final Builder's Fest / Preview pass. It contains the green Eden Designer runtime plus the current product vision, Eden naming system, guided learning journey, wider Awakening Eden ecosystem vision and the one-project consolidation workflow.
 
 ## Do not rebuild
 
-Continue the EXISTING Eden Designer application. Do not create a blank replacement, discard working features, or flatten the regenerative truth/safety layer.
+Continue the EXISTING Eden Designer application. Do not create a blank replacement, discard working features, merge old Emergent prototypes wholesale, or flatten the regenerative truth/safety layer.
 
 ## Read these first
 
 1. `VISION.md`
-2. `docs/EMERGENT_BUILDERS_FEST_V2_HANDOFF.md`
-3. `docs/EMERGENT_NEXT_SYNC_MAP_QUICK_ADVICE.md`
-4. `docs/EDEN_EXPERIENCE_NAMING_AND_JOURNEY.md`
-5. `docs/MAP_QUICK_ADVICE_AND_RELEASE_WORKFLOW.md`
-6. `docs/WATER_DESIGN_JOURNEY.md`
-7. `docs/CODEX_V2_ACCEPTANCE_PASS.md`
-
-If implementing the guided learning experience, also read:
-
-8. `docs/EDEN_GUIDED_LEARNING_PATH.md`
+2. `docs/EMERGENT_CONSOLIDATION_PLAYBOOK.md`
+3. `docs/AWAKENING_EDEN_ECOSYSTEM_MASTER_VISION.md`
+4. `docs/EMERGENT_BUILDERS_FEST_V2_HANDOFF.md`
+5. `docs/EMERGENT_NEXT_SYNC_MAP_QUICK_ADVICE.md`
+6. `docs/EDEN_EXPERIENCE_NAMING_AND_JOURNEY.md`
+7. `docs/EDEN_GUIDED_LEARNING_PATH.md`
+8. `docs/MAP_QUICK_ADVICE_AND_RELEASE_WORKFLOW.md`
+9. `docs/WATER_DESIGN_JOURNEY.md`
+10. `docs/CODEX_V2_ACCEPTANCE_PASS.md`
 
 ## Product promise
 
@@ -31,6 +30,21 @@ If implementing the guided learning experience, also read:
 Core loop:
 
 **Begin with your land → Walk the Land → Root the Design → Plant Now → Eden Canvas → Possible Futures → Eden Map → Follow the Water → Living Patterns → Abundance Palette → Syntropic Studio → Regenerate My Design → See It Grow → Planting Plan → Your Regeneration Plan → Learn with Eden → Ask Eden → Eden Allies.**
+
+## Wider ecosystem
+
+Eden Designer is one doorway in Awakening Eden. Keep the design app focused, but make the larger family visible through elegant secondary links/cards:
+
+- Awakening Eden · umbrella vision and community
+- Living Library · books, films, teachers, projects and learning
+- Eden Circle · wider community / founding circle
+- Eden Mycelium · future connection space for regenerative people and places
+- Eden Allies · human regenerative practitioners
+- Animal rescue / sanctuary pathway · a distinct connected project
+- Regenerative village / living commons vision
+- Work with Benji / regenerative consulting and implementation
+
+Do **not** force rescue/community functionality into the core land-design navigation. Use a simple **Beyond the Designer / Awakening Eden ecosystem** section and a **Join the Eden Designer Founding Circle** invitation.
 
 ## Existing implementation to preserve
 
@@ -57,16 +71,18 @@ Core loop:
 
 Do this order:
 
-1. Install declared dependencies using the existing project package manager.
-2. Run all frontend truth tests, production build and backend regression tests before changing code.
-3. Open Preview.
-4. Run the complete smoke journey from `docs/EMERGENT_NEXT_SYNC_MAP_QUICK_ADVICE.md`.
-5. Test a phone-size viewport and touch behaviour.
-6. Apply visible Eden-facing names from `docs/EDEN_EXPERIENCE_NAMING_AND_JOURNEY.md` where they improve clarity. Do not rename working internal routes/APIs just for branding.
-7. Fix only proven integration, persistence, map attribution, dependency, loading/error-state, mobile/touch, navigation and visual-polish issues.
-8. Run the Pre-Deployment Health Check.
-9. Re-run tests/build after fixes.
-10. Deploy only if no critical issue remains.
+1. Attach the GitHub-pull task to the **existing chosen Eden Designer project**, not a new project, if Emergent offers the project association.
+2. Install declared dependencies using the existing project package manager.
+3. Run all frontend truth tests, production build and backend regression tests before changing code.
+4. Open Preview.
+5. Run the complete smoke journey from `docs/EMERGENT_NEXT_SYNC_MAP_QUICK_ADVICE.md`.
+6. Test a phone-size viewport and touch behaviour.
+7. Apply visible Eden-facing names from `docs/EDEN_EXPERIENCE_NAMING_AND_JOURNEY.md` where they improve clarity. Do not rename working internal routes/APIs just for branding.
+8. Add/refine only the lightweight wider-ecosystem doorway described in `docs/AWAKENING_EDEN_ECOSYSTEM_MASTER_VISION.md` if it can be done without destabilising the core flow.
+9. Fix only proven integration, persistence, map attribution, dependency, loading/error-state, mobile/touch, navigation and visual-polish issues.
+10. Run the Pre-Deployment Health Check.
+11. Re-run tests/build after fixes.
+12. Deploy/redeploy only if no critical issue remains.
 
 ## Truth boundaries that must survive
 
@@ -94,3 +110,5 @@ A beginner understands where to begin within five seconds.
 An experienced designer can go deeper without the beginner experience becoming overwhelming.
 
 The app leaves the person more observant, capable and connected to the living system they are designing.
+
+And from this point onward: **one canonical GitHub branch → one Emergent project → one public deployment → one Builder's Fest submission.**
