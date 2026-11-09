@@ -1,6 +1,8 @@
 # Eden Designer — Current State & Canonical Next
 
-Canonical date: 2026-08-26
+Latest owner direction: **9 November 2026** — read [Modular systems, visual direction and credit priorities](08_MODULAR_DESIGN_DIRECTION_2026-11-09.md) first. It records the verified Fiona/food-forest assets in the separate website repository, adaptable system sizes/access, source-led knowledge and the P0/P1 credit-limited plan. This new brief supersedes the older next-step order below; application implementation has not changed.
+
+Historical implementation snapshot date: 2026-08-26. Branch-sync and runtime statements below describe that snapshot, not a new verification of the current Emergent workspace.
 
 ## Status
 
@@ -118,7 +120,7 @@ Keep the existing working MVP and evolve it toward the larger Eden Designer visi
 
 1. Open the existing Emergent project.
 2. Confirm it is still linked to `eternallife11/eden-designer`.
-3. Pull/sync the latest repository state before editing.
+3. Preserve the current Emergent workspace to a dated backup branch and compare with main before editing. Current Emergent documentation says imports occur at new-job creation and there is no in-platform pull/merge mid-project; do not assume automatic two-way sync. Reconcile externally or import the reconciled repository into a new job while retaining the old workspace.
 4. Confirm `main` contains the application plus `docs/` and `knowledge/`.
 5. Run an AUDIT ONLY prompt first.
 6. Implement one milestone at a time.
