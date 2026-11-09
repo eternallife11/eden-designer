@@ -44,8 +44,55 @@ export function analyseContext(state) {
   return { opportunities, constraints, conflicts };
 }
 
+// True when a Quick Project exists but no intake section has any answers.
+export function isQuickWithoutIntake(state) {
+  if (!state?.quick) return false;
+  const intake = state?.intake || {};
+  return !Object.values(intake).some(v => v && typeof v === "object" && Object.keys(v).length > 0);
+}
+
+export const QUICK_START_NOT_ASSESSED_TEXT = "Not assessed yet — Quick Start has no site intake.";
+
+export function contextEmptyMessage(state) {
+  return isQuickWithoutIntake(state) ? QUICK_START_NOT_ASSESSED_TEXT : "None detected from current intake.";
+}
+
+// One small reversible pilot per project type. No universal prescriptions.
+const QUICK_PILOTS = {
+  garden: "Choose one small, reversible trial that fits a garden — a single tended bed or a few containers you can move. Observe it before expanding.",
+  food_forest: "Choose one small, reversible pilot patch with mixed heights — ground cover first, a few pioneers — sized to what you can water and watch.",
+  orchard_renewal: "Choose one existing tree and give it careful, reversible attention this season — observe it, clear gently around it, watch its water. No felling or heavy pruning without local guidance.",
+  vegetable_beds: "Prepare one small trial bed in a spot you have observed for sun and water. Grow one easy crop and record what happens.",
+  syntropic_row: "Plant one small pilot row sized to the site — ground cover first, pioneers before climax — and observe it through the season.",
+  land_restoration: "Choose one small, stable patch and trial a season-appropriate cover or seed mix. Watch germination and survival before scaling.",
+  other: "Choose one small, reversible trial matched to your goals — something you can undo or abandon without harm.",
+};
+
 // Three transparent, safe priorities. Deterministic and grounded.
 export function computePriorities(state) {
+  if (isQuickWithoutIntake(state)) {
+    const t = state.quick.type;
+    return [
+      {
+        title: "Observe before you prescribe",
+        rationale: "This project started quickly, so nearly all site knowledge is still unknown.",
+        action: "Walk the land and record sun, wind, water and existing life before choosing any intervention.",
+        key: "observation",
+      },
+      {
+        title: "One small, reversible pilot",
+        rationale: "A pilot matched to your project type teaches you the site while keeping every mistake small and undoable.",
+        action: QUICK_PILOTS[t] || QUICK_PILOTS.other,
+        key: t === "syntropic_row" ? "syntropic_strata" : "observation",
+      },
+      {
+        title: "Seasonal and safety review before irreversible work",
+        rationale: "Earthworks, structures, large planting and tree removal are hard to undo and carry safety and legal weight.",
+        action: "At season's end, review what you observed, check your real capacity, and confirm local rules and qualified advice before any irreversible step.",
+        key: "fire_aware",
+      },
+    ];
+  }
   const intake = state?.intake || {};
   const priorities = [];
 
@@ -73,9 +120,9 @@ export function computePriorities(state) {
 
   // 3) One demonstration syntropic row to learn the site
   priorities.push({
-    title: "One demonstration syntropic row",
-    rationale: "A single 24 m row of five strata teaches you more than a whole plan on paper.",
-    action: "Locate one demonstration row on gentle slope, near existing olives if any, and observe for one summer before scaling.",
+    title: "One small pilot syntropic row",
+    rationale: "A single small pilot row of five strata teaches you more than a whole plan on paper.",
+    action: "Locate a small pilot row sized to the site, on gentle ground, near existing trees if any, and observe for one summer before scaling.",
     key: "syntropic_strata",
   });
 
@@ -84,6 +131,36 @@ export function computePriorities(state) {
 
 // 90-day action plan — 3 phases of 30 days.
 export function ninetyDayPlan(state) {
+  if (isQuickWithoutIntake(state)) {
+    const pilot = QUICK_PILOTS[state.quick.type] || QUICK_PILOTS.other;
+    return [
+      {
+        window: "Days 1–30 — Look and listen",
+        items: [
+          "Set two or three fixed photo points. Photograph them now and again at the end of the month.",
+          "Record sun and shade through the day, and where the strong wind arrives from.",
+          "Note every sign of water — sources, damp spots, runoff lines after rain — without changing anything.",
+          "List existing life: trees, shrubs, spontaneous plants, and signs of animals.",
+        ],
+      },
+      {
+        window: "Days 31–60 — Sketch, then one small pilot",
+        items: [
+          "Sketch an approximate layout on the canvas from your observations. Approximate is honest.",
+          pilot,
+          "Keep simple notes: what you did, when, and what the weather did around it.",
+        ],
+      },
+      {
+        window: "Days 61–90 — Review before anything irreversible",
+        items: [
+          "Review your photos and notes: what did the land actually show you?",
+          "Take a next step only when the season, your real capacity and local checks support it.",
+          "Anything affecting water flow, soil level, boundaries, structures or utilities waits for site information, local rules and qualified review.",
+        ],
+      },
+    ];
+  }
   const intake = state?.intake || {};
   const hasWinterAhead = true; // demo simplification; would use current month + region.
   return [
@@ -100,8 +177,8 @@ export function ninetyDayPlan(state) {
       window: "Days 31–60 — Small safe trials",
       items: [
         "On the canvas, draw a concept water chain (ridges → basins → overflow). Concept only.",
-        "Locate one 24 m demonstration syntropic row and confirm species with the curated plant set.",
-        "Prune ladder-fuels within any defensible fire edge you have identified.",
+        "Locate one small pilot row sized to the site and confirm species with the curated plant set.",
+        "Observe where fuels form ladders near structures and check local fire guidance before any cutting.",
         "Prepare a small nursery / heeling-in bed for pioneer species.",
       ],
     },
@@ -109,7 +186,7 @@ export function ninetyDayPlan(state) {
       window: "Days 61–90 — Plant and review",
       items: [
         hasWinterAhead ? "Plant the demonstration row at the start of the wet season, ground cover first." : "Sow ground cover; delay woody planting to next wet season.",
-        "Mulch heavily around every young plant.",
+        "Choose cover or mulch that fits the season — enough to hold moisture, pulled back where pests harbour, and kept clear of fine-fuel build-up near structures in the dry months.",
         "Book a qualified engineer review of any water/earthworks concept before construction.",
         "Book an Eden Designer expert review of the plan and the 90-day observations.",
       ],
@@ -118,5 +195,5 @@ export function ninetyDayPlan(state) {
 }
 
 export function isWaterEarthworksConcept(state) {
-  return (state?.canvas?.features || []).some(f => f.type === "waterConcept" || f.type === "swale" || f.type === "pond");
+  return (state?.canvas?.features || []).some(f => f.type === "waterConcept" || f.type === "swale" || f.type === "pond" || f.type === "keyline");
 }

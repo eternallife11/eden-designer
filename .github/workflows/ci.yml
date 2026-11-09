@@ -1,0 +1,157 @@
+name: Eden Designer CI
+
+on:
+  push:
+    branches:
+      - codex/eden-designer-v2
+      - codex/syntropic-sizing-v1-impl3
+      - codex/visual-planner-eden-mentor-v1
+      - release/builders-fest-v2
+  pull_request:
+
+jobs:
+  frontend:
+    name: Frontend tests and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Prepare diagnostics
+        run: mkdir -p ../ci-logs
+      - name: Install dependencies with project package manager
+        run: set -o pipefail; yarn install --non-interactive --ignore-engines 2>&1 | tee ../ci-logs/yarn-install.log
+      - name: Observation truth tests
+        if: always()
+        env: { CI: "true" }
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/observations.test.js 2>&1 | tee ../ci-logs/observations-test.log
+      - name: Starter pattern safety tests
+        if: always()
+        env: { CI: "true" }
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/starterPatterns.test.js 2>&1 | tee ../ci-logs/starter-patterns-test.log
+      - name: Regenerative engine tests
+        if: always()
+        env: { CI: "true" }
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/rules/engine.test.js 2>&1 | tee ../ci-logs/engine-test.log
+      - name: Regenerate My Design truth tests
+        if: always()
+        env: { CI: "true" }
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/rules/regenerate.test.js 2>&1 | tee ../ci-logs/regenerate-test.log
+      - name: Measured syntropic design truth tests
+        if: always()
+        env: { CI: "true" }
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/rules/syntropicDesign.test.js 2>&1 | tee ../ci-logs/syntropic-design-test.log
+      - name: Quick advice truth tests
+        if: always()
+        env: { CI: "true" }
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/rules/quickAdvice.test.js 2>&1 | tee ../ci-logs/quick-advice-test.log
+      - name: Visual planner truth tests
+        if: always()
+        env: { CI: "true" }
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/visualPlanning.test.js 2>&1 | tee ../ci-logs/visual-planning-test.log
+      - name: Template integrity tests
+        if: always()
+        env: { CI: "true" }
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/systems.test.js 2>&1 | tee ../ci-logs/systems-test.log
+      - name: Template matching truth tests
+        if: always()
+        env: { CI: "true" }
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/rules/templateMatch.test.js 2>&1 | tee ../ci-logs/template-match-test.log
+      - name: Mediterranean Abundance plant tests
+        if: always()
+        env: { CI: "true" }
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/abundancePlants.test.js 2>&1 | tee ../ci-logs/abundance-plants-test.log
+      - name: Abundance pathway integrity tests
+        if: always()
+        env: { CI: "true" }
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/abundanceSystems.test.js 2>&1 | tee ../ci-logs/abundance-systems-test.log
+      - name: Foundation planning truth tests
+        if: always()
+        env: { CI: "true" }
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/foundations.test.js 2>&1 | tee ../ci-logs/foundations-test.log
+      - name: Learning resource doorway tests
+        if: always()
+        env: { CI: "true" }
+        run: set -o pipefail; yarn test --watchAll=false --runInBand src/data/learningResources.test.js 2>&1 | tee ../ci-logs/learning-resources-test.log
+      - name: Production build
+        if: always()
+        env:
+          CI: "false"
+          REACT_APP_BACKEND_URL: http://localhost:8000
+        run: set -o pipefail; yarn build 2>&1 | tee ../ci-logs/frontend-build.log
+      - name: Upload frontend diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-ci-logs
+          path: ci-logs
+          if-no-files-found: warn
+          retention-days: 3
+
+  backend:
+    name: Backend API regression tests
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports: ["27017:27017"]
+        options: >-
+          --health-cmd "mongosh --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      MONGO_URL: mongodb://127.0.0.1:27017
+      DB_NAME: eden_test
+      CORS_ORIGINS: "*"
+      REACT_APP_BACKEND_URL: http://127.0.0.1:8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install API test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install \
+            fastapi==0.110.1 \
+            uvicorn==0.25.0 \
+            python-dotenv>=1.0.1 \
+            pymongo==4.6.3 \
+            motor==3.3.1 \
+            'pydantic>=2.6.4' \
+            'requests>=2.31.0' \
+            'pytest>=8.0.0' \
+            'pytest-xdist>=3.6.0'
+      - name: Start Eden API
+        working-directory: backend
+        run: |
+          nohup uvicorn server:app --host 127.0.0.1 --port 8000 > /tmp/eden-api.log 2>&1 &
+          echo $! > /tmp/eden-api.pid
+      - name: Wait for API health
+        run: |
+          python - <<'PY'
+          import time, requests
+          url = 'http://127.0.0.1:8000/api/'
+          for _ in range(40):
+              try:
+                  r = requests.get(url, timeout=2)
+                  if r.status_code == 200:
+                      print('API healthy')
+                      raise SystemExit(0)
+              except Exception:
+                  pass
+              time.sleep(0.5)
+          print(open('/tmp/eden-api.log').read())
+          raise SystemExit('API did not become healthy')
+          PY
+      - name: Run backend tests
+        run: pytest backend/tests -q
+      - name: Show API log on failure
+        if: failure()
+        run: cat /tmp/eden-api.log || true

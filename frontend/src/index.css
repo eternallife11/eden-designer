@@ -14,6 +14,7 @@
   --terracotta: #C97455;
   --honey: #E5A64C;
   --rose: #C88BA0;
+  --lavender: #8E789F;
   --ink: #2A2A26;
   --ink-soft: #4A4A44;
   --stone: #E4DDCB;
@@ -22,21 +23,21 @@
 
 @layer base {
   :root {
-    --background: 44 47% 93%;           /* parchment */
-    --foreground: 60 4% 16%;             /* ink */
+    --background: 44 47% 93%;
+    --foreground: 60 4% 16%;
     --card: 43 60% 96%;
     --card-foreground: 60 4% 16%;
     --popover: 43 60% 96%;
     --popover-foreground: 60 4% 16%;
-    --primary: 134 33% 27%;              /* forest */
+    --primary: 134 33% 27%;
     --primary-foreground: 44 47% 96%;
     --secondary: 42 25% 84%;
     --secondary-foreground: 60 4% 16%;
     --muted: 42 25% 88%;
     --muted-foreground: 60 4% 32%;
-    --accent: 182 35% 36%;               /* teal */
+    --accent: 182 35% 36%;
     --accent-foreground: 44 47% 96%;
-    --destructive: 12 55% 56%;           /* terracotta */
+    --destructive: 12 55% 56%;
     --destructive-foreground: 44 47% 96%;
     --border: 42 20% 78%;
     --input: 42 20% 78%;
@@ -56,11 +57,11 @@
   h1, h2, h3, h4, .serif {
     font-family: 'Cormorant Garamond', Georgia, serif;
     letter-spacing: -0.01em;
+    font-weight: 600;
   }
   .hand { font-family: 'Caveat', cursive; }
 }
 
-/* Grain texture overlay – subtle, calm */
 .grain::before {
   content: "";
   position: absolute; inset: 0;
@@ -74,6 +75,63 @@
   background: linear-gradient(180deg, #FBF7EC 0%, #F3EDDC 100%);
   border: 1px solid rgba(74, 74, 68, 0.12);
   box-shadow: 0 1px 0 rgba(255,255,255,0.7) inset, 0 12px 30px -18px rgba(42,42,38,0.35);
+}
+
+.botanical-page-wash {
+  background:
+    radial-gradient(ellipse at 8% 8%, rgba(107,143,90,0.11), transparent 35%),
+    radial-gradient(ellipse at 92% 22%, rgba(59,123,126,0.09), transparent 32%),
+    linear-gradient(180deg, #F8F3E8 0%, var(--parchment) 38%, #F4EFDF 100%);
+}
+
+.botanical-card {
+  position: relative;
+  background:
+    radial-gradient(circle at 90% 8%, rgba(229,166,76,0.09), transparent 28%),
+    linear-gradient(180deg, rgba(251,247,236,0.98), rgba(243,237,220,0.98));
+  border: 1px solid rgba(74,74,68,0.13);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.78) inset, 0 18px 45px -28px rgba(42,42,38,0.46);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.botanical-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(107,143,90,0.34);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.78) inset, 0 22px 50px -26px rgba(36,70,45,0.34);
+}
+.botanical-card::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  width: 28px;
+  height: 44px;
+  border-right: 1px solid rgba(107,143,90,0.17);
+  border-radius: 70% 0 70% 0;
+  transform: rotate(-22deg);
+  pointer-events: none;
+}
+
+.botanical-thumb {
+  overflow: hidden;
+  background: #F1E8D1;
+  border-bottom: 1px solid rgba(74,74,68,0.10);
+}
+
+.botanical-edge-card {
+  position: relative;
+  overflow: hidden;
+}
+.botanical-edge-card::before {
+  content: "";
+  position: absolute;
+  right: -18px;
+  top: -20px;
+  width: 90px;
+  height: 90px;
+  border: 1px solid rgba(107,143,90,0.15);
+  border-radius: 55% 45% 62% 38%;
+  transform: rotate(28deg);
+  pointer-events: none;
 }
 
 .ink-underline {
@@ -95,8 +153,24 @@
   background: transparent;
   color: var(--forest);
   border: 1px solid rgba(47,93,58,0.35);
+  transition: background-color .2s ease, border-color .2s ease;
 }
-.eden-btn-ghost:hover { background: rgba(47,93,58,0.08); }
+.eden-btn-ghost:hover { background: rgba(47,93,58,0.08); border-color: rgba(47,93,58,0.55); }
+
+.eden-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0.34rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid rgba(47,93,58,0.24);
+  color: var(--forest-dark);
+  background: rgba(251,247,236,0.62);
+  font-size: 0.73rem;
+  line-height: 1;
+  transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.eden-nav-pill:hover { background: rgba(107,143,90,0.10); border-color: rgba(47,93,58,0.43); transform: translateY(-1px); }
 
 .chip {
   display: inline-flex; align-items: center; gap: 0.4rem;
@@ -118,7 +192,6 @@
   background: linear-gradient(90deg, transparent, rgba(107,143,90,0.5), transparent);
 }
 
-/* subtle radial vignette behind hero */
 .hero-vignette {
   background:
     radial-gradient(ellipse at 15% 20%, rgba(107,143,90,0.18), transparent 55%),
@@ -126,10 +199,8 @@
     var(--parchment);
 }
 
-/* focus ring override */
-:focus-visible { outline: 2px solid var(--teal-water); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--teal-water); outline-offset: 2px; border-radius: 6px; box-shadow: 0 0 0 5px rgba(59,123,126,0.18); }
 
-/* reduce motion */
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
@@ -137,8 +208,15 @@
 .enter { animation: fadeUp .5s ease both; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-/* Canvas plan */
-.plan-svg { background: #EFE7D2; border-radius: 12px; }
+.plan-svg {
+  background:
+    linear-gradient(rgba(255,255,255,0.12), rgba(255,255,255,0.12)),
+    radial-gradient(ellipse at 20% 15%, rgba(107,143,90,0.08), transparent 35%),
+    #EFE7D2;
+  border-radius: 18px;
+  border: 1px solid rgba(74,74,68,0.13);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35), 0 14px 30px -26px rgba(42,42,38,0.5);
+}
 .plan-svg .contour { stroke: rgba(74,74,68,0.28); fill: none; }
 .plan-svg .water { fill: rgba(59,123,126,0.35); stroke: rgba(59,123,126,0.9); stroke-width: 1.2; }
 .plan-svg .zone { stroke: rgba(74,74,68,0.5); stroke-dasharray: 4 4; fill: rgba(255,255,255,0.35); }
@@ -147,3 +225,24 @@
 
 .tabs-eden [role="tab"] { color: var(--ink-soft); }
 .tabs-eden [role="tab"][data-state="active"] { background: var(--forest); color: var(--parchment-soft); }
+
+.serif.text-xl { font-size: 1.42rem; }
+.serif.text-2xl { letter-spacing: -0.015em; }
+
+.tap { min-height: 34px; display: inline-flex; align-items: center; padding: 0 0.75rem; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.scroll-anchor { scroll-margin-top: 96px; }
+
+@media (max-width: 640px) {
+  .botanical-card:hover { transform: none; }
+  .eden-nav-pill { min-height: 32px; padding: 0.3rem 0.58rem; font-size: 0.68rem; }
+  .plan-svg { border-radius: 14px; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  .parchment-card, .botanical-card { box-shadow: none; break-inside: avoid; }
+}

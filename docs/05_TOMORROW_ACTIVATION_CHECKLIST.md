@@ -9,7 +9,7 @@ The existing Emergent application has already been safely imported and merged wi
 - Canonical repo: `eternallife11/eden-designer`
 - Canonical branch: `main`
 - `emergent-import` is synced to `main`
-- Live preview: `https://eden-intake.preview.emergentagent.com/`
+- Live preview: `https://pre-build-verify.preview.emergentagent.com/`
 - Raw import safety snapshot: `safety/raw-emergent-import-2026-08-26`
 - Pre-import safety snapshot: `safety/pre-emergent-import-2026-08-26`
 
