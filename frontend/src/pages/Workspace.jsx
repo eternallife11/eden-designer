@@ -36,6 +36,7 @@ import {
   TreeSymbol, ShrubSymbol, HerbSymbol, ClimberSymbol, GroundcoverArea,
   PondConcept, ContourLine, PathLine, BuildingSymbol, CompostSymbol, TankSymbol,
 } from "@/components/Botanical";
+import { CanvasLabel } from "@/components/CanvasLabel";
 import { DemoVision } from "@/components/DemoVision";
 import { SiteFrame } from "@/components/SiteFrame";
 import { sitePxPerM, rescaleFeatures } from "@/data/syntropicEdenDemo";
@@ -151,12 +152,21 @@ function Palette({ stamp, onPick, fireAck, waterAck, onHowTo }) {
 function Canvas({
   features, onChange, safetyAck, fireAck, onNeedFireAck, onNeedWaterAck, underlay, onUnderlay,
   onPlaceObs, onEditObs, moveObsId, onMoveDone, stamp, onClearStamp, onPlaceSystem, onInspect,
-  yearIdx, highlight, site,
+  yearIdx, highlight, site, onOpenLibrary,
 }) {
   const svgRef = useRef(null);
   const drag = useRef(null);
   const [selected, setSelected] = useState(null);
   const [live, setLive] = useState(null); // features during drag
+  const [labelSize, setLabelSize] = useState(12);
+  const [detailsOpen, setDetailsOpen] = useState(() => window.innerWidth >= 1024);
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      setLabelSize(Math.max(12, 12 * 800 / Math.max(1, entry.contentRect.width)));
+    });
+    observer.observe(svgRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   const view = live || features;
 
@@ -227,6 +237,13 @@ function Canvas({
 
   const sel = view.find(f => f.id === selected);
   const selPlantId = sel?.plantId;
+  const entries = view.filter(f => DRAGGABLE.has(f.type));
+  const nameOf = f => f.label || PLANT_MAP[f.plantId]?.common || ({
+    groundcoverArea: "Living cover", waterConcept: "Water concept", tree: "Tree",
+    compost: "Compost", tank: "Rain tank", path: "Path", swale: "Swale concept",
+    keyline: "Keyline concept", building: "Structure", zone: "Zone",
+  }[f.type] || f.type);
+  function selectFeature(f) { setSelected(f.id); setDetailsOpen(true); onClearStamp(); }
 
   function remove(id) { onChange(features.filter(f => f.id !== id)); setSelected(null); }
   function duplicate(id) {
@@ -241,25 +258,31 @@ function Canvas({
     const dragProps = DRAGGABLE.has(f.type) ? {
       onPointerDown: (e) => onFeatureDown(e, f),
       style: { cursor: stamp ? "crosshair" : "grab" },
+      role: "button", tabIndex: 0, "aria-label": nameOf(f), "aria-pressed": isSel,
+      "data-testid": `feature-${f.id}`,
+      onClick: e => { if (!stamp && !moveObsId) { e.stopPropagation(); setSelected(f.id); } },
+      onKeyDown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectFeature(f); } },
     } : {};
 
     if (f.type === "zone") return (
       <g key={f.id} {...dragProps}>
         <rect className="zone" x={f.x} y={f.y} width={f.w} height={f.h} rx="10" stroke={isSel ? "#C97455" : undefined} strokeWidth={isSel ? 2 : undefined} />
-        <text x={f.x + 8} y={f.y + 16} fontSize="10" fill="#4A4A44">{f.label}</text>
+        <title>{nameOf(f)}</title>
+        <CanvasLabel x={f.x + 6} y={f.y + 4} width={f.w - 12} height={f.h - 8}
+          text={nameOf(f)} fontSize={labelSize} reference={entries.indexOf(f) + 1} />
       </g>
     );
     if (f.type === "groundcoverArea") return (
-      <g key={f.id} {...dragProps}><GroundcoverArea x={f.x} y={f.y} w={f.w} h={f.h} opacity={groundOpacityAt(yearIdx)} selected={isSel} label={f.label} /></g>
+      <g key={f.id} {...dragProps}><GroundcoverArea x={f.x} y={f.y} w={f.w} h={f.h} opacity={groundOpacityAt(yearIdx)} selected={isSel} label={null} /><title>{nameOf(f)}</title><CanvasLabel x={f.x + 6} y={f.y + 4} width={f.w - 12} height={f.h - 8} text={nameOf(f)} fontSize={labelSize} reference={entries.indexOf(f) + 1} /></g>
     );
     if (f.type === "waterConcept") return (
-      <g key={f.id} {...dragProps}><PondConcept cx={f.cx} cy={f.cy} r={f.r || 40} selected={isSel} stateLabel={f.conceptState || "concept"} /></g>
+      <g key={f.id} {...dragProps}><PondConcept cx={f.cx} cy={f.cy} r={f.r || 40} selected={isSel} stateLabel={f.conceptState || "concept"} hideLabels={labelSize > 14} /></g>
     );
     if (f.type === "swale" || f.type === "keyline") return (
       <g key={f.id} {...dragProps}><ContourLine x1={f.x1} y1={f.y1} x2={f.x2} y2={f.y2} kind={f.type} selected={isSel} /></g>
     );
     if (f.type === "path") return (<g key={f.id} {...dragProps}><PathLine x1={f.x1} y1={f.y1} x2={f.x2} y2={f.y2} selected={isSel} /></g>);
-    if (f.type === "building") return (<g key={f.id} {...dragProps}><BuildingSymbol x={f.x} y={f.y} w={f.w} h={f.h} selected={isSel} label={f.label} /></g>);
+    if (f.type === "building") return (<g key={f.id} {...dragProps}><BuildingSymbol x={f.x} y={f.y} w={f.w} h={f.h} selected={isSel} label={null} /><title>{nameOf(f)}</title><CanvasLabel x={f.x} y={f.y + f.h + 4} width={Math.max(f.w, 100)} height={labelSize * 2.5} text={nameOf(f)} fontSize={labelSize} /></g>);
     if (f.type === "compost") return (<g key={f.id} {...dragProps}><CompostSymbol cx={f.cx} cy={f.cy} selected={isSel} /></g>);
     if (f.type === "tank") return (<g key={f.id} {...dragProps}><TankSymbol cx={f.cx} cy={f.cy} selected={isSel} /></g>);
 
@@ -277,7 +300,8 @@ function Canvas({
         <g key={f.id} {...dragProps} data-testid={`feature-${f.id}`}>
           {sym}
           {isSel && f.label && (
-            <text x={f.cx} y={f.cy + BASE_R.tree * g.scale + 6} textAnchor="middle" fontSize="9.5" fill="#2A2A26" stroke="#FBF7EC" strokeWidth="3" paintOrder="stroke">{f.label}</text>
+            <CanvasLabel x={Math.max(4, Math.min(616, f.cx - 90))} y={Math.min(500 - labelSize * 2.5, f.cy + BASE_R.tree * g.scale + 6)}
+              width={180} height={labelSize * 2.5} text={f.label} fontSize={labelSize} />
           )}
         </g>
       );
@@ -305,9 +329,8 @@ function Canvas({
               <path d={`M${f.cx - 3.2},${f.cy - 18} L${f.cx},${f.cy - 14} L${f.cx + 3.2},${f.cy - 18} Z`} fill={color} />
             </g>
           )}
-          <text x={f.cx} y={f.cy + 27} textAnchor="middle" fontSize="9.5" fill="#2A2A26" stroke="#FBF7EC" strokeWidth="3" paintOrder="stroke">
-            {meta.label}{checking ? " — check" : ""}
-          </text>
+          <CanvasLabel x={Math.max(4, Math.min(616, f.cx - 90))} y={Math.min(500 - labelSize * 2.5, f.cy + 27)}
+            width={180} height={labelSize * 2.5} text={`${meta.label}${checking ? " — check" : ""}`} fontSize={labelSize} />
         </g>
       );
     }
@@ -316,17 +339,12 @@ function Canvas({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-2 mb-2">
+      <div className="canvas-tool-row flex flex-wrap items-center gap-2 mb-3">
         <button type="button" onClick={onClearStamp} data-testid="canvas-tool-select-btn"
           className={`text-xs px-3 py-1.5 rounded-full border ${!stamp ? "bg-[color:var(--forest)] text-white border-[color:var(--forest-dark)]" : "eden-btn-ghost"}`}>Select / move</button>
+        <button type="button" className="eden-btn-primary rounded-full px-4" data-testid="canvas-library-btn" onClick={onOpenLibrary}>+ Add elements</button>
         {stamp && <span className="chip">Placing: {stamp.label} — click canvas</span>}
-        {sel && (
-          <>
-            <button type="button" onClick={() => duplicate(sel.id)} data-testid="canvas-duplicate-btn" className="text-xs px-3 py-1.5 rounded-full eden-btn-ghost">Duplicate</button>
-            {selPlantId && <button type="button" onClick={() => onInspect(selPlantId)} data-testid="canvas-inspect-btn" className="text-xs px-3 py-1.5 rounded-full eden-btn-ghost">Inspect plant</button>}
-            <button type="button" onClick={() => remove(sel.id)} data-testid="canvas-delete-btn" className="text-xs px-3 py-1.5 rounded-full border border-[color:var(--terracotta)] text-[color:var(--terracotta)]">Delete</button>
-          </>
-        )}
+
       </div>
 
       {underlay?.dataUrl && (
@@ -342,14 +360,16 @@ function Canvas({
         </div>
       )}
 
+      <div className="design-drawing-grid">
+      <div className="min-w-0">
       <svg ref={svgRef} viewBox="0 0 800 500" className="plan-svg w-full" onClick={onSvgClick}
-        onPointerMove={onSvgMove} onPointerUp={onSvgUp} onPointerLeave={onSvgUp}
-        role="img" aria-label="Editable 2D land plan" data-testid="canvas-svg"
+        onPointerMove={onSvgMove} onPointerUp={onSvgUp} onPointerCancel={() => { drag.current = null; setLive(null); }}
+        role="group" aria-label="Editable 2D land plan" data-testid="canvas-svg"
         style={{ touchAction: "none", userSelect: "none", WebkitUserSelect: "none", cursor: stamp ? "crosshair" : "default" }}>
         {underlay?.dataUrl && underlay.visible !== false && (
           <image href={underlay.dataUrl} x="0" y="0" width="800" height="500" opacity={underlay.opacity ?? 0.6} preserveAspectRatio="xMidYMid meet" data-testid="underlay-image" />
         )}
-        {site ? <SiteFrame site={site} /> : (
+        {site ? <SiteFrame site={site} labelSize={labelSize} /> : (
           <>
             <path className="contour" d="M20,90 C 200,60 420,120 780,90" />
             <path className="contour" d="M20,220 C 220,190 460,250 780,215" />
@@ -364,9 +384,39 @@ function Canvas({
           </rect>
         )}
       </svg>
-      <p className="text-xs text-[color:var(--ink-soft)] mt-2">
-        Pick from the library then click to place · drag any item to move · everything is <span className="italic">concept</span> — nothing here authorises construction.
+      <p className="text-sm text-[color:var(--ink-soft)] mt-3">
+        Tap an item to select · drag to move · full names in Labels & details.
       </p>
+      {sel && <button type="button" className="selection-bar" onClick={() => setDetailsOpen(o => !o)} data-testid="canvas-selection-btn">
+        <span className="break-words min-w-0">{nameOf(sel)}</span><span className="shrink-0">Details →</span>
+      </button>}
+      </div>
+      <aside className="canvas-details" aria-label="Plan labels and selection">
+        <button type="button" className="details-toggle" aria-expanded={detailsOpen} aria-controls="canvas-details-content"
+          onClick={() => setDetailsOpen(o => !o)} data-testid="canvas-details-toggle">Labels & details <span>{entries.length} {detailsOpen ? "−" : "+"}</span></button>
+        {detailsOpen && <div id="canvas-details-content" data-testid="canvas-details-content">
+          {sel ? <div className="canvas-selection" data-testid="canvas-selection">
+            <p className="text-xs uppercase tracking-widest mb-2">Selected · concept</p>
+            <label className="text-sm">Full label
+              <Input key={`${sel.id}-${sel.label}`} defaultValue={nameOf(sel)} data-testid="canvas-label-input" className="mt-1 bg-white/70"
+                onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); }}
+                onBlur={e => { const label = e.target.value.trim() || nameOf(sel); if (label !== nameOf(sel)) onChange(features.map(f => f.id === sel.id ? { ...f, label } : f)); }} />
+            </label>
+            <p className="mt-2 text-sm break-words" data-testid="canvas-full-label">{nameOf(sel)}</p>
+            {selPlantId && <button type="button" onClick={() => onInspect(selPlantId)} data-testid="canvas-inspect-btn" className="eden-btn-ghost">Inspect plant</button>}
+            <div className="flex flex-wrap gap-2 mt-3">
+              <button type="button" onClick={() => duplicate(sel.id)} data-testid="canvas-duplicate-btn" className="eden-btn-ghost">Duplicate</button>
+              <button type="button" onClick={() => remove(sel.id)} data-testid="canvas-delete-btn" className="eden-btn-ghost">Delete</button>
+            </div>
+          </div> : <p className="text-sm p-3 text-[color:var(--ink-soft)]">Select a symbol or a name below to edit its label or inspect it.</p>}
+          <ol className="canvas-legend" aria-label="Full plan labels">
+            {entries.map((f, i) => <li key={f.id}><button type="button" onClick={() => selectFeature(f)} aria-pressed={selected === f.id}
+              data-testid={`legend-${f.id}`}><span className="legend-number">{i + 1}</span><span>{nameOf(f)}</span></button></li>)}
+          </ol>
+        </div>}
+      </aside>
+      </div>
+      <p className="text-xs text-[color:var(--ink-soft)] mt-3">Illustrative concept · not surveyed · nothing here authorises construction.</p>
     </div>
   );
 }
@@ -843,6 +893,7 @@ export default function Workspace() {
   // canvas interaction
   const [stamp, setStamp] = useState(null);
   const [yearIdx, setYearIdx] = useState(0);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [regenOpen, setRegenOpen] = useState(false);
   const [activeFinding, setActiveFinding] = useState(null);
   const [inspectId, setInspectId] = useState(null);
@@ -956,14 +1007,9 @@ export default function Workspace() {
           <Link to={`/project/${id}/summary`} className="eden-btn-primary rounded-full px-3 py-1.5 text-xs" data-testid="workspace-open-summary">Regeneration plan →</Link>
         </div>
       }/>
-      <section className="max-w-6xl mx-auto px-5 py-6">
-        <div className="parchment-card rounded-2xl px-4 py-3 mb-4 flex items-start justify-between gap-4" data-testid="eden-whisper">
-          <div>
-            <div className="uppercase tracking-widest text-xs text-[color:var(--moss)]">Eden Whisper — {WHISPERS[whisperIdx].kind}</div>
-            <div className="hand text-lg text-[color:var(--forest-dark)] mt-1">{WHISPERS[whisperIdx].text}</div>
-          </div>
-          <button onClick={() => setWhisperIdx(i => (i + 1) % WHISPERS.length)} className="text-xs underline text-[color:var(--ink-soft)] tap" data-testid="whisper-next-btn">next</button>
-        </div>
+      <section className="design-workspace mx-auto px-4 sm:px-6 py-5">
+        <div className="mb-4"><p className="text-xs uppercase tracking-widest text-[color:var(--forest)]">Awakening Eden · Design table</p><h1 className="serif text-2xl sm:text-3xl mt-1 break-words" data-testid="workspace-project-title">{project.name}</h1><p className="text-sm mt-1 text-[color:var(--ink-soft)]">{state.site ? `${state.site.width_m} × ${state.site.depth_m} m · illustrative plot` : "Illustrative land concept · dimensions not surveyed"}</p></div>
+
 
         {state.quick && (
           <div className="flex flex-wrap gap-2 mb-4" data-testid="quick-project-chip">
@@ -973,45 +1019,38 @@ export default function Workspace() {
         )}
 
         <Tabs defaultValue="canvas" className="tabs-eden">
-          <TabsList className="bg-[color:var(--stone)] flex flex-wrap gap-1 p-1 rounded-full">
+          <TabsList className="workspace-tabs bg-[color:var(--stone)] flex gap-1 p-1 rounded-full">
             {[["canvas", "Canvas"], ["context", "Context"], ["plants", "Plants"], ["syntropic", "Syntropic row"], ["timeline", "Timeline"], ["priorities", "Priorities"], ["plan", "90-day plan"]].map(([v, l]) =>
               <TabsTrigger key={v} value={v} data-testid={`workspace-tab-${v}`} className="rounded-full px-4 text-xs">{l}</TabsTrigger>)}
           </TabsList>
 
           <TabsContent value="canvas" className="mt-5">
-            {state.site && (
-              <DemoVision art={state.demoArt} site={state.site}
-                onSave={(art) => { persist({ demoArt: art }); toast.success("Labels saved"); }}
-                onSite={updateSite} />
-            )}
-            {/* Eden Tip */}
-            <div className="rounded-2xl px-4 py-2.5 mb-3 flex items-center gap-3" style={{ background: "rgba(107,143,90,0.12)", border: "1px solid rgba(107,143,90,0.3)" }} data-testid="eden-tip">
-              <span className="uppercase tracking-widest text-[10px] text-[color:var(--moss)] flex-shrink-0">Eden Tip</span>
-              <span className="hand text-lg text-[color:var(--forest-dark)]">{EDEN_TIPS[tipIdx]}</span>
-            </div>
-
-            <div className="parchment-card rounded-2xl p-4">
+            <div className="parchment-card design-table rounded-2xl p-3 sm:p-4">
               <div className="flex flex-wrap items-center justify-between mb-2 gap-2">
                 <div className="flex items-center gap-3 flex-wrap">
                   <div className="serif text-xl text-[color:var(--forest-dark)] flex items-center gap-2">Living canvas <LeafSprig /></div>
                   <a href="#calm-next-steps" data-testid="see-calm-next-steps-link" className="text-xs underline text-[color:var(--forest)] tap">calm next steps ↓</a>
                 </div>
-                <div className="flex items-center gap-2 text-xs flex-wrap">
+                <details className="safety-tools"><summary>Safety checks · {gateSatisfied && fireAck ? "acknowledged" : "review needed"}</summary>
+                <div className="flex items-center gap-2 text-xs flex-wrap mt-2">
                   <span className={`chip ${gateSatisfied ? "" : "chip-warn"}`} data-testid="canvas-safety-status">Water/earthworks: {gateSatisfied ? "acknowledged" : "not acknowledged"}</span>
                   <span className={`chip ${fireAck ? "chip-warn" : "chip-danger"}`} data-testid="canvas-fire-status" style={fireAck ? { background: "rgba(229,166,76,0.22)", color: "#7a5514", borderColor: "rgba(229,166,76,0.6)" } : {}}>🜂 Fire check: {fireAck ? `completed ${new Date(state.fireSafetyAck.at).toLocaleDateString()}` : "not completed"}</span>
                   <Button size="sm" variant="outline" className="eden-btn-ghost rounded-full" onClick={() => setGateOpen(true)} data-testid="open-safety-gate-btn">{gateSatisfied ? "Review water check" : "Water & earthworks check"}</Button>
                   <Button size="sm" variant="outline" className="eden-btn-ghost rounded-full" onClick={() => setFireGateOpen(true)} data-testid="open-fire-gate-btn">{fireAck ? "Review fire check" : "Fire-resilient planting check"}</Button>
-                </div>
+                </div></details>
               </div>
 
               {/* Succession slider + tools */}
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div className="table-controls flex flex-wrap items-center justify-between gap-3 mb-3">
                 <div className="flex items-center gap-2 flex-wrap" data-testid="succession-slider">
                   <span className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)] flex items-center">See it grow <MicroTip term="succession" /></span>
-                  {YEAR_STOPS.map(s => (
+                  <select className="mobile-stage-select" aria-label="See it grow" value={yearIdx} onChange={e => setYearIdx(Number(e.target.value))}>
+                    {YEAR_STOPS.map(s => <option key={s.key} value={s.idx}>{s.label}</option>)}
+                  </select>
+                  <div className="stage-buttons flex gap-2">{YEAR_STOPS.map(s => (
                     <button key={s.key} onClick={() => setYearIdx(s.idx)} data-testid={`year-${s.key}-btn`}
                       className={`text-xs px-3 py-1.5 rounded-full border ${yearIdx === s.idx ? "bg-[color:var(--teal-water)] text-white border-[color:var(--teal-water)]" : "eden-btn-ghost"}`}>{s.label}</button>
-                  ))}
+                  ))}</div>
                 </div>
                 <div className="flex items-center gap-2">
                   {stamp?.kind === "system" && (
@@ -1023,6 +1062,47 @@ export default function Workspace() {
                 </div>
               </div>
               <p className="text-[11px] text-[color:var(--ink-soft)] -mt-1 mb-2">Showing <strong>{yearStop.label}</strong> — {STAGE_NOTE[yearIdx]} <span className="italic">Educational visualisation, not a prediction.</span></p>
+
+
+              <Sheet open={paletteOpen} onOpenChange={setPaletteOpen}>
+                <SheetContent side="left" className="bg-[color:var(--parchment-soft)] overflow-y-auto">
+                  <SheetHeader><SheetTitle className="serif text-2xl">Design library</SheetTitle><SheetDescription>Pick an element, then tap the plan to place it.</SheetDescription></SheetHeader>
+                  <Palette stamp={stamp} onPick={it => { setStamp(it); setPaletteOpen(false); }} fireAck={fireAck} waterAck={gateSatisfied} onHowTo={setHowtoSystem} />
+                </SheetContent>
+              </Sheet>
+              <div>
+                <div className="min-w-0"><Canvas features={canvasFeatures} safetyAck={gateSatisfied} fireAck={fireAck}
+                  underlay={state.canvas?.underlay}
+                  onUnderlay={(patch) => persist({ canvas: { ...(state.canvas || {}), features: canvasFeatures, underlay: { ...(state.canvas?.underlay || {}), ...patch } } })}
+                  onNeedFireAck={() => { toast.warning("Complete the Fire-resilient planting check before adding this element."); setFireGateOpen(true); }}
+                  onNeedWaterAck={() => { toast.warning("Water/earthworks safety acknowledgement required before adding water concepts."); setGateOpen(true); }}
+                  onPlaceObs={({ cx, cy }) => setObsPanel({ mode: "new", draft: { obsType: "morning_sun", status: "seen", season: "not_recorded", date: todayISO(), note: "", windDir: "Unknown", cx, cy } })}
+                  onEditObs={(f) => setObsPanel({ mode: "edit", draft: { ...f, windDir: f.windDir || "Unknown" } })}
+                  moveObsId={moveObsId}
+                  onMoveDone={(x, y) => { commitFeatures(moveObservation(canvasFeatures, moveObsId, x, y)); setMoveObsId(null); toast.success("Observation moved"); }}
+                  onChange={commitFeatures}
+                  stamp={stamp} onClearStamp={() => setStamp(null)} onPlaceSystem={placeSystem}
+                  onInspect={(pid) => setInspectId(pid)}
+                  onOpenLibrary={() => setPaletteOpen(true)} yearIdx={yearIdx} highlight={activeFinding?.target} site={state.site} /></div>
+              </div>
+            </div>
+
+            {regenOpen && (
+              <RegeneratePanel findings={findings} onAdd={addFinding} onFocus={setActiveFinding}
+                onWhy={(f) => toast.message(f.why)} onAlternative={(f) => toast.message(f.alternative)} onLearn={openMicro} />
+            )}
+
+            {state.site && (
+              <DemoVision art={state.demoArt} site={state.site}
+                onSave={(art) => { persist({ demoArt: art }); toast.success("Labels saved"); }}
+                onSite={updateSite} />
+            )}
+            {/* Eden Tip */}
+            <div className="rounded-2xl px-4 py-2.5 mb-3 flex items-center gap-3" style={{ background: "rgba(107,143,90,0.12)", border: "1px solid rgba(107,143,90,0.3)" }} data-testid="eden-tip">
+              <span className="uppercase tracking-widest text-[10px] text-[color:var(--moss)] flex-shrink-0">Eden Tip</span>
+              <span className="hand text-lg text-[color:var(--forest-dark)]">{EDEN_TIPS[tipIdx]}</span>
+            </div>
+
 
               {showOliveStarter && (
                 <div className="mb-3 rounded-xl border border-[color:var(--stone-dark)] bg-white/50 p-3" data-testid="olive-starter-card">
@@ -1038,31 +1118,13 @@ export default function Workspace() {
                   {!fireAck && <p className="mt-2 text-xs" style={{ color: "#7a3620" }}>Complete the Fire-resilient planting check before applying this pilot.</p>}
                 </div>
               )}
-
-              <div className="grid md:grid-cols-[220px_1fr] gap-4">
-                <div className="order-2 md:order-none max-h-[340px] md:max-h-none overflow-y-auto md:overflow-visible">
-                  <Palette stamp={stamp} onPick={(it) => setStamp(s => s?.id === it.id ? null : it)} fireAck={fireAck} waterAck={gateSatisfied} onHowTo={setHowtoSystem} />
-                </div>
-                <div className="order-1 md:order-none min-w-0"><Canvas features={canvasFeatures} safetyAck={gateSatisfied} fireAck={fireAck}
-                  underlay={state.canvas?.underlay}
-                  onUnderlay={(patch) => persist({ canvas: { ...(state.canvas || {}), features: canvasFeatures, underlay: { ...(state.canvas?.underlay || {}), ...patch } } })}
-                  onNeedFireAck={() => { toast.warning("Complete the Fire-resilient planting check before adding this element."); setFireGateOpen(true); }}
-                  onNeedWaterAck={() => { toast.warning("Water/earthworks safety acknowledgement required before adding water concepts."); setGateOpen(true); }}
-                  onPlaceObs={({ cx, cy }) => setObsPanel({ mode: "new", draft: { obsType: "morning_sun", status: "seen", season: "not_recorded", date: todayISO(), note: "", windDir: "Unknown", cx, cy } })}
-                  onEditObs={(f) => setObsPanel({ mode: "edit", draft: { ...f, windDir: f.windDir || "Unknown" } })}
-                  moveObsId={moveObsId}
-                  onMoveDone={(x, y) => { commitFeatures(moveObservation(canvasFeatures, moveObsId, x, y)); setMoveObsId(null); toast.success("Observation moved"); }}
-                  onChange={commitFeatures}
-                  stamp={stamp} onClearStamp={() => setStamp(null)} onPlaceSystem={placeSystem}
-                  onInspect={(pid) => setInspectId(pid)}
-                  yearIdx={yearIdx} highlight={activeFinding?.target} site={state.site} /></div>
-              </div>
-            </div>
-
-            {regenOpen && (
-              <RegeneratePanel findings={findings} onAdd={addFinding} onFocus={setActiveFinding}
-                onWhy={(f) => toast.message(f.why)} onAlternative={(f) => toast.message(f.alternative)} onLearn={openMicro} />
-            )}
+        <div className="parchment-card rounded-2xl px-4 py-3 mb-4 flex items-start justify-between gap-4" data-testid="eden-whisper">
+          <div>
+            <div className="uppercase tracking-widest text-xs text-[color:var(--moss)]">Eden Whisper — {WHISPERS[whisperIdx].kind}</div>
+            <div className="hand text-lg text-[color:var(--forest-dark)] mt-1">{WHISPERS[whisperIdx].text}</div>
+          </div>
+          <button onClick={() => setWhisperIdx(i => (i + 1) % WHISPERS.length)} className="text-xs underline text-[color:var(--ink-soft)] tap" data-testid="whisper-next-btn">next</button>
+        </div>
 
             <MakeItRealDeck sections={deckSections} deckState={state.deck}
               onStatus={(cid, patch) => persist({ deck: { ...(state.deck || {}), [cid]: { ...(state.deck?.[cid] || {}), ...patch } } })} onLearn={openLearning} />

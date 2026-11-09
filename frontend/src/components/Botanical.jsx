@@ -119,14 +119,14 @@ export function GroundcoverArea({ x, y, w, h, opacity = 0.6, selected, label }) 
 }
 
 // Water concept (pond/basin) with concept state.
-export function PondConcept({ cx, cy, r = 40, selected, stateLabel = "concept" }) {
+export function PondConcept({ cx, cy, r = 40, selected, stateLabel = "concept", hideLabels = false }) {
   return (
     <g style={{ transition: "opacity .4s ease" }}>
       <ellipse cx={cx} cy={cy} rx={r} ry={r * 0.7} fill="rgba(59,123,126,0.35)" stroke="#3B7B7E" strokeWidth="1.4" />
       <ellipse cx={cx} cy={cy} rx={r * 0.7} ry={r * 0.48} fill="none" stroke="#3B7B7E" strokeWidth="0.8" opacity="0.6" />
       <path d={`M${cx - r * 0.5},${cy} q${r * 0.25},${-4} ${r * 0.5},0 q${r * 0.25},4 ${r * 0.5},0`} fill="none" stroke="#2A6A6D" strokeWidth="0.9" opacity="0.7" />
-      <text x={cx} y={cy + 2} textAnchor="middle" fontSize="9" fill="#23545a">{stateLabel}</text>
-      <text x={cx} y={cy + 14} textAnchor="middle" fontSize="8" fill="#7a3620">needs review</text>
+      {!hideLabels && <><text x={cx} y={cy + 2} textAnchor="middle" fontSize="9" fill="#23545a">{stateLabel}</text>
+      <text x={cx} y={cy + 14} textAnchor="middle" fontSize="8" fill="#7a3620">needs review</text></>}
       {selected && <ellipse cx={cx} cy={cy} rx={r + 4} ry={r * 0.7 + 4} fill="none" stroke="#C97455" strokeWidth="2" strokeDasharray="4 4" />}
     </g>
   );

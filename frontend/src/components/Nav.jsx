@@ -4,10 +4,10 @@ import { LINKS } from "@/data/links";
 
 export function Nav({ project, right }) {
   return (
-    <header className="w-full border-b border-[color:var(--stone-dark)] bg-[color:var(--parchment-soft)]/80 backdrop-blur">
+    <header className="w-full print:hidden border-b border-[color:var(--stone-dark)] bg-[color:var(--parchment-soft)]/80 backdrop-blur">
       <div className="max-w-6xl mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <Link to="/" className="flex items-center gap-2" data-testid="nav-home-link">
-          <LotusMark size={28} />
+          <LotusMark size={40} />
           <div className="flex flex-col leading-tight">
             <span className="serif text-lg text-[color:var(--forest-dark)]">Eden Designer</span>
             <span className="text-[10px] uppercase tracking-[0.18em] text-[color:var(--ink-soft)]">Awakening Eden</span>

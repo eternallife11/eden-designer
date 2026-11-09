@@ -1,18 +1,20 @@
+import { lazy, Suspense } from "react";
 import "@/App.css";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 import Landing from "@/pages/Landing";
-import Intake from "@/pages/Intake";
+const Intake = lazy(() => import("@/pages/Intake"));
 import Workspace from "@/pages/Workspace";
-import Summary from "@/pages/Summary";
-import Impact from "@/pages/Impact";
-import Projects from "@/pages/Projects";
-import QuickStart from "@/pages/QuickStart";
+const Summary = lazy(() => import("@/pages/Summary"));
+const Impact = lazy(() => import("@/pages/Impact"));
+const Projects = lazy(() => import("@/pages/Projects"));
+const QuickStart = lazy(() => import("@/pages/QuickStart"));
 
 function App() {
   return (
     <BrowserRouter>
       <Toaster position="top-center" richColors closeButton />
+      <Suspense fallback={<div className="p-6 text-sm" role="status">Opening your workspace…</div>}>
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/quick" element={<QuickStart />} />
@@ -23,6 +25,7 @@ function App() {
         <Route path="/impact" element={<Impact />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
