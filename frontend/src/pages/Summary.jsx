@@ -98,7 +98,7 @@ export default function Summary() {
 
           <Section title="Context">
             <div><strong>Region:</strong> {state.intake?.locate?.region || "not answered"}</div>
-            <div data-testid="summary-area"><strong>Area:</strong> {state.intake?.locate?.area_m2 ? `${state.intake.locate.area_m2} m² (${state.intake.locate.area_ha ?? state.intake.locate.area_m2 / 10000} ha)` : state.intake?.locate?.area_ha ? `${state.intake.locate.area_ha} ha` : "unknown"}</div>
+            <div data-testid="summary-area"><strong>Area:</strong> {state.intake?.locate?.area_m2 ? `${state.intake.locate.area_m2} m² (${Math.round(state.intake.locate.area_m2 / 100) / 100} ha)` : state.intake?.locate?.area_ha ? `${state.intake.locate.area_ha} ha` : "unknown"}</div>
             <div><strong>Slope (avg):</strong> {state.intake?.landform?.slope_avg_pct ?? "unknown"}%</div>
             <div><strong>Aspect:</strong> {state.intake?.landform?.aspect || "unknown"}</div>
             <div><strong>Rainfall:</strong> {state.intake?.climate?.rainfall_mm ?? "unknown"} mm/year</div>

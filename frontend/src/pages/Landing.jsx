@@ -111,17 +111,26 @@ export default function Landing() {
             className="text-left parchment-card rounded-2xl overflow-hidden hover:-translate-y-0.5 transition-transform">
             <div className="relative">
               <img src="/art/06-mediterranean-food-forest-layers.webp" alt="Painted Mediterranean food forest layers" className="w-full h-48 sm:h-60 object-cover" />
-              <span className="chip absolute top-3 left-3 bg-[color:var(--parchment-soft)]">illustrative demo · concept artwork</span>
             </div>
             <div className="p-5">
-              <div className="serif text-2xl text-[color:var(--forest-dark)]">Syntropic Eden — 500 m² Mediterranean Food Forest</div>
+              <span className="chip">500 m² · illustrative demo · concept artwork</span>
+              <div className="serif text-2xl text-[color:var(--forest-dark)] mt-3">Syntropic Eden — 500 m² Mediterranean Food Forest</div>
               <p className="mt-2 text-sm text-[color:var(--ink-soft)]">A 25 m × 20 m garden: green windward hedge, two layered fruit rows, living cover, herb bed and a shade terrace. Edit everything.</p>
               <div className="mt-3 text-xs text-[color:var(--forest)]">Open the 500 m² demo →</div>
             </div>
           </button>
           <button disabled={busy} onClick={openDemo} data-testid="landing-open-portugal-demo-card"
-            className="text-left parchment-card rounded-2xl p-5 hover:-translate-y-0.5 transition-transform">
-            <span className="chip">3.2 ha · Central Portugal</span>
+            className="text-left parchment-card rounded-2xl p-5 hover:-translate-y-0.5 transition-transform flex flex-col justify-start">
+            <svg viewBox="0 0 400 200" className="plan-svg w-full mb-4" aria-hidden="true">
+              <path className="contour" d="M10,50 C 120,30 260,80 390,50" />
+              <path className="contour" d="M10,140 C 140,110 260,170 390,135" />
+              <rect className="zone" x="120" y="90" width="150" height="80" rx="8" />
+              <PondConcept cx={320} cy={70} r={30} stateLabel="concept" />
+              <TreeSymbol cx={70} cy={70} r={24} kind="cork" />
+              <TreeSymbol cx={165} cy={130} r={18} kind="olive" />
+              <TreeSymbol cx={225} cy={140} r={16} kind="olive" />
+            </svg>
+            <span className="chip self-start">3.2 ha · Central Portugal</span>
             <div className="serif text-2xl text-[color:var(--forest-dark)] mt-3">Quinta da Ansiã</div>
             <p className="mt-2 text-sm text-[color:var(--ink-soft)]">A hillside quinta with cork oaks, an old olive grove and a concept water basin.</p>
             <div className="mt-3 text-xs text-[color:var(--forest)]">Open the 3.2 ha demo →</div>

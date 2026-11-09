@@ -11,6 +11,22 @@ export function sitePxPerM(site) {
   return Math.min(24, 600 / w, 480 / d);
 }
 
+export const clampDim = (v) => Math.min(60, Math.max(5, Math.round(Number(v) || 0)));
+
+// Keep features at the same metre positions when the drawing scale changes.
+export function rescaleFeatures(features, k) {
+  const { x: ox, y: oy } = EDEN500_SITE.origin;
+  const X = (v) => ox + (v - ox) * k, Y = (v) => oy + (v - oy) * k;
+  return (features || []).map(f => {
+    const g = { ...f };
+    if (f.cx !== undefined) { g.cx = X(f.cx); g.cy = Y(f.cy); }
+    if (f.x1 !== undefined) { g.x1 = X(f.x1); g.y1 = Y(f.y1); g.x2 = X(f.x2); g.y2 = Y(f.y2); }
+    if (f.x !== undefined && f.w !== undefined) { g.x = X(f.x); g.y = Y(f.y); g.w = f.w * k; g.h = f.h * k; }
+    if (f.r !== undefined) g.r = f.r * k;
+    return g;
+  });
+}
+
 const S = 24;
 const O = EDEN500_SITE.origin;
 const px = (mx, my) => ({ x: O.x + mx * S, y: O.y + my * S });

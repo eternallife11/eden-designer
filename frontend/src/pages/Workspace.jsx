@@ -38,6 +38,7 @@ import {
 } from "@/components/Botanical";
 import { DemoVision } from "@/components/DemoVision";
 import { SiteFrame } from "@/components/SiteFrame";
+import { sitePxPerM, rescaleFeatures } from "@/data/syntropicEdenDemo";
 import { toast } from "sonner";
 
 // ---- feature geometry helpers --------------------------------------------
@@ -344,7 +345,7 @@ function Canvas({
       <svg ref={svgRef} viewBox="0 0 800 500" className="plan-svg w-full" onClick={onSvgClick}
         onPointerMove={onSvgMove} onPointerUp={onSvgUp} onPointerLeave={onSvgUp}
         role="img" aria-label="Editable 2D land plan" data-testid="canvas-svg"
-        style={{ touchAction: "none", cursor: stamp ? "crosshair" : "default" }}>
+        style={{ touchAction: "none", userSelect: "none", WebkitUserSelect: "none", cursor: stamp ? "crosshair" : "default" }}>
         {underlay?.dataUrl && underlay.visible !== false && (
           <image href={underlay.dataUrl} x="0" y="0" width="800" height="500" opacity={underlay.opacity ?? 0.6} preserveAspectRatio="xMidYMid meet" data-testid="underlay-image" />
         )}
@@ -929,9 +930,13 @@ export default function Workspace() {
   }
   function updateSite(patch) {
     const site = { ...state.site, ...patch };
+    const k = sitePxPerM(site) / sitePxPerM(state.site);
     const m2 = Math.round(site.width_m * site.depth_m);
     const intake = state.intake || {};
-    persist({ site, intake: { ...intake, locate: { ...(intake.locate || {}), area_m2: m2, area_ha: Math.round(m2 / 100) / 100 } } });
+    persist({
+      site, canvas: { ...(state.canvas || {}), features: rescaleFeatures(canvasFeatures, k) },
+      intake: { ...intake, locate: { ...(intake.locate || {}), area_m2: m2, area_ha: Math.round(m2 / 100) / 100 } },
+    });
   }
   function addFinding(f) {
     if (!f.add) return;

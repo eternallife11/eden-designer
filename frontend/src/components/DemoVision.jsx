@@ -1,7 +1,24 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { EDEN500_DEFAULT_ART } from "@/data/syntropicEdenDemo";
+import { EDEN500_DEFAULT_ART, clampDim } from "@/data/syntropicEdenDemo";
+
+// Typed freely, saved on blur/Enter, clamped to 5–60 m.
+function DimInput({ label, testid, value, onCommit }) {
+  const [v, setV] = useState(String(value ?? ""));
+  useEffect(() => { setV(String(value ?? "")); }, [value]);
+  function commit() {
+    const n = clampDim(v);
+    setV(String(n));
+    if (n !== value) onCommit(n);
+  }
+  return (
+    <label className="text-xs">{label}
+      <Input type="number" min="5" max="60" value={v} data-testid={testid}
+        onChange={e => setV(e.target.value)} onBlur={commit} onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); }}
+        className="mt-1 w-20 h-9 bg-white/60" /></label>
+  );
+}
 
 const ART = [
   { key: "visionCaption", src: "/art/fionas-oasis-finished-concept.webp", alt: "Painted regenerative garden concept (Fiona's Oasis) used as a design-style reference", chip: "Style reference" },
@@ -13,6 +30,7 @@ export function DemoVision({ art, site, onSave, onSite }) {
   const a = art || EDEN500_DEFAULT_ART;
   const [edit, setEdit] = useState(false);
   const [draft, setDraft] = useState(a);
+  const [open, setOpen] = useState(() => typeof window === "undefined" || window.innerWidth >= 768);
   const setLayer = (i, plants) => setDraft({ ...draft, layers: draft.layers.map((l, j) => j === i ? { ...l, plants } : l) });
   return (
     <div className="parchment-card rounded-2xl p-4 mb-4" data-testid="demo-vision">
@@ -22,15 +40,14 @@ export function DemoVision({ art, site, onSave, onSite }) {
           <div className="serif text-2xl text-[color:var(--forest-dark)]">Design vision</div>
         </div>
         <div className="flex flex-wrap items-end gap-2" data-testid="site-dimensions">
-          <label className="text-xs">Width (m)
-            <Input type="number" min="5" max="60" value={site?.width_m ?? ""} data-testid="site-width-input"
-              onChange={e => onSite({ width_m: Number(e.target.value) || 1 })} className="mt-1 w-20 h-9 bg-white/60" /></label>
-          <label className="text-xs">Depth (m)
-            <Input type="number" min="5" max="60" value={site?.depth_m ?? ""} data-testid="site-depth-input"
-              onChange={e => onSite({ depth_m: Number(e.target.value) || 1 })} className="mt-1 w-20 h-9 bg-white/60" /></label>
+          <DimInput label="Width (m)" testid="site-width-input" value={site?.width_m} onCommit={(v) => onSite({ width_m: v })} />
+          <DimInput label="Depth (m)" testid="site-depth-input" value={site?.depth_m} onCommit={(v) => onSite({ depth_m: v })} />
           <span className="chip mb-1" data-testid="site-area-chip">{Math.round((site?.width_m || 0) * (site?.depth_m || 0))} m²</span>
         </div>
       </div>
+      <button type="button" onClick={() => setOpen(o => !o)} className="md:hidden mt-2 text-xs underline text-[color:var(--forest)]" data-testid="demo-vision-toggle-btn">
+        {open ? "Hide artwork" : "Show artwork & layers"}</button>
+      {open && <>
       <div className="mt-3 grid md:grid-cols-2 gap-4">
         {ART.map(it => (
           <figure key={it.key} className="m-0">
@@ -56,6 +73,7 @@ export function DemoVision({ art, site, onSave, onSite }) {
           ))}
         </ul>
       </div>
+      </>}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-[11px] text-[color:var(--ink-soft)]">Artwork shows a style and a living-layer idea — not this site, not a survey, not construction advice. Labels and dimensions are yours to edit.</p>
         {edit ? (

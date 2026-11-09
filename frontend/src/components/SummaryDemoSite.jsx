@@ -13,6 +13,9 @@ export function SummaryDemoSite({ state }) {
   return (
     <div data-testid="summary-demo-site">
       <div><strong>Plot:</strong> {site.width_m} m × {site.depth_m} m ≈ {Math.round(site.width_m * site.depth_m)} m² <em className="text-[color:var(--ink-soft)]">(illustrative, editable, not surveyed)</em></div>
+      {state.intake?.locate?.area_m2 && Number(state.intake.locate.area_m2) !== Math.round(site.width_m * site.depth_m) && (
+        <div className="text-xs mt-1" style={{ color: "#7a3620" }} data-testid="summary-area-mismatch">Intake area ({state.intake.locate.area_m2} m²) differs from the plan dimensions — adjust width/depth on the canvas to match.</div>
+      )}
       <div className="mt-3 grid grid-cols-2 gap-3 print:break-inside-avoid">
         <figure className="m-0"><img src="/art/fionas-oasis-finished-concept.webp" alt="Painted design-style reference" className="w-full rounded-lg border border-[color:var(--stone-dark)]" />
           <figcaption className="text-[11px] text-[color:var(--ink-soft)] mt-1">{art.visionCaption}</figcaption></figure>
