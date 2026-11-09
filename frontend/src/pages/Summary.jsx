@@ -15,6 +15,8 @@ import { makeItRealDeck, typeLabel, goalLabel } from "@/data/quickStart";
 import { groupObservationsForSummary, statusLine, EMPTY_OBSERVATIONS_TEXT, OBS_TYPE_MAP } from "@/data/observations";
 import { OLIVE_GROVE_COMPANION_ROW, hasOliveGroveCompanionRow } from "@/data/starterPatterns";
 import { LINKS } from "@/data/links";
+import { PrintPlan } from "@/components/print/PrintPlan";
+import { ArtworkPage } from "@/components/print/ArtworkPage";
 import { SummaryDemoSite } from "@/components/SummaryDemoSite";
 import { toast } from "sonner";
 
@@ -70,7 +72,7 @@ export default function Summary() {
         </div>
       } />
       <section className="max-w-3xl mx-auto px-5 py-8 print:py-0 print:max-w-none">
-        <div className="parchment-card rounded-2xl p-6 print:shadow-none print:rounded-none">
+        <div className="print-summary parchment-card rounded-2xl p-6 print:shadow-none print:rounded-none">
           <div className="flex items-start justify-between">
             <div>
               <div className="text-xs uppercase tracking-widest text-[color:var(--moss)]">Your first regeneration plan</div>
@@ -104,6 +106,8 @@ export default function Summary() {
             <div><strong>Rainfall:</strong> {state.intake?.climate?.rainfall_mm ?? "unknown"} mm/year</div>
             <div><strong>Primary goal:</strong> {state.intake?.welcome?.goal || "not stated"}</div>
           </Section>
+
+          <Section title="Current plan & legend"><PrintPlan state={state} /></Section>
 
           {state.site && (
             <Section title="Site layout & design vision">
@@ -316,6 +320,8 @@ export default function Summary() {
             )}
             <div className="text-[color:var(--ink-soft)] mt-1">This summary is a design conversation, not engineering, legal, or emergency authority. Site-specific fire assessments require qualified local advice.</div>
           </Section>
+
+          {state.site && <ArtworkPage art={state.demoArt} />}
 
           <div className="mt-6 flex flex-wrap gap-3 print:hidden">
             <Button onClick={() => setExpertOpen(true)} className="eden-btn-primary rounded-full" data-testid="summary-request-expert-btn">Request expert review</Button>

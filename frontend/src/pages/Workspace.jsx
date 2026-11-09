@@ -403,6 +403,7 @@ function Canvas({
                 onBlur={e => { const label = e.target.value.trim() || nameOf(sel); if (label !== nameOf(sel)) onChange(features.map(f => f.id === sel.id ? { ...f, label } : f)); }} />
             </label>
             <p className="mt-2 text-sm break-words" data-testid="canvas-full-label">{nameOf(sel)}</p>
+            {(sel.type === "waterConcept" || sel.type === "swale" || sel.type === "keyline") && <p className="mt-2 text-sm" data-testid="canvas-water-review">State: {sel.conceptState || "concept"} · Qualified professional review and local permission checks are needed before earthworks.</p>}
             {selPlantId && <button type="button" onClick={() => onInspect(selPlantId)} data-testid="canvas-inspect-btn" className="eden-btn-ghost">Inspect plant</button>}
             <div className="flex flex-wrap gap-2 mt-3">
               <button type="button" onClick={() => duplicate(sel.id)} data-testid="canvas-duplicate-btn" className="eden-btn-ghost">Duplicate</button>

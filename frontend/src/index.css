@@ -288,3 +288,9 @@ html { scroll-behavior: smooth; }
   figure, li { break-inside: avoid; }
   img { max-width: 100%; }
 }
+
+@media print { .print-page-break { break-before: page; } .print-avoid-break, .print-plan-svg, [data-testid^="print-legend"] li { break-inside: avoid; } .print-art-img { max-height: 105mm; width: auto; max-width: 100%; object-fit: contain; } [data-testid="print-plan"] { font-size: 10pt; } }
+
+@media print { .parchment-card, .botanical-card { break-inside: auto; } }
+
+@media print { .print-summary { padding: 0; border: 0; } .print-summary section { margin-bottom: 0.75rem; } .print-summary section > div { margin-top: 0.45rem; } }

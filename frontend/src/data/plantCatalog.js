@@ -6,7 +6,6 @@ import {
   FUNCTION_BADGES as CORE_BADGES,
 } from "@/data/plants";
 import {
-  ABUNDANCE_PLANTS,
   ABUNDANCE_COLLECTIONS,
   ABUNDANCE_GROUPS,
   ABUNDANCE_SOURCE_NOTES,
@@ -89,8 +88,7 @@ function decorateAbundance(p) {
 }
 
 export const PLANTS = [
-  ...CORE_PLANTS.map(decorateCore),
-  ...ABUNDANCE_PLANTS.map(decorateAbundance),
+  ...CORE_PLANTS.map(p => p.id in CORE_META ? decorateCore(p) : decorateAbundance(p)),
 ];
 
 export const PLANT_MAP = Object.fromEntries(PLANTS.map(p => [p.id, p]));
