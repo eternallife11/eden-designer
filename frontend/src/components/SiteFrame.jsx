@@ -11,7 +11,7 @@ export function SiteFrame({ site }) {
   return (
     <g pointerEvents="none" data-testid="site-frame">
       <rect x={x} y={y} width={w} height={h} rx="6" fill="rgba(246,241,228,0.35)" stroke="#2F5D3A" strokeWidth="1.6" strokeDasharray="8 5" />
-      <text x={x + w / 2 + 70} y={y + h - 6} textAnchor="middle" fontSize="10" fill="#24462D" stroke="#FBF7EC" strokeWidth="3" paintOrder="stroke">{`${site.width_m} m · south gate`}</text>
+      <text x={x + w / 2 + 70} y={Math.min(y + h + 9, 498)} textAnchor="middle" fontSize="10" fill="#24462D" stroke="#FBF7EC" strokeWidth="3" paintOrder="stroke">{`${site.width_m} m · south gate`}</text>
       <text x={x - 6} y={y + h / 3} fontSize="10" fill="#24462D" stroke="#FBF7EC" strokeWidth="3" paintOrder="stroke" transform={`rotate(-90 ${x - 6} ${y + h / 3})`} textAnchor="middle">{`${site.depth_m} m`}</text>
       <g transform={`translate(${lx},40)`}>
         <path d="M14,0 L22,22 L14,17 L6,22 Z" fill="#2F5D3A" />

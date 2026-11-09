@@ -71,3 +71,10 @@ Builder Fest challenge MVP for **Awakening Eden — Eden Designer**. Long-term s
 - **P1** Photograph observation slots (upload) tied to intake unknowns. Real map layer (MapLibre) as opt-in tile with graceful offline fallback.
 - **P1** Expand plant DB to 40–60 with `Established / Practitioner Observation / Emerging Hypothesis` evidence throughout.
 - **P2** Multi-user auth + shared expert reviewer role. Import of GPX / GeoJSON boundaries. PDF export server-side. LLM-assisted (but grounded) summary polishing with citations.
+
+## 2026-06 — Syntropic Eden 500 m² demo milestone (tested)
+- Added separate illustrative demo "Syntropic Eden — 500 m² Mediterranean Food Forest" (25 m × 20 m, metre-based layout, editable dims/labels, supplied painted artwork in /frontend/public/art, credited as style reference only). Quinta da Ansiã 3.2 ha demo preserved.
+- Canvas SiteFrame (boundary, N arrow, 5 m scale), printable Site layout section, intake area m² field, mobile canvas-first order.
+- Testing: iteration_1 + iteration_2 passed (frontend). Jest 36/36.
+- Local backup branch: backup-2026-06-eden-pre-demo-polish (user to Save to GitHub). Handoff: docs/09_HANDOFF_SYNTROPIC_EDEN_500_2026-06.md
+- Deferred (user instruction): ChatGPT explain-my-design, Plant Palette/Guilds UI, Expert Directory, courses, 500/750/1,000 m² adaptable systems, machinery access, sourced species guidance, quantity-based estimating.
