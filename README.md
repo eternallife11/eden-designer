@@ -1,3 +1,5 @@
+> **9 November 2026 integration note:** For the combined September v2 advanced app + November Syntropic Eden 500 m² demo, use branch `integration/eden-designer-nov09` and read [`EMERGENT_START_HERE.md`](EMERGENT_START_HERE.md). This is a review candidate, not deployed or merged into main. Older instructions below describe the historical September release.
+
 # Eden Designer 🌱
 
 **Awakening Eden · Grow Back Eden**
