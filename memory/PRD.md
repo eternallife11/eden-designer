@@ -78,3 +78,9 @@ Builder Fest challenge MVP for **Awakening Eden — Eden Designer**. Long-term s
 - Testing: iteration_1 + iteration_2 passed (frontend). Jest 36/36.
 - Local backup branch: backup-2026-06-eden-pre-demo-polish (user to Save to GitHub). Handoff: docs/09_HANDOFF_SYNTROPIC_EDEN_500_2026-06.md
 - Deferred (user instruction): ChatGPT explain-my-design, Plant Palette/Guilds UI, Expert Directory, courses, 500/750/1,000 m² adaptable systems, machinery access, sourced species guidance, quantity-based estimating.
+
+## 2026-11-09 — Preservation pass
+- No GitHub remote/pull in Emergent; studio branch codex/studio-polish-integration not importable into this job (needs new job import).
+- Added .env.example (backend/frontend), un-ignored them; private_exports/ git-ignored with Mongo export (11 demo/test projects).
+- docs/10_PRESERVATION_2026-11-09.md: inventory, restore, runtime, commands.
+- Awaiting user Save to GitHub -> emergent/preserve-workspace-2026-11-09.

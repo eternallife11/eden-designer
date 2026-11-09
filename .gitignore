@@ -87,3 +87,9 @@ credentials.json
 *.key
 .credentials
 /test_reports/
+
+# private data exports (never commit)
+private_exports/
+!.env.example
+!backend/.env.example
+!frontend/.env.example
