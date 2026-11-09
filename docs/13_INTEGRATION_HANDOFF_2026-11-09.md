@@ -3,6 +3,10 @@
 **CURRENT INTEGRATION CANDIDATE:** `integration/eden-designer-nov09` (NOT main, NOT deployed).
 **Existing Emergent app only.** Confirm and preserve the actual Emergent workspace before pulling/importing anything.
 
+## Verification update · 9 November 2026
+
+The integration head `2130262ef05bb68bbe2530ae88237f40b866761f` had successful CI run 42618377765; that CI did not establish physical-phone or complete browser acceptance. A later integration checkpoint and its specific checks are recorded in `docs/16_STUDIO_INTEGRATION_CHECKPOINT_2026-11-09.md`. Historical statements below describe the evidence available when this handoff was written.
+
 ## Why this branch exists
 The working Builder's Fest v2 application and the newer November Syntropic Eden 500 m² demo developed on different Git histories. This branch starts from the tested September v2 **source checkpoint**, adds the November demo components, data, assets and UI wiring, and brings in the latest November decisions plus the older missing Emergent learning/consolidation documents. The *combined* result needs fresh CI, browser and phone QA. The earlier green results apply only to their source branches.
 

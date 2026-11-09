@@ -30,7 +30,7 @@ export function DemoVision({ art, site, onSave, onSite }) {
   const a = art || EDEN500_DEFAULT_ART;
   const [edit, setEdit] = useState(false);
   const [draft, setDraft] = useState(a);
-  const [open, setOpen] = useState(() => typeof window === "undefined" || window.innerWidth >= 768);
+  const [open, setOpen] = useState(false);
   const setLayer = (i, plants) => setDraft({ ...draft, layers: draft.layers.map((l, j) => j === i ? { ...l, plants } : l) });
   return (
     <div className="parchment-card rounded-2xl p-4 mb-4" data-testid="demo-vision">
@@ -45,14 +45,14 @@ export function DemoVision({ art, site, onSave, onSite }) {
           <span className="chip mb-1" data-testid="site-area-chip">{Math.round((site?.width_m || 0) * (site?.depth_m || 0))} m²</span>
         </div>
       </div>
-      <button type="button" onClick={() => setOpen(o => !o)} className="md:hidden mt-2 text-xs underline text-[color:var(--forest)]" data-testid="demo-vision-toggle-btn">
+      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} className="mt-3 text-sm underline text-[color:var(--forest)]" data-testid="demo-vision-toggle-btn">
         {open ? "Hide artwork" : "Show artwork & layers"}</button>
       {open && <>
       <div className="mt-3 grid md:grid-cols-2 gap-4">
         {ART.map(it => (
           <figure key={it.key} className="m-0">
             <div className="relative rounded-xl overflow-hidden border border-[color:var(--stone-dark)] bg-[color:var(--parchment-soft)]">
-              <img src={it.src} alt={it.alt} loading="lazy" className="w-full h-auto block" data-testid={`demo-art-${it.key}`} />
+              <img src={it.src} alt={it.alt} loading="lazy" decoding="async" className="w-full h-auto block" data-testid={`demo-art-${it.key}`} />
             </div>
             <span className="chip mt-2">{it.chip}</span>
             {edit
@@ -81,7 +81,7 @@ export function DemoVision({ art, site, onSave, onSite }) {
             <Button size="sm" variant="outline" className="eden-btn-ghost rounded-full" onClick={() => { setDraft(a); setEdit(false); }} data-testid="demo-labels-cancel-btn">Cancel</Button>
             <Button size="sm" className="eden-btn-primary rounded-full" onClick={() => { onSave(draft); setEdit(false); }} data-testid="demo-labels-save-btn">Save labels</Button>
           </div>
-        ) : <Button size="sm" variant="outline" className="eden-btn-ghost rounded-full" onClick={() => { setDraft(a); setEdit(true); }} data-testid="demo-labels-edit-btn">Edit labels</Button>}
+        ) : <Button size="sm" variant="outline" className="eden-btn-ghost rounded-full" onClick={() => { setDraft(a); setOpen(true); setEdit(true); }} data-testid="demo-labels-edit-btn">Edit labels</Button>}
       </div>
     </div>
   );

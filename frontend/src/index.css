@@ -246,3 +246,45 @@ html { scroll-behavior: smooth; }
   body { background: white; }
   .parchment-card, .botanical-card { box-shadow: none; break-inside: avoid; }
 }
+
+/* The drawing stays central; reading and artwork sit below the table. */
+.design-workspace { max-width: 1480px; }
+.workspace-tabs { height: auto; justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; }
+.workspace-tabs [role="tab"] { min-height: 40px; flex-shrink: 0; }
+.design-table { background: #fbf8ef; }
+.design-table button:not([role="checkbox"]), .design-table summary,
+.canvas-details button, .add-elements { min-height: 42px; font-size: 14px; }
+.design-table summary { cursor: pointer; color: var(--forest-dark); padding: 9px 0; }
+.safety-tools { font-size: 14px; }
+.table-controls { border-block: 1px solid var(--stone); padding-block: 10px; }
+.design-drawing-grid { display: grid; gap: 16px; align-items: start; }
+.design-drawing-grid .plan-svg { display: block; border: 1px solid var(--stone-dark); background: #efe9d8; }
+.canvas-details { border: 1px solid var(--stone-dark); border-radius: 12px; background: var(--parchment-soft); overflow: hidden; }
+.details-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; font-weight: 600; color: var(--forest-dark); text-align: left; }
+.canvas-selection { padding: 12px; border-bottom: 1px solid var(--stone-dark); }
+.canvas-selection button { padding: 6px 12px; border-radius: 8px; margin-top: 8px; }
+.canvas-selection input { font-size: 16px; min-height: 44px; }
+.canvas-legend { max-height: 390px; overflow-y: auto; padding: 6px; }
+.canvas-legend button { display: flex; align-items: flex-start; gap: 8px; width: 100%; text-align: left; padding: 10px 8px; border-radius: 8px; line-height: 1.4; overflow-wrap: anywhere; }
+.canvas-legend button:hover, .canvas-legend button[aria-pressed="true"] { background: #e4ebdb; color: var(--forest-dark); }
+.legend-number { flex-shrink: 0; min-width: 23px; color: var(--forest); font-variant-numeric: tabular-nums; }
+.selection-bar { width: 100%; display: flex; justify-content: space-between; gap: 10px; background: #e4ebdb; color: var(--forest-dark); margin-top: 12px; padding: 10px 12px; border-radius: 8px; text-align: left; }
+.mobile-stage-select { display: none; }
+@media (min-width: 1024px) {
+  .design-drawing-grid { grid-template-columns: minmax(0, 1fr) 250px; }
+}
+@media (max-width: 639px) {
+  .design-table .stage-buttons { display: none; }
+  .mobile-stage-select { display: block; min-height: 44px; border: 1px solid var(--stone-dark); border-radius: 8px; background: var(--parchment-soft); padding: 8px; font-size: 16px; }
+  .table-controls > div { flex-wrap: wrap; }
+  .design-workspace .chip { max-width: 100%; }
+}
+@media print {
+  @page { margin: 15mm; }
+  header, [data-sonner-toaster] { display: none !important; }
+  body { background: white; }
+  .parchment-card { box-shadow: none; background: white; }
+  h1, h2, h3 { break-after: avoid; }
+  figure, li { break-inside: avoid; }
+  img { max-width: 100%; }
+}
