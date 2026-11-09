@@ -1,4 +1,4 @@
-import { PLANT_MAP } from "@/data/plants";
+import { PLANTS, PLANT_MAP } from "@/data/plants";
 import { OBS_TYPE_MAP, OBS_GROUP_COLORS, statusLine } from "@/data/observations";
 import { sitePxPerM } from "@/data/syntropicEdenDemo";
 
@@ -8,6 +8,12 @@ const POINT_TYPES = { building: "Structure", compost: "Compost", tank: "Water ta
 
 const fmt = (v) => (Math.round(v * 10) / 10).toString();
 
+// Older features (e.g. Quinta trees) carry only a label/kind; match to the library by common name only.
+function matchPlant(f) {
+  const label = (f.label || "").toLowerCase();
+  return PLANTS.find(p => label.startsWith(p.common.toLowerCase())) || null;
+}
+
 // Builds numbered/lettered legend entries from the current canvas features (read-only).
 export function buildPlanLegend(features, site) {
   const s = site ? sitePxPerM(site) : null;
@@ -16,10 +22,11 @@ export function buildPlanLegend(features, site) {
   const codes = {};
   for (const f of features || []) {
     if (f.type === "plant" || f.type === "tree") {
-      const key = f.plantId ? `${f.plantId}|${f.label || ""}` : `label|${f.label || f.kind || "Tree"}`;
+      const p = f.plantId ? PLANT_MAP[f.plantId] : matchPlant(f);
+      const label = f.label || p?.common || f.kind || "Tree";
+      const key = `${p?.id || "label"}|${label}`;
       if (!byKey[key]) {
-        const p = f.plantId ? PLANT_MAP[f.plantId] : null;
-        byKey[key] = { n: plants.length + 1, label: f.label || p?.common || "Tree", sci: p?.latin, stratum: p?.stratum, count: 0 };
+        byKey[key] = { n: plants.length + 1, label, sci: p?.latin, stratum: p?.stratum, count: 0 };
         plants.push(byKey[key]);
       }
       byKey[key].count += 1; codes[f.id] = String(byKey[key].n);

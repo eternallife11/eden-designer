@@ -51,7 +51,7 @@ export function PlanDrawing({ features, site, codes }) {
   };
   return (
     <svg viewBox="0 0 800 500" className="plan-svg w-full print-plan-svg" role="img" aria-label="Current plan drawing" data-testid="print-plan-svg">
-      {site ? <SiteFrame site={site} /> : (
+      {site ? <SiteFrame site={site} /> : !fs.some(f => f.type === "ridge" || f.type === "valley") && (
         <>
           <path className="contour" d="M20,90 C 200,60 420,120 780,90" />
           <path className="contour" d="M20,220 C 220,190 460,250 780,215" />
