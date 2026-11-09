@@ -160,3 +160,17 @@
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .scroll-anchor { scroll-margin-top: 96px; }
+
+/* ---- Printable plan (A4 portrait) ---- */
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  html, body { background: #FBF7EC !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  [data-sonner-toaster], .grain, .noise { display: none !important; }
+  .parchment-card { box-shadow: none !important; border: none !important; padding: 0 !important; background: transparent !important; }
+  .print-avoid-break { break-inside: avoid; page-break-inside: avoid; }
+  .print-page-break { break-before: page; page-break-before: always; }
+  .print-plan-svg { width: 100%; max-height: 120mm; }
+  .print-art-img { width: auto !important; max-width: 100%; max-height: 112mm; }
+  section h2 { break-after: avoid; page-break-after: avoid; }
+  [data-testid="print-plan"] li { break-inside: avoid; }
+}
