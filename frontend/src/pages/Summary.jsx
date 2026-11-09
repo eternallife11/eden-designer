@@ -15,6 +15,7 @@ import { makeItRealDeck, typeLabel, goalLabel } from "@/data/quickStart";
 import { groupObservationsForSummary, statusLine, EMPTY_OBSERVATIONS_TEXT, OBS_TYPE_MAP } from "@/data/observations";
 import { OLIVE_GROVE_COMPANION_ROW, hasOliveGroveCompanionRow } from "@/data/starterPatterns";
 import { LINKS } from "@/data/links";
+import { SummaryDemoSite } from "@/components/SummaryDemoSite";
 import { toast } from "sonner";
 
 function Section({ title, children }) {
@@ -97,12 +98,18 @@ export default function Summary() {
 
           <Section title="Context">
             <div><strong>Region:</strong> {state.intake?.locate?.region || "not answered"}</div>
-            <div><strong>Area:</strong> {state.intake?.locate?.area_ha ? `${state.intake.locate.area_ha} ha` : "unknown"}</div>
+            <div data-testid="summary-area"><strong>Area:</strong> {state.intake?.locate?.area_m2 ? `${state.intake.locate.area_m2} m² (${Math.round(state.intake.locate.area_m2 / 100) / 100} ha)` : state.intake?.locate?.area_ha ? `${state.intake.locate.area_ha} ha` : "unknown"}</div>
             <div><strong>Slope (avg):</strong> {state.intake?.landform?.slope_avg_pct ?? "unknown"}%</div>
             <div><strong>Aspect:</strong> {state.intake?.landform?.aspect || "unknown"}</div>
             <div><strong>Rainfall:</strong> {state.intake?.climate?.rainfall_mm ?? "unknown"} mm/year</div>
             <div><strong>Primary goal:</strong> {state.intake?.welcome?.goal || "not stated"}</div>
           </Section>
+
+          {state.site && (
+            <Section title="Site layout & design vision">
+              <SummaryDemoSite state={state} />
+            </Section>
+          )}
 
           <Section title="Opportunities · Constraints · Conflicts">
             <div className="grid sm:grid-cols-3 gap-3">
