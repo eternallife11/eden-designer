@@ -1,0 +1,28 @@
+# Eden Designer · Ideas, design and courses
+
+9 November 2026 · Companion to the [Product and learning blueprint](11_EDEN_DESIGNER_PRODUCT_AND_LEARNING_BLUEPRINT.md)
+
+Capture ideas here as they arise, with the date, source or proposer, the problem they solve and the smallest useful next step. Use **Idea**, **Ready**, **In progress**, **Tested**, or **Deferred**. Mark assumptions and dependency on consent, assets or evidence. Promote items into the delivery plan after scoping them. A brainstorm can be valuable without becoming part of the current build.
+
+## Product ideas
+
+- **Idea · Design-to-field connection.** Let someone go from a draft design to observing the real site, trying a practical step and recording what happened. Later, connect observations, photos, seasonal tasks and revisions to the project.
+- **Idea · Learning alongside design.** Expand the existing blueprint's “Why this fits” and “Dive deeper” cards into a sequence users can revisit. Give one next decision, one clear exercise and reviewed sources. Keep in-context lessons lightweight and preserve canvas state when opening or closing them.
+- **Idea · Share a walkthrough.** Use the two demos to show what a regenerative plan can communicate, with sample dimensions, assumptions and next actions visible. Start with feedback from a few landowners and practitioners.
+
+## Design enhancements
+
+- **Ready · A professional design table.** Keep the existing canvas central. Give users a clear project title and compact controls for the actions already supported, an uncluttered drawing area, a legible legend and a contextual detail panel. On phones use a simple tool row and an on-demand panel. Keep full labels accessible when canvas labels need to shorten or wrap. Preserve editing, zoom/position where supported, saving and printing.
+- **Ready · Painted Awakening Eden identity.** Reuse approved painted art and the existing demo illustrations. Apply the warm paper, forest and water palette with restrained decorative detail, strong text contrast and clear controls. Use the exact approved Lotus of Life geometry wherever the mark calls for it. Label illustrative artwork and measurement assumptions clearly.
+- **Ready · Fast by default.** Baseline both demos on mobile before changing the layout. Keep the existing rendering stack. Load artwork, teaching media and secondary content only when needed where practical, size assets appropriately and keep the main canvas usable while secondary content loads. Compare load and interaction performance before and after on the same setup. Record the setup and observed results.
+- **Reference shortlist.** [Excalidraw](https://github.com/excalidraw/excalidraw) for a canvas-first sketching workflow, [Figma Design](https://www.figma.com/design/) for clear workspace and inspector conventions, and [QField](https://docs.qfield.org/) for field-oriented map editing. These are reference patterns. Before choosing a pattern, check recent user feedback for relevant desktop and mobile friction, then try the specific interaction against an Eden task. Evaluate the task rather than relying on overall ratings.
+
+## Courses and field learning
+
+- **Idea · Separate implementation video course.** Offer a dedicated learning path alongside the Designer. Each module pairs a field demonstration with a short animation of the underlying process, a practical implementation sequence, field notes and a task users can apply to their own concept. Use reviewed sources and clear site assumptions. Provide captions and readable field notes. Keep a direct link from a relevant Designer lesson to its matching module.
+- **Idea · Initial modules.** Read and map the land, observe rain and contour, explore access and water retention options, design a layered food forest, then plan establishment, pruning and follow-up observations. Teach where local conditions change the technique and when specialist or survey input is needed.
+- **Idea · On-land learning for premium members or separately booked participants.** Explore small hands-on sessions with Benjamin and, if agreed, collaborators such as Regen Waves. Candidates include reading contours, discussing ridge or row layouts, and implementing a food forest module together. Field sessions depend on a suitable site, dates, permissions and agreed roles. Membership scope, format and prices are open.
+
+## First Codex milestone
+
+Start from `codex/eden-designer-continuation`. Read this file and the product blueprint. Check current branch changes and run the available baseline checks. Open the Syntropic Eden 500 m² and Quinta da Ansiã demos on desktop and phone. Improve the existing canvas into a clean, lightweight design table, focusing first on small and overflowing labels, readable controls and approved branding. Reuse current components and assets. Measure loading before and after, and verify design editing, resize, save/reload and print in both demos. Commit the focused change to the continuation branch and report the test results, visual checks and remaining issues. Keep the course and field offerings in the backlog for later milestones.
