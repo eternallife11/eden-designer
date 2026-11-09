@@ -84,3 +84,7 @@ Builder Fest challenge MVP for **Awakening Eden — Eden Designer**. Long-term s
 - Added .env.example (backend/frontend), un-ignored them; private_exports/ git-ignored with Mongo export (11 demo/test projects).
 - docs/10_PRESERVATION_2026-11-09.md: inventory, restore, runtime, commands.
 - Awaiting user Save to GitHub -> emergent/preserve-workspace-2026-11-09.
+
+## 2026-11-09 — Printable plans (tested, iterations 3–4)
+- Print = current saved drawing (components/print/*), numbered/lettered full legend, plan-derived dims only when site dims exist, quantities, notices; artwork on final page "Concept artwork & inspiration".
+- Samples in docs/print-samples. Doc: docs/11_PRINTABLE_PLANS_2026-11-09.md. Target branch emergent/printable-plans (user Save to GitHub).
