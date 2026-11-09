@@ -41,7 +41,7 @@ function isSame(value, snapshot) {
 }
 
 export function isOliveGroveCompanionRowAvailable(state) {
-  return state?.demo === true;
+  return state?.demo === true && !state?.demoId;
 }
 
 export function hasOliveGroveCompanionRow(state) {

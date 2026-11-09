@@ -36,6 +36,8 @@ import {
   TreeSymbol, ShrubSymbol, HerbSymbol, ClimberSymbol, GroundcoverArea,
   PondConcept, ContourLine, PathLine, BuildingSymbol, CompostSymbol, TankSymbol,
 } from "@/components/Botanical";
+import { DemoVision } from "@/components/DemoVision";
+import { SiteFrame } from "@/components/SiteFrame";
 import { toast } from "sonner";
 
 // ---- feature geometry helpers --------------------------------------------
@@ -148,7 +150,7 @@ function Palette({ stamp, onPick, fireAck, waterAck, onHowTo }) {
 function Canvas({
   features, onChange, safetyAck, fireAck, onNeedFireAck, onNeedWaterAck, underlay, onUnderlay,
   onPlaceObs, onEditObs, moveObsId, onMoveDone, stamp, onClearStamp, onPlaceSystem, onInspect,
-  yearIdx, highlight,
+  yearIdx, highlight, site,
 }) {
   const svgRef = useRef(null);
   const drag = useRef(null);
@@ -346,9 +348,13 @@ function Canvas({
         {underlay?.dataUrl && underlay.visible !== false && (
           <image href={underlay.dataUrl} x="0" y="0" width="800" height="500" opacity={underlay.opacity ?? 0.6} preserveAspectRatio="xMidYMid meet" data-testid="underlay-image" />
         )}
-        <path className="contour" d="M20,90 C 200,60 420,120 780,90" />
-        <path className="contour" d="M20,220 C 220,190 460,250 780,215" />
-        <path className="contour" d="M20,360 C 240,330 480,400 780,350" />
+        {site ? <SiteFrame site={site} /> : (
+          <>
+            <path className="contour" d="M20,90 C 200,60 420,120 780,90" />
+            <path className="contour" d="M20,220 C 220,190 460,250 780,215" />
+            <path className="contour" d="M20,360 C 240,330 480,400 780,350" />
+          </>
+        )}
         {view.map(renderFeature)}
         {highlight && (
           <rect x={highlight.x} y={highlight.y} width={highlight.w} height={highlight.h} rx="14"
@@ -921,6 +927,12 @@ export default function Workspace() {
     setStamp(null);
     toast.success(`${SYSTEM_MAP[sysId]?.title} added — adapt it to your land`);
   }
+  function updateSite(patch) {
+    const site = { ...state.site, ...patch };
+    const m2 = Math.round(site.width_m * site.depth_m);
+    const intake = state.intake || {};
+    persist({ site, intake: { ...intake, locate: { ...(intake.locate || {}), area_m2: m2, area_ha: Math.round(m2 / 100) / 100 } } });
+  }
   function addFinding(f) {
     if (!f.add) return;
     commitFeatures([...canvasFeatures, ...f.add()]);
@@ -962,6 +974,11 @@ export default function Workspace() {
           </TabsList>
 
           <TabsContent value="canvas" className="mt-5">
+            {state.site && (
+              <DemoVision art={state.demoArt} site={state.site}
+                onSave={(art) => { persist({ demoArt: art }); toast.success("Labels saved"); }}
+                onSite={updateSite} />
+            )}
             {/* Eden Tip */}
             <div className="rounded-2xl px-4 py-2.5 mb-3 flex items-center gap-3" style={{ background: "rgba(107,143,90,0.12)", border: "1px solid rgba(107,143,90,0.3)" }} data-testid="eden-tip">
               <span className="uppercase tracking-widest text-[10px] text-[color:var(--moss)] flex-shrink-0">Eden Tip</span>
@@ -1018,8 +1035,10 @@ export default function Workspace() {
               )}
 
               <div className="grid md:grid-cols-[220px_1fr] gap-4">
-                <Palette stamp={stamp} onPick={(it) => setStamp(s => s?.id === it.id ? null : it)} fireAck={fireAck} waterAck={gateSatisfied} onHowTo={setHowtoSystem} />
-                <Canvas features={canvasFeatures} safetyAck={gateSatisfied} fireAck={fireAck}
+                <div className="order-2 md:order-none max-h-[340px] md:max-h-none overflow-y-auto md:overflow-visible">
+                  <Palette stamp={stamp} onPick={(it) => setStamp(s => s?.id === it.id ? null : it)} fireAck={fireAck} waterAck={gateSatisfied} onHowTo={setHowtoSystem} />
+                </div>
+                <div className="order-1 md:order-none min-w-0"><Canvas features={canvasFeatures} safetyAck={gateSatisfied} fireAck={fireAck}
                   underlay={state.canvas?.underlay}
                   onUnderlay={(patch) => persist({ canvas: { ...(state.canvas || {}), features: canvasFeatures, underlay: { ...(state.canvas?.underlay || {}), ...patch } } })}
                   onNeedFireAck={() => { toast.warning("Complete the Fire-resilient planting check before adding this element."); setFireGateOpen(true); }}
@@ -1031,7 +1050,7 @@ export default function Workspace() {
                   onChange={commitFeatures}
                   stamp={stamp} onClearStamp={() => setStamp(null)} onPlaceSystem={placeSystem}
                   onInspect={(pid) => setInspectId(pid)}
-                  yearIdx={yearIdx} highlight={activeFinding?.target} />
+                  yearIdx={yearIdx} highlight={activeFinding?.target} site={state.site} /></div>
               </div>
             </div>
 

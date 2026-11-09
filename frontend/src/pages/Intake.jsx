@@ -21,6 +21,7 @@ const STEPS = [
     fields: [
       { k: "region", label: "Region / nearest town (Central Portugal for demo)", type: "text" },
       { k: "area_ha", label: "Approximate area (hectares) — leave blank if unknown", type: "number" },
+      { k: "area_m2", label: "Or, for small gardens: approximate area (m²)", type: "number" },
       { k: "confidence", label: "How confident are you in the boundary?", type: "select", options: ["high", "medium", "low", "I don't know"] },
     ]},
   { id: "landform", title: "Landform",

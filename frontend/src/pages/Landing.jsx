@@ -6,6 +6,7 @@ import { Nav } from "@/components/Nav";
 import { createProject } from "@/lib/api";
 import { PORTUGAL_DEMO } from "@/data/portugalDemo";
 import { LINKS } from "@/data/links";
+import { SYNTROPIC_EDEN_DEMO } from "@/data/syntropicEdenDemo";
 import { TreeSymbol, ShrubSymbol, PondConcept } from "@/components/Botanical";
 import { toast } from "sonner";
 
@@ -33,6 +34,15 @@ export default function Landing() {
     try {
       const p = await createProject({ name: PORTUGAL_DEMO.name, pathway: "guided", state: PORTUGAL_DEMO });
       toast.success("Central Portugal demonstration opened");
+      nav(`/project/${p.id}/workspace`);
+    } catch (e) { toast.error("Could not open demonstration"); setBusy(false); }
+  }
+
+  async function openEden500() {
+    setBusy(true);
+    try {
+      const p = await createProject({ name: SYNTROPIC_EDEN_DEMO.name, pathway: "guided", state: SYNTROPIC_EDEN_DEMO });
+      toast.success("Syntropic Eden 500 m² demonstration opened");
       nav(`/project/${p.id}/workspace`);
     } catch (e) { toast.error("Could not open demonstration"); setBusy(false); }
   }
@@ -91,6 +101,31 @@ export default function Landing() {
               <div><span className="chip chip-warn">unknowns tracked</span></div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="max-w-6xl mx-auto px-5 pb-16" data-testid="landing-demos">
+        <div className="divider-leaf mb-6"><span className="serif text-lg">Explore a demonstration</span></div>
+        <div className="grid md:grid-cols-[1.4fr_1fr] gap-5">
+          <button disabled={busy} onClick={openEden500} data-testid="landing-open-eden500-btn"
+            className="text-left parchment-card rounded-2xl overflow-hidden hover:-translate-y-0.5 transition-transform">
+            <div className="relative">
+              <img src="/art/06-mediterranean-food-forest-layers.webp" alt="Painted Mediterranean food forest layers" className="w-full h-48 sm:h-60 object-cover" />
+              <span className="chip absolute top-3 left-3 bg-[color:var(--parchment-soft)]">illustrative demo · concept artwork</span>
+            </div>
+            <div className="p-5">
+              <div className="serif text-2xl text-[color:var(--forest-dark)]">Syntropic Eden — 500 m² Mediterranean Food Forest</div>
+              <p className="mt-2 text-sm text-[color:var(--ink-soft)]">A 25 m × 20 m garden: green windward hedge, two layered fruit rows, living cover, herb bed and a shade terrace. Edit everything.</p>
+              <div className="mt-3 text-xs text-[color:var(--forest)]">Open the 500 m² demo →</div>
+            </div>
+          </button>
+          <button disabled={busy} onClick={openDemo} data-testid="landing-open-portugal-demo-card"
+            className="text-left parchment-card rounded-2xl p-5 hover:-translate-y-0.5 transition-transform">
+            <span className="chip">3.2 ha · Central Portugal</span>
+            <div className="serif text-2xl text-[color:var(--forest-dark)] mt-3">Quinta da Ansiã</div>
+            <p className="mt-2 text-sm text-[color:var(--ink-soft)]">A hillside quinta with cork oaks, an old olive grove and a concept water basin.</p>
+            <div className="mt-3 text-xs text-[color:var(--forest)]">Open the 3.2 ha demo →</div>
+          </button>
         </div>
       </section>
 
