@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Map as MapLibreMap, NavigationControl } from "maplibre-gl";
+import { Map as MapLibreMap, NavigationControl, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
   TerraDraw,
@@ -18,6 +18,7 @@ import { getProject, updateProject, cacheProject, readCache } from "@/lib/api";
 import { toast } from "sonner";
 
 const DEFAULT_CENTER=[-8.0,39.5];
+setWorkerUrl(`${process.env.PUBLIC_URL}/maplibre/maplibre-gl-worker.mjs`);
 const MAP_STYLE="https://tiles.openfreemap.org/styles/bright";
 
 function haversine(a,b){
@@ -53,7 +54,7 @@ export default function MapMode(){
           new TerraDrawLineStringMode({editable:true,showCoordinatePoints:true,styles:{lineStringColor:"#2F5D3A",lineStringWidth:4}}),
           new TerraDrawPolygonMode({editable:true,showCoordinatePoints:true}),
           new TerraDrawFreehandLineStringMode({styles:{lineStringColor:"#3B7B7E",lineStringWidth:4}}),
-          new TerraDrawSelectMode(),
+          new TerraDrawSelectMode({ flags: { polygon: { feature: { draggable: true, coordinates: { draggable: true, midpoints: true } } }, linestring: { feature: { draggable: true, coordinates: { draggable: true, midpoints: true } } }, point: { feature: { draggable: true } } } }),
         ],
       });
       draw.start();
