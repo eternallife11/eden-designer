@@ -1,5 +1,6 @@
 import { PLANT_MAP } from '@/data/plants';
 import { makeItRealDeck } from '@/data/quickStart';
+import { collectUnknowns } from '@/rules/engine';
 
 // Only include project data already saved; never turn a task into a measurement.
 export function projectBrief(project) {
@@ -9,12 +10,16 @@ export function projectBrief(project) {
   lines.push(`Region: ${loc.region || 'Unknown'}`, `Area: ${area} (${loc.area_source || 'provenance unknown'})`);
   if (s.templateOrigin?.reviewRequired) lines.push(`Assumptions: copied from ${s.templateOrigin.name}; site details and dimensions require review.`);
   if (s.visualPlan?.activeScenario) lines.push(`Selected scenario: ${s.visualPlan.activeScenario}`);
-  lines.push('Design elements (concept):');
+  lines.push('Design elements (status and measurements require review):');
   const features = (s.canvas?.features || []).filter(f => !['ridge','valley'].includes(f.type));
   if (!features.length) lines.push('- None recorded');
   features.forEach(f => { const p = PLANT_MAP[f.plantId]; lines.push(`- ${f.label || p?.common || f.type}${p?.latin ? ` (${p.latin})` : ''}${f.type === 'waterConcept' ? ' — concept; qualified review needed' : ''}`); });
   lines.push('Suggested next actions:');
   makeItRealDeck(s).flatMap(x => x.cards).slice(0, 5).forEach(c => lines.push(`- ${c.action}${c.blocked ? ` (blocked: ${c.blockReason})` : ''}`));
-  lines.push('Unknowns and review: verify site conditions and assumptions; water and earthworks require appropriate professional review. Task completion does not establish a measurement.');
+  const unknowns = collectUnknowns(intake);
+  lines.push('Unknowns and review:');
+  if (unknowns.length) unknowns.forEach(u => lines.push(`- ${u.section}: ${u.item}`));
+  else lines.push('- Site conditions still require verification.');
+  lines.push('Water and earthworks require appropriate professional review. Task completion does not establish a measurement.');
   return lines.join('\n');
 }

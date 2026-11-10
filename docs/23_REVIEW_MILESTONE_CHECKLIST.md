@@ -15,3 +15,5 @@ Started from `11feb84783e0cb07938d69dc112db63ed59d282b`, preserving newer work a
 Next exact action: perform physical-device map, copy-journey and print review. Real and controlled-local vertex movement and saved helper-coordinate checks are documented in doc 27; do not change snapshot serialization without broader compatibility testing. Do not deploy or merge.
 
 Update: See [map worker checkpoint](24_MAP_WORKER_CHECKPOINT.md) for the fixed production worker, real versus local geometry evidence, and remaining manual review.
+
+Sprint continuation: see [implementation sprint checklist](29_IMPLEMENTATION_SPRINT_CHECKLIST.md) for the alternatives, project brief and conceptual strata work and remaining verification.
