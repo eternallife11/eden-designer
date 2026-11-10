@@ -18,8 +18,9 @@ const STEPS = [
   ]},
   { id: "locate", title: "Locate & bound", fields: [
     { k: "region", label: "Region / nearest town", type: "text", placeholder: "e.g. Castelo Branco, Mafra, Monchique" },
-    { k: "area_ha", label: "Approximate area (hectares), leave blank if unknown", type: "number" },
-    { k: "area_m2", label: "Or, for small gardens: approximate area (m²)", type: "number" },
+    { k: "area_ha", label: "Area (hectares), leave blank if unknown", type: "number" },
+    { k: "area_m2", label: "Or, for small gardens: area (m²)", type: "number" },
+    { k: "area_source", label: "How was this area established?", type: "select", options: ["measured", "estimated", "unknown"] },
     { k: "confidence", label: "How confident are you in the boundary?", type: "select", options: ["high", "medium", "low", "I don't know"] },
   ]},
   { id: "landform", title: "Landform", fields: [
@@ -98,13 +99,14 @@ export default function Intake() {
     try {
       const newState = { ...(project.state || {}), intake: nextIntake };
       const updated = await updateProject(id, { state: newState, name: nextIntake?.welcome?.project_name || project.name });
-      setProject(updated); cacheProject(updated);
-    } catch { toast.error("Could not save. Your work is kept locally."); }
+      setProject(updated); cacheProject(updated); return true;
+    } catch { toast.error("Could not save. Keep this page open and try again."); return false; }
     finally { setSaving(false); }
   }
   async function next() { await persist(values); if (step < STEPS.length - 1) setStep(step + 1); else { toast.success("Intake complete. Now plan the foundations before permanent planting."); nav(`/project/${id}/foundations`); } }
   async function back() { await persist(values); if (step > 0) setStep(step - 1); }
   async function skipToPlan() { await persist(values); nav(`/project/${id}/foundations`); }
+  async function openLandTool(route) { if (await persist(values)) nav(`/project/${id}/${route}`); }
 
   if (!project) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm text-[color:var(--ink-soft)]">Loading…</div></div>;
   const secValues = values[current.id] || {};
@@ -120,6 +122,11 @@ export default function Intake() {
         <div className="parchment-card rounded-2xl p-6 mt-5 enter">
           <div className="chip mb-3">Partial answers and “I don’t know” are welcome</div>
           <h2 className="serif text-3xl text-[color:var(--forest-dark)]">{current.title}</h2>
+          {current.id === "locate" && <div className="mt-4 rounded-xl border border-[color:var(--stone-dark)] bg-white/45 p-4" data-testid="land-entry-options">
+            <p className="text-sm">Choose a way to begin, or skip and return later. Manual area goes in the fields below.</p>
+            <div className="flex flex-wrap gap-2 mt-3"><button type="button" disabled={saving} onClick={() => openLandTool("map")} className="eden-btn-ghost rounded-full px-4 min-h-[44px]">Locate or draw on a map</button><button type="button" disabled={saving} onClick={() => openLandTool("visual-plan")} className="eden-btn-ghost rounded-full px-4 min-h-[44px]">Add a photo or plan</button></div>
+            <p className="mt-3 text-xs text-[color:var(--ink-soft)]">Map geometry is approximate; a photo needs a known-distance calibration before estimating dimensions. Leave area unknown when you have not measured or estimated it.</p>
+          </div>}
           {current.id === "climate" && <p className="text-xs text-[color:var(--ink-soft)] mt-2">Temperature helps Eden separate hardy inland plants from warm-climate experiments. Use a realistic site minimum if you know it, not a city average.</p>}
           {current.id === "soil" && <p className="text-xs text-[color:var(--ink-soft)] mt-2">Eden never infers compaction just from soil type or a photo. Choose “confirmed” only when you have actually checked the soil profile or restrictive layer in the field.</p>}
           <div className="mt-5 space-y-5">

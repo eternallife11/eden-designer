@@ -12,3 +12,7 @@ test('does not infer tags or nitrogen fixation from missing data', () => {
   expect(matchesPaletteFilters({ common: 'Unknown', functions: ['BIOMASS'] }, { function: 'N_FIX' })).toBe(false);
   expect(matchesPaletteFilters(PLANT_MAP.p13, { function: 'N_FIX' })).toBe(true);
 });
+test('food forest filter uses existing starter-pattern membership without inventing a tag', () => {
+  expect(matchesPaletteFilters(PLANT_MAP.p02, { system: 'FOOD_FOREST' })).toBe(true);
+  expect(matchesPaletteFilters({ id: 'custom', common: 'Custom', collections: [] }, { system: 'FOOD_FOREST' })).toBe(false);
+});
