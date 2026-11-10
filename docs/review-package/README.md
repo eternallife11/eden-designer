@@ -2,6 +2,8 @@
 
 These artifacts use illustrative demos or a fresh test project; they contain no private land data. This is not a live deployment.
 
+- [Make this mine: phone](copy-entry-phone.png) · [desktop](copy-entry-desktop.png)
+- [Inherited assumptions: phone](copy-assumptions-phone.png) · [desktop](copy-assumptions-desktop.png)
 - [Phone palette](palette-phone.png) · [desktop palette](palette-desktop.png)
 - [Phone matrix](matrix-phone.png) · [desktop matrix](matrix-desktop.png)
 - [Fresh beginner PDF, phone layout](beginner-phone.pdf) · [desktop layout](beginner-desktop.pdf)
@@ -9,26 +11,32 @@ These artifacts use illustrative demos or a fresh test project; they contain no 
 
 Five-minute review: (1) compare phone and desktop palette filters; (2) inspect the expandable phone matrix and its editable spacing; (3) follow the beginner PDF from context to the plan; (4) check the edge drawing, its full legend and not-to-scale notice; (5) note any text, controls or warnings that need attention on a real phone and printer. Whole-polygon drag and persistence passed in headless Chromium; vertex editing, MapLibre internal errors and physical-device review remain open.
 
-For interactive local review of the application version compared in this reconciliation (the later reconciliation commits change documentation only), check out commit `ce6f97dac8af79d1c6a2fe842f8b914bea94e5e4` in an authenticated clone of `eternallife11/eden-designer`. With Docker, Python and Corepack installed, run these in separate terminals from the checkout root:
+## Run the current app on your laptop
+
+Use an authenticated clone of `eternallife11/eden-designer` and check out the latest `codex/print-library-integration`. Install Docker, Python 3 and Node/Corepack. From the checkout root, start a local MongoDB in one terminal:
 
 ```sh
 docker run --rm --name eden-review-mongo -p 127.0.0.1:27017:27017 mongo:7
 ```
 
-```sh
-cd backend
-python -m venv .venv
-. .venv/bin/activate
-pip install fastapi==0.110.1 uvicorn==0.25.0 motor==3.3.1 pymongo==4.6.3 python-dotenv 'pydantic>=2.6.4'
-MONGO_URL=mongodb://127.0.0.1:27017 DB_NAME=eden_review CORS_ORIGINS=http://localhost:3000 uvicorn server:app --port 8001
-```
+In another terminal, prepare dependencies once (a clean checkout without existing `.env` files is required):
 
 ```sh
-cd frontend
-corepack yarn install
-REACT_APP_BACKEND_URL=http://localhost:8001 corepack yarn start
+python -m venv backend/.venv
+backend/.venv/bin/pip install fastapi==0.110.1 uvicorn==0.25.0 motor==3.3.1 pymongo==4.6.3 python-dotenv 'pydantic>=2.6.4'
+cd frontend && corepack yarn install && cd ..
 ```
 
-Open `http://localhost:3000` **on that same computer**. These commands mirror the locally tested minimal backend dependencies; the optional external AI integration is not needed. The repository has no committed frontend lockfile, so dependency resolution may vary. The map worker version-match test identifies a mismatch between the installed MapLibre and its bundled worker files. Use isolated sample data; current project ownership and access controls are not a private-client deployment. No shared preview URL is available from this session.
+Then start both services with one command:
 
-Workspace save failures require retry before leaving; failed edits are not a durable offline draft. The screenshots predate the demo-copy milestone and do not depict its new action.
+```sh
+./scripts/review-local.sh
+```
+
+Open `http://localhost:3000` **on that laptop**. The script checks its prerequisites, uses the separate local `eden_review_local` database, binds both services to loopback, refuses existing `.env` files or occupied ports, and does not delete data or overwrite configuration. Press Ctrl-C to stop it; stop MongoDB in its own terminal. If the chosen local database name already contains data, use a separate local MongoDB instance/clean environment. The source repo has no committed frontend lockfile; resolutions can vary. The worker version-match test detects a mismatched MapLibre installation.
+
+## Optional phone review on trusted Wi-Fi
+
+The script deliberately does not listen on the network. If your laptop has an authenticated SSH server and your phone has an SSH client that supports local port forwarding, connect the phone and laptop to the same trusted Wi-Fi and set up forwards **on the phone** for `localhost:3000 → laptop 127.0.0.1:3000` and `localhost:8001 → laptop 127.0.0.1:8001` over SSH to the laptop's private Wi-Fi address. Then open `http://localhost:3000` on the phone. Keep SSH authenticated and private; do not enable router port forwarding or expose services publicly. SSH setup differs by device and is not tested here. If that setup is unavailable, use the screenshots below and review the app on the laptop. Phone emulation is not a physical-device test.
+
+Workspace save failures require retry before leaving; failed edits are not durable offline drafts. Use only illustrative sample data. The app is not ready for private-client data. [Reconciliation](../26_CLAUDE_REVIEW_RECONCILIATION.md) · [Closeout](../27_REVIEW_START_AND_MAP_CLOSEOUT.md).

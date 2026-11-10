@@ -46,6 +46,7 @@ export default function MapMode(){
     const map=new MapLibreMap({container:mapEl.current,style:MAP_STYLE,center:[Number(lng),Number(lat)],zoom:Number(zoom),attributionControl:true});
     map.addControl(new NavigationControl({showCompass:true,showZoom:true}),"top-right");
     mapRef.current=map;
+    map.on("error", event => console.error("MapLibre error", event.error));
     map.once("load",()=>{
       const draw=new TerraDraw({
         adapter:new TerraDrawMapLibreGLAdapter({map}),

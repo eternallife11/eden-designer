@@ -12,6 +12,6 @@ Started from `11feb84783e0cb07938d69dc112db63ed59d282b`, preserving newer work a
 | Review package | Provide delivered artifacts, run instructions and five-minute review | passed | [Review guide](review-package/README.md) and files alongside it | No live preview. Local backend uses sample data only. |
 | Final review | Inspect diff, run targeted checks for fixes, relevant suites and production build, push and update PR | passed | This checkpoint only adds review documents/artifacts; no application fix was made | Worker fix: 97 frontend tests and production build passed. Physical-device and physical-print review remain manual. |
 
-Next exact action: perform physical-device map and print review, verify vertex editing and investigate helper-feature restoration before changing snapshot serialization. Do not deploy or merge.
+Next exact action: perform physical-device map, copy-journey and print review. Real and controlled-local vertex movement and saved helper-coordinate checks are documented in doc 27; do not change snapshot serialization without broader compatibility testing. Do not deploy or merge.
 
 Update: See [map worker checkpoint](24_MAP_WORKER_CHECKPOINT.md) for the fixed production worker, real versus local geometry evidence, and remaining manual review.
