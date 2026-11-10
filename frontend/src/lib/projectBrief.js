@@ -14,6 +14,13 @@ export function projectBrief(project) {
   const features = (s.canvas?.features || []).filter(f => !['ridge','valley'].includes(f.type));
   if (!features.length) lines.push('- None recorded');
   features.forEach(f => { const p = PLANT_MAP[f.plantId]; lines.push(`- ${f.label || p?.common || f.type}${p?.latin ? ` (${p.latin})` : ''}${f.type === 'waterConcept' ? ' — concept; qualified review needed' : ''}`); });
+  const visual = s.visualPlan || {};
+  if (visual.activeScenario || visual.elements?.length || visual.strokes?.length) {
+    lines.push('Current visual plan (separate from the canvas):');
+    (visual.elements || []).forEach(e => lines.push(`- ${e.label || e.type || 'Unlabelled element'}`));
+    if (visual.strokes?.length) lines.push(`- ${visual.strokes.length} drawn line(s); dimensions not established by this brief.`);
+    if (!visual.elements?.length && !visual.strokes?.length) lines.push('- No visual elements recorded.');
+  }
   lines.push('Suggested next actions:');
   makeItRealDeck(s).flatMap(x => x.cards).slice(0, 5).forEach(c => lines.push(`- ${c.action}${c.blocked ? ` (blocked: ${c.blockReason})` : ''}`));
   const unknowns = collectUnknowns(intake);

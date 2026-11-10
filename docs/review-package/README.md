@@ -4,6 +4,7 @@ These artifacts use illustrative demos or a fresh test project; they contain no 
 
 - [Make this mine: phone](copy-entry-phone.png) · [desktop](copy-entry-desktop.png)
 - [Inherited assumptions: phone](copy-assumptions-phone.png) · [desktop](copy-assumptions-desktop.png)
+- [Scenario brief in Chromium](scenario-brief.png)
 - [Phone palette](palette-phone.png) · [desktop palette](palette-desktop.png)
 - [Conceptual strata: phone](strata-phone.png) · [desktop](strata-desktop.png)
 - [Phone matrix](matrix-phone.png) · [desktop matrix](matrix-desktop.png)

@@ -1,3 +1,4 @@
+import { saveVisualScenario } from "@/data/visualScenarioSave";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Nav } from "@/components/Nav";
@@ -193,7 +194,7 @@ export default function VisualPlanner() {
 
   async function savePlan() {
     if (!state) return;
-    const visualPlan = { strokes, elements, concepts, underlay, updatedAt: new Date().toISOString() };
+    const visualPlan = saveVisualScenario(state.visualPlan, { strokes, elements, concepts, underlay }, new Date().toISOString());
     const next = { ...state, visualPlan, canvas: { ...(state.canvas || {}), underlay: underlay || state.canvas?.underlay } };
     setBusy(true); setState(next);
     try { const p = await updateProject(id, { state: next }); setProject(p); cacheProject(p); toast.success("Visual plan saved"); }
