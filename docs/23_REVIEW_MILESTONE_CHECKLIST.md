@@ -11,6 +11,6 @@ Started from `11feb84783e0cb07938d69dc112db63ed59d282b`, preserving newer work a
 | Review package | Provide delivered artifacts, run instructions and five-minute review | passed | [Review guide](review-package/README.md) and files alongside it | No live preview. Local backend uses sample data only. |
 | Final review | Inspect diff, run targeted checks for fixes, relevant suites and production build, push and update PR | passed | This checkpoint only adds review documents/artifacts; no application fix was made | Worker fix: 97 frontend tests and production build passed. Physical-device and physical-print review remain manual. |
 
-Next exact action: instrument MapLibre `error` events and browser/worker requests for the real style, sprite, glyph and tile URLs; compare the same browser using a controlled local style, edit the saved polygon and compare coordinates after reload. Then complete fresh-project item editing and measured/unknown area checks, rerun relevant tests if code changes, and update this checklist and PR #7. Do not deploy or merge.
+Next exact action: perform physical-device map and print review, verify vertex editing and investigate helper-feature restoration before changing snapshot serialization. Do not deploy or merge.
 
 Update: See [map worker checkpoint](24_MAP_WORKER_CHECKPOINT.md) for the fixed production worker, real versus local geometry evidence, and remaining manual review.
