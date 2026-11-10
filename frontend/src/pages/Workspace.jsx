@@ -417,6 +417,16 @@ function Canvas({
         </div>}
       </aside>
       </div>
+      <details className="mt-4 rounded-xl border border-[color:var(--stone-dark)] bg-white/45 p-4" data-testid="conceptual-strata-view">
+        <summary className="cursor-pointer text-[color:var(--forest-dark)] font-semibold">Conceptual strata view</summary>
+        <p className="text-sm mt-2">Educational visualization, not a growth prediction or surveyed cross-section. Light strata are managed roles, not exact mature heights. Symbols are grouped by recorded stratum; plants without a catalog match stay unknown.</p>
+        <p className="text-sm mt-2">Shared time: <strong>{YEAR_STOPS[yearIdx].label}</strong></p>
+        <div className="mt-3 space-y-2">{[...STRATA, "Unknown"].map(layer => {
+          const plants = view.filter(f => (f.type === "plant" || f.type === "tree") && ((STRATA.includes(PLANT_MAP[f.plantId]?.stratum) ? PLANT_MAP[f.plantId].stratum : "Unknown") === layer));
+          if (!plants.length) return null;
+          return <div key={layer} className="rounded-lg bg-white/65 p-3"><strong className="text-sm">{layer}</strong><div className="flex flex-wrap gap-2 mt-2">{plants.map(f => { const known = PLANT_MAP[f.plantId]; const growth = known ? growthForFeature(f, yearIdx) : null; return <button type="button" key={f.id} data-testid={`strata-${f.id}`} aria-pressed={selected === f.id} onClick={() => selectFeature(f)} className={`min-h-[44px] rounded-lg border px-3 py-2 text-sm text-left ${selected === f.id ? "bg-[color:var(--forest)] text-white" : "eden-btn-ghost"}`}><span aria-hidden="true" className="inline-block rounded-full bg-[color:var(--moss)] mr-2" style={{width: growth ? `${Math.max(7,Math.min(16,12 * growth.scale))}px` : '9px', height: growth ? `${Math.max(7,Math.min(16,12 * growth.scale))}px` : '9px', opacity: growth?.opacity ?? 1}} />{nameOf(f)}</button>; })}</div></div>;
+        })}</div>
+      </details>
       <p className="text-xs text-[color:var(--ink-soft)] mt-3">Illustrative concept · not surveyed · nothing here authorises construction.</p>
     </div>
   );
