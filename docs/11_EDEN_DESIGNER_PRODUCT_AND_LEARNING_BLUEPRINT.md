@@ -53,3 +53,9 @@ Start with **Explain my design** as optional assistance over project inputs, det
 5. **Expand from feedback.** Implement reviewed presets, plant palette and guilds, transparent estimating, optional AI, course progression and practitioner directory by demonstrated need. Keep GIS automation, advanced hydrology, native apps and a marketplace as later candidates.
 
 Use one bounded milestone per implementation run. Reuse tested components and supplied artwork. Record checks and remaining issues. Coordinate across Codex, Claude Code and Emergent by reading the same branch and handoffs. The user selects the model and authorizes deployment separately.
+
+## Design to implementation · proposed sequence
+
+After the current alternatives milestone is complete, extend the existing project-linked **Calm next steps** deck into a small implementation checklist. Reuse its stable action IDs, deterministic cards, safety blocks, notes and project persistence. A homeowner needs one understandable next action, prerequisites, priority and a place to record progress; an emerging consultant needs the same project context and a clear record of questions and prerequisites to discuss with a client. Neither workflow implies professional approval.
+
+Keep action completion independent of measurement provenance (measured / estimated / unknown), design status (proposed / existing) and professional-review state. A completed task cannot certify a measurement, survey, water design or safety review. Existing water and fire safeguards remain authoritative. Do not automatically prescribe mineral purchases or earthwork dimensions. Defer billing, full courses, durable offline recovery and expanded schemas.

@@ -298,3 +298,7 @@ Instead:
 - preserve the simple-first Designer flow
 
 The learning layer should make the design process clearer, not become another app inside the app.
+
+## Optional future learning · design to implementation
+
+For homeowners and emerging consultants, connect a short action to its prerequisites, a field observation and a project note. Progress records work completed, not verified measurements, design approval or professional review. Future optional biodynamic and lunar material must clearly distinguish spiritual/worldview or practitioner claims from established evidence, with reviewed source attribution and uncertainty. Microbial lessons should use traceable sources, describe site and climate limits, and distinguish evidence from hypotheses. Do not infer local biology from a generic lesson or automatically prescribe mineral purchases. Wood-filled pathways require source and site documentation and must not be presented as an automatic water-management prescription. These remain lesson ideas, not a course or implementation commitment.

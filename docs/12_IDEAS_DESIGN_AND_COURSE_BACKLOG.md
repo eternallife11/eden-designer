@@ -13,6 +13,8 @@ Capture ideas here as they arise, with the date, source or proposer, the problem
 - **Ready · Following milestone: alternatives and concept mixing.** Review existing Scenario Studio and template workflows before extending comparisons or combining concepts. Preserve independent source designs and clear assumptions.
 - **Idea · Measurement and export expansion.** Separate proposed/existing design status from measured/estimated/unknown provenance; review irregular maps and rectangular concepts before expanding dimension or export tools.
 
+- **Ready · Design to implementation: project-linked Next steps.** After the alternatives milestone, extend the existing Calm next steps deck with clear priority, prerequisites, notes and persistent completion per project. Give homeowners a practical next action and emerging consultants a concise client discussion record. Completion never changes measurement provenance, design status or professional review. Smallest milestone and checks: see `docs/28_DESIGN_TO_IMPLEMENTATION_HANDOFF.md`. Billing, expanded schemas and offline recovery remain deferred.
+
 ## Design enhancements
 
 - **Ready · A professional design table.** Keep the existing canvas central. Give users a clear project title and compact controls for the actions already supported, an uncluttered drawing area, a legible legend and a contextual detail panel. On phones use a simple tool row and an on-demand panel. Keep full labels accessible when canvas labels need to shorten or wrap. Preserve editing, zoom/position where supported, saving and printing.
@@ -22,7 +24,13 @@ Capture ideas here as they arise, with the date, source or proposer, the problem
 
 - **Idea · Wood paths and edges.** Investigate the requested Byron Grows-inspired pathway only after verifying the original source and site limitations. Treat surface woodchip paths, log-edged beds, buried-wood structures and water earthworks as separate concepts; consider drainage, settlement, access and fire context.
 
+- **Idea · Wood-filled pathways.** Document the actual construction, site assumptions and source before evaluating a wood-filled pathway. Keep it distinct from surface woodchip paths, log-edged beds, buried wood and water earthworks. It is not an automatic water-design recommendation.
+
 ## Courses and field learning
+
+- **Idea · Optional biodynamic and lunar learning.** Offer optional lessons only after source and attribution review. Identify practitioner or spiritual/worldview claims separately from established evidence and uncertainty; do not present disputed effects as measured outcomes.
+- **Idea · Microbial learning.** Develop optional, sourced soil-biology lessons that distinguish established evidence from practitioner interpretation and context-dependent hypotheses. Avoid inferring a site's microbial condition or prescribing inputs without evidence.
+
 
 - **Idea · Separate implementation video course.** Offer a dedicated learning path alongside the Designer. Each module pairs a field demonstration with a short animation of the underlying process, a practical implementation sequence, field notes and a task users can apply to their own concept. Use reviewed sources and clear site assumptions. Provide captions and readable field notes. Keep a direct link from a relevant Designer lesson to its matching module.
 - **Idea · Initial modules.** Read and map the land, observe rain and contour, explore access and water retention options, design a layered food forest, then plan establishment, pruning and follow-up observations. Teach where local conditions change the technique and when specialist or survey input is needed.
