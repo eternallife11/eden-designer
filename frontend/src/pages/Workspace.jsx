@@ -782,7 +782,7 @@ function MakeItRealDeck({ sections, deckState, onStatus, onLearn }) {
     <div id="calm-next-steps" className="parchment-card rounded-2xl p-4 mt-4 scroll-anchor" data-testid="make-it-real-deck">
       <div className="flex items-center justify-between gap-3">
         <div><div className="serif text-xl text-[color:var(--forest-dark)] flex items-center gap-2">Calm next steps <LeafSprig /></div>
-          <div className="text-xs text-[color:var(--ink-soft)]">A practical path from observation to thoughtful action. Blocked safety warnings stay visible even when folded.</div></div>
+          <div className="text-xs text-[color:var(--ink-soft)]">Suggested actions are grouped by phase. Read the reason and prerequisites before acting; completion does not confirm a measurement or professional review. Blocked safety warnings stay visible when folded.</div></div>
         <button onClick={() => setOpen(o => !o)} data-testid="deck-toggle-btn" className="text-xs underline text-[color:var(--forest)] flex-shrink-0" aria-expanded={open}>{open ? "Fold away" : "Open deck"}</button>
       </div>
       {blocked.length > 0 && (
