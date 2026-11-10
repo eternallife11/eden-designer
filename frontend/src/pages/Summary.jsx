@@ -19,6 +19,7 @@ import { PrintPlan } from "@/components/print/PrintPlan";
 import { ArtworkPage } from "@/components/print/ArtworkPage";
 import { SummaryDemoSite } from "@/components/SummaryDemoSite";
 import { toast } from "sonner";
+import { projectBrief } from "@/lib/projectBrief";
 
 function Section({ title, children }) {
   return (
@@ -32,6 +33,8 @@ function Section({ title, children }) {
 export default function Summary() {
   const { id } = useParams();
   const [project, setProject] = useState(null);
+  const [briefOpen, setBriefOpen] = useState(false);
+  const [briefCopied, setBriefCopied] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [expertOpen, setExpertOpen] = useState(false);
 
@@ -323,6 +326,7 @@ export default function Summary() {
 
           {state.site && <ArtworkPage art={state.demoArt} />}
 
+          <div className="mt-6 print:hidden"><Button type="button" variant="outline" className="eden-btn-ghost rounded-full" data-testid="copy-project-brief" onClick={async () => { setBriefOpen(true); setBriefCopied(false); try { await navigator.clipboard.writeText(projectBrief(project)); setBriefCopied(true); } catch {} }}>Copy project brief</Button>{briefOpen && <div className="mt-3"><p role="status" className="text-sm">{briefCopied ? "Copied to clipboard." : "Clipboard unavailable. Select and copy the text below."}</p><label className="text-sm">Project brief<textarea readOnly value={projectBrief(project)} className="mt-2 w-full min-h-[220px] rounded-xl border bg-white/70 p-3 text-sm" data-testid="project-brief-text" /></label></div>}</div>
           <div className="mt-6 flex flex-wrap gap-3 print:hidden">
             <Button onClick={() => setExpertOpen(true)} className="eden-btn-primary rounded-full" data-testid="summary-request-expert-btn">Request expert review</Button>
             <a href={LINKS.workWithBenjy} target="_blank" rel="noreferrer" data-testid="summary-benjy-link"><Button variant="outline" className="eden-btn-ghost rounded-full">Work with Benjy →</Button></a>
