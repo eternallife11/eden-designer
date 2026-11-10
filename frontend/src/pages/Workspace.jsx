@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { Nav } from "@/components/Nav";
-import { getProject, updateProject, cacheProject, readCache } from "@/lib/api";
+import { getProject, updateProject, createProject, cacheProject, readCache } from "@/lib/api";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
@@ -878,9 +878,14 @@ function ReadTheLandPanel({ panel, onClose, onSave, onDelete, onArmMove }) {
 // ---- Workspace top-level --------------------------------------------------
 export default function Workspace() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [project, setProject] = useState(null);
   const [state, setState] = useState(null);
-  const [saving, setSaving] = useState(false);
+  const [saveStatus, setSaveStatus] = useState("saved");
+  const [copying, setCopying] = useState(false);
+  const latestState = useRef(null);
+  const saveQueue = useRef(Promise.resolve());
+  const saveVersion = useRef(0);
   const [gateOpen, setGateOpen] = useState(false);
   const [fireGateOpen, setFireGateOpen] = useState(false);
   const [obsPanel, setObsPanel] = useState(null);
@@ -906,21 +911,45 @@ export default function Workspace() {
 
   useEffect(() => {
     (async () => {
-      try { const p = await getProject(id); setProject(p); cacheProject(p); setState(p.state || {}); }
-      catch { const c = readCache(id); if (c) { setProject(c); setState(c.state || {}); } else toast.error("Could not load"); }
+      try { const p = await getProject(id); setProject(p); cacheProject(p); setState(p.state || {}); latestState.current = p.state || {}; setSaveStatus("saved"); }
+      catch { const c = readCache(id); if (c) { setProject(c); setState(c.state || {}); latestState.current = c.state || {}; setSaveStatus("failed"); } else toast.error("Could not load"); }
     })();
   }, [id]);
 
   useEffect(() => { const t = setInterval(() => setWhisperIdx(i => (i + 1) % WHISPERS.length), 12000); return () => clearInterval(t); }, []);
   useEffect(() => { const t = setInterval(() => setTipIdx(i => (i + 1) % EDEN_TIPS.length), 9000); return () => clearInterval(t); }, []);
 
-  const persist = useCallback(async (patch) => {
-    const newState = { ...state, ...patch };
-    setState(newState); setSaving(true);
-    try { const updated = await updateProject(id, { state: newState }); setProject(updated); cacheProject(updated); }
-    catch { toast.error("Save failed — kept locally"); }
-    finally { setSaving(false); }
-  }, [state, id]);
+  const persist = useCallback((patch) => {
+    const newState = { ...latestState.current, ...patch };
+    latestState.current = newState;
+    setState(newState);
+    setSaveStatus("saving");
+    const version = ++saveVersion.current;
+    const task = saveQueue.current.catch(() => {}).then(async () => {
+      try {
+        const updated = await updateProject(id, { state: newState });
+        setProject(updated); cacheProject(updated);
+        if (version === saveVersion.current) setSaveStatus("saved");
+      } catch {
+        if (version === saveVersion.current) setSaveStatus("failed");
+      }
+    });
+    saveQueue.current = task;
+    return task;
+  }, [id]);
+
+  async function makeMine() {
+    if (saveStatus !== "saved" || copying) return;
+    setCopying(true);
+    try {
+      const copy = { ...JSON.parse(JSON.stringify(latestState.current)), demo: false,
+        templateOrigin: { name: project.name, reviewRequired: true },
+        waterSafetyAck: false, fireSafetyAck: null };
+      const created = await createProject({ name: "My land — from demo", pathway: project.pathway, state: copy });
+      cacheProject(created);
+      navigate(`/project/${created.id}/workspace`);
+    } catch { toast.error("Could not create your copy. Try again."); setCopying(false); }
+  }
 
   const canvasFeatures = state?.canvas?.features || [];
 
@@ -1004,11 +1033,14 @@ export default function Workspace() {
     <div className="min-h-screen">
       <Nav project={project} right={
         <div className="flex items-center gap-2 text-xs text-[color:var(--ink-soft)]">
-          <span>{saving ? "Saving…" : "Saved"}</span>
+          <span role="status" data-testid="workspace-save-status">{saveStatus === "saving" ? "Saving…" : saveStatus === "failed" ? "Save failed" : "Saved"}</span>
+          {saveStatus === "failed" && <><span>Retry before leaving this page.</span><button type="button" className="underline" onClick={() => persist({})}>Retry save</button></>}
           <Link to={`/project/${id}/summary`} className="eden-btn-primary rounded-full px-3 py-1.5 text-xs" data-testid="workspace-open-summary">Regeneration plan →</Link>
         </div>
       }/>
       <section className="design-workspace mx-auto px-4 sm:px-6 py-5">
+        {state.demo && <div className="parchment-card rounded-2xl p-4 mb-4 flex flex-wrap items-center justify-between gap-3" data-testid="demo-copy-panel"><div><strong>Explore this demonstration</strong><p className="text-sm">Start your own independent copy and review its sample assumptions.</p></div><Button className="eden-btn-primary rounded-full" disabled={copying || saveStatus !== "saved"} onClick={makeMine} data-testid="make-this-mine">{copying ? "Creating…" : "Make this mine"}</Button></div>}
+        {state.templateOrigin?.reviewRequired && <div className="rounded-2xl p-4 mb-4 border border-[color:var(--honey)] bg-white/50" data-testid="template-assumptions"><strong>Demo assumptions need your review</strong><p className="text-sm mt-1">This independent project started from {state.templateOrigin.name}. Its site details, dimensions and design are illustrative assumptions until you check them for your land; none are measured by this copy.</p><Link className="inline-flex mt-3 underline text-[color:var(--forest)] min-h-[44px] items-center" to={`/project/${id}/intake`}>Review your land details →</Link></div>}
         <div className="mb-4"><p className="text-xs uppercase tracking-widest text-[color:var(--forest)]">Awakening Eden · Design table</p><h1 className="serif text-2xl sm:text-3xl mt-1 break-words" data-testid="workspace-project-title">{project.name}</h1><p className="text-sm mt-1 text-[color:var(--ink-soft)]">{state.site ? `${state.site.width_m} × ${state.site.depth_m} m · illustrative plot` : "Illustrative land concept · dimensions not surveyed"}</p></div>
 
 

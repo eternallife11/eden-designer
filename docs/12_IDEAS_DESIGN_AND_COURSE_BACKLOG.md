@@ -10,6 +10,9 @@ Capture ideas here as they arise, with the date, source or proposer, the problem
 - **Idea · Learning alongside design.** Expand the existing blueprint's “Why this fits” and “Dive deeper” cards into a sequence users can revisit. Give one next decision, one clear exercise and reviewed sources. Keep in-context lessons lightweight and preserve canvas state when opening or closing them.
 - **Idea · Share a walkthrough.** Use the two demos to show what a regenerative plan can communicate, with sample dimensions, assumptions and next actions visible. Start with feedback from a few landowners and practitioners.
 
+- **Ready · Following milestone: alternatives and concept mixing.** Review existing Scenario Studio and template workflows before extending comparisons or combining concepts. Preserve independent source designs and clear assumptions.
+- **Idea · Measurement and export expansion.** Separate proposed/existing design status from measured/estimated/unknown provenance; review irregular maps and rectangular concepts before expanding dimension or export tools.
+
 ## Design enhancements
 
 - **Ready · A professional design table.** Keep the existing canvas central. Give users a clear project title and compact controls for the actions already supported, an uncluttered drawing area, a legible legend and a contextual detail panel. On phones use a simple tool row and an on-demand panel. Keep full labels accessible when canvas labels need to shorten or wrap. Preserve editing, zoom/position where supported, saving and printing.
