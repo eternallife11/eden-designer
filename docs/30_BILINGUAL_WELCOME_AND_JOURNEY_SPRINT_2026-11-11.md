@@ -73,3 +73,26 @@ Implementation: optional `/welcome`, linked from landing and Learn; English/pt-P
 | NOT TESTED | Physical phone and printer; native Portuguese and subject review. |
 
 Exact next action: rerun the journey checklist above in an environment with sufficient isolated MongoDB storage; start with confirming project creation and the three welcome actions, then run both demos and a fresh project at both viewports. Capture map dependency errors and compare persisted polygon vertices. Verify the exact preview version separately; no deployment or merge occurred. Workspace failed edits are not durable offline drafts.
+
+## Follow-up verification · 11 November, tested application e92e9f5735bfb6f00adbdc96244a989b9538e29e
+
+Environment: Chromium 156.0.8078.79 on Linux, 1440×1000 desktop and 390×844 phone emulation unless otherwise stated; isolated MongoDB 7 on loopback with an ephemeral, memory-backed sample database. No production data. Before startup: overlay 1.9 GB free of 7.9 GB; inode usage 39%; Docker had one pre-existing stopped `eden-mongo` container and two linked volumes (326.5 MB), preserved. Prior MongoDB fatal log identified `NonExistentPath ... diagnostic.data ... No space left on device`. The temporary memory-backed container with diagnostic collection disabled passed Mongo ping and API `/api/projects` returned HTTP 200. Running Docker reduced free overlay space to about 175 MB; no blanket pruning or volume deletion was performed.
+
+| Status | Browser check and evidence / limits |
+| --- | --- |
+| PASS | All three welcome actions at desktop and phone widths: demo opens, new project reaches intake, existing projects opens; switching to pt-PT preserved the demo project's full saved API response. |
+| PASS | Both demo copies: source retained, copy independent, forced save failure and retry, reload at both sizes. Failed edits remain non-durable offline drafts. |
+| PASS | Fresh project: estimated area, photo route, combined palette filter, canvas path addition, matrix length save/reload, PDF generation, desktop and phone. Separate desktop fresh-project measured and unknown variants retained provenance and printed without a misleading scale. |
+| PASS | Both demos: palette/matrix interaction, canvas label edit/duplicate/delete and save/reload, mouse drag (including phone-sized viewport), print drawing identifiers against legend, PDF generation at both sizes; supported width resize was exercised for Eden 500. |
+| PASS | Both demos and a fresh project: shared time/strata selection and deletion at both sizes. Expandable matrix and no horizontal overflow at desktop/phone sizes. |
+| PASS | Desktop Scenario Studio: two scenarios, choose/edit A through Visual Planner, save/reload, B unchanged and current brief accurate. Real Chromium clipboard write/read passed with permissions; mocked denied clipboard displayed selectable fallback at both sizes. |
+| PASS | Desktop photo workflow: upload non-private sample image in Visual Planner, set 5 m reference in Scenario Studio, save/reload image and calibration. |
+| PASS | Desktop real-style and separately controlled local-style map: create polygon, drag vertex, save/reload and compare coordinates. Runtime trace: map worker loaded, WebGL2 available, map rendered and was usable; style, sprite and font resources appeared in browser resource list. One OpenFreeMap style request reported `net::ERR_ABORTED`, another loaded; three style-filter warnings reported null values. This does not establish an outage or guarantee external-service availability. |
+| PASS | Edge PDF: five A4 pages visually inspected. Long label appears in legend, outlying zone is included, missing dimensions say not to scale, and safety notices remain visible. See `review-package/edge-current.pdf` and `edge-current-pages.jpg`. |
+| PASS | Project-specific next-step note persistence and isolation at both sizes. |
+| NOT TESTED | Full checklist for every combination of all three projects and both viewports: map/photo calibration on phone and on each project, field-note isolation, matrix spacing edits, palette empty state/clear, every learning/back-navigation path, helper-feature restoration, water notice and scale verification for every generated PDF. Phone-sized mouse dragging is not touch testing. |
+| NOT TESTED | Physical phone, physical printer, native pt-PT and subject review. |
+
+MapLibre build warning from the prior build was `Critical dependency: the request of a dependency is an expression`, reported by webpack in `maplibre-gl/dist/maplibre-gl.mjs`. Runtime uses the explicit `/maplibre/maplibre-gl-worker.mjs`; the instrumented real-style browser run loaded that worker and rendered the map without a worker exception. This shows the exercised path works, not that the warning is resolved or all browsers are unaffected. See `review-package/map-runtime-evidence.txt`. No application code changed in this follow-up; the previous 101-test and production-build results apply to the tested application commit.
+
+Next: use the checklist's remaining untested combinations, particularly helper restoration, phone map/photo touch and physical-device review. Keep print and other safety checks open where not explicitly exercised. Screenshots are not an interactive preview; verify any Emergent snapshot's commit before sharing it.

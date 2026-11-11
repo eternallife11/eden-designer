@@ -2,6 +2,8 @@
 
 These artifacts use illustrative demos or a fresh test project; they contain no private land data. This is not a live deployment.
 
+Follow-up tested application commit: `e92e9f5735bfb6f00adbdc96244a989b9538e29e`. [Current map](map-current.png) · [photo calibration](photo-current.png) · [map runtime evidence](map-runtime-evidence.txt) · [fresh-project phone PDF](beginner-current-phone.pdf) · [edge PDF](edge-current.pdf) · [all five rendered edge pages](edge-current-pages.jpg). See the [follow-up checklist](../30_BILINGUAL_WELCOME_AND_JOURNEY_SPRINT_2026-11-11.md#follow-up-verification--11-november-tested-application-e92e9f5735bfb6f00adbdc96244a989b9538e29e) for passed and still-untested combinations.
+
 - [Bilingual welcome: phone](welcome-phone.png) · [desktop](welcome-desktop.png). English/pt-PT welcome only; native-language and subject review pending. The full journey has not been reverified for this checkpoint: see [sprint status](../30_BILINGUAL_WELCOME_AND_JOURNEY_SPRINT_2026-11-11.md#checkpoint--11-november--verification-incomplete).
 
 - [Make this mine: phone](copy-entry-phone.png) · [desktop](copy-entry-desktop.png)
@@ -13,7 +15,7 @@ These artifacts use illustrative demos or a fresh test project; they contain no 
 - [Fresh beginner PDF, phone layout](beginner-phone.pdf) · [desktop layout](beginner-desktop.pdf)
 - [Edge-case PDF](edge-plan.pdf) · [all rendered edge pages](edge-pages.jpg)
 
-Five-minute review: (1) compare phone and desktop palette filters; (2) inspect the expandable phone matrix and its editable spacing; (3) follow the beginner PDF from context to the plan; (4) check the edge drawing, its full legend and not-to-scale notice; (5) note any text, controls or warnings that need attention on a real phone and printer. Whole-polygon drag and persistence passed in headless Chromium; vertex editing, MapLibre internal errors and physical-device review remain open.
+Five-minute review: (1) compare phone and desktop palette filters; (2) inspect the expandable phone matrix and its editable spacing; (3) follow the beginner PDF from context to the plan; (4) check the edge drawing, its full legend and not-to-scale notice; (5) note any text, controls or warnings that need attention on a real phone and printer. Polygon vertex editing and persistence passed in desktop Chromium; the real basemap rendered in a separate instrumented run, with an aborted style request and style warnings recorded. Physical-device review remains open.
 
 ## Run the current app on your laptop
 
