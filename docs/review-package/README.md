@@ -2,6 +2,8 @@
 
 These artifacts use illustrative demos or a fresh test project; they contain no private land data. This is not a live deployment.
 
+- [Bilingual welcome: phone](welcome-phone.png) · [desktop](welcome-desktop.png). English/pt-PT welcome only; native-language and subject review pending. The full journey has not been reverified for this checkpoint: see [sprint status](../30_BILINGUAL_WELCOME_AND_JOURNEY_SPRINT_2026-11-11.md#checkpoint--11-november--verification-incomplete).
+
 - [Make this mine: phone](copy-entry-phone.png) · [desktop](copy-entry-desktop.png)
 - [Inherited assumptions: phone](copy-assumptions-phone.png) · [desktop](copy-assumptions-desktop.png)
 - [Scenario brief in Chromium](scenario-brief.png)

@@ -28,6 +28,7 @@ export function Nav({ project, right }) {
             <Link to={`/project/${project.id}/experts`} className="eden-nav-pill hidden sm:inline-flex" data-testid="nav-experts-link">Find help</Link>
           </>}
           <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" className="eden-nav-pill hidden 2xl:inline-flex" data-testid="nav-library-link">Living Library</a>
+          <Link to="/welcome" className="eden-nav-pill">Learn</Link>
           <Link to="/projects" className="eden-nav-pill" data-testid="nav-projects-link">Projects</Link>
           {right}
         </div>

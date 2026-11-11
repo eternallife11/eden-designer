@@ -55,3 +55,21 @@ Then pilot seven micro-lessons mapped to the eight actual steps; develop the dee
 
 ## Website coordination
 Website manifesto changes are separate in eternallife11/Awakening-Eden-Library on codex/manifesto-personal-why-2026-11-11. Do not edit that site simultaneously or imply it is deployed.
+
+## Teaching map before presentation changes
+
+The seven editorial foundations map across all eight existing steps without changing IDs or stored progress: **observe place** → `observe`; **cover soil** → `soil`, `biomass`; **maintain living roots** → `soil`, `biomass`, `systems`; **build functional diversity** → `biomass`, `systems`; **minimize unnecessary disturbance** → `soil`, `access`; **cycle biomass and nutrients** → `biomass`, `resources`, `systems`; **care for water and adapt** → `water`, `access`, `adapt`. The step `resources` also supports practical care and `adapt` remains its own persisted step. These are overlapping teaching lenses, not replacement steps or claims that a task is complete.
+
+## Checkpoint · 11 November — verification incomplete
+
+Implementation: optional `/welcome`, linked from landing and Learn; English/pt-PT welcome controls and browser-local preference with English fallback. Project data and existing foundation IDs are unchanged. Portuguese received an agent editorial pass, pending native and subject review. The rest of the app remains English.
+
+| Status | Check and evidence / limitation |
+| --- | --- |
+| PASS | Chromium desktop 1440×1000 and 390×844 emulation: welcome, language selection and reload persistence, keyboard selection, no page overflow, and Continue my project navigation. See `review-package/welcome-desktop.png` and `welcome-phone.png`. |
+| PASS | Frontend Jest: 19 suites, 101 tests. Production build completed with existing MapLibre critical-dependency warning. |
+| BLOCKED | New full journey runs for demos and fresh project: isolated MongoDB failed with `NonExistentPath: /data/db/diagnostic.data ... No space left on device` and API connection refused; a subsequent browser launch also reported ENOSPC. Consequently project creation and downstream checks could not complete. This is environment evidence, not proof of an app defect. |
+| NOT TESTED | Demo copy independence, intake variants, map and photo persistence, palette, canvas and failure/retry, matrix, scenarios, strata, brief clipboard/fallback, field notes, print edge cases, and learning back-navigation in this checkpoint. Earlier evidence remains in the review package, but was not reverified here. |
+| NOT TESTED | Physical phone and printer; native Portuguese and subject review. |
+
+Exact next action: rerun the journey checklist above in an environment with sufficient isolated MongoDB storage; start with confirming project creation and the three welcome actions, then run both demos and a fresh project at both viewports. Capture map dependency errors and compare persisted polygon vertices. Verify the exact preview version separately; no deployment or merge occurred. Workspace failed edits are not durable offline drafts.
