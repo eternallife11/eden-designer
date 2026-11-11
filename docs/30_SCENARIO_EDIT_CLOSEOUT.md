@@ -1,0 +1,11 @@
+# Scenario edit and review checkpoint
+
+Started from `c72ec759c0110e17accd2988a44f4de41958352d`; remote and local branch matched and PR #7 remained stacked on PR #6.
+
+A reproducible code defect was found: Visual Planner saved a replacement `visualPlan` object, discarding scenarios, selected scenario and scale calibration. Saving now preserves existing visual-plan fields and updates only the selected scenario's snapshot with the current drawing; the other snapshots remain independent. Older projects without scenarios retain calibration and other existing fields. The project brief now separately reports the current visual-plan elements and drawn-line count, rather than silently identifying a scenario while only listing the separate canvas. It never includes content from another scenario.
+
+In local headless Chromium at 1440 × 1000, using ordinary UI actions, drew a first line and saved A; drew another line and saved distinct B; chose A; drew an additional line in Visual Planner; saved and reloaded. A retained the new drawing, B was byte-for-byte unchanged and active scenario remained A. The saved project brief identified A and the current two lines. The browser's actual Clipboard API, with Chromium clipboard-read/write permissions explicitly granted, wrote and read back exactly the displayed text. This is a browser result, not a physical-device test. Prior mocked-denial tests covered the selectable-text fallback on desktop and 390 px phone emulation. [Brief screenshot](review-package/scenario-brief.png).
+
+Focused Jest: 2 suites, 4 tests passed, covering current-scenario isolation, saved calibration and other-scenario exclusion from the brief. Production build passed. A full suite was not repeated for this focused fix. Physical-phone clipboard behavior, physical printing and external-service availability remain manual/unverified. This change does not create a preview or deploy.
+
+Interactive review uses the existing `scripts/review-local.sh` and [review package](review-package/README.md): Benjy must run the server on his own laptop after the one-time local MongoDB and dependency setup, then open `http://localhost:3000` on that laptop. Codex Cloud localhost is a different machine. No supported shared-preview tool was exposed. Optional SSH phone forwarding remains unverified.

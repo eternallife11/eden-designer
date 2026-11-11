@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { getProject, updateProject, cacheProject, readCache } from "@/lib/api";
 import { computePalette, FIT_META } from "@/rules/palette";
 import { companionsFor, buildGuild } from "@/data/companions";
-import { PLANT_MAP } from "@/data/plants";
+import { PLANT_MAP, STRATA, LIFECYCLES } from "@/data/plants";
+import { SYSTEM_FILTERS, FUNCTION_FILTERS, matchesPaletteFilters } from "@/rules/paletteFilters";
 import { ABUNDANCE_COLLECTIONS, CLIMATE_BANDS } from "@/data/abundancePlants";
 import { PlantInspector } from "@/components/PlantInspector";
 import { BotanicalPlantThumb } from "@/components/BotanicalPlantThumb";
@@ -58,6 +59,10 @@ export default function PlantPalette() {
   const [mode, setMode] = useState("simple");
   const [collection, setCollection] = useState("ALL");
   const [query, setQuery] = useState("");
+  const [system, setSystem] = useState("");
+  const [plantFunction, setPlantFunction] = useState("");
+  const [stratum, setStratum] = useState("");
+  const [lifecycle, setLifecycle] = useState("");
 
   useEffect(() => {
     (async () => {
@@ -97,8 +102,9 @@ export default function PlantPalette() {
   const region = state.intake?.locate?.region || state.quick?.location || "Location not confirmed";
   const siteMin = state.intake?.climate?.min_winter_temp_c;
   const q = query.trim().toLowerCase();
-  let groups = palette.groups.map(g => ({...g,items:g.items.filter(({plant})=>!q||`${plant.common} ${plant.latin} ${(plant.collections||[]).join(' ')}`.toLowerCase().includes(q))})).filter(g=>g.items.length);
-  if (!explore && collection === "ALL" && !q) {
+  const filtering = !!(q || system || plantFunction || stratum || lifecycle);
+  let groups = palette.groups.map(g => ({...g,items:g.items.filter(({plant}) => matchesPaletteFilters(plant, { query, system, function: plantFunction, stratum, lifecycle }))})).filter(g=>g.items.length);
+  if (!explore && collection === "ALL" && !filtering) {
     const wanted = preferredGroupIds(state);
     groups = wanted.map(k => groups.find(g=>g.id===k)).filter(Boolean);
   }
@@ -130,19 +136,31 @@ export default function PlantPalette() {
         <section className="mt-6 parchment-card rounded-2xl p-4">
           <div className="flex flex-col lg:flex-row lg:items-center gap-3 justify-between">
             <div className="flex gap-2"><button onClick={()=>setMode("simple")} className={`px-4 py-2 rounded-full text-xs border ${mode==="simple"?"bg-[color:var(--forest)] text-white border-[color:var(--forest)]":"eden-btn-ghost"}`}>Simple picks</button><button onClick={()=>setMode("explore")} className={`px-4 py-2 rounded-full text-xs border ${mode==="explore"?"bg-[color:var(--forest)] text-white border-[color:var(--forest)]":"eden-btn-ghost"}`}>Explore full library</button></div>
-            <Input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search elder, comfrey, chestnut, chickpea…" className="lg:max-w-sm bg-white/65" />
+            <Input aria-label="Search common or botanical name" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search common or botanical name…" className="lg:max-w-sm bg-white/65" />
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-4 grid sm:grid-cols-2 gap-3">
+            <label className="text-sm">System tag<select aria-label="System tag" value={system} onChange={e=>setSystem(e.target.value)} className="mt-1 w-full min-h-[44px] rounded-lg border bg-white/70 px-3"><option value="">All systems</option>{SYSTEM_FILTERS.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+            <label className="text-sm">Function<select aria-label="Function" value={plantFunction} onChange={e=>setPlantFunction(e.target.value)} className="mt-1 w-full min-h-[44px] rounded-lg border bg-white/70 px-3"><option value="">All functions</option>{FUNCTION_FILTERS.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+          </div>
+          <details className="mt-3"><summary className="cursor-pointer text-sm text-[color:var(--forest)] py-2">More filters</summary><div className="grid sm:grid-cols-2 gap-3">
+            <label className="text-sm">Syntropic stratum<select aria-label="Syntropic stratum" value={stratum} onChange={e=>setStratum(e.target.value)} className="mt-1 w-full min-h-[44px] rounded-lg border bg-white/70 px-3"><option value="">All strata</option>{STRATA.map(x=><option key={x}>{x}</option>)}</select></label>
+            <label className="text-sm">Succession group<select aria-label="Succession group" value={lifecycle} onChange={e=>setLifecycle(e.target.value)} className="mt-1 w-full min-h-[44px] rounded-lg border bg-white/70 px-3"><option value="">All groups</option>{LIFECYCLES.map(x=><option key={x}>{x}</option>)}</select></label>
+          </div></details>
+          <div className="flex flex-wrap items-center gap-3 mt-3 text-sm"><span role="status" data-testid="palette-result-count">{groups.reduce((n,g)=>n + (explore || filtering || collection !== 'ALL' ? g.items.length : Math.min(4,g.items.length)),0)} shown</span><button type="button" className="eden-btn-ghost rounded-full px-4 min-h-[44px]" onClick={()=>{setQuery('');setSystem('');setPlantFunction('');setStratum('');setLifecycle('');setCollection('ALL');setFoodFocus(false);}}>Clear filters</button></div>
+          {filtering && <p className="text-xs mt-2">Active: {[query && `Search: ${query}`, SYSTEM_FILTERS.find(x=>x[0]===system)?.[1], FUNCTION_FILTERS.find(x=>x[0]===plantFunction)?.[1], stratum, lifecycle].filter(Boolean).join(' · ')}</p>}
+          <p className="text-xs mt-2 text-[color:var(--ink-soft)]">System filters use existing collection tags; food forest also includes species in Eden’s food forest starter patterns. Missing tags are unknown, not evidence of unsuitability.</p>
+          <details className="mt-3"><summary className="cursor-pointer text-sm text-[color:var(--forest)] py-2">Browse collections{collection !== "ALL" ? ` · ${COLLECTION_MAP[collection]?.label || collection}` : ""}</summary><div className="flex flex-wrap gap-2">
             {COLLECTION_ORDER.map(cid => { const meta = cid === "ALL" ? {label:"Best for my land"} : COLLECTION_MAP[cid]; if(!meta)return null; return <button key={cid} onClick={()=>setCollection(cid)} className={`text-[11px] px-3 py-1.5 rounded-full border ${collection===cid?"bg-[color:var(--teal-water)] text-white border-[color:var(--teal-water)]":"eden-btn-ghost"}`}>{meta.label}</button>; })}
-          </div>
+          </div></details>
           <p className="text-[11px] text-[color:var(--ink-soft)] mt-3">{mode === "simple" ? "Showing a short, useful set first. Open the full library when you want deeper species choice." : `Exploring ${palette.totalPlants} catalog candidates after current climate/collection filters.`}</p>
         </section>
 
         {palette.unknownNotes.length > 0 && <section className="mt-5 rounded-2xl p-4 border border-[color:var(--honey)]/60 bg-[color:var(--honey)]/10" data-testid="palette-unknowns"><div className="serif text-xl text-[color:var(--forest-dark)]">A few things would sharpen these picks</div><ul className="mt-2 grid md:grid-cols-2 gap-2 text-sm text-[color:var(--ink-soft)] list-disc list-inside">{palette.unknownNotes.slice(0,4).map((n,i)=><li key={i}>{n}</li>)}</ul><Link to={`/project/${id}/intake`} className="inline-block mt-3 text-xs underline text-[color:var(--forest)]">Add land context →</Link></section>}
 
         <div className="mt-8 space-y-9">
+          {!groups.length && <div className="parchment-card rounded-2xl p-5" role="status">No matching plants in these results. Try clearing a filter or exploring the full library. Missing tags are not evidence of unsuitability.</div>}
           {groups.map(group => {
-            const items = explore || q || collection !== "ALL" ? group.items : group.items.slice(0,4);
+            const items = explore || filtering || collection !== "ALL" ? group.items : group.items.slice(0,4);
             return <section key={group.id} data-testid={`palette-group-${group.id}`}>
               <div className="divider-leaf mb-4"><span className="serif text-xl">{group.label}</span><span className="ml-auto text-[11px] text-[color:var(--ink-soft)]">{group.items.length} candidates</span></div>
               <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">

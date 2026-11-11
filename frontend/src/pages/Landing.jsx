@@ -75,6 +75,7 @@ export default function Landing() {
             <span className="chip">📝 field notes</span>
             <span className="chip">🤝 human review</span>
           </div>
+          <p className="mt-5"><Link to="/welcome" className="underline text-[color:var(--forest)]">Why regeneration? · Porquê regenerar?</Link></p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button data-testid="landing-start-guided-btn" disabled={busy} onClick={() => begin("guided")}
               className="eden-btn-primary rounded-full px-6 py-6 text-sm">Design my land</Button>

@@ -4,7 +4,7 @@ import { LINKS } from "@/data/links";
 
 export function Nav({ project, right }) {
   return (
-    <header className="w-full print:hidden border-b border-[color:var(--stone-dark)] bg-[color:var(--parchment-soft)]/88 backdrop-blur sticky top-0 z-40">
+    <header className="w-full print:hidden border-b border-[color:var(--stone-dark)] bg-[color:var(--parchment-soft)]/88 backdrop-blur sm:sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <Link to="/" className="flex items-center gap-2" data-testid="nav-home-link">
           <LotusMark size={40} />
@@ -28,6 +28,7 @@ export function Nav({ project, right }) {
             <Link to={`/project/${project.id}/experts`} className="eden-nav-pill hidden sm:inline-flex" data-testid="nav-experts-link">Find help</Link>
           </>}
           <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" className="eden-nav-pill hidden 2xl:inline-flex" data-testid="nav-library-link">Living Library</a>
+          <Link to="/welcome" className="eden-nav-pill">Learn</Link>
           <Link to="/projects" className="eden-nav-pill" data-testid="nav-projects-link">Projects</Link>
           {right}
         </div>

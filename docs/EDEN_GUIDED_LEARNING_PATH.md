@@ -298,3 +298,67 @@ Instead:
 - preserve the simple-first Designer flow
 
 The learning layer should make the design process clearer, not become another app inside the app.
+
+## Optional future learning · design to implementation
+
+For homeowners and emerging consultants, connect a short action to its prerequisites, a field observation and a project note. Progress records work completed, not verified measurements, design approval or professional review. Future optional biodynamic and lunar material must clearly distinguish spiritual/worldview or practitioner claims from established evidence, with reviewed source attribution and uncertainty. Microbial lessons should use traceable sources, describe site and climate limits, and distinguish evidence from hypotheses. Do not infer local biology from a generic lesson or automatically prescribe mineral purchases. Wood-filled pathways require source and site documentation and must not be presented as an automatic water-management prescription. These remain lesson ideas, not a course or implementation commitment.
+
+## Planned bilingual opening: Why regeneration?
+
+**Status: proposed copy, not a shipped feature.** Integrate into the existing EN / pt-PT localization and learning milestones, not a separate course or app. This copy has had an editorial and precautionary pass; a European Portuguese language reviewer, the product owner and relevant subject specialists should review it before publication. Links below were checked on 11 November 2026; review their content and rights before incorporating material. No source or practitioner endorsement is implied.
+
+Offer the introduction once as a short, skippable invitation, with **Go to my design** always available. Returning users can continue directly. Make it available later through Learn. Finish with one achievable action: notice and record one thing already supporting life on the site. Keep observations separate from measurements and professional review.
+
+### Onboarding introduction
+
+**English**
+
+Why regeneration? Every place has a story, and every person caring for it has practical choices to make. Let's begin with curiosity:
+
+1. What could this place nourish?
+2. What relationships already support life here?
+3. What is the next practical step?
+
+Notice one living thing, patch of cover or useful relationship already here. You can record it now, or go straight to your design and return later.
+
+**Português europeu**
+
+Porquê regenerar? Cada lugar tem uma história, e quem cuida dele tem escolhas práticas a fazer. Comecemos com curiosidade:
+
+1. O que poderá este lugar nutrir?
+2. Que relações já sustentam a vida aqui?
+3. Qual é o próximo passo prático?
+
+Repare num ser vivo, numa zona de solo coberto ou numa relação útil que já exista aqui. Pode registá-lo agora ou avançar diretamente para o seu projeto e regressar mais tarde.
+
+### Deeper course opening
+
+**English**
+
+A farm or garden can be a place of nourishment, biodiversity, livelihood and renewal. What is possible depends on the land, climate, water, time, equipment and people involved. Farmers and land stewards already hold valuable knowledge; this course invites us to build on it, observe carefully and try manageable steps.
+
+Together we will explore living roots and soil cover, diversity, biomass and the ways plants share space and change over time. We will also consider access, ongoing care and water moving safely through a site. The aim is to reduce harmful pesticide dependence, unnecessary inputs and pollution where practical—not to promise a particular yield, health or water outcome. Begin with one observation, then choose a small action that fits your circumstances.
+
+**Português europeu**
+
+Uma quinta ou uma horta pode ser um lugar de alimento, biodiversidade, sustento e renovação. O que é possível depende do terreno, do clima, da água, do tempo, dos equipamentos e das pessoas envolvidas. Agricultores e outras pessoas que cuidam da terra já possuem conhecimentos valiosos; este percurso convida-nos a partir deles, observar com atenção e experimentar passos que sejam possíveis de gerir.
+
+Vamos explorar raízes vivas e cobertura do solo, diversidade, biomassa e as formas como as plantas partilham o espaço e mudam ao longo do tempo. Pensaremos também nos acessos, nos cuidados continuados e na passagem segura da água pelo terreno. Procuramos reduzir, quando possível, a dependência de pesticidas nocivos, os fatores de produção desnecessários e a poluição, sem prometer resultados específicos de produção, saúde ou água. Comece por uma observação e escolha uma pequena ação adequada às suas circunstâncias.
+
+### Why we created Eden Designer
+
+**English**
+
+We created Eden Designer to help turn care for a place into a design you can explore, question and improve. It brings observation, imagination and practical next steps together, while leaving room for uncertainty, local knowledge and expert advice. Start with what you know; you can return to what you don't know yet.
+
+**Português europeu**
+
+Criámos o Eden Designer para ajudar a transformar o cuidado por um lugar num projeto que possa explorar, questionar e melhorar. Reúne observação, imaginação e próximos passos práticos, deixando espaço para a incerteza, o conhecimento local e o aconselhamento especializado. Comece pelo que sabe; poderá voltar mais tarde ao que ainda não sabe.
+
+### Learning sequence and review requirements
+
+Connect the requested seven-foundations learning plan to the existing Foundations journey before deciding its final grouping: `frontend/src/data/foundations.js` currently has **eight** steps, including a separate observe-and-adapt step. Map these explicitly; do not delete an existing step or imply a seven-item mapping is already agreed. Progressively cover living roots and soil cover; functional diversity and locally appropriate cover crops; biomass, pruning and nutrient cycling; food-forest physical layers separately from syntropic light strata; life cycles, succession and ongoing care; alley cropping, access and maintenance capacity; specific sourced companion relationships; abundant edges and context-dependent woody materials; and water observation, appropriate infiltration and safe overflow. Treat each as a contextual question, not a universal prescription.
+
+For every factual lesson, identify the original practitioner or research source actually consulted, location/climate, management conditions, evidence category and limits. Separate metaphor such as “life force” from measurable claims. Identify a specific Indigenous knowledge tradition and source when used, with appropriate attribution and rights; do not present Indigenous peoples as a single interchangeable tradition. Respect land stewards and their constraints; avoid blanket claims about fertilizers or “chemical-free” farming, and do not promise health, nutrient-density, yield or water outcomes. Describe wood-filled paths separately from surface mulch, drainage and water earthworks; assess site water and overflow before making recommendations.
+
+Verified resource destinations: [Awakening Regeneration — free living guide](https://awakeningeden.org/Awakening-Regeneration) and [Awakening Eden Living Library](https://awakeningeden.org/living-library). These links establish destinations, not independent verification of every claim within them. Select and review original practitioner and research references for each future lesson before publication.

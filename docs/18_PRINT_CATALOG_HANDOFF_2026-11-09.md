@@ -1,0 +1,20 @@
+# Print and catalog integration checkpoint · 9 November 2026
+
+Start: `codex/studio-polish-integration` at `1c7d15219d69fd0c16649f22c91786f614af19b1` (draft PR #6). This branch is stacked on PR #6; its PR should target that branch. Latest integration audit `3687191142b897d7f7fd750428329715ad3f5f68` was read and its doc 17 is included. Print source `emergent/printable-plans` at `bda65357423e5534faebb1d66b406c74cdf4eed7` was inspected and the four print components adapted; the older app tree was not imported.
+
+Current saved canvas is rendered in the summary with matching legend codes for plants, areas, structures, water, observations and lines. It includes ground covers and per-water-feature review warnings. Real dimensions are not invented: the existing illustrative 500 m² dimensions and scale update when resized, its north-up convention is labelled an assumption, and Quinta is explicitly not to scale. Schematic curve lengths are not reported. Original art remains unchanged; print-only 1100-pixel WebP derivatives were made with Pillow quality 78 and shown on a separate labelled final page with existing captions. The plant ID map in `plants.js` is used for print, canvas, palette and matrix. The Quick Advice `plantCatalog.js` adapter no longer appends the abundance records twice. All 130 IDs are unique; `a23` resolves to Castanea sativa. Ambiguous legacy labels without an ID are not guessed.
+
+## Verification
+
+- `CI=true corepack yarn test --watchAll=false --runInBand`: 15 suites, 93 tests passed, including catalog/legend regression tests.
+- `REACT_APP_BACKEND_URL=http://localhost:8001 corepack yarn build`: passed.
+- `REACT_APP_BACKEND_URL=http://localhost:8001 pytest backend/tests -q`: 13 passed, including Mentor local fallback. No paid AI calls.
+- Local MongoDB and FastAPI, production build, Chromium at 1440 × 1000 and emulated 390 × 844: both demos opened; edited labels and duplicate/delete persisted through reload; library path added and persisted; dragged position saved; PDFs created. Print drawing codes were compared to visible legend and edited label; 500 m² resized to 60 × 20 m and the dimensions appeared in print. Quinta prints not to scale. Phone-selected water concept shows its state and review requirement.
+- Advanced routes Map, Photo Planner, Scenario Studio, Water Journey, Palette, Syntropic Studio and Mentor loaded without page errors; scenario save/reload checked. External basemap, drawing, calibration, full interaction paths and physical phones remain unverified.
+- Local A4 PDF samples: `/workspace/print-eden500-desktop.pdf`, `/workspace/print-eden500-phone.pdf`, `/workspace/print-portugal-desktop.pdf`, `/workspace/print-portugal-phone.pdf`. Rendered contact sheets of the prior equivalent print layout: `/workspace/eden-print-contact.jpg`, `/workspace/quinta-print-contact.jpg`. The 500 m² PDF is ~3.7 MB, versus the source report's ~7.8 MB; layouts differ, so this is not a controlled benchmark. No load-speed claim.
+
+## Remaining work
+
+The 500 m² legend continues to a second page. Quinta still has a short final safety page. The drawing's viewport expands for point and rectangular feature bounds, but extreme symbol radii and arbitrary path data should receive additional edge-case checks. Printed summaries cannot guarantee unsaved edits; save before opening the summary. Legacy tree labels such as `Chestnut` without an ID are ambiguous and must not be silently assigned a species. Physical print, real-phone and detailed accessibility reviews remain outstanding.
+
+Next priority: implement and test compact combinable Palette filters using only supported data and English/optional vetted pt-PT aliases; then improve the existing syntropic matrix's quantity basis and management presentation. Next assess mobile tool overlap and the map/photo/manual entry journey. See doc 17 for source access and evidence gaps. Byron Grows-inspired wood paths remain a source-verification idea in doc 12; woodchip paths, log-edged beds, buried wood and earthworks are distinct. Preserve the learning, source, course and field-work backlog. No merges or deployment occurred.

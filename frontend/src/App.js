@@ -3,6 +3,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 import Landing from "@/pages/Landing";
+import Welcome from "@/pages/Welcome";
 import Intake from "@/pages/Intake";
 import Workspace from "@/pages/Workspace";
 import Summary from "@/pages/Summary";
@@ -35,6 +36,7 @@ function App() {
       <Toaster position="top-center" richColors closeButton />
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/welcome" element={<Welcome />} />
         <Route path="/quick" element={<QuickStart />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/project/:id/intake" element={<Intake />} />

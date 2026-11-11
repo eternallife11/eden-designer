@@ -1,0 +1,15 @@
+CONSOLE warning [PostHog.js] Events are being dropped because the user agent looks like a bot (first dropped event: "$pageview"). Set `opt_out_useragent_filter: true` to capture them, e.g. in end-to-end tests. Note that logs from `captureLog` are not subject to this filter.
+WORKER blob:http://localhost:3000/94999943-9eea-4119-ae8b-ac0c0f60e395
+CONSOLE warning [PostHog.js] Events are being dropped because the user agent looks like a bot (first dropped event: "$pageview"). Set `opt_out_useragent_filter: true` to capture them, e.g. in end-to-end tests. Note that logs from `captureLog` are not subject to this filter.
+WORKER blob:http://localhost:3000/870adef2-ae8c-4f99-93df-096177cc57e9
+WORKER http://localhost:3000/maplibre/maplibre-gl-worker.mjs
+CDP_FAILED Fetch net::ERR_ABORTED
+FAILED https://tiles.openfreemap.org/styles/bright net::ERR_ABORTED
+CONSOLE warning layers[highway-shield-non-us].filter[1]: Expected value to be of type number, but found null instead. Falling back to false.
+CONSOLE warning layers[highway-shield-us-interstate].filter[1]: Expected value to be of type number, but found null instead. Falling back to false.
+CONSOLE warning layers[road_shield_us].filter[1]: Expected value to be of type number, but found null instead. Falling back to false.
+CONTAINER {"x":37,"y":540.5,"width":1206,"height":446.390625}
+WEBGL true
+EVENTS [{"kind":"worker-created","url":"blob:http://localhost:3000/870adef2-ae8c-4f99-93df-096177cc57e9"},{"kind":"worker-created","url":"/maplibre/maplibre-gl-worker.mjs"}]
+READY true
+RESOURCES ["https://fonts.googleapis.com/css2?family=Inter:wght@600&display=swap","https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;500;600;700&family=Caveat:wght@400;600&display=swap","https://fonts.gstatic.com/s/caveat/v23/Wnz6HAc5bAfYB2Q7ZjYY.woff2","https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2","https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3w8aZQ.woff2","https://tiles.openfreemap.org/styles/bright","https://tiles.openfreemap.org/styles/bright","https://tiles.openfreemap.org/planet","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.json","https://tiles.openfreemap.org/sprites/ofm_f384/ofm.png","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Italic/0-255.pbf","https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf"]

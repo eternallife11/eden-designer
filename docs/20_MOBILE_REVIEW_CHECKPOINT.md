@@ -1,0 +1,9 @@
+# Mobile matrix review checkpoint
+
+Branch `codex/print-library-integration`: mobile matrix commit `82b4b2f59162bb94eef515129ce872447a534093`. In local production Chromium, the 390 × 844 emulated phone expandable details opened and closed with Enter, the changed spacing and row length survived save/reload, and document width remained 390 px. At 1440 × 1000 the desktop table was visible, row length survived reload, and there was no document overflow. Screenshots: `/workspace/verified-matrix-phone.png` and `/workspace/verified-matrix-desktop.png`.
+
+Both demos were exercised at both viewport sizes for label editing, duplicate/delete, save/reload, PDF generation, drawing-code/legend text matching, and 500 m² width change to 60 m. Samples: `/workspace/print-eden500-phone.pdf`, `/workspace/print-portugal-phone.pdf`. These checks do not establish extreme bounds, long-label clipping, unknown dimensions, physical printing or full keyboard accessibility. Matrix screenshot is a viewport capture; physical-device review remains open.
+
+Map drawing/edit/save/reload and photo upload/calibration/save/reload were not exercised in this checkpoint. External basemap availability has not been diagnosed. Do not treat earlier route-loading smoke tests as interaction verification. Extreme drawing bounds, print pagination and missing dimensions still require targeted tests. The smallest future dimensions design should distinguish mapped irregular geometry from an explicitly conceptual rectangle and store provenance (measured/estimated/unknown); do not infer dimensions from uncalibrated imagery.
+
+Frontend tests: 96 passed and production build passed for `82b4b2f`. No new application fixes, deployment or merge. Next: exercise map and photo interaction and the remaining print edge cases before marking the milestone complete.
