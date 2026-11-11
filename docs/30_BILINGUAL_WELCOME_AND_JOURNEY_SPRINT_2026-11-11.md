@@ -96,3 +96,19 @@ Environment: Chromium 156.0.8078.79 on Linux, 1440×1000 desktop and 390×844 ph
 MapLibre build warning from the prior build was `Critical dependency: the request of a dependency is an expression`, reported by webpack in `maplibre-gl/dist/maplibre-gl.mjs`. Runtime uses the explicit `/maplibre/maplibre-gl-worker.mjs`; the instrumented real-style browser run loaded that worker and rendered the map without a worker exception. This shows the exercised path works, not that the warning is resolved or all browsers are unaffected. See `review-package/map-runtime-evidence.txt`. No application code changed in this follow-up; the previous 101-test and production-build results apply to the tested application commit.
 
 Next: use the checklist's remaining untested combinations, particularly helper restoration, phone map/photo touch and physical-device review. Keep print and other safety checks open where not explicitly exercised. Screenshots are not an interactive preview; verify any Emergent snapshot's commit before sharing it.
+
+## Focused acceptance checkpoint · 11 November
+
+Tested application tree at `35736e2fbd8e3634a157d7f6e817971240188391` (documentation-only changes since application commit `e92e9f5735bfb6f00adbdc96244a989b9538e29e`). Chromium 156, 390 × 844, touchscreen enabled. Existing evidence above remains applicable.
+
+| Status | Acceptance and evidence |
+| --- | --- |
+| PASS | Touchscreen taps create a polygon, save, reload and compare coordinates using a controlled local map style. This is not an external-basemap or touch-drag test. Desktop real-style vertex editing and coordinate persistence were previously checked. |
+| PASS | Touchscreen taps calibrate the uploaded non-private photo with a known 5 m reference in Scenario Studio; image and calibration persist after reload. Screenshot: `review-package/photo-touch-phone.png`. The first attempt tapped an off-screen canvas; after scrolling it into view the test passed. |
+| PASS | Field note saved and reloaded in one sample project and was absent in a second project. Palette impossible search returned zero results; Clear filters removed the query. Row-to-row spacing 3.2 m persisted after reload. Learn reached welcome and then existing projects. |
+| PASS | Existing print evidence: estimated fresh project generated a PDF; measured and unknown area provenance survived reload and did not imply a scale from area alone; edge PDF shows not-to-scale, full legend and safety notices. This is representative evidence, not a complete provenance-by-notice matrix. |
+| NOT TESTED | Helper-feature restoration after selecting the polygon, phone map touch-drag/vertex editing, explicit measured/estimated/unknown print notice comparisons, physical phone and printer, native pt-PT/subject review. These remain open; no technical blocker was established. |
+
+MapLibre 6.9.0's distributed `maplibre-gl.mjs` constructs a worker URL dynamically (`new URL(\`./${t}\`, e)`), the likely source of webpack's `Critical dependency: the request of a dependency is an expression` warning. The application explicitly supplies `/maplibre/maplibre-gl-worker.mjs`; the earlier instrumented browser run showed this worker load and the real basemap render. The warning is not proven harmless in every bundler/browser; no dependency change was made solely to silence it.
+
+For phone review, use the documented [local review setup](review-package/README.md) on Benjy's laptop, then the optional authenticated same-Wi-Fi forwarding described there. It is not a public URL and has not been physically tested. Existing Emergent preview version is unverified; do not assume it contains this commit. Review sample data only. Check touch map/vertex editing, photo calibration, save/reload, clipboard, and physical print; retain the known failed-save offline-draft limitation.
