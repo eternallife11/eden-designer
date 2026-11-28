@@ -1,0 +1,527 @@
+[
+ {
+  "status": "PASS",
+  "check": "en-phone: no horizontal overflow at step 1",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "en-phone: no horizontal overflow at step 2",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "en-phone: Next button is a comfortable 44 px",
+  "evidence": "44"
+ },
+ {
+  "status": "PASS",
+  "check": "en-phone: focus moves to the step heading after Next",
+  "evidence": "H2"
+ },
+ {
+  "status": "PASS",
+  "check": "en-phone: no horizontal overflow at step 3",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "en-phone: no horizontal overflow at step 4",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "en-phone: no horizontal overflow at step 5",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "en-phone: no horizontal overflow at step 6",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "en-phone: no horizontal overflow at step 7",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "en-phone: no horizontal overflow at step 8",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: no horizontal overflow at step 1",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: no horizontal overflow at step 2",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: focus moves to the step heading after Next",
+  "evidence": "H2"
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: no horizontal overflow at step 3",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: no horizontal overflow at step 4",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: no horizontal overflow at step 5",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: no horizontal overflow at step 6",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: no horizontal overflow at step 7",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: no horizontal overflow at step 8",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: no horizontal overflow at step 1",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: no stray English UI text at step 1",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: no horizontal overflow at step 2",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: Next button is a comfortable 44 px",
+  "evidence": "44"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: focus moves to the step heading after Next",
+  "evidence": "H2"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: no stray English UI text at step 2",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: no horizontal overflow at step 3",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: no stray English UI text at step 3",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: no horizontal overflow at step 4",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: no stray English UI text at step 4",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: no horizontal overflow at step 5",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: no stray English UI text at step 5",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: no horizontal overflow at step 6",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: no stray English UI text at step 6",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: no horizontal overflow at step 7",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: no stray English UI text at step 7",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: no horizontal overflow at step 8",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: no stray English UI text at step 8",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: axe finds no WCAG A/AA violations other than colour contrast",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-desktop: no horizontal overflow at step 1",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-desktop: no stray English UI text at step 1",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-desktop: no horizontal overflow at step 2",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-desktop: focus moves to the step heading after Next",
+  "evidence": "H2"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-desktop: no stray English UI text at step 2",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-desktop: no horizontal overflow at step 3",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-desktop: no stray English UI text at step 3",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-desktop: no horizontal overflow at step 4",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-desktop: no stray English UI text at step 4",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-desktop: no horizontal overflow at step 5",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-desktop: no stray English UI text at step 5",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-desktop: no horizontal overflow at step 6",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-desktop: no stray English UI text at step 6",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-desktop: no horizontal overflow at step 7",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-desktop: no stray English UI text at step 7",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-desktop: no horizontal overflow at step 8",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-desktop: no stray English UI text at step 8",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-desktop: axe finds no WCAG A/AA violations other than colour contrast",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-phone: no horizontal overflow at step 1",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-phone: no stray English UI text at step 1",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-phone: no horizontal overflow at step 2",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-phone: Next button is a comfortable 44 px",
+  "evidence": "44"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-phone: focus moves to the step heading after Next",
+  "evidence": "H2"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-phone: no stray English UI text at step 2",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-phone: no horizontal overflow at step 3",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-phone: no stray English UI text at step 3",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-phone: no horizontal overflow at step 4",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-phone: no stray English UI text at step 4",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-phone: no horizontal overflow at step 5",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-phone: no stray English UI text at step 5",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-phone: no horizontal overflow at step 6",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-phone: no stray English UI text at step 6",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-phone: no horizontal overflow at step 7",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-phone: no stray English UI text at step 7",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-phone: no horizontal overflow at step 8",
+  "evidence": "390/390"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-phone: no stray English UI text at step 8",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-desktop: no horizontal overflow at step 1",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-desktop: no stray English UI text at step 1",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-desktop: no horizontal overflow at step 2",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-desktop: focus moves to the step heading after Next",
+  "evidence": "H2"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-desktop: no stray English UI text at step 2",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-desktop: no horizontal overflow at step 3",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-desktop: no stray English UI text at step 3",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-desktop: no horizontal overflow at step 4",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-desktop: no stray English UI text at step 4",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-desktop: no horizontal overflow at step 5",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-desktop: no stray English UI text at step 5",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-desktop: no horizontal overflow at step 6",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-desktop: no stray English UI text at step 6",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-desktop: no horizontal overflow at step 7",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-desktop: no stray English UI text at step 7",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-desktop: no horizontal overflow at step 8",
+  "evidence": "1280/1280"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT-desktop: no stray English UI text at step 8",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "ambiguous 1.234 is refused with an inline explanation",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the step does not advance while a number is ambiguous",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "2,5 is accepted",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "2,5 is stored as the plain number 2.5",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "legal notice states honestly that list currency is not fully confirmed",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "Tropaeolum majus (listed) is not offered in Portugal",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "a second reviewer gets an independent sample project",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the first reviewer's edit is not visible in the second's copy",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "Mentor answers in Portuguese and labels itself local, no AI",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "printed PDF text is Portuguese (pt-BR spelling) with no stray English UI text",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "map coordinates: an ambiguous value is refused with a message",
+  "evidence": ""
+ },
+ {
+  "status": "NOT TESTED",
+  "check": "real basemap tiles",
+  "evidence": "tiles are blocked or blank in this sandbox; a human must check the map on a real network"
+ },
+ {
+  "status": "NOT TESTED",
+  "check": "physical phone and printer",
+  "evidence": "no device available; a human check"
+ },
+ {
+  "status": "NOT TESTED",
+  "check": "native-language quality of the Portuguese",
+  "evidence": "needs native readers; glossary and CSV exported for them"
+ }
+]
