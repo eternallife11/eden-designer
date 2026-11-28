@@ -70,25 +70,7 @@ The Mentor receives structured project facts only:
 
 It also receives the project name. It does **not** receive free-text notes, existing-tree descriptions, photos or map geometry. It cannot see photos or interpret map shapes, and says so. Hosted AI needs all three of: a server-side key, `EDEN_MENTOR_HOSTED_ENABLED=true` and an explicit `OPENAI_MODEL`. None is set today, so every answer is local guidance.
 
-**Proposal for your decision.** Nothing is enabled. The current code calls OpenAI; moving to Claude would be a small backend change, made only if you approve it.
-
-| Option (Anthropic API, list prices 28 Nov) | Price per 1M tokens (in / out) | Cost per answer* | Cost per 1,000 answers* |
-| --- | --- | --- | --- |
-| Claude Haiku 5.5 (`claude-haiku-5-5`) | $0.10 / $0.50 | ≈ $0.0004 | ≈ $0.40 |
-| Claude Sonnet 5.5 (`claude-sonnet-5-5`) | $2 / $10 | ≈ $0.008 | ≈ $8 |
-| Claude Opus 5.5 (`claude-opus-5-5`) | $4 / $20 | ≈ $0.016 | ≈ $16 |
-
-\*Assumes about 1,500 input and 500 visible output tokens. Thinking tokens add output cost, so real figures will be higher; measure them on a sample.
-
-Cost controls to keep or add:
-- the existing per-project rate limit (30 answers per 10 minutes);
-- an output cap of about 1,000 tokens per answer;
-- low effort for chat;
-- a monthly spend limit in the provider console;
-- usage logging without project content;
-- the explicit opt-in switch.
-
-Suggested pilot: one model for a month with 5–10 testers, a usage review, then decide.
+**Withdrawn.** An earlier version of this document held a model and price comparison. It was not approved and its figures were not verified, so it has been removed. Hosted AI stays off. If it is ever considered, the provider, model, cost controls and privacy terms need a separate decision by Benjy and Sofia, with prices checked at the provider at that time.
 
 ## Prioritised backlog (not implemented)
 

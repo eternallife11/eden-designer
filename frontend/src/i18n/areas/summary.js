@@ -1,0 +1,46 @@
+// Pilot report page and project brief (pilot-only projects). Advanced-design summaries stay English.
+import { defineStrings } from "../core";
+
+export default defineStrings({
+  en: {
+    "ps.kicker": "Your planting-row plan", "ps.concept": "Concept only", "ps.generated": "Generated {date}",
+    "ps.print": "Print / PDF", "ps.back": "← Back to the row", "ps.section": "Planting row",
+    "ps.brief": "Copy project brief", "ps.briefCopied": "Copied to clipboard.", "ps.briefFail": "Clipboard unavailable. Select and copy the text below.", "ps.briefLabel": "Project brief",
+    "ps.disclaimer": "This summary is a design conversation, not engineering, legal or emergency authority. Water, earthworks and fire safety need a field assessment and qualified local advice. Nothing here is a measurement unless it is marked as measured.",
+    "ps.mapNote": "A map is saved with this project ({n} drawn item(s)). Map lengths are approximate and are not a survey.",
+    "ps.fixed": "Everything on this page comes from your recorded answers and the rules of Awakening Eden. There is no AI in this report.",
+    "brief.project": "Project: {name}", "brief.unnamed": "Untitled",
+    "brief.country": "Country: {c}", "brief.arrangement": "Arrangement: {a}", "brief.line": "Planting line: {l}",
+    "brief.plants": "Chosen plants (planning ranges, not an order list):", "brief.none": "- None chosen yet",
+    "brief.unknowns": "Still unknown:", "brief.unknownsNone": "- Nothing flagged",
+    "brief.legal": "Legal check: {n}",
+    "brief.closing": "Water and earthworks require appropriate professional review. Task completion does not establish a measurement.",
+  },
+  pt: {
+    "ps.kicker": "O plano da sua linha de plantação", "ps.concept": "Apenas conceito", "ps.generated": "Gerado em {date}",
+    "ps.print": "Imprimir / PDF", "ps.back": "← Voltar à linha", "ps.section": "Linha de plantação",
+    "ps.brief": "Copiar resumo do projeto", "ps.briefCopied": "Copiado para a área de transferência.", "ps.briefFail": "Área de transferência indisponível. Selecione e copie o texto abaixo.", "ps.briefLabel": "Resumo do projeto",
+    "ps.disclaimer": "Este resumo é uma conversa de desenho, não uma autoridade de engenharia, jurídica ou de emergência. A água, as obras de terra e a segurança contra incêndios exigem uma avaliação no terreno e aconselhamento local qualificado. Nada aqui é uma medida, a não ser que esteja marcado como medido.",
+    "ps.mapNote": "Há um mapa guardado neste projeto ({n} elemento(s) desenhado(s)). Os comprimentos do mapa são aproximados e não são um levantamento.",
+    "ps.fixed": "Tudo nesta página vem das suas respostas registadas e das regras da Awakening Eden. Este relatório não usa IA.",
+    "brief.project": "Projeto: {name}", "brief.unnamed": "Sem nome",
+    "brief.country": "País: {c}", "brief.arrangement": "Arranjo: {a}", "brief.line": "Linha de plantação: {l}",
+    "brief.plants": "Plantas escolhidas (intervalos de planeamento, não uma lista de compras):", "brief.none": "- Ainda não escolheu nenhuma",
+    "brief.unknowns": "Ainda por saber:", "brief.unknownsNone": "- Nada assinalado",
+    "brief.legal": "Verificação legal: {n}",
+    "brief.closing": "A água e as obras de terra exigem revisão profissional adequada. Concluir uma tarefa não estabelece uma medida.",
+  },
+  "pt-BR": {
+    "ps.kicker": "O plano da sua linha de plantio", "ps.section": "Linha de plantio",
+    "ps.generated": "Gerado em {date}",
+    "ps.briefFail": "Área de transferência indisponível. Selecione e copie o texto abaixo.",
+    "ps.disclaimer": "Este resumo é uma conversa de projeto, não uma autoridade de engenharia, jurídica ou de emergência. Água, obras de terra e segurança contra incêndio exigem avaliação no terreno e orientação local qualificada. Nada aqui é uma medida, a não ser que esteja marcado como medido.",
+    "ps.mapNote": "Há um mapa salvo neste projeto ({n} item(ns) desenhado(s)). Os comprimentos do mapa são aproximados e não são um levantamento.",
+    "ps.fixed": "Tudo nesta página vem das suas respostas registradas e das regras da Awakening Eden. Este relatório não usa IA.",
+    "brief.arrangement": "Arranjo: {a}", "brief.line": "Linha de plantio: {l}",
+    "brief.plants": "Plantas escolhidas (faixas de planejamento, não uma lista de compras):", "brief.none": "- Nenhuma escolhida ainda",
+    "brief.unknowns": "Ainda desconhecido:", "brief.legal": "Verificação legal: {n}",
+    "brief.closing": "Água e obras de terra exigem revisão profissional adequada. Concluir uma tarefa não estabelece uma medida.",
+  },
+  "pt-PT": {},
+});

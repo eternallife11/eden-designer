@@ -1,6 +1,6 @@
 import {
   rowLength, candidatesFor, quantityFor, suggestionsFor, acceptSuggestion, undoLast, establishmentPlan,
-  nextVisitChecklist, provenanceSummary, emptyContourRow, SAMPLE_ANSWERS, LAYERS, arrangementOf, layerTotals, QUESTION_GROUPS, optionLabel, UNKNOWN, localizeGroups,
+  nextVisitChecklist, provenanceSummary, emptyContourRow, SAMPLE_ANSWERS, LAYERS, arrangementOf, layerTotals, legalNotice, QUESTION_GROUPS, optionLabel, UNKNOWN, localizeGroups,
 } from "./contourRow";
 import { legalStatusFor, jurisdictionOf, BLOCKING } from "./legal";
 import { PLANTS } from "@/data/plants";
@@ -222,4 +222,10 @@ describe("Portuguese: same advice, translated words", () => {
       expect([...miss]).toEqual([]);
     }
   });
+});
+
+test("the legal notice always names the verification date (no unfilled placeholder) in every language", () => {
+  const row = withAnswers(SAMPLE_ANSWERS);
+  for (const lang of ["en", "pt-BR", "pt-PT"]) expect(legalNotice(row, makeT(lang))).toMatch(/2026-11-28/);
+  for (const lang of ["en", "pt-BR", "pt-PT"]) for (const r of [row, withAnswers({}), withAnswers({ place: { country: "another country" } })]) expect(legalNotice(r, makeT(lang))).not.toMatch(/\{\w+\}/);
 });

@@ -330,3 +330,68 @@ def test_version_endpoint_is_public_and_has_no_secrets(monkeypatch):
     d = client.get("/api/version").json()
     assert d["commit"] == "abc1234" and d["version"] == "branch@abc1234" and d["hosted_ai"] is False
     assert "sk-test" not in str(d)
+
+
+# ---------- Checkpoint 2: Portuguese Mentor ----------
+
+def _ask(pid, token, message, lang=None, intent=None):
+    server._mentor_calls.clear()
+    body = {"project_id": pid, "message": message}
+    if lang: body["lang"] = lang
+    if intent: body["intent"] = intent
+    r = client.post("/api/mentor/chat", json=body, headers=auth(token))
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_mentor_answers_in_portuguese_with_translated_labels_and_ids():
+    pid, token, _ = create({"contourRow": ROW})
+    for lang in ("pt-BR", "pt-PT"):
+        out = _ask(pid, token, "x", lang=lang, intent="observe")
+        assert "curva de nível" in out["answer"] and "A-frame" not in out["answer"]
+        assert "sem IA" in out["mode_label"] and out["mode"] == "local-rules"
+        assert out["truth_note_id"] == "truth" and "Eden Mentor" in out["truth_note"] and "separates" not in out["truth_note"]
+        assert "country" in out["missing_ids"] and "arrangement" in out["missing_ids"]
+        assert all("whether" not in m for m in out["missing"])
+    # regional wording differs where Portuguese does
+    little = {"contourRow": {**ROW, "answers": {**ROW["answers"], "place": {**ROW["answers"]["place"], "establishment_water": "a little (hand-watering)"}}}}
+    pid2, token2, _ = create(little)
+    br = _ask(pid2, token2, "x", lang="pt-BR", intent="water")["answer"]
+    pt = _ask(pid2, token2, "x", lang="pt-PT", intent="water")["answer"]
+    assert "irrigação manual" in br and "rega à mão" in pt and br != pt
+
+
+def test_mentor_free_text_matches_portuguese_keywords_and_ignores_accents():
+    pid, token, _ = create({"contourRow": ROW})
+    assert "curva de nível" in _ask(pid, token, "O que devo observar antes de plantar aqui?", lang="pt-PT")["answer"]
+    assert "Camadas em falta" in _ask(pid, token, "Como melhorar a diversidade e a biomassa?", lang="pt-PT")["answer"]
+    assert "adaptadas à seca" in _ask(pid, token, "E se tiver pouca agua no verao? irrigacao", lang="pt-BR")["answer"]
+    assert "Pressupostos" in _ask(pid, token, "Que pressupostos mudam isto?", lang="pt-PT")["answer"]
+
+
+def test_language_never_changes_the_advice_only_the_words():
+    state = {"contourRow": {**ROW, "answers": {**ROW["answers"], "place": {**ROW["answers"]["place"], "country": "another country"}}}}
+    pid, token, _ = create(state)
+    ids = {}
+    for lang in ("en", "pt-BR", "pt-PT"):
+        out = _ask(pid, token, "x", lang=lang, intent="assumptions")
+        ids[lang] = (out["missing_ids"], out["mode"])
+    assert ids["en"] == ids["pt-BR"] == ids["pt-PT"]
+    # a country other than Portugal is never treated as "no restrictions"
+    assert "legal" in _ask(pid, token, "x", lang="en", intent="assumptions")["answer"]
+    assert "restrições legais" in _ask(pid, token, "x", lang="pt-PT", intent="assumptions")["answer"]
+
+
+def test_mentor_defaults_to_english_and_rejects_nothing_unknown():
+    pid, token, _ = create({"contourRow": ROW})
+    out = _ask(pid, token, "What should I observe before planting here?")
+    assert "A-frame" in out["answer"] and out["mode_label"].startswith("Local guidance")
+    # unknown language falls back to English; unknown intent falls back to keywords
+    assert "A-frame" in _ask(pid, token, "observe before planting", lang="fr", intent="nonsense")["answer"]
+
+
+def test_generic_mentor_answer_is_translated_too():
+    pid, token, _ = create({})
+    assert "Para" in _ask(pid, token, "Como ponho galinhas aqui?", lang="pt-PT")["answer"]
+    assert "aves móveis" in _ask(pid, token, "Como ponho galinhas aqui?", lang="pt-PT")["answer"]
+    assert "Mobile poultry" in _ask(pid, token, "chickens", lang="en")["answer"]

@@ -354,7 +354,7 @@ export default defineStrings({
     "cr.qty.later": "Plantada numa fase posterior, quando as plantas de apoio já derem abrigo.",
     "cr.qty.area": "Semeie cerca de {a} m² (linha × largura do canteiro); use a dose do fornecedor de sementes.",
     "cr.qty.areaNeedWidth": "Semeada por área: acrescente a largura do canteiro para estimar a área.",
-    "cr.qty.count": "Cerca de {count} a {spacing} m (intervalo {min}–{max} para espaçamentos de {lo}–{hi} m; comprimento {source})",
+    "cr.qty.count": "Cerca de {count} plantas, a cada {spacing} m (intervalo {min}–{max} para espaçamentos de {lo}–{hi} m; comprimento {source})",
     "cr.qty.note": "É um intervalo de planeamento, não uma lista de compras. Cada planta é contada ao longo de toda a linha ao seu próprio espaçamento, e as camadas partilham a mesma linha, por isso os totais de camadas diferentes não se somam. Curvas, falhas, árvores existentes e o stock do viveiro mudam os números reais.",
 
     "cr.arr.none": "Ainda não escolheu um arranjo, por isso o Eden não calcula quantidades.",

@@ -9,6 +9,7 @@ import { PLANTS, PLANT_MAP } from "@/data/plants";
 import { spacingForPlant } from "@/data/plantSpacing";
 import { plantingWindowFor, roleForPlant } from "@/rules/syntropicDesign";
 import { legalStatusFor, jurisdictionOf, BLOCKING } from "@/rules/legal";
+import { LEGAL_SOURCE_PT } from "@/data/legalRegistry.pt";
 import { enT, fmtNumber } from "@/i18n/core";
 import { slug, tx } from "@/i18n/slug";
 import "@/i18n/strings";
@@ -150,7 +151,7 @@ export function legalReason(t, legal) {
 /** One short sentence about what legal check was (not) done for this row. Shown once per screen/report, not per plant. */
 export function legalNotice(row = {}, t = enT) {
   const j = jurisdictionOf(row);
-  if (j === "PT-mainland") return t("cr.legal.noticePt");
+  if (j === "PT-mainland") return t("cr.legal.noticePt", { date: LEGAL_SOURCE_PT.verifiedOn });
   if (j === "other") return t("cr.legal.noticeOther");
   return t("cr.legal.noticeUnknown");
 }
@@ -231,8 +232,10 @@ export function layerTotals(row = {}, t = enT) {
   const arrangement = arrangementOf(row);
   return LAYERS.map(layer => {
     const members = (row.members || []).filter(m => m.layer === layer.id);
-    const qs = members.map(m => quantityFor(m, row, t)).filter(q => q.mode === "count");
-    return { layer: layer.id, role: arrangement ? layerRole(arrangement, layer.id) : null, plants: members.length,
+    const all = members.map(m => quantityFor(m, row, t));
+    const qs = all.filter(q => q.mode === "count");
+    const first = all.find(q => q.mode !== "count");
+    return { why: first ? (first.mode === "area" ? "area" : first.reason) : null, layer: layer.id, role: arrangement ? layerRole(arrangement, layer.id) : null, plants: members.length,
       count: qs.length ? qs.reduce((s, q) => s + q.count, 0) : null, min: qs.length ? qs.reduce((s, q) => s + q.min, 0) : null, max: qs.length ? qs.reduce((s, q) => s + q.max, 0) : null };
   });
 }

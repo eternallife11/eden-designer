@@ -23,6 +23,8 @@ import { ArtworkPage } from "@/components/print/ArtworkPage";
 import { SummaryDemoSite } from "@/components/SummaryDemoSite";
 import { toast } from "sonner";
 import { projectBrief } from "@/lib/projectBrief";
+import PilotSummary from "@/pages/PilotSummary";
+import { isPilotOnly } from "@/lib/pilotBrief";
 
 function Section({ title, children }) {
   return (
@@ -64,6 +66,8 @@ export default function Summary() {
   const needsChecking = useMemo(() => (state.canvas?.features || []).filter(f => f.type === "observation" && f.status === "needs_checking"), [state]);
 
   if (!project) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm">Loading…</div></div>;
+
+  if (isPilotOnly(state)) return <PilotSummary project={project} />;
 
   const shortlist = (state.shortlist || []).map(id => PLANTS.find(p => p.id === id)).filter(Boolean);
   const row = state.syntropicRow || DEFAULT_SYNTROPIC_ROW;
