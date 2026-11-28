@@ -395,3 +395,25 @@ def test_generic_mentor_answer_is_translated_too():
     assert "Para" in _ask(pid, token, "Como ponho galinhas aqui?", lang="pt-PT")["answer"]
     assert "aves móveis" in _ask(pid, token, "Como ponho galinhas aqui?", lang="pt-PT")["answer"]
     assert "Mobile poultry" in _ask(pid, token, "chickens", lang="en")["answer"]
+
+
+# ---------- Checkpoint 3: single-origin serving ----------
+
+def test_static_serving_is_off_unless_configured_and_never_swallows_api_paths(tmp_path, monkeypatch):
+    import importlib
+    (tmp_path / "index.html").write_text("<html>eden-app</html>")
+    (tmp_path / "app.js").write_text("console.log(1)")
+    (tmp_path / "secret.txt").write_text("nope")
+    monkeypatch.setenv("EDEN_SERVE_STATIC", str(tmp_path))
+    mod = importlib.reload(server)
+    try:
+        c = TestClient(mod.app)
+        assert "eden-app" in c.get("/open").text           # SPA fallback for client routes
+        assert c.get("/app.js").text.startswith("console")
+        assert c.get("/api/version").json()["app"] == "eden-designer"
+        assert c.get("/api/does-not-exist").status_code == 404 and "eden-app" not in c.get("/api/does-not-exist").text
+        assert "nope" not in c.get("/%2e%2e/secret.txt").text and "nope" not in c.get("/..%2fsecret.txt").text
+        assert "nope" in c.get("/secret.txt").text  # files inside the build directory are served; nothing outside it
+    finally:
+        monkeypatch.delenv("EDEN_SERVE_STATIC")
+        importlib.reload(server)

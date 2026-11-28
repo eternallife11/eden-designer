@@ -5,7 +5,9 @@
   "scripts": {
     "serve": "node serve-static.js ../frontend/build 3100",
     "smoke": "node smoke.js",
-    "storage": "node storage.js"
+    "storage": "node storage.js",
+    "critical": "node critical-smoke.js",
+    "pilot": "node pilot-pt.js"
   },
   "devDependencies": {
     "playwright": "1.56.1"

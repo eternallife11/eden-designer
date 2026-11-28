@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useI18n } from "@/i18n";
 import { TranslationNotice } from "./TranslationNotice";
+import { ModeBanner } from "./ModeBanner";
 import { LotusMark } from "./LotusMark";
 import { LINKS } from "@/data/links";
 import { DraftBanner } from "./DraftBanner";
@@ -42,6 +43,7 @@ export function Nav({ project, right }) {
             <En to={`/project/${project.id}/experts`} id="nav-experts-link" label="Find help" cls="hidden sm:inline-flex" />
           </>}
           <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" className="eden-nav-pill hidden 2xl:inline-flex" data-testid="nav-library-link">Living Library</a>
+          <Link to="/about" className="eden-nav-pill" data-testid="nav-about-link">{t("nav.about")}</Link>
           <Link to="/welcome" className="eden-nav-pill" data-testid="nav-learn-link">{t("nav.learn")}</Link>
           <Link to="/projects" className="eden-nav-pill" data-testid="nav-projects-link">{t("nav.projects")}</Link>
           <LanguageSwitcher />
@@ -49,6 +51,7 @@ export function Nav({ project, right }) {
         </div>
       </div>
     </header>
+    <ModeBanner />
     <TranslationNotice />
     {untranslated && <p role="note" className="print:hidden text-xs bg-white/70 border-b border-[color:var(--stone-dark)] px-4 py-2" data-testid="untranslated-notice">{t("nav.untranslated")}</p>}
     {project?.id && <StorageIssueBanner projectId={project.id} />}

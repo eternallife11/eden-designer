@@ -748,6 +748,22 @@ async def mentor_chat(payload: MentorRequest, request: Request, x_eden_project_t
 
 app.include_router(api)
 
+# Review/self-hosted mode: serve the built React app from the same origin as the API, so one address does everything.
+# Off unless EDEN_SERVE_STATIC points at a build directory. Paths under /api are never answered by the SPA fallback.
+_static_dir = os.environ.get("EDEN_SERVE_STATIC")
+if _static_dir and Path(_static_dir).is_dir():
+    from fastapi.responses import FileResponse
+    _static_root = Path(_static_dir).resolve()
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def spa(full_path: str):
+        if full_path.startswith("api/") or full_path == "api":
+            raise HTTPException(status_code=404, detail="Not found")
+        candidate = (_static_root / full_path).resolve()
+        if full_path and candidate.is_file() and _static_root in candidate.parents:
+            return FileResponse(candidate)
+        return FileResponse(_static_root / "index.html")
+
 _cors_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip() and o.strip() != "*"]
 app.add_middleware(
     CORSMiddleware,
