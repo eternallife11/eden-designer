@@ -1,0 +1,142 @@
+[
+ {
+  "status": "PASS",
+  "check": "A1 Storage full: a visible banner says the access key could not be stored",
+  "evidence": "This browser cannot remember access to this project. The project exists on the s"
+ },
+ {
+  "status": "PASS",
+  "check": "A2 The key is genuinely not in browser storage",
+  "evidence": "stored: false"
+ },
+ {
+  "status": "PASS",
+  "check": "A3 'Copy private link' works and gives an openable link",
+  "evidence": "http://127.0.0.1:3100/open#p=65bc77df-4208-4542-ac77-3d6aeb190524&t=<hidden>"
+ },
+ {
+  "status": "PASS",
+  "check": "A4 The project keeps working in this tab (key held in memory)",
+  "evidence": "workspace opened by in-app navigation"
+ },
+ {
+  "status": "PASS",
+  "check": "A5 'Download a copy' gives a project file that contains no key",
+  "evidence": "format eden-designer-project"
+ },
+ {
+  "status": "PASS",
+  "check": "A6 The private link reopens the project and the warning persists",
+  "evidence": "http://127.0.0.1:3100/project/65bc77df-4208-4542-ac77-3d6aeb190524/workspace"
+ },
+ {
+  "status": "PASS",
+  "check": "B1 Storage disabled: the app still loads and works, with the warning",
+  "evidence": "no page errors"
+ },
+ {
+  "status": "PASS",
+  "check": "C1 Failed save with working storage says 'kept on this device' and shows the device banner",
+  "evidence": "Not saved to the server yet. Your edits are kept on this device; try again. | device"
+ },
+ {
+  "status": "PASS",
+  "check": "C2 The draft survives a reload",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "C3 'Save them now' saves the draft to the server",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "F1 Export with unsaved edits asks first (no silent choice)",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "F2 'Only the saved version' omits the unsaved edit, and the file says nothing is included",
+  "evidence": "harvest in file: plums (offline)"
+ },
+ {
+  "status": "PASS",
+  "check": "F3 'Also include my unsaved changes' includes it and labels the file",
+  "evidence": "harvest: figs (unsaved); unsaved_draft.included=true"
+ },
+ {
+  "status": "PASS",
+  "check": "F4 The exported file contains no access key",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "F5 Import creates a separate private project with the same answers",
+  "evidence": "new id differs: true"
+ },
+ {
+  "status": "PASS",
+  "check": "D1 With no storage room it does NOT claim 'kept on this device'",
+  "evidence": "Not saved to the server yet, and this browser could not keep a draft. Your edits are still | memory"
+ },
+ {
+  "status": "PASS",
+  "check": "D2 'Download my changes' recovers the edit without erasing it",
+  "evidence": "harvest: olives (memory only)"
+ },
+ {
+  "status": "PASS",
+  "check": "D3 The page still shows the user's text",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "E1 A stale save shows the conflict banner",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "E2 'Keep my version' first asks for confirmation; nothing is overwritten yet",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "E3 'Back' leaves the newer version untouched",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "E4 'Download the saved version first' gives the newer version",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "E5 Only the explicit confirmation replaces the newer version",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "G1 A refused private link is explained (not a vague 'check your connection')",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "G2 The project stays remembered after a refused key",
+  "evidence": "registry entry kept"
+ },
+ {
+  "status": "PASS",
+  "check": "G3 Pasting a corrected link opens the project",
+  "evidence": "opened"
+ },
+ {
+  "status": "PASS",
+  "check": "G4 Projects shows an access problem with retry, and does not remove the project",
+  "evidence": ""
+ },
+ {
+  "status": "NOT TESTED",
+  "check": "Real device storage quota behaviour on iOS Safari / Android Chrome",
+  "evidence": "only emulated storage failures were run; needs a physical device"
+ }
+]

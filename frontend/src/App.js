@@ -25,6 +25,7 @@ import MentorPage from "@/pages/MentorPage";
 import WaterJourney from "@/pages/WaterJourney";
 import ScenarioStudio from "@/pages/ScenarioStudio";
 import ContourRow from "@/pages/ContourRow";
+import About from "@/pages/About";
 
 const MapMode = lazy(() => import("@/pages/MapMode"));
 
@@ -39,6 +40,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/welcome" element={<Welcome />} />
+        <Route path="/about" element={<About />} />
         <Route path="/quick" element={<QuickStart />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/open" element={<OpenProject />} />

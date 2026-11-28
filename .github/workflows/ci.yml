@@ -87,3 +87,61 @@ jobs:
       - name: Show API log on failure
         if: failure()
         run: cat /tmp/eden-api.log || true
+
+  browser-smoke:
+    name: Critical browser smoke (one origin)
+    # Pinned: Playwright 1.56 does not support the newer ubuntu-latest image for --with-deps.
+    runs-on: ubuntu-24.04
+    services:
+      mongo:
+        image: mongo:7
+        ports: ["27017:27017"]
+    env:
+      MONGO_URL: mongodb://127.0.0.1:27017
+      DB_NAME: eden_smoke
+      CORS_ORIGINS: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build the app for a single origin
+        working-directory: frontend
+        env: { CI: "false", REACT_APP_BACKEND_URL: "" }
+        run: yarn install --non-interactive --ignore-engines --frozen-lockfile && yarn build
+      - name: Start API serving the build
+        working-directory: backend
+        env: { EDEN_SERVE_STATIC: "${{ github.workspace }}/frontend/build", EDEN_MODE: sample }
+        run: |
+          pip install fastapi==0.110.1 uvicorn==0.25.0 'python-dotenv>=1.0.1' pymongo==4.6.3 motor==3.3.1 'pydantic>=2.6.4' 'requests>=2.31.0'
+          nohup uvicorn server:app --host 127.0.0.1 --port 8000 > /tmp/eden-api.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/api/version && break; sleep 1; done
+      - name: Script smoke (page, API, version, independent samples, 401/403, Portuguese Mentor, export)
+        run: scripts/review-smoke.sh http://127.0.0.1:8000
+      - name: Playwright critical smoke
+        working-directory: e2e
+        env: { APP: "http://127.0.0.1:8000", API: "http://127.0.0.1:8000/api", OUT: out }
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node critical-smoke.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: critical-smoke, path: e2e/out }
+
+  review-container:
+    name: Review container build and persistence
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, run and prove review (kept) and sample (disposable) modes
+        run: scripts/review-persistence-test.sh
+      - name: Smoke the built image
+        run: |
+          export EDEN_COMMIT="$(git rev-parse --short HEAD)"
+          docker compose -f docker-compose.review.yml --profile review up -d --build
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8080/api/version && break; sleep 2; done
+          scripts/review-smoke.sh http://127.0.0.1:8080 "$EDEN_COMMIT"

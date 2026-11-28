@@ -18,6 +18,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional, Any, Dict
 from datetime import datetime, timezone
+import mentor_i18n as mi
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / ".env")
@@ -131,6 +132,8 @@ class ExpertRequestCreate(BaseModel):
 
 class MentorRequest(BaseModel):
     project_id: str
+    lang: Optional[str] = None      # en | pt-BR | pt-PT: changes the words, never the advice
+    intent: Optional[str] = None    # starter-button intent, so buttons do not depend on keywords
     message: str = Field(min_length=1, max_length=4000)
     page: Optional[str] = None
     prefer_local: bool = False
@@ -142,6 +145,8 @@ class MentorResponse(BaseModel):
     mode_label: str
     model: Optional[str] = None
     truth_note: str
+    truth_note_id: str = "truth"
+    missing_ids: List[str] = Field(default_factory=list)
     context_used: List[str] = Field(default_factory=list)
     missing: List[str] = Field(default_factory=list)
 
@@ -167,6 +172,7 @@ def compact_project_context(project: Dict[str, Any]) -> Dict[str, Any]:
             "sample_answers": bool(row.get("sampleFilled")),
             "priorities": rg.get("priorities") or [],
             "hours_per_week": rg.get("hours_per_week"),
+            "country": rp.get("country"), "arrangement": (answers.get("arrangement") or {}).get("arrangement"),
             "climate_type": rp.get("climate_type"), "hemisphere": rp.get("hemisphere"),
             "frost": rp.get("frost"), "heat": rp.get("heat"),
             "establishment_water": rp.get("establishment_water"),
@@ -212,102 +218,93 @@ def compact_project_context(project: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def mentor_missing_facts(context: Dict[str, Any]) -> List[str]:
-    """Plain-language list of the facts that would most change the advice, so Mentor asks instead of guessing."""
+def mentor_missing_ids(context: Dict[str, Any]) -> List[str]:
+    """Ids of the facts that would most change the advice, so Mentor asks instead of guessing (translated by the client or mentor_i18n)."""
     missing = []
     area = context.get("area") or {}
     if not context.get("location"):
-        missing.append("where the land is (region, and hemisphere if outside Portugal)")
+        missing.append("where_land")
     row = context.get("contour_row") or {}
     if not context.get("goals") and not row.get("priorities"):
-        missing.append("what you most want from this land")
+        missing.append("goal")
     if not (context.get("water") or {}).get("summer_water") and not (context.get("contour_row") or {}).get("establishment_water"):
-        missing.append("how much water is available for young plants in summer")
+        missing.append("summer_water")
     if not row and (not area.get("value") or area.get("source") in (None, "", "unknown")):
-        missing.append("the size of the area, and whether it was measured or estimated")
+        missing.append("area_size")
     if row:
         if not row.get("length_m"):
-            missing.append("the planting-line length")
+            missing.append("line_length")
         if not str(row.get("contour_checked") or "").startswith("yes"):
-            missing.append("whether the contour was checked on the ground")
+            missing.append("contour_checked")
+        if not _known(row.get("country")):
+            missing.append("country")
+        if not _known(row.get("arrangement")):
+            missing.append("arrangement")
     return missing
+
+
+def mentor_missing_facts(context: Dict[str, Any], lang: str = "en") -> List[str]:
+    return [mi.tr(lang, f"missing.{i}") for i in mentor_missing_ids(context)]
 
 
 def _known(v: Any) -> bool:
     return v not in (None, "", "unknown", [])
 
 
-def contour_row_answer(text: str, row: Dict[str, Any]) -> Optional[str]:
-    """Local guidance for the contour-row pilot, built only from recorded answers."""
+def contour_row_answer(text: str, row: Dict[str, Any], lang: str = "en", intent: Optional[str] = None) -> Optional[str]:
+    """Local guidance for the contour-row pilot, built only from recorded answers. `lang` changes the words, never the advice."""
+    T = lambda key, **kw: mi.tr(lang, key, **kw)  # noqa: E731
     water = row.get("establishment_water")
     layers = row.get("chosen_by_layer") or {}
-    sample = " (These are sample answers, not your land: replace them before relying on this.)" if row.get("sample_answers") else ""
-    unknowns = [label for key, label in (
-        ("length_m", "the line length"), ("contour_checked", "whether the contour was checked on the ground"),
-        ("establishment_water", "summer water for young plants"), ("frost", "winter frost"),
-        ("soil_depth", "soil depth"), ("drainage", "drainage")) if not _known(row.get(key))]
-    if any(k in text for k in ["observe", "look at", "before planting"]):
-        steps = ["walk the line after heavy rain and note where water runs, pools or soaks in",
-                 "check the contour with an A-frame or water level" if not str(row.get("contour_checked") or "").startswith("yes") else "re-check the staked contour where it bends",
-                 "dig a small test hole to see soil depth and how fast water drains",
-                 "note which plants stay green in late summer"]
-        return "Before planting, I would observe: " + "; ".join(steps) + "." + (f" Still unknown: {', '.join(unknowns)}." if unknowns else "") + sample
-    if any(k in text for k in ["diversity", "biomass"]):
-        missing = [name for layer, name in (("support", "support/biomass plants"), ("ground", "living ground cover"), ("herb", "flowering herbs"), ("shrub", "shrubs")) if not layers.get(layer)]
-        have = ", ".join(f"{k}: {', '.join(v[:4])}" for k, v in layers.items()) or "nothing yet"
-        return (f"Chosen so far: {have}. " + (f"Missing layers: {', '.join(missing)}. " if missing else "All main layers have something. ")
-                + "Biomass comes mainly from support plants you cut back and lay on the bed (chop and drop); diversity comes from mixing heights, flowering times and lifespans. "
-                  "These are design suggestions for you to choose; the row's suggestion panel can add one with an undo." + sample)
-    if any(k in text for k in ["irrigation", "summer water", "little water", "no water", "dry"]):
-        base = {"none": "With no summer water, choose drought-adapted plants, plant at the start of the rains, mulch thickly and expect to replant some gaps.",
-                "a little (hand-watering)": "With a little hand-watering, water deeply and rarely, prioritise the long-lived anchors, and keep mulch thick."}.get(str(water),
-                "Water for the first two summers decides which plants survive; record what you will have before buying plants.")
-        return base + " Less water usually means fewer, tougher anchors and more ground cover, rather than a denser row." + sample
-    if any(k in text for k in ["winter", "establish", "plant now", "this season"]):
+    sample = T("sample") if row.get("sample_answers") else ""
+    unknowns = [T(f"unk.{key}") for key in ("length_m", "contour_checked", "establishment_water", "frost", "soil_depth", "drainage", "arrangement") if not _known(row.get(key))]
+    skip = {T("unk.length_m"), T("unk.contour_checked")}
+    topic = mi.detect_intent(text, intent)
+    if topic == "observe":
+        steps = [T("obs.water"), T("obs.contour") if not str(row.get("contour_checked") or "").startswith("yes") else T("obs.contour_re"), T("obs.soil"), T("obs.green")]
+        return T("obs.intro") + "; ".join(steps) + "." + (T("still_unknown", list=", ".join(unknowns)) if unknowns else "") + sample
+    if topic == "diversity":
+        missing = [T(f"need.{layer}") for layer in ("support", "ground", "herb", "shrub") if not layers.get(layer)]
+        have = ", ".join(f"{T('layer.' + k) if ('layer.' + k) in mi.EN else k}: {', '.join(v[:4])}" for k, v in layers.items()) or T("div.nothing")
+        return (T("div.chosen", have=have) + (T("div.missing", list=", ".join(missing)) if missing else T("div.all")) + T("div.body") + sample)
+    if topic == "water":
+        base = {"none": T("water.none"), "a little (hand-watering)": T("water.little")}.get(str(water), T("water.other"))
+        return base + T("water.tail") + sample
+    if topic == "winter":
         if str(row.get("climate_type") or "").startswith("mediterranean") and row.get("hemisphere") == "north":
-            return ("In a northern Mediterranean climate, late autumn to winter is the usual time for bare-root trees, shrubs and cover crops, "
-                    "but only when the soil is moist and no hard frost is forecast. Frost-tender plants wait until spring." + sample)
-        return "Tell me your climate pattern and hemisphere first; I won't apply a Mediterranean calendar without them." + sample
-    if "assumption" in text:
+            return T("winter.med") + sample
+        return T("winter.ask") + sample
+    if topic == "assumptions":
         items = []
         if row.get("length_source") and not str(row.get("length_source")).startswith("measured"):
-            items.append(f"the line length is {row.get('length_source')}, so quantities may change")
+            items.append(T("asm.length", source=row.get("length_source")))
         if not str(row.get("contour_checked") or "").startswith("yes"):
-            items.append("the contour has not been checked on the ground")
-        items += [f"{u} is unknown" for u in unknowns if u not in ("the line length", "whether the contour was checked on the ground")]
-        items.append("plant spacing uses planning ranges, not your chosen cultivars")
-        return "Assumptions that could change this design: " + "; ".join(items) + "." + sample
-    if any(k in text for k in ["smallest", "next step", "start"]):
+            items.append(T("asm.contour"))
+        items += [T("asm.unknown", what=u) for u in unknowns if u not in skip and u != T("unk.arrangement")]
+        if not _known(row.get("arrangement")):
+            items.append(T("asm.arrangement"))
+        if row.get("country") != "Portugal (mainland)":
+            items.append(T("asm.legal"))
+        items.append(T("asm.spacing"))
+        return T("asm.intro") + "; ".join(items) + "." + sample
+    if topic == "next":
         first = unknowns[0] if unknowns else None
-        return ((f"Smallest useful next step: find out {first}. " if first else "Smallest useful next step: stake the checked line and mulch the first few metres. ")
-                + "One clear observation now is worth more than a bigger plan." + sample)
+        return ((T("next.find", first=first) if first else T("next.stake")) + T("next.tail") + sample)
     return None
 
 
-def local_mentor_answer(message: str, context: Dict[str, Any]) -> str:
-    text = message.lower()
+def local_mentor_answer(message: str, context: Dict[str, Any], lang: str = "en", intent: Optional[str] = None) -> str:
+    T = lambda key, **kw: mi.tr(lang, key, **kw)  # noqa: E731
     row = context.get("contour_row")
     if row:
-        answer = contour_row_answer(text, row)
+        answer = contour_row_answer(message, row, lang, intent)
         if answer:
             return answer
-    loc = context.get("location") or "your site"
-    goals = ", ".join(context.get("goals") or []) or "your stated goals"
-    prefix = f"For {loc}, I would keep the next move small, observable and reversible. Your current goals are {goals}."
-
-    if any(k in text for k in ["photo", "map", "aerial", "drone", "google earth", "google maps"]):
-        return prefix + " Use the image as a visual underlay, then sketch what you actually know: existing trees, access, slope clues, water observations and proposed zones. I cannot infer surveyed slope, boundaries or hydrology from an image alone. Calibrate measurements in the field before quantities or earthworks decisions."
-    if any(k in text for k in ["contour", "swale", "water", "pond", "half moon", "earthwork"]):
-        return prefix + " Keep water and earth-shaping ideas at concept level first. Mark observed runoff and wet/dry patterns, then field-check contour and safe overflow. A contour row does not need to be rotated to north-south merely for sunlight; manage light with strata, spacing, species choice and pruning where hydrology or access sets the geometry."
-    if any(k in text for k in ["chicken", "duck", "tractor", "poultry"]):
-        return prefix + " Mobile poultry can be a fertility and disturbance layer rather than a permanent fixture. Design shade, water, predator safety, plant protection, resting periods and easy movement first. In syntropic alleys, keep the tractor width and turning path compatible with the rows before adding density."
-    if any(k in text for k in ["food forest", "syntropic", "row", "strata", "succession"]):
-        return prefix + " Start with the measured planting line, then compose strata, succession and functions through time. Protect soil first, add support/biomass capacity, place long-lived productive anchors, then lower and temporary layers. Establish densely only when pruning, thinning and biomass cycling are realistic."
-    if any(k in text for k in ["plant", "spacing", "species", "guild"]):
-        return prefix + " Treat spacing as a planning range, not a universal number. Mature canopy, rootstock/cultivar, pruning intensity, irrigation, access and succession all change the answer. Use the Plant Palette for site-fit candidates, then verify final nursery quantities against measured geometry."
-    if any(k in text for k in ["raised bed", "garden", "vegetable", "kitchen"]):
-        return prefix + " Put high-care beds where daily access, water, compost and harvest are easy. Start with a compact bed block and good paths, then expand only after one season shows the labour and water rhythm."
-    return prefix + " Tell me what you are deciding right now, and I will separate what is known, what is a design hypothesis, what should be observed in the field, and the smallest regenerative next action."
+    loc = context.get("location") or T("gen.yoursite")
+    goals = ", ".join(context.get("goals") or []) or T("gen.yourgoals")
+    prefix = T("gen.prefix", loc=loc, goals=goals)
+    topic = mi.generic_topic(message)
+    return prefix + T(f"gen.{topic}" if topic else "gen.default")
 
 
 def _call_openai(instructions: str, message: str) -> tuple[str, str]:
@@ -344,6 +341,9 @@ def _call_openai(instructions: str, message: str) -> tuple[str, str]:
 TOKEN_HEADER = "X-Eden-Project-Token"
 MAX_REQUEST_BYTES = int(os.environ.get("EDEN_MAX_REQUEST_BYTES", str(6 * 1024 * 1024)))
 MAX_PROJECT_STATE_BYTES = int(os.environ.get("EDEN_MAX_PROJECT_STATE_BYTES", str(12 * 1024 * 1024)))
+# An import carries a whole project plus a little metadata, so its request limit must not be lower than the project cap
+# (otherwise a project that can be saved and exported could not be imported back).
+MAX_IMPORT_REQUEST_BYTES = MAX_PROJECT_STATE_BYTES + 1024 * 1024
 EXPORT_FORMAT = "eden-designer-project"
 EXPORT_VERSION = 1
 MENTOR_WINDOW_SECONDS = 600
@@ -408,14 +408,15 @@ async def insert_new_project(name: str, pathway: str, state: Dict[str, Any]) -> 
 class RequestSizeLimit:
     """Reject request bodies above MAX_REQUEST_BYTES, whether or not Content-Length is sent."""
 
-    def __init__(self, app, max_bytes: int):
-        self.app, self.max_bytes = app, max_bytes
+    def __init__(self, app, max_bytes: int, overrides: Optional[Dict[str, int]] = None):
+        self.app, self.max_bytes, self.overrides = app, max_bytes, overrides or {}
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
+        limit = self.overrides.get(scope.get("path", ""), self.max_bytes)
         for name, value in scope.get("headers", []):
-            if name == b"content-length" and value.isdigit() and int(value) > self.max_bytes:
+            if name == b"content-length" and value.isdigit() and int(value) > limit:
                 return await self._reject(send)
         received = 0
         too_large = False
@@ -425,7 +426,7 @@ class RequestSizeLimit:
             message = await receive()
             if message["type"] == "http.request":
                 received += len(message.get("body", b""))
-                if received > self.max_bytes:
+                if received > limit:
                     too_large = True
                     raise _BodyTooLarge()
             return message
@@ -573,6 +574,44 @@ async def export_project(project_id: str, x_eden_project_token: Optional[str] = 
     }
 
 
+def validate_known_sections(state: Dict[str, Any]) -> None:
+    """Light shape checks for the sections pages read directly, so a malformed import cannot crash them.
+    Unknown sections are allowed (older and newer versions keep their own)."""
+    def need(cond: bool, name: str, what: str) -> None:
+        if not cond:
+            raise HTTPException(status_code=422, detail=f"Section '{name}' is not valid: {what}.")
+    cr = state.get("contourRow")
+    if cr is not None:
+        need(isinstance(cr, dict), "contourRow", "expected an object")
+        need(isinstance(cr.get("answers", {}), dict), "contourRow", "answers must be an object")
+        need(isinstance(cr.get("members", []), list), "contourRow", "members must be a list")
+    mp = state.get("mapPlan")
+    if mp is not None:
+        need(isinstance(mp, dict) and isinstance(mp.get("features", []), list), "mapPlan", "features must be a list")
+    cv = state.get("canvas")
+    if cv is not None:
+        need(isinstance(cv, dict) and isinstance(cv.get("features", []), list), "canvas", "features must be a list")
+    sel = state.get("plantPaletteSelections")
+    if sel is not None:
+        need(isinstance(sel, list), "plantPaletteSelections", "expected a list")
+    intake = state.get("intake")
+    if intake is not None:
+        need(isinstance(intake, dict), "intake", "expected an object")
+
+
+@api.get("/version")
+async def version():
+    """Exact build identity for the review footer and smoke tests. Contains no secrets."""
+    return {
+        "app": "eden-designer",
+        "version": os.environ.get("EDEN_VERSION", "unlabelled"),
+        "commit": os.environ.get("EDEN_COMMIT", "unknown"),
+        "built_at": os.environ.get("EDEN_BUILT_AT", "unknown"),
+        "mode": os.environ.get("EDEN_MODE", "dev"),
+        "hosted_ai": hosted_mentor_status()["hosted_enabled"],
+    }
+
+
 @api.post("/projects/import", response_model=ProjectCreated)
 async def import_project(payload: ProjectImport):
     if payload.format != EXPORT_FORMAT:
@@ -586,6 +625,7 @@ async def import_project(payload: ProjectImport):
     bad = [k for k in state.keys() if not valid_state_key(k)]
     if bad:
         raise HTTPException(status_code=422, detail=f"Invalid state section name: {bad[0]}")
+    validate_known_sections(state)
     name = str(project.get("name") or "Imported land")[:200]
     pathway = str(project.get("pathway") or "guided")[:40]
     created = await insert_new_project(name, pathway, state)
@@ -647,11 +687,9 @@ def hosted_mentor_status() -> Dict[str, Any]:
     }
 
 
-MODE_LABELS = {
-    "local-rules": "Local guidance (rules written by Awakening Eden, no AI)",
-    "local-rules-fallback": "Local guidance (AI was unavailable, so no AI answered)",
-    "hosted-ai": "AI-assisted answer",
-}
+MODE_IDS = ("local-rules", "local-rules-fallback", "hosted-ai")
+MODE_LABELS = {m: mi.tr("en", f"mode.{m}") for m in MODE_IDS}  # English; mode_label_for() gives the requested language
+mode_label_for = lambda mode, lang: mi.tr(lang, f"mode.{mode}")  # noqa: E731
 
 
 def mentor_rate_limited(key: str) -> bool:
@@ -673,18 +711,19 @@ async def mentor_status():
 @api.post("/mentor/chat", response_model=MentorResponse)
 async def mentor_chat(payload: MentorRequest, request: Request, x_eden_project_token: Optional[str] = Header(default=None)):
     project = await load_authorized(payload.project_id, x_eden_project_token)
+    lang = mi.norm_lang(payload.lang)
     if mentor_rate_limited(payload.project_id):
-        raise HTTPException(status_code=429, detail="Eden Mentor needs a short pause for this project. Try again in a few minutes.")
+        raise HTTPException(status_code=429, detail=mi.tr(lang, "rate"))
     context = compact_project_context(project)
-    missing = mentor_missing_facts(context)
+    missing_ids = mentor_missing_ids(context)
+    missing = [mi.tr(lang, f"missing.{i}") for i in missing_ids]
     used = sorted(k for k, v in context.items() if v not in (None, "", [], {}) and k != "project_name")
-    local = local_mentor_answer(payload.message, context)
-    truth_note = ("Eden Mentor separates project facts from suggestions. It cannot see your photos or interpret map geometry, "
-                  "and it never treats a sketch or aerial image as a survey.")
+    local = local_mentor_answer(payload.message, context, lang, payload.intent)
+    truth_note = mi.tr(lang, "truth")
     status = hosted_mentor_status()
+    common = dict(truth_note=truth_note, truth_note_id="truth", context_used=used, missing=missing, missing_ids=missing_ids)
     if payload.prefer_local or not status["hosted_enabled"]:
-        return MentorResponse(answer=local, mode="local-rules", mode_label=MODE_LABELS["local-rules"], truth_note=truth_note,
-                              context_used=used, missing=missing)
+        return MentorResponse(answer=local, mode="local-rules", mode_label=mode_label_for("local-rules", lang), **common)
 
     instructions = (
         "You are Eden Mentor inside Awakening Eden's regenerative land-design application. "
@@ -696,19 +735,34 @@ async def mentor_chat(payload: MentorRequest, request: Request, x_eden_project_t
         "Central Portugal/Mediterranean is the default lens when place data points there. Do not transplant tropical syntropic recipes unchanged. "
         "Never propose changing the user's drawing, measurements or species choices directly; describe options for them to decide. "
         "Give the smallest useful next action and name important unknowns.\n\n"
+        f"Answer in {'Brazilian Portuguese' if lang == 'pt-BR' else 'European Portuguese' if lang == 'pt-PT' else 'English'}.\n\n"
         f"PROJECT CONTEXT JSON:\n{json.dumps(context, ensure_ascii=False)}\n\nMISSING FACTS: {json.dumps(missing)}"
     )
     try:
         answer, model = await asyncio.to_thread(_call_openai, instructions, payload.message)
-        return MentorResponse(answer=answer, mode="hosted-ai", mode_label=MODE_LABELS["hosted-ai"], model=model,
-                              truth_note=truth_note, context_used=used, missing=missing)
+        return MentorResponse(answer=answer, mode="hosted-ai", mode_label=mode_label_for("hosted-ai", lang), model=model, **common)
     except (RuntimeError, urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
         logging.warning("Eden Mentor hosted model unavailable, using local fallback: %s", type(exc).__name__)
-        return MentorResponse(answer=local, mode="local-rules-fallback", mode_label=MODE_LABELS["local-rules-fallback"],
-                              truth_note=truth_note, context_used=used, missing=missing)
+        return MentorResponse(answer=local, mode="local-rules-fallback", mode_label=mode_label_for("local-rules-fallback", lang), **common)
 
 
 app.include_router(api)
+
+# Review/self-hosted mode: serve the built React app from the same origin as the API, so one address does everything.
+# Off unless EDEN_SERVE_STATIC points at a build directory. Paths under /api are never answered by the SPA fallback.
+_static_dir = os.environ.get("EDEN_SERVE_STATIC")
+if _static_dir and Path(_static_dir).is_dir():
+    from fastapi.responses import FileResponse
+    _static_root = Path(_static_dir).resolve()
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def spa(full_path: str):
+        if full_path.startswith("api/") or full_path == "api":
+            raise HTTPException(status_code=404, detail="Not found")
+        candidate = (_static_root / full_path).resolve()
+        if full_path and candidate.is_file() and _static_root in candidate.parents:
+            return FileResponse(candidate)
+        return FileResponse(_static_root / "index.html")
 
 _cors_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip() and o.strip() != "*"]
 app.add_middleware(
@@ -718,7 +772,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", TOKEN_HEADER],
 )
-app.add_middleware(RequestSizeLimit, max_bytes=MAX_REQUEST_BYTES)
+app.add_middleware(RequestSizeLimit, max_bytes=MAX_REQUEST_BYTES, overrides={"/api/projects/import": MAX_IMPORT_REQUEST_BYTES})
 
 logging.basicConfig(level=logging.INFO)
 

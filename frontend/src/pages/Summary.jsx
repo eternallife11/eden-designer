@@ -7,8 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { getProject, submitFeedback, requestExpert, cacheProject, readCache, exportProject } from "@/lib/api";
-import { downloadProjectFile } from "@/lib/projectFile";
+import { getProject, submitFeedback, requestExpert, cacheProject, readCache } from "@/lib/api";
+import { ExportButton } from "@/components/ExportButton";
 import { PLANTS, PLANT_MAP, DEFAULT_SYNTROPIC_ROW } from "@/data/plants";
 import { analyseContext, collectUnknowns, computePriorities, ninetyDayPlan, contextEmptyMessage } from "@/rules/engine";
 import { regenerate } from "@/rules/regenerate";
@@ -23,6 +23,8 @@ import { ArtworkPage } from "@/components/print/ArtworkPage";
 import { SummaryDemoSite } from "@/components/SummaryDemoSite";
 import { toast } from "sonner";
 import { projectBrief } from "@/lib/projectBrief";
+import PilotSummary from "@/pages/PilotSummary";
+import { isPilotOnly } from "@/lib/pilotBrief";
 
 function Section({ title, children }) {
   return (
@@ -65,6 +67,8 @@ export default function Summary() {
 
   if (!project) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm">Loading…</div></div>;
 
+  if (isPilotOnly(state)) return <PilotSummary project={project} />;
+
   const shortlist = (state.shortlist || []).map(id => PLANTS.find(p => p.id === id)).filter(Boolean);
   const row = state.syntropicRow || DEFAULT_SYNTROPIC_ROW;
   const vision = state.intake?.goals?.three_years || state.quick?.goals?.map(goalLabel).join(", ") || state.intake?.welcome?.goal;
@@ -74,7 +78,7 @@ export default function Summary() {
       <Nav project={project} right={
         <div className="flex items-center gap-2">
           <Button variant="outline" onClick={() => window.print()} className="eden-btn-ghost rounded-full text-xs" data-testid="summary-print-btn">Print / PDF</Button>
-          <Button variant="outline" onClick={async () => { try { downloadProjectFile(await exportProject(project.id), project.name); toast.success("Project file downloaded. Keep it private: it holds your notes and photos."); } catch { toast.error("Could not export right now."); } }} className="eden-btn-ghost rounded-full text-xs" data-testid="summary-export-btn">Export project file</Button>
+          <ExportButton projectId={project.id} name={project.name} testId="summary-export-btn" className="eden-btn-ghost rounded-full text-xs min-h-[40px] px-4 border border-[color:var(--stone-dark)]" />
           <Button onClick={() => setFeedbackOpen(true)} className="eden-btn-primary rounded-full text-xs" data-testid="summary-open-feedback-btn">Pilot feedback</Button>
         </div>
       } />

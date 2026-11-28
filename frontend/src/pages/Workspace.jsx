@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Nav } from "@/components/Nav";
 import { getProject, updateProject, createProject, cacheProject, readCache } from "@/lib/api";
+import { useI18n } from "@/i18n";
+import { saveFailKey } from "@/lib/saveErrors";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
@@ -889,9 +891,11 @@ function ReadTheLandPanel({ panel, onClose, onSave, onDelete, onArmMove }) {
 export default function Workspace() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { t: tr } = useI18n();
   const [project, setProject] = useState(null);
   const [state, setState] = useState(null);
   const [saveStatus, setSaveStatus] = useState("saved");
+  const [saveFail, setSaveFail] = useState(null);
   const [copying, setCopying] = useState(false);
   const latestState = useRef(null);
   const saveQueue = useRef(Promise.resolve());
@@ -921,8 +925,8 @@ export default function Workspace() {
 
   useEffect(() => {
     (async () => {
-      try { const p = await getProject(id); setProject(p); cacheProject(p); setState(p.state || {}); latestState.current = p.state || {}; setSaveStatus("saved"); }
-      catch { const c = readCache(id); if (c) { setProject(c); setState(c.state || {}); latestState.current = c.state || {}; setSaveStatus("failed"); } else toast.error("Could not load"); }
+      try { const p = await getProject(id); setProject(p); cacheProject(p); setState(p.state || {}); latestState.current = p.state || {}; setSaveStatus("saved"); setSaveFail(null); }
+      catch { const c = readCache(id); if (c) { setProject(c); setState(c.state || {}); latestState.current = c.state || {}; setSaveStatus("failed"); setSaveFail("save.cacheCopy"); } else toast.error("Could not load"); }
     })();
   }, [id]);
 
@@ -939,9 +943,9 @@ export default function Workspace() {
       try {
         const updated = await updateProject(id, { state: newState });
         setProject(updated); cacheProject(updated);
-        if (version === saveVersion.current) setSaveStatus("saved");
-      } catch {
-        if (version === saveVersion.current) setSaveStatus("failed");
+        if (version === saveVersion.current) { setSaveStatus("saved"); setSaveFail(null); }
+      } catch (err) {
+        if (version === saveVersion.current) { setSaveStatus("failed"); setSaveFail(saveFailKey(err)); }
       }
     });
     saveQueue.current = task;
@@ -1043,8 +1047,8 @@ export default function Workspace() {
     <div className="min-h-screen">
       <Nav project={project} right={
         <div className="flex items-center gap-2 text-xs text-[color:var(--ink-soft)]">
-          <span role="status" data-testid="workspace-save-status">{saveStatus === "saving" ? "Saving…" : saveStatus === "failed" ? "Save failed" : "Saved"}</span>
-          {saveStatus === "failed" && <><span>Your edits are kept on this device until they save.</span><button type="button" className="underline" onClick={() => persist({})}>Retry save</button></>}
+          <span role="status" data-testid="workspace-save-status">{saveStatus === "saving" ? tr("save.saving") : saveStatus === "failed" ? tr(saveFail || "save.failed.memory") : tr("save.saved")}</span>
+          {saveStatus === "failed" && <button type="button" className="underline min-h-[32px]" onClick={() => persist({})} data-testid="workspace-retry-save">{tr("save.retry")}</button>}
           <Link to={`/project/${id}/summary`} className="eden-btn-primary rounded-full px-3 py-1.5 text-xs" data-testid="workspace-open-summary">Regeneration plan →</Link>
         </div>
       }/>

@@ -3,7 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LotusMark } from "@/components/LotusMark";
 import { Nav } from "@/components/Nav";
-import { createProject } from "@/lib/api";
+import { createProject, readRegistry } from "@/lib/api";
+import { useI18n } from "@/i18n";
+import { sampleProjectPayload } from "@/data/contourRowSample";
 import { PORTUGAL_DEMO } from "@/data/portugalDemo";
 import { SYNTROPIC_EDEN_DEMO } from "@/data/syntropicEdenDemo";
 import { LINKS } from "@/data/links";
@@ -16,24 +18,28 @@ const PATHWAYS = [
   { id: "learn", title: "Learn & explore", tag: "No pressure", desc: "Explore regenerative design keys, food-forest patterns and the curated Mediterranean plant set before making a plan." },
 ];
 
-const VALUE_STEPS = [
-  ["01", "Read the land", "Photos, maps, field notes, context and unknowns stay visible."],
-  ["02", "Start with a living pattern", "Use original Eden food-forest, orchard or syntropic templates, then adapt them instead of copying recipes."],
-  ["03", "Design + see succession", "Move plants and systems, then explore how the design changes through time."],
-  ["04", "Make it real", "Turn the design into priorities, phased actions, learning and human support."],
-];
-
 export default function Landing() {
+  const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const nav = useNavigate();
+  const onDevice = Object.keys(readRegistry() || {}).length;
+
+  async function openSample() {
+    setBusy(true);
+    try {
+      const p = await createProject(sampleProjectPayload(t("landing.sampleName")));
+      toast.success(t("landing.sampleOpened"));
+      nav(`/project/${p.id}/contour-row`);
+    } catch { toast.error(t("landing.error")); setBusy(false); }
+  }
 
   async function begin(pathway) {
     setBusy(true);
     try {
-      const p = await createProject({ name: "Untitled Land", pathway, state: {} });
-      toast.success("New project created");
+      const p = await createProject({ name: pathway === "contour-row" ? t("landing.newName") : "Untitled Land", pathway, state: {} });
+      toast.success(t("landing.created"));
       nav(pathway === "contour-row" ? `/project/${p.id}/contour-row` : pathway === "guided" ? `/project/${p.id}/intake` : `/project/${p.id}/workspace`);
-    } catch { toast.error("Could not create project. Try again."); setBusy(false); }
+    } catch { toast.error(t("landing.error")); setBusy(false); }
   }
 
   async function openDemo() {
@@ -57,36 +63,35 @@ export default function Landing() {
   return (
     <div className="min-h-screen relative overflow-hidden hero-vignette">
       <Nav />
-      <section className="max-w-6xl mx-auto px-5 pt-14 sm:pt-16 pb-10 grid md:grid-cols-2 gap-10 items-center relative">
+      <section className="max-w-6xl mx-auto px-5 pt-10 sm:pt-16 pb-8 grid md:grid-cols-2 gap-10 items-center relative">
         <div className="grain absolute inset-0 pointer-events-none" />
         <div className="relative enter">
-          <span className="chip mb-5" data-testid="landing-tagline-chip">Awakening Eden · regenerative land design</span>
-          <h1 className="serif text-5xl sm:text-6xl lg:text-7xl leading-[0.95] text-[color:var(--forest-dark)]">
-            Design land that becomes <span className="ink-underline">more alive.</span>
+          <span className="chip mb-5" data-testid="landing-tagline-chip">{t("landing.chip")}</span>
+          <h1 className="serif text-4xl sm:text-6xl lg:text-7xl leading-[0.98] text-[color:var(--forest-dark)]">
+            {t("landing.title1")}<span className="ink-underline">{t("landing.title2")}</span>
           </h1>
-          <p className="mt-6 text-base sm:text-lg text-[color:var(--ink-soft)] max-w-xl">
-            Turn your place, goals, maps, photos and observations into an editable regenerative design. Read the land, begin with original food-forest and syntropic patterns, build a site-aware plant palette, explore succession, and move toward practical action without pretending unknowns are facts.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-2 text-xs">
-            <span className="chip">🌿 food-forest templates</span>
-            <span className="chip">🌱 plant palette</span>
-            <span className="chip">💧 water concepts</span>
-            <span className="chip">🌳 succession</span>
-            <span className="chip">📝 field notes</span>
-            <span className="chip">🤝 human review</span>
+          <p className="mt-6 text-base sm:text-lg text-[color:var(--ink-soft)] max-w-xl">{t("landing.lead")}</p>
+          <p className="mt-4"><Link to="/welcome" className="underline text-[color:var(--forest)]">{t("landing.why")}</Link></p>
+
+          <h2 className="sr-only">{t("landing.actions")}</h2>
+          <div className="mt-6 grid gap-3 max-w-xl" data-testid="landing-actions">
+            <div className="parchment-card rounded-2xl p-4">
+              <div className="serif text-xl text-[color:var(--forest-dark)]">{t("landing.sample.title")}</div>
+              <p className="text-sm mt-1 text-[color:var(--ink-soft)]">{t("landing.sample.desc")}</p>
+              <Button data-testid="landing-sample-btn" disabled={busy} onClick={openSample} className="eden-btn-primary rounded-full px-5 py-5 text-sm mt-3">{t("landing.sample.btn")}</Button>
+            </div>
+            <div className="parchment-card rounded-2xl p-4" data-testid="landing-contour-row">
+              <div className="serif text-xl text-[color:var(--forest-dark)]">{t("landing.start.title")}</div>
+              <p className="text-sm mt-1 text-[color:var(--ink-soft)]">{t("landing.start.desc")}</p>
+              <Button data-testid="landing-start-contour-row-btn" disabled={busy} onClick={() => begin("contour-row")} className="eden-btn-ghost rounded-full px-5 py-5 text-sm mt-3">{t("landing.start.btn")}</Button>
+            </div>
+            <div className="parchment-card rounded-2xl p-4">
+              <div className="serif text-xl text-[color:var(--forest-dark)]">{t("landing.continue.title")}</div>
+              <p className="text-sm mt-1 text-[color:var(--ink-soft)]" data-testid="landing-continue-desc">{onDevice ? t("landing.continue.descHas", { n: onDevice }) : t("landing.continue.descNone")}</p>
+              <Link to="/projects" data-testid="landing-continue-btn" className="eden-btn-ghost rounded-full px-5 py-3 min-h-[44px] text-sm mt-3 inline-flex items-center">{t("landing.continue.btn")}</Link>
+            </div>
           </div>
-          <p className="mt-5"><Link to="/welcome" className="underline text-[color:var(--forest)]">Why regeneration? · Porquê regenerar?</Link></p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button data-testid="landing-start-guided-btn" disabled={busy} onClick={() => begin("guided")}
-              className="eden-btn-primary rounded-full px-6 py-6 text-sm">Design my land</Button>
-            <Button data-testid="landing-open-demo-btn" disabled={busy} onClick={openDemo}
-              variant="outline" className="eden-btn-ghost rounded-full px-6 py-6 text-sm">Explore demo land</Button>
-          </div>
-          <div className="mt-4 parchment-card rounded-2xl p-4 max-w-md" data-testid="landing-contour-row">
-            <div className="text-[10px] uppercase tracking-widest text-[color:var(--moss)]">New · guided pilot</div>
-            <p className="text-sm mt-1">Start small: design <strong>one contour food-forest row</strong>, from what you know to a planting list and care plan.</p>
-            <Button data-testid="landing-start-contour-row-btn" disabled={busy} onClick={() => begin("contour-row")} className="eden-btn-primary rounded-full px-5 py-5 text-sm mt-3">Design one contour row</Button>
-          </div>
+          <p className="text-xs mt-4 max-w-xl text-[color:var(--ink-soft)]"><strong>{t("landing.saved")}.</strong> {t("landing.savedText")}</p>
           <p className="hand text-[color:var(--forest)] text-xl mt-6">understand · design · regenerate · see it grow · build it.</p>
         </div>
 
@@ -131,17 +136,21 @@ export default function Landing() {
       </section>
 
       <section className="max-w-6xl mx-auto px-5 pb-14">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {VALUE_STEPS.map(([n, title, body]) => (
+        <div className="grid sm:grid-cols-3 gap-3">
+          {[1, 2, 3].map(n => (
             <div key={n} className="botanical-card rounded-2xl p-4">
-              <div className="text-[10px] uppercase tracking-[0.18em] text-[color:var(--moss)]">{n}</div>
-              <div className="serif text-xl text-[color:var(--forest-dark)] mt-1">{title}</div>
-              <p className="text-xs text-[color:var(--ink-soft)] mt-2">{body}</p>
+              <div className="text-[10px] uppercase tracking-[0.18em] text-[color:var(--moss)]">0{n}</div>
+              <div className="serif text-xl text-[color:var(--forest-dark)] mt-1">{t(`landing.how${n}.title`)}</div>
+              <p className="text-xs text-[color:var(--ink-soft)] mt-2">{t(`landing.how${n}.body`)}</p>
             </div>
           ))}
         </div>
       </section>
 
+      <details className="max-w-6xl mx-auto px-5 pb-6" data-testid="landing-more">
+        <summary className="cursor-pointer serif text-lg min-h-[44px] flex items-center">{t("landing.more.summary")}</summary>
+        <p className="text-sm text-[color:var(--ink-soft)] mt-2">{t("landing.more.note")}</p>
+      <div lang="en">
       <section className="max-w-6xl mx-auto px-5 pb-16" data-testid="landing-demos">
         <div className="divider-leaf mb-6"><span className="serif text-lg">Explore a demonstration</span></div>
         <div className="grid md:grid-cols-[1.4fr_1fr] gap-5">
@@ -235,6 +244,8 @@ export default function Landing() {
         </div>
       </section>
 
+      </div>
+      </details>
       <footer className="border-t border-[color:var(--stone-dark)] py-6 text-center text-xs text-[color:var(--ink-soft)]">
         Awakening Eden · Eden Designer · Grow Back Eden · <Link to="/impact" className="underline">founder impact</Link>
       </footer>

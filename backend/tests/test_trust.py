@@ -273,3 +273,147 @@ def test_mentor_does_not_apply_mediterranean_calendar_without_climate():
     pid, token, _ = create({"contourRow": row})
     answer = client.post("/api/mentor/chat", json={"project_id": pid, "message": "What can I establish this winter?"}, headers=auth(token)).json()["answer"]
     assert "won't apply a Mediterranean calendar" in answer
+
+
+# ---------- Checkpoint 1: import limits, section validation, round trip, version ----------
+
+SAMPLE_STATE = {
+    "contourRow": {"version": 1, "sampleFilled": True, "answers": {"line": {"length_m": 36, "length_source": "map estimate", "contour_checked": "no, it is a guess"},
+                                                                   "place": {"frost": "light (to about −3 °C)", "hemisphere": "north"}},
+                   "members": [{"plantId": "p02", "common": "Fig", "layer": "anchor", "spacingM": 5}], "history": [], "dismissed": []},
+    "mapPlan": {"features": [{"id": "row-1", "type": "Feature", "geometry": {"type": "LineString", "coordinates": [[-8, 39.5], [-7.99, 39.5]]},
+                              "properties": {"edenStatus": "proposed", "mode": "linestring"}}], "center": [-8, 39.5], "zoom": 15},
+    "plantPaletteSelections": ["p02", "a07"],
+    "intake": {"locate": {"area_m2": 500, "area_ha": 0.05, "area_source": "estimated", "region": "Central Portugal (sample)"}},
+    "canvas": {"features": []},
+}
+
+
+def test_round_trip_keeps_sample_provenance_and_selections():
+    pid, token, _ = create(SAMPLE_STATE, name="Sample row")
+    exported = client.get(f"/api/projects/{pid}/export", headers=auth(token)).json()
+    imported = client.post("/api/projects/import", json=exported).json()
+    again = client.get(f"/api/projects/{imported['id']}", headers=auth(imported["edit_token"])).json()["state"]
+    assert again == SAMPLE_STATE
+    assert again["contourRow"]["answers"]["line"]["length_source"] == "map estimate"
+    assert again["mapPlan"]["features"][0]["properties"]["edenStatus"] == "proposed"
+    assert again["plantPaletteSelections"] == ["p02", "a07"]
+    assert again["intake"]["locate"]["area_source"] == "estimated"
+
+
+def test_import_accepts_a_project_that_the_general_request_limit_would_refuse():
+    # General requests are capped at 200 KB in these tests; an import may carry a project up to the 150 KB state cap plus metadata.
+    state = {"p1": "A" * 70_000, "p2": "B" * 70_000}
+    padded = {"format": "eden-designer-project", "version": 1, "project": {"name": "big", "state": state}, "padding": "x" * 100_000}
+    assert len(str(padded)) > 200_000
+    assert client.post("/api/projects/import", json=padded).status_code == 200
+    # ...but a payload over the import allowance is still refused with a clear 413
+    huge = {"format": "eden-designer-project", "version": 1, "project": {"name": "huge", "state": {}}, "padding": "x" * 1_300_000}
+    assert client.post("/api/projects/import", json=huge).status_code == 413
+
+
+def test_import_rejects_malformed_known_sections():
+    base = {"format": "eden-designer-project", "version": 1}
+    for state in ({"contourRow": "oops"}, {"contourRow": {"answers": []}}, {"contourRow": {"members": {}}}, {"mapPlan": {"features": "x"}},
+                  {"canvas": {"features": 3}}, {"plantPaletteSelections": {"a": 1}}, {"intake": []}):
+        r = client.post("/api/projects/import", json={**base, "project": {"name": "bad", "state": state}})
+        assert r.status_code == 422, state
+        assert "not valid" in r.json()["detail"]
+    ok = client.post("/api/projects/import", json={**base, "project": {"name": "ok", "state": {"someFutureSection": {"x": 1}}}})
+    assert ok.status_code == 200  # unknown sections are allowed
+
+
+def test_version_endpoint_is_public_and_has_no_secrets(monkeypatch):
+    monkeypatch.setenv("EDEN_COMMIT", "abc1234")
+    monkeypatch.setenv("EDEN_VERSION", "branch@abc1234")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-real")
+    d = client.get("/api/version").json()
+    assert d["commit"] == "abc1234" and d["version"] == "branch@abc1234" and d["hosted_ai"] is False
+    assert "sk-test" not in str(d)
+
+
+# ---------- Checkpoint 2: Portuguese Mentor ----------
+
+def _ask(pid, token, message, lang=None, intent=None):
+    server._mentor_calls.clear()
+    body = {"project_id": pid, "message": message}
+    if lang: body["lang"] = lang
+    if intent: body["intent"] = intent
+    r = client.post("/api/mentor/chat", json=body, headers=auth(token))
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_mentor_answers_in_portuguese_with_translated_labels_and_ids():
+    pid, token, _ = create({"contourRow": ROW})
+    for lang in ("pt-BR", "pt-PT"):
+        out = _ask(pid, token, "x", lang=lang, intent="observe")
+        assert "curva de nível" in out["answer"] and "A-frame" not in out["answer"]
+        assert "sem IA" in out["mode_label"] and out["mode"] == "local-rules"
+        assert out["truth_note_id"] == "truth" and "Eden Mentor" in out["truth_note"] and "separates" not in out["truth_note"]
+        assert "country" in out["missing_ids"] and "arrangement" in out["missing_ids"]
+        assert all("whether" not in m for m in out["missing"])
+    # regional wording differs where Portuguese does
+    little = {"contourRow": {**ROW, "answers": {**ROW["answers"], "place": {**ROW["answers"]["place"], "establishment_water": "a little (hand-watering)"}}}}
+    pid2, token2, _ = create(little)
+    br = _ask(pid2, token2, "x", lang="pt-BR", intent="water")["answer"]
+    pt = _ask(pid2, token2, "x", lang="pt-PT", intent="water")["answer"]
+    assert "irrigação manual" in br and "rega à mão" in pt and br != pt
+
+
+def test_mentor_free_text_matches_portuguese_keywords_and_ignores_accents():
+    pid, token, _ = create({"contourRow": ROW})
+    assert "curva de nível" in _ask(pid, token, "O que devo observar antes de plantar aqui?", lang="pt-PT")["answer"]
+    assert "Camadas em falta" in _ask(pid, token, "Como melhorar a diversidade e a biomassa?", lang="pt-PT")["answer"]
+    assert "adaptadas à seca" in _ask(pid, token, "E se tiver pouca agua no verao? irrigacao", lang="pt-BR")["answer"]
+    assert "Pressupostos" in _ask(pid, token, "Que pressupostos mudam isto?", lang="pt-PT")["answer"]
+
+
+def test_language_never_changes_the_advice_only_the_words():
+    state = {"contourRow": {**ROW, "answers": {**ROW["answers"], "place": {**ROW["answers"]["place"], "country": "another country"}}}}
+    pid, token, _ = create(state)
+    ids = {}
+    for lang in ("en", "pt-BR", "pt-PT"):
+        out = _ask(pid, token, "x", lang=lang, intent="assumptions")
+        ids[lang] = (out["missing_ids"], out["mode"])
+    assert ids["en"] == ids["pt-BR"] == ids["pt-PT"]
+    # a country other than Portugal is never treated as "no restrictions"
+    assert "legal" in _ask(pid, token, "x", lang="en", intent="assumptions")["answer"]
+    assert "restrições legais" in _ask(pid, token, "x", lang="pt-PT", intent="assumptions")["answer"]
+
+
+def test_mentor_defaults_to_english_and_rejects_nothing_unknown():
+    pid, token, _ = create({"contourRow": ROW})
+    out = _ask(pid, token, "What should I observe before planting here?")
+    assert "A-frame" in out["answer"] and out["mode_label"].startswith("Local guidance")
+    # unknown language falls back to English; unknown intent falls back to keywords
+    assert "A-frame" in _ask(pid, token, "observe before planting", lang="fr", intent="nonsense")["answer"]
+
+
+def test_generic_mentor_answer_is_translated_too():
+    pid, token, _ = create({})
+    assert "Para" in _ask(pid, token, "Como ponho galinhas aqui?", lang="pt-PT")["answer"]
+    assert "aves móveis" in _ask(pid, token, "Como ponho galinhas aqui?", lang="pt-PT")["answer"]
+    assert "Mobile poultry" in _ask(pid, token, "chickens", lang="en")["answer"]
+
+
+# ---------- Checkpoint 3: single-origin serving ----------
+
+def test_static_serving_is_off_unless_configured_and_never_swallows_api_paths(tmp_path, monkeypatch):
+    import importlib
+    (tmp_path / "index.html").write_text("<html>eden-app</html>")
+    (tmp_path / "app.js").write_text("console.log(1)")
+    (tmp_path / "secret.txt").write_text("nope")
+    monkeypatch.setenv("EDEN_SERVE_STATIC", str(tmp_path))
+    mod = importlib.reload(server)
+    try:
+        c = TestClient(mod.app)
+        assert "eden-app" in c.get("/open").text           # SPA fallback for client routes
+        assert c.get("/app.js").text.startswith("console")
+        assert c.get("/api/version").json()["app"] == "eden-designer"
+        assert c.get("/api/does-not-exist").status_code == 404 and "eden-app" not in c.get("/api/does-not-exist").text
+        assert "nope" not in c.get("/%2e%2e/secret.txt").text and "nope" not in c.get("/..%2fsecret.txt").text
+        assert "nope" in c.get("/secret.txt").text  # files inside the build directory are served; nothing outside it
+    finally:
+        monkeypatch.delenv("EDEN_SERVE_STATIC")
+        importlib.reload(server)

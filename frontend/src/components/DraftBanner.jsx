@@ -1,59 +1,98 @@
 import { useEffect, useState } from "react";
-import { readDraft, restoreDraft, discardDraft } from "@/lib/api";
+import { toast } from "sonner";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { readDraft, draftWhere, restoreDraft, discardDraft, getProject, exportProjectFile } from "@/lib/api";
+import { downloadProjectFile } from "@/lib/projectFile";
+import { useI18n } from "@/i18n";
 
-const SECTION_NAMES = {
-  canvas: "Living Canvas", mapPlan: "Map", visualPlan: "Photo plan", intake: "Land story", contourRow: "Contour row",
-  syntropicDesign: "Row sizing", plantPaletteSelections: "Plant choices", fieldNotes: "Field notes", foundations: "Foundations",
-  quickAdviceInputs: "Quick advice", nextSteps: "Next steps",
-};
-export const sectionLabel = (k) => SECTION_NAMES[k] || k;
-
-/** Shown on any project page when this device holds changes that have not reached the saved project. */
+/** Shown on any project page when edits have not reached the saved project, with an honest account of where they are. */
 export function DraftBanner({ projectId }) {
+  const { t, fmtD } = useI18n();
   const [draft, setDraft] = useState(() => readDraft(projectId));
+  const [where, setWhere] = useState(() => draftWhere(projectId));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [serverInfo, setServerInfo] = useState(null);
 
   useEffect(() => {
-    const refresh = (e) => { if (!e?.detail?.id || e.detail.id === projectId) setDraft(readDraft(projectId)); };
-    setDraft(readDraft(projectId));
+    const refresh = (e) => { if (!e?.detail?.id || e.detail.id === projectId) { setDraft(readDraft(projectId)); setWhere(draftWhere(projectId)); } };
+    refresh();
     window.addEventListener("eden-draft-change", refresh);
     window.addEventListener("storage", refresh);
     return () => { window.removeEventListener("eden-draft-change", refresh); window.removeEventListener("storage", refresh); };
   }, [projectId]);
 
   if (!draft) return null;
-  const sections = [...new Set([...(Object.keys(draft.set || {})), ...(draft.unset || [])])].map(sectionLabel);
-  const when = draft.savedAt ? new Date(draft.savedAt).toLocaleString() : "recently";
-  const conflict = draft.reason === "conflict";
+  const sectionKeys = [...new Set([...Object.keys(draft.set || {}), ...(draft.unset || [])])];
+  const sections = sectionKeys.map(k => (t.has(`section.${k}`) ? t(`section.${k}`) : k)).join(", ");
+  const when = draft.savedAt ? fmtD(draft.savedAt) : "—";
+  const reason = draft.reason;
+  const variant = reason === "conflict" ? "conflict" : reason === "access" ? "access" : where === "memory" ? "memory" : "device";
 
-  async function keepMine() {
+  async function saveNow() {
     setBusy(true); setError("");
     try { await restoreDraft(projectId); window.location.reload(); }
-    catch { setError("Still could not save. Your unsaved changes remain on this device; try again when you are online."); setBusy(false); }
+    catch (err) {
+      setError(err?.name === "ConflictError" ? t("draft.error.conflictAgain") : t("draft.error.stillCannot"));
+      setBusy(false);
+    }
+  }
+  async function openReview() {
+    setError(""); setConfirmOpen(true);
+    try { setServerInfo(await getProject(projectId)); } catch { setServerInfo(null); }
+  }
+  async function replaceWithMine() {
+    setBusy(true); setError("");
+    try { await restoreDraft(projectId, { overwrite: true }); window.location.reload(); }
+    catch (err) { setError(err?.name === "ConflictError" ? t("draft.error.conflictAgain") : t("draft.error.stillCannot")); setBusy(false); }
+  }
+  async function downloadSaved() {
+    try { const { file } = await exportProjectFile(projectId); downloadProjectFile(file, file.project?.name); toast.success(t("draft.downloaded")); }
+    catch { toast.error(t("export.failed")); }
+  }
+  async function downloadMine() {
+    try {
+      const { file } = await exportProjectFile(projectId, { includeDraft: true });
+      downloadProjectFile(file, file.project?.name); toast.success(t("draft.downloaded"));
+    } catch { toast.error(t("export.failed")); }
   }
   function useSaved() {
-    if (!window.confirm("Discard the unsaved changes kept on this device and use the saved project?")) return;
+    if (!window.confirm(t("draft.discardConfirm"))) return;
     discardDraft(projectId); window.location.reload();
   }
 
+  const primary = variant === "conflict"
+    ? <button type="button" disabled={busy} onClick={openReview} className="eden-btn-primary rounded-full px-4 py-2 min-h-[44px]" data-testid="draft-keep-mine">{t("draft.btn.review")}</button>
+    : <button type="button" disabled={busy} onClick={saveNow} className="eden-btn-primary rounded-full px-4 py-2 min-h-[44px]" data-testid="draft-keep-mine">{busy ? t("common.saving") : t("draft.btn.saveNow")}</button>;
+
   return (
-    <div role="alert" data-testid="draft-banner" className="print:hidden border-b border-[color:var(--terracotta)]/40 bg-[#fbf1e4]">
+    <div role="alert" data-testid="draft-banner" data-variant={variant} className="print:hidden border-b border-[color:var(--terracotta)]/40 bg-[#fbf1e4]">
       <div className="max-w-7xl mx-auto px-4 sm:px-5 py-3 flex flex-wrap items-center gap-3 text-sm">
         <div className="flex-1 min-w-[16rem]">
-          <strong>{conflict ? "This project also changed somewhere else." : "Unsaved changes are kept on this device."}</strong>{" "}
-          <span>{conflict
-            ? `Your edits to ${sections.join(", ")} (${when}) were not saved because another tab or device saved the same part first.`
-            : `Edits to ${sections.join(", ")} from ${when} have not reached your saved project yet.`}</span>
-          {error && <div className="text-[color:var(--terracotta)] mt-1">{error}</div>}
+          <strong>{t(`draft.${variant}.title`)}</strong>{" "}
+          <span>{t(`draft.${variant}.body`, { sections, when })}</span>
+          {error && <div className="text-[color:var(--terracotta)] mt-1" role="status">{error}</div>}
         </div>
-        <button type="button" disabled={busy} onClick={keepMine} className="eden-btn-primary rounded-full px-4 py-2 min-h-[44px]" data-testid="draft-keep-mine">
-          {busy ? "Saving…" : conflict ? "Keep my version" : "Save them now"}
-        </button>
-        <button type="button" disabled={busy} onClick={useSaved} className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px]" data-testid="draft-discard">
-          {conflict ? "Use the saved version" : "Discard them"}
-        </button>
+        {primary}
+        <button type="button" disabled={busy} onClick={downloadMine} className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px]" data-testid="draft-download">{t("draft.btn.download")}</button>
+        <button type="button" disabled={busy} onClick={useSaved} className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px]" data-testid="draft-discard">{variant === "conflict" ? t("draft.btn.useSaved") : t("draft.btn.discard")}</button>
       </div>
+
+      <Dialog open={confirmOpen} onOpenChange={(open) => { if (!busy) setConfirmOpen(open); }}>
+        <DialogContent data-testid="draft-confirm">
+          <DialogHeader>
+            <DialogTitle>{t("draft.confirm.title")}</DialogTitle>
+            <DialogDescription>{t("draft.confirm.body", { sections, when: serverInfo?.updated_at ? fmtD(serverInfo.updated_at) : "—" })}</DialogDescription>
+          </DialogHeader>
+          {error && <p className="text-sm text-[color:var(--terracotta)]" role="status">{error}</p>}
+          <DialogFooter className="gap-2 sm:gap-2 flex-wrap">
+            <button type="button" className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px]" onClick={downloadSaved} data-testid="draft-confirm-download">{t("draft.confirm.downloadFirst")}</button>
+            <button type="button" className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px]" disabled={busy} onClick={() => setConfirmOpen(false)} data-testid="draft-confirm-back">{t("draft.confirm.back")}</button>
+            <button type="button" className="eden-btn-primary rounded-full px-4 py-2 min-h-[44px]" disabled={busy} onClick={replaceWithMine} data-testid="draft-confirm-replace">{busy ? t("common.saving") : t("draft.confirm.replace")}</button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

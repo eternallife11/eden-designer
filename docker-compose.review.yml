@@ -1,0 +1,29 @@
+# Review environment for Eden Designer. Two clearly separate modes (choose one with --profile):
+#   review  - projects are KEPT in the named volume "eden_review_db" (survives stop/restart; deleted only by `docker volume rm`)
+#   sample  - disposable: database lives in memory (tmpfs) and is ERASED when the container stops; every page shows a warning
+# Nothing here opens a public tunnel; see scripts/review-container.sh.
+services:
+  mongo-review:
+    image: mongo:7
+    profiles: ["review"]
+    volumes: ["eden_review_db:/data/db"]
+    healthcheck: { test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ping:1})"], interval: 5s, timeout: 5s, retries: 12 }
+  app-review:
+    build: { context: ., dockerfile: review/Dockerfile, args: { EDEN_COMMIT: "${EDEN_COMMIT:-unknown}", EDEN_BUILT_AT: "${EDEN_BUILT_AT:-unknown}" } }
+    profiles: ["review"]
+    depends_on: { mongo-review: { condition: service_healthy } }
+    environment: { MONGO_URL: "mongodb://mongo-review:27017", DB_NAME: eden_review, EDEN_MODE: review, CORS_ORIGINS: "" }
+    ports: ["127.0.0.1:${EDEN_PORT:-8080}:8000"]
+  mongo-sample:
+    image: mongo:7
+    profiles: ["sample"]
+    tmpfs: ["/data/db"]
+    healthcheck: { test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ping:1})"], interval: 5s, timeout: 5s, retries: 12 }
+  app-sample:
+    build: { context: ., dockerfile: review/Dockerfile, args: { EDEN_COMMIT: "${EDEN_COMMIT:-unknown}", EDEN_BUILT_AT: "${EDEN_BUILT_AT:-unknown}" } }
+    profiles: ["sample"]
+    depends_on: { mongo-sample: { condition: service_healthy } }
+    environment: { MONGO_URL: "mongodb://mongo-sample:27017", DB_NAME: eden_sample, EDEN_MODE: sample, CORS_ORIGINS: "" }
+    ports: ["127.0.0.1:${EDEN_PORT:-8080}:8000"]
+volumes:
+  eden_review_db: {}
