@@ -154,11 +154,34 @@ def compact_project_context(project: Dict[str, Any]) -> Dict[str, Any]:
     syntropic = state.get("syntropicDesign") or {}
     syn_result = syntropic.get("result") or {}
     visual = state.get("visualPlan") or {}
+    row = state.get("contourRow") or {}
+    answers = row.get("answers") or {}
+    rp, rl, rg, rx = (answers.get(k) or {} for k in ("place", "line", "goals", "existing"))
+    contour_row = None
+    if row:
+        layers: Dict[str, List[str]] = {}
+        for m in (row.get("members") or [])[:60]:
+            layers.setdefault(str(m.get("layer") or "other"), []).append(str(m.get("common") or m.get("plantId")))
+        contour_row = {
+            # Structured answers only; free-text notes about neighbours, access etc. are not sent.
+            "sample_answers": bool(row.get("sampleFilled")),
+            "priorities": rg.get("priorities") or [],
+            "hours_per_week": rg.get("hours_per_week"),
+            "climate_type": rp.get("climate_type"), "hemisphere": rp.get("hemisphere"),
+            "frost": rp.get("frost"), "heat": rp.get("heat"),
+            "establishment_water": rp.get("establishment_water"),
+            "length_m": rl.get("length_m") or None, "length_source": rl.get("length_source"),
+            "contour_checked": rl.get("contour_checked"), "bed_width_m": rl.get("bed_width_m") or None,
+            "slope": rl.get("slope"), "aspect": rl.get("aspect"), "soil_depth": rl.get("soil_depth"),
+            "drainage": rl.get("drainage"), "runoff": rl.get("runoff"),
+            "browsing_pressure": rx.get("pressure"),
+            "chosen_by_layer": layers,
+        }
     return {
         "project_name": project.get("name"),
         "project_type": quick.get("type"),
         "goals": quick.get("goals", []),
-        "location": quick.get("location") or (intake.get("locate") or {}).get("region"),
+        "location": quick.get("location") or (intake.get("locate") or {}).get("region") or ((row.get("answers") or {}).get("place") or {}).get("region"),
         "vision": quick.get("vision"),
         "climate": intake.get("climate", {}),
         "soil": intake.get("soil", {}),
@@ -179,6 +202,7 @@ def compact_project_context(project: Dict[str, Any]) -> Dict[str, Any]:
             "orientation": syn_result.get("orientation"),
             "warnings": syn_result.get("warnings", [])[:12],
         },
+        "contour_row": contour_row,
         "visual_plan": {
             "stroke_count": len(visual.get("strokes", [])),
             "element_count": len(visual.get("elements", [])),
@@ -194,23 +218,79 @@ def mentor_missing_facts(context: Dict[str, Any]) -> List[str]:
     area = context.get("area") or {}
     if not context.get("location"):
         missing.append("where the land is (region, and hemisphere if outside Portugal)")
-    if not context.get("goals"):
+    row = context.get("contour_row") or {}
+    if not context.get("goals") and not row.get("priorities"):
         missing.append("what you most want from this land")
     if not (context.get("water") or {}).get("summer_water") and not (context.get("contour_row") or {}).get("establishment_water"):
         missing.append("how much water is available for young plants in summer")
-    if not area.get("value") or area.get("source") in (None, "", "unknown"):
+    if not row and (not area.get("value") or area.get("source") in (None, "", "unknown")):
         missing.append("the size of the area, and whether it was measured or estimated")
-    row = context.get("contour_row") or {}
     if row:
         if not row.get("length_m"):
             missing.append("the planting-line length")
-        if row.get("contour_checked") in (None, "", "unknown", "no"):
+        if not str(row.get("contour_checked") or "").startswith("yes"):
             missing.append("whether the contour was checked on the ground")
     return missing
 
 
+def _known(v: Any) -> bool:
+    return v not in (None, "", "unknown", [])
+
+
+def contour_row_answer(text: str, row: Dict[str, Any]) -> Optional[str]:
+    """Local guidance for the contour-row pilot, built only from recorded answers."""
+    water = row.get("establishment_water")
+    layers = row.get("chosen_by_layer") or {}
+    sample = " (These are sample answers, not your land: replace them before relying on this.)" if row.get("sample_answers") else ""
+    unknowns = [label for key, label in (
+        ("length_m", "the line length"), ("contour_checked", "whether the contour was checked on the ground"),
+        ("establishment_water", "summer water for young plants"), ("frost", "winter frost"),
+        ("soil_depth", "soil depth"), ("drainage", "drainage")) if not _known(row.get(key))]
+    if any(k in text for k in ["observe", "look at", "before planting"]):
+        steps = ["walk the line after heavy rain and note where water runs, pools or soaks in",
+                 "check the contour with an A-frame or water level" if not str(row.get("contour_checked") or "").startswith("yes") else "re-check the staked contour where it bends",
+                 "dig a small test hole to see soil depth and how fast water drains",
+                 "note which plants stay green in late summer"]
+        return "Before planting, I would observe: " + "; ".join(steps) + "." + (f" Still unknown: {', '.join(unknowns)}." if unknowns else "") + sample
+    if any(k in text for k in ["diversity", "biomass"]):
+        missing = [name for layer, name in (("support", "support/biomass plants"), ("ground", "living ground cover"), ("herb", "flowering herbs"), ("shrub", "shrubs")) if not layers.get(layer)]
+        have = ", ".join(f"{k}: {', '.join(v[:4])}" for k, v in layers.items()) or "nothing yet"
+        return (f"Chosen so far: {have}. " + (f"Missing layers: {', '.join(missing)}. " if missing else "All main layers have something. ")
+                + "Biomass comes mainly from support plants you cut back and lay on the bed (chop and drop); diversity comes from mixing heights, flowering times and lifespans. "
+                  "These are design suggestions for you to choose; the row's suggestion panel can add one with an undo." + sample)
+    if any(k in text for k in ["irrigation", "summer water", "little water", "no water", "dry"]):
+        base = {"none": "With no summer water, choose drought-adapted plants, plant at the start of the rains, mulch thickly and expect to replant some gaps.",
+                "a little (hand-watering)": "With a little hand-watering, water deeply and rarely, prioritise the long-lived anchors, and keep mulch thick."}.get(str(water),
+                "Water for the first two summers decides which plants survive; record what you will have before buying plants.")
+        return base + " Less water usually means fewer, tougher anchors and more ground cover, rather than a denser row." + sample
+    if any(k in text for k in ["winter", "establish", "plant now", "this season"]):
+        if str(row.get("climate_type") or "").startswith("mediterranean") and row.get("hemisphere") == "north":
+            return ("In a northern Mediterranean climate, late autumn to winter is the usual time for bare-root trees, shrubs and cover crops, "
+                    "but only when the soil is moist and no hard frost is forecast. Frost-tender plants wait until spring." + sample)
+        return "Tell me your climate pattern and hemisphere first; I won't apply a Mediterranean calendar without them." + sample
+    if "assumption" in text:
+        items = []
+        if row.get("length_source") and not str(row.get("length_source")).startswith("measured"):
+            items.append(f"the line length is {row.get('length_source')}, so quantities may change")
+        if not str(row.get("contour_checked") or "").startswith("yes"):
+            items.append("the contour has not been checked on the ground")
+        items += [f"{u} is unknown" for u in unknowns if u not in ("the line length", "whether the contour was checked on the ground")]
+        items.append("plant spacing uses planning ranges, not your chosen cultivars")
+        return "Assumptions that could change this design: " + "; ".join(items) + "." + sample
+    if any(k in text for k in ["smallest", "next step", "start"]):
+        first = unknowns[0] if unknowns else None
+        return ((f"Smallest useful next step: find out {first}. " if first else "Smallest useful next step: stake the checked line and mulch the first few metres. ")
+                + "One clear observation now is worth more than a bigger plan." + sample)
+    return None
+
+
 def local_mentor_answer(message: str, context: Dict[str, Any]) -> str:
     text = message.lower()
+    row = context.get("contour_row")
+    if row:
+        answer = contour_row_answer(text, row)
+        if answer:
+            return answer
     loc = context.get("location") or "your site"
     goals = ", ".join(context.get("goals") or []) or "your stated goals"
     prefix = f"For {loc}, I would keep the next move small, observable and reversible. Your current goals are {goals}."

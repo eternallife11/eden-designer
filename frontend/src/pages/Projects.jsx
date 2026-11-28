@@ -86,6 +86,7 @@ export default function Projects() {
             <Button variant="outline" className="eden-btn-ghost rounded-full min-h-[44px]" onClick={clearDevice} data-testid="clear-device">Clear Eden data from this browser</Button>
           </div>
         </section>
+        <p className="mt-6 text-xs text-[color:var(--ink-soft)]" data-testid="app-version">Version: {process.env.REACT_APP_EDEN_VERSION || "unlabelled build (not from the review script)"}</p>
       </section>
     </div>
   );

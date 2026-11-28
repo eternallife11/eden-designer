@@ -32,7 +32,7 @@ export default function Landing() {
     try {
       const p = await createProject({ name: "Untitled Land", pathway, state: {} });
       toast.success("New project created");
-      nav(pathway === "guided" ? `/project/${p.id}/intake` : `/project/${p.id}/workspace`);
+      nav(pathway === "contour-row" ? `/project/${p.id}/contour-row` : pathway === "guided" ? `/project/${p.id}/intake` : `/project/${p.id}/workspace`);
     } catch { toast.error("Could not create project. Try again."); setBusy(false); }
   }
 
@@ -81,6 +81,11 @@ export default function Landing() {
               className="eden-btn-primary rounded-full px-6 py-6 text-sm">Design my land</Button>
             <Button data-testid="landing-open-demo-btn" disabled={busy} onClick={openDemo}
               variant="outline" className="eden-btn-ghost rounded-full px-6 py-6 text-sm">Explore demo land</Button>
+          </div>
+          <div className="mt-4 parchment-card rounded-2xl p-4 max-w-md" data-testid="landing-contour-row">
+            <div className="text-[10px] uppercase tracking-widest text-[color:var(--moss)]">New · guided pilot</div>
+            <p className="text-sm mt-1">Start small: design <strong>one contour food-forest row</strong>, from what you know to a planting list and care plan.</p>
+            <Button data-testid="landing-start-contour-row-btn" disabled={busy} onClick={() => begin("contour-row")} className="eden-btn-primary rounded-full px-5 py-5 text-sm mt-3">Design one contour row</Button>
           </div>
           <p className="hand text-[color:var(--forest)] text-xl mt-6">understand · design · regenerate · see it grow · build it.</p>
         </div>

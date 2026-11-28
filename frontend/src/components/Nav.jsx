@@ -14,6 +14,7 @@ export function Nav({ project, right }) {
         <div className="flex flex-wrap items-center justify-end gap-2 text-sm">
           {project && <>
             <span className="hidden 2xl:inline text-[color:var(--ink-soft)] mr-1"><span className="hand text-base text-[color:var(--forest)]">{project.name}</span></span>
+            <Link to={`/project/${project.id}/contour-row`} className="eden-nav-pill" data-testid="nav-contour-row-link">Contour row</Link>
             <Link to={`/project/${project.id}/quick-advice`} className="eden-nav-pill" data-testid="nav-quick-advice-link">Quick advice</Link>
             <Link to={`/project/${project.id}/visual-plan`} className="eden-nav-pill" data-testid="nav-visual-plan-link">Photo plan</Link>
             <Link to={`/project/${project.id}/map`} className="eden-nav-pill" data-testid="nav-map-link">Map</Link>

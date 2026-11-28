@@ -10,7 +10,7 @@ const STARTERS = [
   "What is still unknown from this map or photo?",
 ];
 
-export function EdenMentor({ projectId, page = "designer", compact = false }) {
+export function EdenMentor({ projectId, page = "designer", compact = false, starters = STARTERS }) {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [mode, setMode] = useState("");
@@ -52,7 +52,7 @@ export function EdenMentor({ projectId, page = "designer", compact = false }) {
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        {STARTERS.map(s => <button key={s} onClick={() => { setQuestion(s); ask(s); }} className="eden-btn-ghost rounded-full px-3 py-1.5 text-[11px]">{s}</button>)}
+        {starters.map(s => <button key={s} onClick={() => { setQuestion(s); ask(s); }} className="eden-btn-ghost rounded-full px-3 py-1.5 text-[11px]">{s}</button>)}
       </div>
 
       <div className="mt-4">
