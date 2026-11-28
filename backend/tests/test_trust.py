@@ -1,0 +1,233 @@
+"""Trust-foundation tests: project authorization, scoped saving, conflicts, limits, export/import and Mentor honesty.
+
+Runs in-process against an in-memory MongoDB stand-in (mongomock-motor); no real database or network is used.
+"""
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+os.environ.setdefault("MONGO_URL", "mongodb://in-memory")
+os.environ.setdefault("DB_NAME", "eden_trust_tests")
+os.environ["CORS_ORIGINS"] = "http://localhost:3000"
+os.environ["EDEN_MAX_REQUEST_BYTES"] = "200000"
+os.environ["EDEN_MAX_PROJECT_STATE_BYTES"] = "150000"
+os.environ["EDEN_MENTOR_MAX_PER_10_MIN"] = "5"
+os.environ.pop("OPENAI_API_KEY", None)
+os.environ.pop("EDEN_MENTOR_HOSTED_ENABLED", None)
+os.environ.pop("OPENAI_MODEL", None)
+
+import motor.motor_asyncio as motor_asyncio  # noqa: E402
+from mongomock_motor import AsyncMongoMockClient  # noqa: E402
+
+motor_asyncio.AsyncIOMotorClient = lambda *a, **k: AsyncMongoMockClient()
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import server  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+client = TestClient(server.app)
+H = "X-Eden-Project-Token"
+
+
+def create(state=None, name="QA sample"):
+    r = client.post("/api/projects", json={"name": name, "state": state or {}})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    return body["id"], body["edit_token"], body
+
+
+def auth(token):
+    return {H: token}
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limits():
+    server._mentor_calls.clear()
+    yield
+
+
+# ---------- authorization ----------
+
+def test_create_returns_token_once_and_never_stores_it_in_responses():
+    pid, token, body = create({"canvas": {"features": []}})
+    assert token and len(token) >= 40
+    assert "token_hash" not in body and "state_meta" not in body
+    got = client.get(f"/api/projects/{pid}", headers=auth(token)).json()
+    assert "edit_token" not in got and "token_hash" not in got and "state_meta" not in got
+
+
+def test_read_update_delete_require_the_projects_own_token():
+    pid, token, _ = create({"fieldNotes": [{"photo": "data:image/jpeg;base64,QUFB"}]})
+    other_pid, other_token, _ = create()
+    assert client.get(f"/api/projects/{pid}").status_code == 401
+    assert client.get(f"/api/projects/{pid}", headers=auth("wrong")).status_code == 403
+    assert client.get(f"/api/projects/{pid}", headers=auth(other_token)).status_code == 403
+    assert client.put(f"/api/projects/{pid}", json={"name": "stranger"}).status_code == 401
+    assert client.patch(f"/api/projects/{pid}/state", json={"base_revision": 1, "set": {"x": 1}}, headers=auth(other_token)).status_code == 403
+    assert client.delete(f"/api/projects/{pid}", headers=auth(other_token)).status_code == 403
+    assert client.get(f"/api/projects/{pid}/export").status_code == 401
+    # owner still has full access, photo included
+    assert "data:image" in client.get(f"/api/projects/{pid}", headers=auth(token)).text
+    assert client.delete(f"/api/projects/{pid}", headers=auth(token)).json() == {"deleted": 1}
+
+
+def test_public_listing_is_gone_and_lookup_only_returns_held_tokens():
+    a, ta, _ = create(name="mine")
+    b, tb, _ = create(name="someone else's")
+    assert client.get("/api/projects").status_code == 410
+    found = client.post("/api/projects/lookup", json={"items": [{"id": a, "token": ta}, {"id": b, "token": "guess"}]}).json()
+    assert [p["id"] for p in found] == [a]
+    assert "state" not in found[0]
+
+
+def test_legacy_project_without_token_is_locked():
+    import asyncio
+    asyncio.new_event_loop().run_until_complete(server.db.projects.insert_one({"id": "legacy-1", "name": "old", "state": {}, "revision": 1}))
+    assert client.get("/api/projects/legacy-1", headers=auth("anything")).status_code == 403
+
+
+# ---------- scoped saving and conflicts ----------
+
+def test_saves_to_different_sections_from_two_tabs_both_survive():
+    pid, token, body = create({"canvas": {"v": 0}, "mapPlan": {"v": 0}})
+    base = body["revision"]
+    r1 = client.patch(f"/api/projects/{pid}/state", json={"base_revision": base, "set": {"mapPlan": {"v": "map-tab"}}}, headers=auth(token))
+    r2 = client.patch(f"/api/projects/{pid}/state", json={"base_revision": base, "set": {"canvas": {"v": "canvas-tab"}}}, headers=auth(token))
+    assert r1.status_code == 200 and r2.status_code == 200, (r1.text, r2.text)
+    state = client.get(f"/api/projects/{pid}", headers=auth(token)).json()["state"]
+    assert state == {"canvas": {"v": "canvas-tab"}, "mapPlan": {"v": "map-tab"}}
+
+
+def test_stale_save_to_the_same_section_is_a_conflict_not_an_overwrite():
+    pid, token, body = create({"canvas": {"v": 0}})
+    base = body["revision"]
+    assert client.patch(f"/api/projects/{pid}/state", json={"base_revision": base, "set": {"canvas": {"v": "first"}}}, headers=auth(token)).status_code == 200
+    r = client.patch(f"/api/projects/{pid}/state", json={"base_revision": base, "set": {"canvas": {"v": "stale"}}}, headers=auth(token))
+    assert r.status_code == 409
+    assert r.json()["detail"]["conflicting_sections"] == ["canvas"]
+    assert client.get(f"/api/projects/{pid}", headers=auth(token)).json()["state"]["canvas"] == {"v": "first"}
+
+
+def test_unset_and_invalid_section_names():
+    pid, token, body = create({"a": 1, "b": 2})
+    r = client.patch(f"/api/projects/{pid}/state", json={"base_revision": body["revision"], "unset": ["a"]}, headers=auth(token))
+    assert r.status_code == 200 and r.json()["state"] == {"b": 2}
+    bad = client.patch(f"/api/projects/{pid}/state", json={"base_revision": r.json()["revision"], "set": {"$where": 1}}, headers=auth(token))
+    assert bad.status_code == 422
+    dotted = client.patch(f"/api/projects/{pid}/state", json={"base_revision": r.json()["revision"], "set": {"a.b": 1}}, headers=auth(token))
+    assert dotted.status_code == 422
+
+
+def test_whole_state_put_with_stale_revision_is_rejected():
+    pid, token, body = create({"a": 1})
+    client.put(f"/api/projects/{pid}", json={"state": {"a": 2}, "base_revision": body["revision"]}, headers=auth(token))
+    stale = client.put(f"/api/projects/{pid}", json={"state": {"a": 3}, "base_revision": body["revision"]}, headers=auth(token))
+    assert stale.status_code == 409
+
+
+# ---------- limits ----------
+
+def test_request_and_project_size_limits():
+    pid, token, body = create()
+    big = "A" * 210_000
+    r = client.patch(f"/api/projects/{pid}/state", json={"base_revision": body["revision"], "set": {"photo": big}}, headers=auth(token))
+    assert r.status_code == 413
+    # Under the request limit but the merged project would exceed the project limit
+    first = client.patch(f"/api/projects/{pid}/state", json={"base_revision": body["revision"], "set": {"p1": "B" * 100_000}}, headers=auth(token))
+    assert first.status_code == 200
+    second = client.patch(f"/api/projects/{pid}/state", json={"base_revision": first.json()["revision"], "set": {"p2": "C" * 100_000}}, headers=auth(token))
+    assert second.status_code == 413
+    assert "photo" in second.json()["detail"].lower()
+
+
+# ---------- export / import ----------
+
+def test_export_import_round_trip_preserves_state_and_provenance():
+    state = {"intake": {"locate": {"area_m2": 500, "area_source": "estimated"}}, "canvas": {"features": [{"id": "f1", "type": "path"}]}}
+    pid, token, _ = create(state, name="Contour row sample")
+    exported = client.get(f"/api/projects/{pid}/export", headers=auth(token)).json()
+    assert exported["format"] == "eden-designer-project" and exported["version"] == 1
+    assert token not in str(exported) and "token_hash" not in str(exported)
+    imported = client.post("/api/projects/import", json=exported).json()
+    assert imported["id"] != pid and imported["edit_token"] != token
+    again = client.get(f"/api/projects/{imported['id']}", headers=auth(imported["edit_token"])).json()
+    assert again["state"] == state
+    assert again["state"]["intake"]["locate"]["area_source"] == "estimated"
+    assert client.get(f"/api/projects/{imported['id']}", headers=auth(token)).status_code == 403
+
+
+def test_import_rejects_wrong_format_and_bad_state():
+    assert client.post("/api/projects/import", json={"format": "other", "version": 1, "project": {"state": {}}}).status_code == 422
+    assert client.post("/api/projects/import", json={"format": "eden-designer-project", "version": 9, "project": {"state": {}}}).status_code == 422
+    assert client.post("/api/projects/import", json={"format": "eden-designer-project", "version": 1, "project": {"state": "x"}}).status_code == 422
+
+
+# ---------- Mentor ----------
+
+def test_mentor_requires_token_and_reports_local_mode_honestly():
+    pid, token, _ = create({"quick": {"location": "Central Portugal", "goals": ["food"]}})
+    assert client.post("/api/mentor/chat", json={"project_id": pid, "message": "hi"}).status_code == 401
+    r = client.post("/api/mentor/chat", json={"project_id": pid, "message": "How do I start this food forest row?"}, headers=auth(token))
+    assert r.status_code == 200
+    d = r.json()
+    assert d["mode"] == "local-rules" and "no AI" in d["mode_label"]
+    assert d["model"] is None
+    assert "Central Portugal" in d["answer"]
+    assert any("water" in m for m in d["missing"])
+    assert "photo" in d["truth_note"].lower()
+
+
+def test_stray_api_key_does_not_start_paid_usage(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-real")
+    monkeypatch.setenv("OPENAI_MODEL", "some-model")
+
+    def must_not_call(*a, **k):
+        raise AssertionError("hosted model called without owner opt-in")
+
+    monkeypatch.setattr(server, "_call_openai", must_not_call)
+    pid, token, _ = create()
+    d = client.post("/api/mentor/chat", json={"project_id": pid, "message": "hi"}, headers=auth(token)).json()
+    assert d["mode"] == "local-rules"
+    status = client.get("/api/mentor/status").json()
+    assert status["hosted_key_present"] is True and status["hosted_enabled"] is False
+    assert "sk-test" not in str(status)
+
+
+def test_hosted_failure_falls_back_and_says_so(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-real")
+    monkeypatch.setenv("OPENAI_MODEL", "some-model")
+    monkeypatch.setenv("EDEN_MENTOR_HOSTED_ENABLED", "true")
+
+    def fail(*a, **k):
+        raise RuntimeError("model unavailable")
+
+    monkeypatch.setattr(server, "_call_openai", fail)
+    pid, token, _ = create()
+    d = client.post("/api/mentor/chat", json={"project_id": pid, "message": "hi"}, headers=auth(token)).json()
+    assert d["mode"] == "local-rules-fallback" and "no AI answered" in d["mode_label"]
+
+
+def test_mentor_context_excludes_photos_and_private_notes():
+    state = {"fieldNotes": [{"note": "private neighbour dispute", "photo": "data:image/jpeg;base64,QUFB"}],
+             "intake": {"locate": {"area_m2": 500, "area_source": "measured", "region": "Central Portugal"}}}
+    ctx = server.compact_project_context({"name": "x", "state": state})
+    text = str(ctx)
+    assert "data:image" not in text and "neighbour" not in text
+    assert ctx["area"] == {"value": 500, "unit": "m2", "source": "measured"}
+
+
+def test_mentor_rate_limit():
+    pid, token, _ = create()
+    codes = [client.post("/api/mentor/chat", json={"project_id": pid, "message": "hi"}, headers=auth(token)).status_code for _ in range(6)]
+    assert codes[:5] == [200] * 5 and codes[5] == 429
+
+
+# ---------- CORS ----------
+
+def test_cors_wildcard_is_not_honoured():
+    r = client.options("/api/projects/lookup", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"})
+    assert r.headers.get("access-control-allow-origin") != "*"
+    ok = client.options("/api/projects/lookup", headers={"Origin": "http://localhost:3000", "Access-Control-Request-Method": "POST"})
+    assert ok.headers.get("access-control-allow-origin") == "http://localhost:3000"

@@ -1,3 +1,5 @@
+> **Superseded (28 Nov 2026):** this file points to an older integration branch. Do not use it to roll back newer work; see the README status note and the latest `claude/*` sprint branch.
+
 # Eden Designer · EMERGENT START HERE (current 9 November 2026)
 
 **Open the EXISTING Eden Designer project.** Use integration branch:

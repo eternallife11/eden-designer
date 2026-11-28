@@ -9,6 +9,7 @@ import Workspace from "@/pages/Workspace";
 import Summary from "@/pages/Summary";
 import Impact from "@/pages/Impact";
 import Projects from "@/pages/Projects";
+import OpenProject from "@/pages/OpenProject";
 import QuickStart from "@/pages/QuickStart";
 import QuickAdvice from "@/pages/QuickAdvice";
 import PlantPalette from "@/pages/PlantPalette";
@@ -39,6 +40,7 @@ function App() {
         <Route path="/welcome" element={<Welcome />} />
         <Route path="/quick" element={<QuickStart />} />
         <Route path="/projects" element={<Projects />} />
+        <Route path="/open" element={<OpenProject />} />
         <Route path="/project/:id/intake" element={<Intake />} />
         <Route path="/project/:id/quick-advice" element={<QuickAdvice />} />
         <Route path="/project/:id/foundations" element={<Foundations />} />

@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
 import { LotusMark } from "./LotusMark";
 import { LINKS } from "@/data/links";
+import { DraftBanner } from "./DraftBanner";
 
 export function Nav({ project, right }) {
-  return (
+  return (<>
     <header className="w-full print:hidden border-b border-[color:var(--stone-dark)] bg-[color:var(--parchment-soft)]/88 backdrop-blur sm:sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <Link to="/" className="flex items-center gap-2" data-testid="nav-home-link">
@@ -34,5 +35,6 @@ export function Nav({ project, right }) {
         </div>
       </div>
     </header>
-  );
+    {project?.id && <DraftBanner projectId={project.id} />}
+  </>);
 }

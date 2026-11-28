@@ -1,5 +1,6 @@
 import { buildPlanLegend } from "@/components/print/planLegend";
 import { PlanDrawing } from "@/components/print/PlanDrawing";
+import { describeArea } from "@/lib/provenance";
 
 function Group({ title, children, testid }) {
   return (
@@ -20,7 +21,7 @@ export function PrintPlan({ state }) {
   const site = Number(state.site?.width_m) > 0 && Number(state.site?.depth_m) > 0 ? state.site : null;
   const L = buildPlanLegend(features, site);
   const totalPlants = L.plants.reduce((a, p) => a + p.count, 0);
-  const area = state.intake?.locate;
+  const area = describeArea(state.intake?.locate);
   return (
     <div data-testid="print-plan">
       <div className="print-avoid-break">
@@ -28,7 +29,7 @@ export function PrintPlan({ state }) {
         <p className="text-[11px] text-[color:var(--ink-soft)] mt-1" data-testid="print-plan-scale-note">
           {site
             ? `Drawn from your current editable plan: ${site.width_m} m × ${site.depth_m} m (${Math.round(site.width_m * site.depth_m)} m²), 5 m scale bar. Dimensions are illustrative and not surveyed.${state.demoId === "syntropic_eden_500" ? " Demo orientation assumed north up." : " Orientation not recorded."} Plant symbols are not to canopy scale.`
-            : `Drawn from your current editable plan. Not to scale — no measured dimensions recorded${area?.area_ha ? ` (intake area: ${area.area_ha} ha)` : ""}. Positions are approximate; plant symbols are not to canopy scale.`}
+            : `Drawn from your current editable plan. Not to scale — no drawing dimensions recorded${area ? ` (intake area: ${area.text}; an area alone does not set a scale)` : ""}. Positions are approximate; plant symbols are not to canopy scale.`}
         </p>
       </div>
 

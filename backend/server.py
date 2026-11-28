@@ -1,9 +1,14 @@
-from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi import FastAPI, APIRouter, HTTPException, Header, Request
+from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import asyncio
+import hashlib
+import hmac
 import json
+import secrets
+import time
 import os
 import logging
 import urllib.request
@@ -35,8 +40,36 @@ class Project(BaseModel):
     name: str = "Untitled Land"
     pathway: str = "guided"
     state: Dict[str, Any] = Field(default_factory=dict)
+    revision: int = 1
     created_at: str = Field(default_factory=now_iso)
     updated_at: str = Field(default_factory=now_iso)
+
+
+class ProjectCreated(Project):
+    # Returned once, at creation/import. Only a hash is stored; the token itself is never retrievable again.
+    edit_token: str
+
+
+class StatePatch(BaseModel):
+    base_revision: int
+    set: Dict[str, Any] = Field(default_factory=dict)
+    unset: List[str] = Field(default_factory=list)
+    name: Optional[str] = None
+
+
+class LookupItem(BaseModel):
+    id: str
+    token: str
+
+
+class LookupRequest(BaseModel):
+    items: List[LookupItem] = Field(default_factory=list, max_length=200)
+
+
+class ProjectImport(BaseModel):
+    format: str
+    version: int
+    project: Dict[str, Any]
 
 
 class ProjectCreate(BaseModel):
@@ -49,6 +82,7 @@ class ProjectUpdate(BaseModel):
     name: Optional[str] = None
     pathway: Optional[str] = None
     state: Optional[Dict[str, Any]] = None
+    base_revision: Optional[int] = None
 
 
 class Feedback(BaseModel):
@@ -105,8 +139,11 @@ class MentorRequest(BaseModel):
 class MentorResponse(BaseModel):
     answer: str
     mode: str
+    mode_label: str
     model: Optional[str] = None
     truth_note: str
+    context_used: List[str] = Field(default_factory=list)
+    missing: List[str] = Field(default_factory=list)
 
 
 def compact_project_context(project: Dict[str, Any]) -> Dict[str, Any]:
@@ -128,6 +165,11 @@ def compact_project_context(project: Dict[str, Any]) -> Dict[str, Any]:
         "landform": intake.get("landform", {}),
         "water": intake.get("water", {}),
         "existing_life": intake.get("existing_life", {}),
+        "area": {
+            "value": (intake.get("locate") or {}).get("area_m2") or (intake.get("locate") or {}).get("area_ha"),
+            "unit": "m2" if (intake.get("locate") or {}).get("area_m2") else ("ha" if (intake.get("locate") or {}).get("area_ha") else None),
+            "source": (intake.get("locate") or {}).get("area_source") or "unknown",
+        },
         "plant_palette_ids": state.get("plantPaletteSelections", [])[:80],
         "syntropic_design": {
             "length_m": syn_result.get("lengthM"),
@@ -144,6 +186,27 @@ def compact_project_context(project: Dict[str, Any]) -> Dict[str, Any]:
             "has_underlay": bool(visual.get("underlay") or (state.get("canvas") or {}).get("underlay")),
         },
     }
+
+
+def mentor_missing_facts(context: Dict[str, Any]) -> List[str]:
+    """Plain-language list of the facts that would most change the advice, so Mentor asks instead of guessing."""
+    missing = []
+    area = context.get("area") or {}
+    if not context.get("location"):
+        missing.append("where the land is (region, and hemisphere if outside Portugal)")
+    if not context.get("goals"):
+        missing.append("what you most want from this land")
+    if not (context.get("water") or {}).get("summer_water") and not (context.get("contour_row") or {}).get("establishment_water"):
+        missing.append("how much water is available for young plants in summer")
+    if not area.get("value") or area.get("source") in (None, "", "unknown"):
+        missing.append("the size of the area, and whether it was measured or estimated")
+    row = context.get("contour_row") or {}
+    if row:
+        if not row.get("length_m"):
+            missing.append("the planting-line length")
+        if row.get("contour_checked") in (None, "", "unknown", "no"):
+            missing.append("whether the contour was checked on the ground")
+    return missing
 
 
 def local_mentor_answer(message: str, context: Dict[str, Any]) -> str:
@@ -171,7 +234,9 @@ def _call_openai(instructions: str, message: str) -> tuple[str, str]:
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
         raise RuntimeError("OPENAI_API_KEY not configured")
-    model = os.environ.get("OPENAI_MODEL", "gpt-5.6-luna")
+    model = os.environ.get("OPENAI_MODEL")
+    if not model:
+        raise RuntimeError("OPENAI_MODEL not configured")
     body = json.dumps({
         "model": model,
         "instructions": instructions,
@@ -196,52 +261,255 @@ def _call_openai(instructions: str, message: str) -> tuple[str, str]:
     return "\n".join(chunks).strip(), model
 
 
+TOKEN_HEADER = "X-Eden-Project-Token"
+MAX_REQUEST_BYTES = int(os.environ.get("EDEN_MAX_REQUEST_BYTES", str(6 * 1024 * 1024)))
+MAX_PROJECT_STATE_BYTES = int(os.environ.get("EDEN_MAX_PROJECT_STATE_BYTES", str(12 * 1024 * 1024)))
+EXPORT_FORMAT = "eden-designer-project"
+EXPORT_VERSION = 1
+MENTOR_WINDOW_SECONDS = 600
+MENTOR_MAX_PER_WINDOW = int(os.environ.get("EDEN_MENTOR_MAX_PER_10_MIN", "30"))
+_mentor_calls: Dict[str, List[float]] = {}
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def new_token() -> str:
+    return secrets.token_urlsafe(32)
+
+
+def public_project(doc: Dict[str, Any]) -> Dict[str, Any]:
+    """Never return the stored token hash or internal save metadata."""
+    return {k: v for k, v in doc.items() if k not in ("_id", "token_hash", "state_meta")}
+
+
+def state_size(state: Dict[str, Any]) -> int:
+    return len(json.dumps(state, ensure_ascii=False, default=str).encode("utf-8"))
+
+
+def ensure_state_size(state: Dict[str, Any]) -> None:
+    size = state_size(state)
+    if size > MAX_PROJECT_STATE_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Project is too large to save ({size // 1024 // 1024} MB). Remove or shrink photos, then try again.",
+        )
+
+
+def valid_state_key(key: str) -> bool:
+    return bool(key) and len(key) <= 80 and "." not in key and not key.startswith("$")
+
+
+async def load_authorized(project_id: str, token: Optional[str]) -> Dict[str, Any]:
+    """Per-project bearer secret. Not a user account: anyone holding the token can open and edit the project."""
+    if not token:
+        raise HTTPException(status_code=401, detail="This project needs its private link or edit token.")
+    doc = await db.projects.find_one({"id": project_id}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Project not found")
+    stored = doc.get("token_hash")
+    if not stored or not hmac.compare_digest(stored, hash_token(token)):
+        raise HTTPException(status_code=403, detail="This edit token does not open this project.")
+    return doc
+
+
+async def insert_new_project(name: str, pathway: str, state: Dict[str, Any]) -> Dict[str, Any]:
+    ensure_state_size(state)
+    token = new_token()
+    p = Project(name=name, pathway=pathway, state=state)
+    doc = p.model_dump()
+    doc["token_hash"] = hash_token(token)
+    doc["state_meta"] = {k: 1 for k in state.keys()}
+    await db.projects.insert_one(doc)
+    return {**public_project(doc), "edit_token": token}
+
+
+class RequestSizeLimit:
+    """Reject request bodies above MAX_REQUEST_BYTES, whether or not Content-Length is sent."""
+
+    def __init__(self, app, max_bytes: int):
+        self.app, self.max_bytes = app, max_bytes
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        for name, value in scope.get("headers", []):
+            if name == b"content-length" and value.isdigit() and int(value) > self.max_bytes:
+                return await self._reject(send)
+        received = 0
+        too_large = False
+
+        async def limited_receive():
+            nonlocal received, too_large
+            message = await receive()
+            if message["type"] == "http.request":
+                received += len(message.get("body", b""))
+                if received > self.max_bytes:
+                    too_large = True
+                    raise _BodyTooLarge()
+            return message
+
+        try:
+            await self.app(scope, limited_receive, send)
+        except _BodyTooLarge:
+            await self._reject(send)
+
+    async def _reject(self, send):
+        body = json.dumps({"detail": "Request too large. Shrink photos or split the upload."}).encode()
+        await send({"type": "http.response.start", "status": 413,
+                    "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]})
+        await send({"type": "http.response.body", "body": body})
+
+
+class _BodyTooLarge(Exception):
+    pass
+
+
 @api.get("/")
 async def root():
     return {"service": "Eden Designer", "status": "alive", "time": now_iso()}
 
 
-@api.post("/projects", response_model=Project)
+@api.post("/projects", response_model=ProjectCreated)
 async def create_project(payload: ProjectCreate):
-    p = Project(name=payload.name or "Untitled Land", pathway=payload.pathway or "guided", state=payload.state or {})
-    await db.projects.insert_one(p.model_dump())
-    return p
+    return await insert_new_project(payload.name or "Untitled Land", payload.pathway or "guided", payload.state or {})
 
 
-@api.get("/projects", response_model=List[Project])
-async def list_projects():
-    return await db.projects.find({}, {"_id": 0}).sort("updated_at", -1).to_list(200)
+@api.get("/projects")
+async def list_projects_removed():
+    raise HTTPException(
+        status_code=410,
+        detail="Listing every project is disabled for privacy. Use POST /api/projects/lookup with the ids and tokens this device holds.",
+    )
+
+
+@api.post("/projects/lookup")
+async def lookup_projects(payload: LookupRequest):
+    """Summaries only for projects whose token the caller already holds."""
+    found = []
+    for item in payload.items:
+        doc = await db.projects.find_one({"id": item.id}, {"_id": 0, "state": 0})
+        if doc and doc.get("token_hash") and hmac.compare_digest(doc["token_hash"], hash_token(item.token)):
+            found.append({k: doc.get(k) for k in ("id", "name", "pathway", "updated_at", "revision")})
+    found.sort(key=lambda d: d.get("updated_at") or "", reverse=True)
+    return found
 
 
 @api.get("/projects/{project_id}", response_model=Project)
-async def get_project(project_id: str):
-    doc = await db.projects.find_one({"id": project_id}, {"_id": 0})
-    if not doc:
-        raise HTTPException(status_code=404, detail="Project not found")
-    return doc
+async def get_project(project_id: str, x_eden_project_token: Optional[str] = Header(default=None)):
+    return public_project(await load_authorized(project_id, x_eden_project_token))
 
 
 @api.put("/projects/{project_id}", response_model=Project)
-async def update_project(project_id: str, payload: ProjectUpdate):
-    doc = await db.projects.find_one({"id": project_id}, {"_id": 0})
-    if not doc:
-        raise HTTPException(status_code=404, detail="Project not found")
-    changes: Dict[str, Any] = {"updated_at": now_iso()}
+async def update_project(project_id: str, payload: ProjectUpdate, x_eden_project_token: Optional[str] = Header(default=None)):
+    """Whole-state replacement, kept for older clients. New clients use PATCH /state."""
+    doc = await load_authorized(project_id, x_eden_project_token)
+    revision = int(doc.get("revision") or 1)
+    if payload.base_revision is not None and payload.base_revision != revision:
+        raise HTTPException(status_code=409, detail={"message": "This project changed elsewhere.", "current_revision": revision})
+    changes: Dict[str, Any] = {"updated_at": now_iso(), "revision": revision + 1}
     if payload.name is not None:
         changes["name"] = payload.name
     if payload.pathway is not None:
         changes["pathway"] = payload.pathway
     if payload.state is not None:
+        ensure_state_size(payload.state)
         changes["state"] = payload.state
-    await db.projects.update_one({"id": project_id}, {"$set": changes})
+        changes["state_meta"] = {k: revision + 1 for k in payload.state.keys()}
+    result = await db.projects.update_one({"id": project_id, "revision": doc.get("revision")}, {"$set": changes})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=409, detail={"message": "This project changed while saving.", "current_revision": None})
     doc.update(changes)
-    return doc
+    return public_project(doc)
+
+
+@api.patch("/projects/{project_id}/state", response_model=Project)
+async def patch_project_state(project_id: str, payload: StatePatch, x_eden_project_token: Optional[str] = Header(default=None)):
+    """Scoped save: only the named top-level sections change. Edits to other sections made elsewhere are kept.
+    A 409 is returned only when another save changed one of the same sections after base_revision."""
+    touched = set(payload.set.keys()) | set(payload.unset)
+    bad = [k for k in touched if not valid_state_key(k)]
+    if bad:
+        raise HTTPException(status_code=422, detail=f"Invalid state section name: {bad[0]}")
+    for _attempt in range(4):
+        doc = await load_authorized(project_id, x_eden_project_token)
+        revision = int(doc.get("revision") or 1)
+        meta = doc.get("state_meta") or {}
+        if payload.base_revision > revision:
+            raise HTTPException(status_code=409, detail={"message": "Unknown base revision.", "current_revision": revision, "conflicting_sections": sorted(touched)})
+        if payload.base_revision < revision:
+            # Legacy documents have no per-section metadata: treat every section as possibly changed.
+            changed = {k for k, v in meta.items() if v > payload.base_revision} if meta else set((doc.get("state") or {}).keys()) | touched
+            if payload.name is not None and doc.get("name_revision", 0) > payload.base_revision:
+                changed.add("__name__")
+            overlap = sorted(changed & (touched | ({"__name__"} if payload.name is not None else set())))
+            if overlap:
+                raise HTTPException(status_code=409, detail={
+                    "message": "Another tab or device changed the same part of this project.",
+                    "current_revision": revision,
+                    "conflicting_sections": overlap,
+                })
+        new_state = {**(doc.get("state") or {}), **payload.set}
+        for k in payload.unset:
+            new_state.pop(k, None)
+        ensure_state_size(new_state)
+        new_rev = revision + 1
+        update: Dict[str, Any] = {"$set": {"updated_at": now_iso(), "revision": new_rev}}
+        for k, v in payload.set.items():
+            update["$set"][f"state.{k}"] = v
+            update["$set"][f"state_meta.{k}"] = new_rev
+        if payload.name is not None:
+            update["$set"]["name"] = payload.name
+            update["$set"]["name_revision"] = new_rev
+        if payload.unset:
+            update["$unset"] = {f"state.{k}": "" for k in payload.unset}
+            for k in payload.unset:
+                update["$set"][f"state_meta.{k}"] = new_rev
+        result = await db.projects.update_one({"id": project_id, "revision": doc.get("revision")}, update)
+        if result.matched_count == 1:
+            saved = await db.projects.find_one({"id": project_id}, {"_id": 0})
+            return public_project(saved)
+    raise HTTPException(status_code=409, detail={"message": "This project is busy; please retry.", "current_revision": None, "conflicting_sections": []})
 
 
 @api.delete("/projects/{project_id}")
-async def delete_project(project_id: str):
+async def delete_project(project_id: str, x_eden_project_token: Optional[str] = Header(default=None)):
+    await load_authorized(project_id, x_eden_project_token)
     result = await db.projects.delete_one({"id": project_id})
     return {"deleted": result.deleted_count}
+
+
+@api.get("/projects/{project_id}/export")
+async def export_project(project_id: str, x_eden_project_token: Optional[str] = Header(default=None)):
+    doc = await load_authorized(project_id, x_eden_project_token)
+    return {
+        "format": EXPORT_FORMAT,
+        "version": EXPORT_VERSION,
+        "exported_at": now_iso(),
+        "note": "Portable Eden Designer project. It contains your own drawings, notes and any photos you added; keep it private. "
+                "It contains no access token. Measurements keep their recorded provenance (measured / estimated / unknown).",
+        "project": {k: doc.get(k) for k in ("id", "name", "pathway", "state", "revision", "created_at", "updated_at")},
+    }
+
+
+@api.post("/projects/import", response_model=ProjectCreated)
+async def import_project(payload: ProjectImport):
+    if payload.format != EXPORT_FORMAT:
+        raise HTTPException(status_code=422, detail="This file is not an Eden Designer project export.")
+    if payload.version != EXPORT_VERSION:
+        raise HTTPException(status_code=422, detail=f"Unsupported export version {payload.version}.")
+    project = payload.project
+    state = project.get("state")
+    if not isinstance(state, dict):
+        raise HTTPException(status_code=422, detail="The export has no project state.")
+    bad = [k for k in state.keys() if not valid_state_key(k)]
+    if bad:
+        raise HTTPException(status_code=422, detail=f"Invalid state section name: {bad[0]}")
+    name = str(project.get("name") or "Imported land")[:200]
+    pathway = str(project.get("pathway") or "guided")[:40]
+    created = await insert_new_project(name, pathway, state)
+    return created
 
 
 @api.post("/feedback", response_model=Feedback)
@@ -253,6 +521,7 @@ async def create_feedback(payload: FeedbackCreate):
 
 @api.get("/feedback/summary")
 async def feedback_summary():
+    # Anonymous aggregates only; no project content or free text is returned.
     docs = await db.feedback.find({}, {"_id": 0}).to_list(1000)
     total = len(docs)
     if total == 0:
@@ -286,16 +555,56 @@ async def expert_requests_count():
     return {"count": await db.expert_requests.count_documents({})}
 
 
+def hosted_mentor_status() -> Dict[str, Any]:
+    """Hosted AI needs BOTH a server-side key and an explicit owner opt-in, so a stray key never starts paid usage."""
+    has_key = bool(os.environ.get("OPENAI_API_KEY"))
+    enabled = os.environ.get("EDEN_MENTOR_HOSTED_ENABLED", "").lower() in ("1", "true", "yes") and bool(os.environ.get("OPENAI_MODEL"))
+    return {
+        "hosted_key_present": has_key,
+        "hosted_enabled": has_key and enabled,
+        "model": os.environ.get("OPENAI_MODEL") if (has_key and enabled) else None,
+        "default_mode": "hosted-ai" if (has_key and enabled) else "local-rules",
+    }
+
+
+MODE_LABELS = {
+    "local-rules": "Local guidance (rules written by Awakening Eden, no AI)",
+    "local-rules-fallback": "Local guidance (AI was unavailable, so no AI answered)",
+    "hosted-ai": "AI-assisted answer",
+}
+
+
+def mentor_rate_limited(key: str) -> bool:
+    now = time.monotonic()
+    calls = [t for t in _mentor_calls.get(key, []) if now - t < MENTOR_WINDOW_SECONDS]
+    if len(calls) >= MENTOR_MAX_PER_WINDOW:
+        _mentor_calls[key] = calls
+        return True
+    calls.append(now)
+    _mentor_calls[key] = calls
+    return False
+
+
+@api.get("/mentor/status")
+async def mentor_status():
+    return hosted_mentor_status()
+
+
 @api.post("/mentor/chat", response_model=MentorResponse)
-async def mentor_chat(payload: MentorRequest):
-    project = await db.projects.find_one({"id": payload.project_id}, {"_id": 0})
-    if not project:
-        raise HTTPException(status_code=404, detail="Project not found")
+async def mentor_chat(payload: MentorRequest, request: Request, x_eden_project_token: Optional[str] = Header(default=None)):
+    project = await load_authorized(payload.project_id, x_eden_project_token)
+    if mentor_rate_limited(payload.project_id):
+        raise HTTPException(status_code=429, detail="Eden Mentor needs a short pause for this project. Try again in a few minutes.")
     context = compact_project_context(project)
+    missing = mentor_missing_facts(context)
+    used = sorted(k for k, v in context.items() if v not in (None, "", [], {}) and k != "project_name")
     local = local_mentor_answer(payload.message, context)
-    truth_note = "Eden Mentor distinguishes project facts from design hypotheses and never treats a photo, sketch or aerial image as a survey."
-    if payload.prefer_local or not os.environ.get("OPENAI_API_KEY"):
-        return MentorResponse(answer=local, mode="local-rules", truth_note=truth_note)
+    truth_note = ("Eden Mentor separates project facts from suggestions. It cannot see your photos or interpret map geometry, "
+                  "and it never treats a sketch or aerial image as a survey.")
+    status = hosted_mentor_status()
+    if payload.prefer_local or not status["hosted_enabled"]:
+        return MentorResponse(answer=local, mode="local-rules", mode_label=MODE_LABELS["local-rules"], truth_note=truth_note,
+                              context_used=used, missing=missing)
 
     instructions = (
         "You are Eden Mentor inside Awakening Eden's regenerative land-design application. "
@@ -305,26 +614,31 @@ async def mentor_chat(payload: MentorRequest):
         "For water, earthworks, retaining structures, utilities, boundaries or fire safety, keep advice conceptual until field verification and qualified/local review. "
         "Prefer regenerative systems thinking: succession, strata, living roots, soil cover, photosynthesis, biomass, water cycling, biodiversity, access and management capacity. "
         "Central Portugal/Mediterranean is the default lens when place data points there. Do not transplant tropical syntropic recipes unchanged. "
+        "Never propose changing the user's drawing, measurements or species choices directly; describe options for them to decide. "
         "Give the smallest useful next action and name important unknowns.\n\n"
-        f"PROJECT CONTEXT JSON:\n{json.dumps(context, ensure_ascii=False)}"
+        f"PROJECT CONTEXT JSON:\n{json.dumps(context, ensure_ascii=False)}\n\nMISSING FACTS: {json.dumps(missing)}"
     )
     try:
         answer, model = await asyncio.to_thread(_call_openai, instructions, payload.message)
-        return MentorResponse(answer=answer, mode="hosted-ai", model=model, truth_note=truth_note)
+        return MentorResponse(answer=answer, mode="hosted-ai", mode_label=MODE_LABELS["hosted-ai"], model=model,
+                              truth_note=truth_note, context_used=used, missing=missing)
     except (RuntimeError, urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
-        logging.warning("Eden Mentor hosted model unavailable, using local fallback: %s", exc)
-        return MentorResponse(answer=local, mode="local-rules-fallback", truth_note=truth_note)
+        logging.warning("Eden Mentor hosted model unavailable, using local fallback: %s", type(exc).__name__)
+        return MentorResponse(answer=local, mode="local-rules-fallback", mode_label=MODE_LABELS["local-rules-fallback"],
+                              truth_note=truth_note, context_used=used, missing=missing)
 
 
 app.include_router(api)
 
+_cors_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip() and o.strip() != "*"]
 app.add_middleware(
     CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","),
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_origins=_cors_origins,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", TOKEN_HEADER],
 )
+app.add_middleware(RequestSizeLimit, max_bytes=MAX_REQUEST_BYTES)
 
 logging.basicConfig(level=logging.INFO)
 
