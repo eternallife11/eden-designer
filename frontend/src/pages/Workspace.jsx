@@ -1044,7 +1044,7 @@ export default function Workspace() {
       <Nav project={project} right={
         <div className="flex items-center gap-2 text-xs text-[color:var(--ink-soft)]">
           <span role="status" data-testid="workspace-save-status">{saveStatus === "saving" ? "Saving…" : saveStatus === "failed" ? "Save failed" : "Saved"}</span>
-          {saveStatus === "failed" && <><span>Retry before leaving this page.</span><button type="button" className="underline" onClick={() => persist({})}>Retry save</button></>}
+          {saveStatus === "failed" && <><span>Your edits are kept on this device until they save.</span><button type="button" className="underline" onClick={() => persist({})}>Retry save</button></>}
           <Link to={`/project/${id}/summary`} className="eden-btn-primary rounded-full px-3 py-1.5 text-xs" data-testid="workspace-open-summary">Regeneration plan →</Link>
         </div>
       }/>

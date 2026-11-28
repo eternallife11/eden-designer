@@ -20,15 +20,23 @@ def api():
 
 
 @pytest.fixture(scope="module")
-def created_ids():
+def created():
     return []
 
 
+def make(api, created, payload):
+    r = api.post(f"{BASE_URL}/api/projects", json=payload, timeout=30)
+    assert r.status_code == 200, r.text
+    d = r.json()
+    created.append((d["id"], d["edit_token"]))
+    return d, {"X-Eden-Project-Token": d["edit_token"]}
+
+
 @pytest.fixture(scope="module", autouse=True)
-def cleanup(api, created_ids):
+def cleanup(api, created):
     yield
-    for pid in created_ids:
-        api.delete(f"{BASE_URL}/api/projects/{pid}", timeout=30)
+    for pid, token in created:
+        api.delete(f"{BASE_URL}/api/projects/{pid}", headers={"X-Eden-Project-Token": token}, timeout=30)
 
 
 # --- Health ---
@@ -40,87 +48,67 @@ def test_root_health(api):
     assert d["status"] == "alive"
 
 
-# --- Projects CRUD + persistence ---
-def test_create_quick_project_and_persist(api, created_ids):
+# --- Projects: private by token ---
+def test_create_quick_project_and_persist(api, created):
     payload = {
         "name": "TEST_quick_food_forest",
         "pathway": "quick",
         "state": {"quick": {"type": "food_forest", "goals": ["food", "water"]}, "canvas": {"features": []}},
     }
-    r = api.post(f"{BASE_URL}/api/projects", json=payload, timeout=30)
-    assert r.status_code == 200, r.text
-    d = r.json()
-    assert isinstance(d["id"], str) and d["id"]
-    created_ids.append(d["id"])
-    assert d["name"] == payload["name"]
-    assert d["pathway"] == "quick"
+    d, h = make(api, created, payload)
+    assert d["name"] == payload["name"] and d["pathway"] == "quick"
     assert d["state"]["quick"]["type"] == "food_forest"
-    assert "_id" not in d
-
-    g = api.get(f"{BASE_URL}/api/projects/{d['id']}", timeout=30)
-    assert g.status_code == 200
-    gd = g.json()
+    assert "_id" not in d and "token_hash" not in d
+    gd = api.get(f"{BASE_URL}/api/projects/{d['id']}", headers=h, timeout=30).json()
     assert gd["state"]["quick"]["goals"] == ["food", "water"]
-    assert "_id" not in gd
+    assert "_id" not in gd and "edit_token" not in gd
 
 
-def test_update_project_state_persists(api, created_ids):
-    r = api.post(f"{BASE_URL}/api/projects", json={"name": "TEST_update", "pathway": "quick", "state": {}}, timeout=30)
-    pid = r.json()["id"]
-    created_ids.append(pid)
-    u = api.put(
-        f"{BASE_URL}/api/projects/{pid}",
-        json={"name": "TEST_update_renamed", "state": {"quick": {"type": "syntropic_row", "goals": ["food"]}}},
-        timeout=30,
-    )
+def test_project_is_private_without_token(api, created):
+    d, _ = make(api, created, {"name": "TEST_private", "state": {}})
+    assert api.get(f"{BASE_URL}/api/projects/{d['id']}", timeout=30).status_code == 401
+    assert api.get(f"{BASE_URL}/api/projects/{d['id']}", headers={"X-Eden-Project-Token": "wrong"}, timeout=30).status_code == 403
+    assert api.get(f"{BASE_URL}/api/projects", timeout=30).status_code == 410
+
+
+def test_scoped_state_save_persists(api, created):
+    d, h = make(api, created, {"name": "TEST_update", "pathway": "quick", "state": {"canvas": {"v": 1}}})
+    u = api.patch(f"{BASE_URL}/api/projects/{d['id']}/state", headers=h, timeout=30,
+                  json={"base_revision": d["revision"], "set": {"quick": {"type": "syntropic_row"}}, "name": "TEST_update_renamed"})
     assert u.status_code == 200, u.text
-    assert u.json()["name"] == "TEST_update_renamed"
-    g = api.get(f"{BASE_URL}/api/projects/{pid}", timeout=30).json()
+    g = api.get(f"{BASE_URL}/api/projects/{d['id']}", headers=h, timeout=30).json()
     assert g["name"] == "TEST_update_renamed"
-    assert g["state"]["quick"]["type"] == "syntropic_row"
-    assert g["pathway"] == "quick"
+    assert g["state"] == {"canvas": {"v": 1}, "quick": {"type": "syntropic_row"}}
 
 
-def test_list_projects_excludes_object_id(api):
-    r = api.get(f"{BASE_URL}/api/projects", timeout=30)
-    assert r.status_code == 200
-    items = r.json()
-    assert isinstance(items, list)
-    for it in items[:20]:
-        assert "_id" not in it
-        assert "id" in it
+def test_lookup_returns_only_held_projects(api, created):
+    d, _ = make(api, created, {"name": "TEST_lookup", "state": {}})
+    found = api.post(f"{BASE_URL}/api/projects/lookup", json={"items": [{"id": d["id"], "token": d["edit_token"]}]}, timeout=30).json()
+    assert [x["id"] for x in found] == [d["id"]]
+    assert all("_id" not in x and "state" not in x for x in found)
 
 
 def test_delete_project_then_404(api):
-    pid = api.post(f"{BASE_URL}/api/projects", json={"name": "TEST_delete", "state": {}}, timeout=30).json()["id"]
-    d = api.delete(f"{BASE_URL}/api/projects/{pid}", timeout=30)
-    assert d.status_code == 200
-    assert d.json()["deleted"] == 1
-    assert api.get(f"{BASE_URL}/api/projects/{pid}", timeout=30).status_code == 404
+    r = api.post(f"{BASE_URL}/api/projects", json={"name": "TEST_delete", "state": {}}, timeout=30).json()
+    h = {"X-Eden-Project-Token": r["edit_token"]}
+    d = api.delete(f"{BASE_URL}/api/projects/{r['id']}", headers=h, timeout=30)
+    assert d.status_code == 200 and d.json()["deleted"] == 1
+    assert api.get(f"{BASE_URL}/api/projects/{r['id']}", headers=h, timeout=30).status_code == 404
 
 
 def test_get_unknown_project_404(api):
-    assert api.get(f"{BASE_URL}/api/projects/does-not-exist-xyz", timeout=30).status_code == 404
+    assert api.get(f"{BASE_URL}/api/projects/does-not-exist-xyz", headers={"X-Eden-Project-Token": "x"}, timeout=30).status_code == 404
 
 
-def test_update_unknown_project_404(api):
-    r = api.put(f"{BASE_URL}/api/projects/does-not-exist-xyz", json={"name": "x"}, timeout=30)
-    assert r.status_code == 404
-
-
-def test_create_project_defaults(api, created_ids):
-    r = api.post(f"{BASE_URL}/api/projects", json={}, timeout=30)
-    assert r.status_code == 200, r.text
-    d = r.json()
-    created_ids.append(d["id"])
+def test_create_project_defaults(api, created):
+    d, _ = make(api, created, {})
     assert d["name"] == "Untitled Land"
     assert d["pathway"] == "guided"
 
 
 # --- Feedback ---
-def test_feedback_create_and_summary(api, created_ids):
-    pid = api.post(f"{BASE_URL}/api/projects", json={"name": "TEST_fb", "state": {}}, timeout=30).json()["id"]
-    created_ids.append(pid)
+def test_feedback_create_and_summary(api, created):
+    pid = make(api, created, {"name": "TEST_fb", "state": {}})[0]["id"]
     r = api.post(
         f"{BASE_URL}/api/feedback",
         json={

@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { getProject, submitFeedback, requestExpert, cacheProject, readCache } from "@/lib/api";
+import { getProject, submitFeedback, requestExpert, cacheProject, readCache, exportProject } from "@/lib/api";
+import { downloadProjectFile } from "@/lib/projectFile";
 import { PLANTS, PLANT_MAP, DEFAULT_SYNTROPIC_ROW } from "@/data/plants";
 import { analyseContext, collectUnknowns, computePriorities, ninetyDayPlan, contextEmptyMessage } from "@/rules/engine";
 import { regenerate } from "@/rules/regenerate";
@@ -16,6 +17,7 @@ import { groupObservationsForSummary, statusLine, EMPTY_OBSERVATIONS_TEXT, OBS_T
 import { OLIVE_GROVE_COMPANION_ROW, hasOliveGroveCompanionRow } from "@/data/starterPatterns";
 import { LINKS } from "@/data/links";
 import { PrintPlan } from "@/components/print/PrintPlan";
+import { describeArea, withUnit } from "@/lib/provenance";
 import { ArtworkPage } from "@/components/print/ArtworkPage";
 import { SummaryDemoSite } from "@/components/SummaryDemoSite";
 import { toast } from "sonner";
@@ -71,6 +73,7 @@ export default function Summary() {
       <Nav project={project} right={
         <div className="flex items-center gap-2">
           <Button variant="outline" onClick={() => window.print()} className="eden-btn-ghost rounded-full text-xs" data-testid="summary-print-btn">Print / PDF</Button>
+          <Button variant="outline" onClick={async () => { try { downloadProjectFile(await exportProject(project.id), project.name); toast.success("Project file downloaded. Keep it private: it holds your notes and photos."); } catch { toast.error("Could not export right now."); } }} className="eden-btn-ghost rounded-full text-xs" data-testid="summary-export-btn">Export project file</Button>
           <Button onClick={() => setFeedbackOpen(true)} className="eden-btn-primary rounded-full text-xs" data-testid="summary-open-feedback-btn">Pilot feedback</Button>
         </div>
       } />
@@ -103,10 +106,10 @@ export default function Summary() {
 
           <Section title="Context">
             <div><strong>Region:</strong> {state.intake?.locate?.region || "not answered"}</div>
-            <div data-testid="summary-area"><strong>Area:</strong> {state.intake?.locate?.area_m2 ? `${state.intake.locate.area_m2} m² (${Math.round(state.intake.locate.area_m2 / 100) / 100} ha)` : state.intake?.locate?.area_ha ? `${state.intake.locate.area_ha} ha` : "unknown"}</div>
-            <div><strong>Slope (avg):</strong> {state.intake?.landform?.slope_avg_pct ?? "unknown"}%</div>
+            <div data-testid="summary-area"><strong>Area:</strong> {describeArea(state.intake?.locate)?.text || "unknown"}</div>
+            <div><strong>Slope (avg):</strong> {withUnit(state.intake?.landform?.slope_avg_pct, "%")}</div>
             <div><strong>Aspect:</strong> {state.intake?.landform?.aspect || "unknown"}</div>
-            <div><strong>Rainfall:</strong> {state.intake?.climate?.rainfall_mm ?? "unknown"} mm/year</div>
+            <div><strong>Rainfall:</strong> {withUnit(state.intake?.climate?.rainfall_mm, " mm/year")}</div>
             <div><strong>Primary goal:</strong> {state.intake?.welcome?.goal || "not stated"}</div>
           </Section>
 

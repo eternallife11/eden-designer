@@ -1,0 +1,72 @@
+[
+ {
+  "status": "PASS",
+  "check": "New project gets a private token kept on this device",
+  "evidence": "token length 43 (value not logged)"
+ },
+ {
+  "status": "PASS",
+  "check": "Stranger cannot read or list projects",
+  "evidence": "no token 401, wrong token 403, list 410"
+ },
+ {
+  "status": "PASS",
+  "check": "Another browser without the link sees no project content",
+  "evidence": "summary page in a fresh browser context"
+ },
+ {
+  "status": "PASS",
+  "check": "Map tab and intake tab save different sections; both survive",
+  "evidence": "polygons 1, area_source estimated, region Central Portugal (sample)"
+ },
+ {
+  "status": "PASS",
+  "check": "Stale save to the same section is detected, not silently overwritten",
+  "evidence": "banner: true; saved map still has tab 1's point(s): 1"
+ },
+ {
+  "status": "PASS",
+  "check": "\"Keep my version\" resolves the conflict with the user's choice",
+  "evidence": "points after keeping tab 2: 2"
+ },
+ {
+  "status": "PASS",
+  "check": "Failed save is kept on the device across a reload and can be saved later",
+  "evidence": "banner after reload: true; points 2 → 3"
+ },
+ {
+  "status": "PASS",
+  "check": "Saving keeps the map, its selection and scroll position",
+  "evidence": "map rebuilt: false; scroll at Save 1361→1361"
+ },
+ {
+  "status": "PASS",
+  "check": "Phone touch-drag of a corner works right after saving, without re-selecting",
+  "evidence": "polygon coordinates changed: true"
+ },
+ {
+  "status": "PASS",
+  "check": "One drawn area counts as 1 feature and 0 points",
+  "evidence": "shown: features 1, points 0"
+ },
+ {
+  "status": "PASS",
+  "check": "Summary and print state the area is estimated and set no scale",
+  "evidence": "Area: 500 m² (0.05 ha) · estimated | Drawn from your current editable plan. Not to scale — no drawing dimensions recorded (intake area: 500 m² (0.0…"
+ },
+ {
+  "status": "PASS",
+  "check": "Export has no token; import creates a separate private copy with provenance and map intact",
+  "evidence": "new id differs: true"
+ },
+ {
+  "status": "PASS",
+  "check": "Private link opens the project on another device and is then remembered there",
+  "evidence": "http://127.0.0.1:3100/project/7e4fde1e-9aaa-425b-8d19-305b6ea5d037/workspace"
+ },
+ {
+  "status": "PASS",
+  "check": "No PostHog / Emergent analytics or session-recording requests",
+  "evidence": "0 third-party requests"
+ }
+]
