@@ -3,7 +3,9 @@ import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Nav } from "@/components/Nav";
 import { EdenMentor } from "@/components/EdenMentor";
-import { getProject, updateProject, cacheProject, readCache, ConflictError } from "@/lib/api";
+import { getProject, updateProject, cacheProject, readCache } from "@/lib/api";
+import { useI18n } from "@/i18n";
+import { saveFailKey } from "@/lib/saveErrors";
 import { mapLines } from "@/lib/mapFeatures";
 import { PLANT_MAP } from "@/data/plants";
 import {
@@ -45,6 +47,8 @@ function Field({ f, value, onChange, groupId }) {
 
 export default function ContourRow() {
   const { id } = useParams();
+  const { t: tr } = useI18n();
+  const [failKey, setFailKey] = useState("save.failed.memory");
   const [project, setProject] = useState(null);
   const [row, setRow] = useState(null);
   const [step, setStep] = useState(0);
@@ -53,7 +57,7 @@ export default function ContourRow() {
 
   useEffect(() => { (async () => {
     try { const p = await getProject(id); setProject(p); cacheProject(p); setRow(p.state?.contourRow || emptyContourRow()); }
-    catch { const c = readCache(id); if (c) { setProject(c); setRow(c.state?.contourRow || emptyContourRow()); } else toast.error("Could not load this project on this device."); }
+    catch { const c = readCache(id); if (c) { setProject(c); setRow(c.state?.contourRow || emptyContourRow()); setStatus("failed"); setFailKey("save.cacheCopy"); } else toast.error("Could not load this project on this device."); }
   })(); }, [id]);
 
   async function save(next) {
@@ -62,8 +66,8 @@ export default function ContourRow() {
       const updated = await updateProject(id, { state: { ...(project.state || {}), contourRow: next } });
       setProject(updated); cacheProject(updated); setStatus("saved"); return true;
     } catch (err) {
-      setStatus("failed");
-      toast.error(err instanceof ConflictError ? "This row was changed in another tab or device. Choose which version to keep in the banner above." : "Not saved yet. Your answers are kept on this device; try again.");
+      setStatus("failed"); setFailKey(saveFailKey(err));
+      toast.error(tr(saveFailKey(err)));
       return false;
     }
   }
@@ -106,7 +110,7 @@ export default function ContourRow() {
         {STEPS.map((s, i) => <button key={s.id} type="button" onClick={() => go(i)} aria-current={i === step ? "step" : undefined}
           className={`shrink-0 rounded-full px-4 py-2 min-h-[44px] text-sm border ${i === step ? "bg-[color:var(--forest)] text-white border-[color:var(--forest)]" : "eden-btn-ghost"}`}>{i + 1}. {s.title}</button>)}
       </nav>
-      <p role="status" className="text-xs text-[color:var(--ink-soft)]" data-testid="cr-save-status">{status === "saving" ? "Saving…" : status === "failed" ? "Not saved yet: kept on this device" : "Saved"}</p>
+      <p role="status" className="text-xs text-[color:var(--ink-soft)]" data-testid="cr-save-status">{status === "saving" ? tr("save.saving") : status === "failed" ? tr(failKey) : tr("save.saved")}</p>
 
       <div className="mt-4 grid lg:grid-cols-[1fr_360px] gap-5 items-start">
         <section className="parchment-card rounded-3xl p-4 sm:p-6" data-testid={`cr-step-${current.id}`}>

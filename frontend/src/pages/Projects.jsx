@@ -3,90 +3,126 @@ import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Nav } from "@/components/Nav";
 import { Button } from "@/components/ui/button";
+import { ExportButton } from "@/components/ExportButton";
+import { StorageExplainer } from "@/components/StorageExplainer";
+import { usePrivateLink } from "@/components/PrivateLink";
 import {
-  listProjects, readRegistry, forgetProject, clearAllDeviceData, privateLink, exportProject, importProject, readDraft,
+  listProjectsWithAccess, readRegistry, forgetProject, clearAllDeviceData, importProject, readDraft, rememberProject, parsePrivateLinkInput,
 } from "@/lib/api";
-import { downloadProjectFile, readProjectFile } from "@/lib/projectFile";
+import { ImportFileError, readProjectFile } from "@/lib/projectFile";
+import { useI18n } from "@/i18n";
+
+function AccessProblem({ project, onFixed }) {
+  const { t } = useI18n();
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
+  function useLink() {
+    const link = parsePrivateLinkInput(text);
+    if (!link) { setError(t("openProject.paste.invalid")); return; }
+    rememberProject(link.id, link.token, project.name);
+    setError(""); setText(""); onFixed();
+  }
+  return (
+    <div className="mt-3 rounded-xl border border-[color:var(--terracotta)]/40 bg-[#fbf1e4] p-3 text-sm" data-testid={`project-access-${project.id}`}>
+      <strong>{t("projects.access.title")}</strong>
+      <p className="mt-1">{t("projects.access.body")}</p>
+      <div className="mt-2 flex flex-wrap gap-2 items-center">
+        <button type="button" className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px]" onClick={onFixed} data-testid={`project-access-retry-${project.id}`}>{t("projects.access.retry")}</button>
+        <label className="flex-1 min-w-[12rem] text-xs">{t("openProject.paste.label")}
+          <input value={text} onChange={(e) => setText(e.target.value)} className="mt-1 w-full rounded-lg border border-[color:var(--stone-dark)] bg-white px-3 py-2 text-sm" data-testid={`project-access-paste-${project.id}`} aria-invalid={!!error} />
+        </label>
+        <button type="button" className="eden-btn-primary rounded-full px-4 py-2 min-h-[44px]" onClick={useLink}>{t("openProject.paste.btn")}</button>
+      </div>
+      {error && <p className="mt-1 text-[color:var(--terracotta)]" role="status">{error}</p>}
+    </div>
+  );
+}
 
 export default function Projects() {
+  const { t, fmtD } = useI18n();
   const navigate = useNavigate();
   const [projects, setProjects] = useState([]);
+  const [unconfirmed, setUnconfirmed] = useState([]);
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
   const fileInput = useRef(null);
+  const { copyPrivateLink, linkDialog } = usePrivateLink();
 
   async function load() {
     setLoading(true); setOffline(false);
-    try { setProjects(await listProjects()); }
+    try { const r = await listProjectsWithAccess(); setProjects(r.found); setUnconfirmed(r.unconfirmed); }
     catch {
-      setOffline(true);
+      setOffline(true); setUnconfirmed([]);
       setProjects(Object.entries(readRegistry()).map(([id, v]) => ({ id, name: v.name, updated_at: null })));
     } finally { setLoading(false); }
   }
   useEffect(() => { load(); }, []);
 
-  async function copyLink(id) {
-    const link = privateLink(id);
-    try { await navigator.clipboard.writeText(link); toast.success("Private link copied. Anyone with it can open and edit this project."); }
-    catch { window.prompt("Copy this private link. Anyone with it can open and edit the project:", link); }
-  }
-  async function doExport(p) {
-    try { downloadProjectFile(await exportProject(p.id), p.name); toast.success("Project file downloaded. Keep it private: it holds your notes and photos."); }
-    catch { toast.error("Could not export right now."); }
-  }
   function forget(p) {
-    if (!window.confirm(`Remove "${p.name}" from this device? The saved project is not deleted, but you will need its private link or an exported file to open it again.`)) return;
+    if (!window.confirm(t("projects.removeConfirm", { name: p.name }))) return;
     forgetProject(p.id); load();
   }
   function clearDevice() {
-    if (!window.confirm("Remove all Eden Designer data from this browser (project list, private links, cached copies and unsaved drafts)? Saved projects are not deleted, but you will need their private links or exported files to open them again.")) return;
-    const n = clearAllDeviceData(); toast.success(`Cleared ${n} item(s) from this device.`); load();
+    if (!window.confirm(t("projects.clearConfirm"))) return;
+    const n = clearAllDeviceData(); toast.success(t("projects.cleared", { n })); load();
   }
   async function onImport(e) {
     const file = e.target.files?.[0]; e.target.value = "";
     if (!file) return;
-    try { const p = await importProject(await readProjectFile(file)); toast.success("Imported as a new private project."); navigate(`/project/${p.id}/workspace`); }
-    catch (err) { toast.error(err?.response?.data?.detail || err?.message || "That file could not be imported."); }
+    try { const p = await importProject(await readProjectFile(file)); toast.success(t("projects.imported")); navigate(`/project/${p.id}/workspace`); }
+    catch (err) {
+      const status = err?.response?.status;
+      toast.error(err instanceof ImportFileError ? t(`import.${err.code}`, err.params) : status === 413 ? t("import.tooLargeServer") : status === 422 ? t("import.rejected") : t("projects.importFailed"));
+    }
   }
 
   return (
     <div className="min-h-screen">
       <Nav />
       <section className="max-w-4xl mx-auto px-5 py-10">
-        <h1 className="serif text-3xl text-[color:var(--forest-dark)]">Your projects on this device</h1>
-        <p className="text-sm text-[color:var(--ink-soft)] mt-1 max-w-2xl">Each project is private and opens with its own private link, kept in this browser. This is not an account: if you clear this browser or change device, use a saved private link or an exported project file to open it again.</p>
-        {offline && <p className="mt-3 text-sm text-[color:var(--terracotta)]">Could not reach the server; showing the names remembered on this device.</p>}
+        <h1 className="serif text-3xl text-[color:var(--forest-dark)]">{t("projects.title")}</h1>
+        <p className="text-sm text-[color:var(--ink-soft)] mt-1 max-w-2xl">{t("projects.intro")}</p>
+        {offline && <p className="mt-3 text-sm text-[color:var(--terracotta)]" role="status">{t("projects.offline")}</p>}
         <div className="mt-6 flex flex-col gap-3" data-testid="projects-list">
-          {loading && <div className="text-sm text-[color:var(--ink-soft)]">Loading…</div>}
-          {!loading && projects.length === 0 && (
+          {loading && <div className="text-sm text-[color:var(--ink-soft)]">{t("common.loading")}</div>}
+          {!loading && projects.length === 0 && unconfirmed.length === 0 && (
             <div className="parchment-card rounded-2xl p-6 text-sm">
-              No projects on this device yet. <Link to="/" className="underline text-[color:var(--forest)]">Begin one</Link>, open a private link, or import a project file below.
+              {t("projects.empty")} <Link to="/" className="underline text-[color:var(--forest)]">{t("projects.empty.begin")}</Link>. {t("projects.empty.hint")}
             </div>
           )}
           {projects.map(p => (
             <div key={p.id} data-testid={`project-item-${p.id}`} className="parchment-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <Link to={`/project/${p.id}/workspace`} className="serif text-xl text-[color:var(--forest-dark)] underline-offset-4 hover:underline">{p.name}</Link>
-                <div className="text-xs text-[color:var(--ink-soft)] mt-1">{p.updated_at ? `Updated ${new Date(p.updated_at).toLocaleString()}` : "Not checked with the server"}{readDraft(p.id) ? " · unsaved changes on this device" : ""}</div>
+                <div className="text-xs text-[color:var(--ink-soft)] mt-1">{p.updated_at ? t("projects.updated", { when: fmtD(p.updated_at) }) : t("projects.notChecked")}{readDraft(p.id) ? ` · ${t("projects.unsavedOnDevice")}` : ""}</div>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button variant="outline" className="eden-btn-ghost rounded-full text-xs min-h-[40px]" onClick={() => copyLink(p.id)} data-testid={`project-link-${p.id}`}>Copy private link</Button>
-                <Button variant="outline" className="eden-btn-ghost rounded-full text-xs min-h-[40px]" onClick={() => doExport(p)} data-testid={`project-export-${p.id}`}>Export file</Button>
-                <Button variant="outline" className="eden-btn-ghost rounded-full text-xs min-h-[40px]" onClick={() => forget(p)}>Remove from device</Button>
+                <Button variant="outline" className="eden-btn-ghost rounded-full text-xs min-h-[40px]" onClick={() => copyPrivateLink(p.id)} data-testid={`project-link-${p.id}`}>{t("projects.copyLink")}</Button>
+                <ExportButton projectId={p.id} name={p.name} label={t("projects.export")} testId={`project-export-${p.id}`} className="eden-btn-ghost rounded-full text-xs min-h-[40px] px-4 border border-[color:var(--stone-dark)]" />
+                <Button variant="outline" className="eden-btn-ghost rounded-full text-xs min-h-[40px]" onClick={() => forget(p)}>{t("projects.remove")}</Button>
               </div>
             </div>
           ))}
+          {unconfirmed.map(p => (
+            <div key={p.id} className="parchment-card rounded-2xl p-4" data-testid={`project-item-${p.id}`}>
+              <div className="serif text-xl text-[color:var(--forest-dark)]">{p.name || p.id}</div>
+              <AccessProblem project={p} onFixed={load} />
+              <div className="mt-2"><Button variant="outline" className="eden-btn-ghost rounded-full text-xs min-h-[40px]" onClick={() => forget(p)}>{t("projects.remove")}</Button></div>
+            </div>
+          ))}
         </div>
-        <section className="mt-8 parchment-card rounded-2xl p-5 text-sm">
-          <h2 className="serif text-xl text-[color:var(--forest-dark)]">Files and this device</h2>
-          <p className="mt-1 text-[color:var(--ink-soft)]">An exported project file is your own portable copy, including notes and photos. It contains no access token. Importing it creates a new private project.</p>
+        <StorageExplainer className="mt-8" />
+        <section className="mt-6 parchment-card rounded-2xl p-5 text-sm">
+          <h2 className="serif text-xl text-[color:var(--forest-dark)]">{t("projects.files.title")}</h2>
+          <p className="mt-1 text-[color:var(--ink-soft)]">{t("projects.files.body")}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button className="eden-btn-primary rounded-full min-h-[44px]" onClick={() => fileInput.current?.click()} data-testid="project-import">Import a project file</Button>
+            <Button className="eden-btn-primary rounded-full min-h-[44px]" onClick={() => fileInput.current?.click()} data-testid="project-import">{t("projects.import")}</Button>
             <input ref={fileInput} type="file" accept="application/json,.json" className="hidden" onChange={onImport} data-testid="project-import-input" />
-            <Button variant="outline" className="eden-btn-ghost rounded-full min-h-[44px]" onClick={clearDevice} data-testid="clear-device">Clear Eden data from this browser</Button>
+            <Button variant="outline" className="eden-btn-ghost rounded-full min-h-[44px]" onClick={clearDevice} data-testid="clear-device">{t("projects.clearDevice")}</Button>
           </div>
         </section>
-        <p className="mt-6 text-xs text-[color:var(--ink-soft)]" data-testid="app-version">Version: {process.env.REACT_APP_EDEN_VERSION || "unlabelled build (not from the review script)"}</p>
+        <p className="mt-6 text-xs text-[color:var(--ink-soft)]" data-testid="app-version">{t("projects.version", { version: process.env.REACT_APP_EDEN_VERSION || t("projects.versionUnlabelled") })}</p>
+        {linkDialog}
       </section>
     </div>
   );

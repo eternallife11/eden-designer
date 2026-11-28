@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { LotusMark } from "./LotusMark";
 import { LINKS } from "@/data/links";
 import { DraftBanner } from "./DraftBanner";
+import { StorageIssueBanner } from "./StorageIssueBanner";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 export function Nav({ project, right }) {
   return (<>
@@ -32,10 +34,12 @@ export function Nav({ project, right }) {
           <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" className="eden-nav-pill hidden 2xl:inline-flex" data-testid="nav-library-link">Living Library</a>
           <Link to="/welcome" className="eden-nav-pill">Learn</Link>
           <Link to="/projects" className="eden-nav-pill" data-testid="nav-projects-link">Projects</Link>
+          <LanguageSwitcher />
           {right}
         </div>
       </div>
     </header>
+    {project?.id && <StorageIssueBanner projectId={project.id} />}
     {project?.id && <DraftBanner projectId={project.id} />}
   </>);
 }

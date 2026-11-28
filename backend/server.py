@@ -344,6 +344,9 @@ def _call_openai(instructions: str, message: str) -> tuple[str, str]:
 TOKEN_HEADER = "X-Eden-Project-Token"
 MAX_REQUEST_BYTES = int(os.environ.get("EDEN_MAX_REQUEST_BYTES", str(6 * 1024 * 1024)))
 MAX_PROJECT_STATE_BYTES = int(os.environ.get("EDEN_MAX_PROJECT_STATE_BYTES", str(12 * 1024 * 1024)))
+# An import carries a whole project plus a little metadata, so its request limit must not be lower than the project cap
+# (otherwise a project that can be saved and exported could not be imported back).
+MAX_IMPORT_REQUEST_BYTES = MAX_PROJECT_STATE_BYTES + 1024 * 1024
 EXPORT_FORMAT = "eden-designer-project"
 EXPORT_VERSION = 1
 MENTOR_WINDOW_SECONDS = 600
@@ -408,14 +411,15 @@ async def insert_new_project(name: str, pathway: str, state: Dict[str, Any]) -> 
 class RequestSizeLimit:
     """Reject request bodies above MAX_REQUEST_BYTES, whether or not Content-Length is sent."""
 
-    def __init__(self, app, max_bytes: int):
-        self.app, self.max_bytes = app, max_bytes
+    def __init__(self, app, max_bytes: int, overrides: Optional[Dict[str, int]] = None):
+        self.app, self.max_bytes, self.overrides = app, max_bytes, overrides or {}
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
+        limit = self.overrides.get(scope.get("path", ""), self.max_bytes)
         for name, value in scope.get("headers", []):
-            if name == b"content-length" and value.isdigit() and int(value) > self.max_bytes:
+            if name == b"content-length" and value.isdigit() and int(value) > limit:
                 return await self._reject(send)
         received = 0
         too_large = False
@@ -425,7 +429,7 @@ class RequestSizeLimit:
             message = await receive()
             if message["type"] == "http.request":
                 received += len(message.get("body", b""))
-                if received > self.max_bytes:
+                if received > limit:
                     too_large = True
                     raise _BodyTooLarge()
             return message
@@ -573,6 +577,44 @@ async def export_project(project_id: str, x_eden_project_token: Optional[str] = 
     }
 
 
+def validate_known_sections(state: Dict[str, Any]) -> None:
+    """Light shape checks for the sections pages read directly, so a malformed import cannot crash them.
+    Unknown sections are allowed (older and newer versions keep their own)."""
+    def need(cond: bool, name: str, what: str) -> None:
+        if not cond:
+            raise HTTPException(status_code=422, detail=f"Section '{name}' is not valid: {what}.")
+    cr = state.get("contourRow")
+    if cr is not None:
+        need(isinstance(cr, dict), "contourRow", "expected an object")
+        need(isinstance(cr.get("answers", {}), dict), "contourRow", "answers must be an object")
+        need(isinstance(cr.get("members", []), list), "contourRow", "members must be a list")
+    mp = state.get("mapPlan")
+    if mp is not None:
+        need(isinstance(mp, dict) and isinstance(mp.get("features", []), list), "mapPlan", "features must be a list")
+    cv = state.get("canvas")
+    if cv is not None:
+        need(isinstance(cv, dict) and isinstance(cv.get("features", []), list), "canvas", "features must be a list")
+    sel = state.get("plantPaletteSelections")
+    if sel is not None:
+        need(isinstance(sel, list), "plantPaletteSelections", "expected a list")
+    intake = state.get("intake")
+    if intake is not None:
+        need(isinstance(intake, dict), "intake", "expected an object")
+
+
+@api.get("/version")
+async def version():
+    """Exact build identity for the review footer and smoke tests. Contains no secrets."""
+    return {
+        "app": "eden-designer",
+        "version": os.environ.get("EDEN_VERSION", "unlabelled"),
+        "commit": os.environ.get("EDEN_COMMIT", "unknown"),
+        "built_at": os.environ.get("EDEN_BUILT_AT", "unknown"),
+        "mode": os.environ.get("EDEN_MODE", "dev"),
+        "hosted_ai": hosted_mentor_status()["hosted_enabled"],
+    }
+
+
 @api.post("/projects/import", response_model=ProjectCreated)
 async def import_project(payload: ProjectImport):
     if payload.format != EXPORT_FORMAT:
@@ -586,6 +628,7 @@ async def import_project(payload: ProjectImport):
     bad = [k for k in state.keys() if not valid_state_key(k)]
     if bad:
         raise HTTPException(status_code=422, detail=f"Invalid state section name: {bad[0]}")
+    validate_known_sections(state)
     name = str(project.get("name") or "Imported land")[:200]
     pathway = str(project.get("pathway") or "guided")[:40]
     created = await insert_new_project(name, pathway, state)
@@ -718,7 +761,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", TOKEN_HEADER],
 )
-app.add_middleware(RequestSizeLimit, max_bytes=MAX_REQUEST_BYTES)
+app.add_middleware(RequestSizeLimit, max_bytes=MAX_REQUEST_BYTES, overrides={"/api/projects/import": MAX_IMPORT_REQUEST_BYTES})
 
 logging.basicConfig(level=logging.INFO)
 

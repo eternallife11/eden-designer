@@ -14,7 +14,9 @@ import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
 import { Nav } from "@/components/Nav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getProject, updateProject, cacheProject, readCache, ConflictError } from "@/lib/api";
+import { getProject, updateProject, cacheProject, readCache } from "@/lib/api";
+import { useI18n } from "@/i18n";
+import { saveFailKey } from "@/lib/saveErrors";
 import { drawnFeatures } from "@/lib/mapFeatures";
 import { toast } from "sonner";
 
@@ -35,11 +37,12 @@ const POINTER_DISTANCE=(typeof window!=="undefined"&&window.matchMedia?.("(point
 
 export default function MapMode(){
   const { id }=useParams();
+  const { t:tr }=useI18n();
   const mapEl=useRef(null), mapRef=useRef(null), drawRef=useRef(null);
   const [project,setProject]=useState(null), [state,setState]=useState(null);
   const [features,setFeatures]=useState([]), [mode,setMode]=useState("linestring");
   const [lng,setLng]=useState(DEFAULT_CENTER[0]), [lat,setLat]=useState(DEFAULT_CENTER[1]), [zoom,setZoom]=useState(14);
-  const [ready,setReady]=useState(false), [busy,setBusy]=useState(false);
+  const [ready,setReady]=useState(false), [busy,setBusy]=useState(false), [restoreFailed,setRestoreFailed]=useState(false);
 
   useEffect(()=>{(async()=>{try{const p=await getProject(id);hydrate(p);}catch{const c=readCache(id);if(c)hydrate(c);else toast.error("Could not load project");}})();},[id]);
   function hydrate(p){const s=p.state||{}, m=s.mapPlan||{};setProject(p);setState(s);setFeatures(m.features||[]);const c=m.center||DEFAULT_CENTER;setLng(c[0]);setLat(c[1]);setZoom(m.zoom||14);cacheProject(p);}
@@ -62,7 +65,7 @@ export default function MapMode(){
         ],
       });
       draw.start();
-      if(features.length){try{draw.addFeatures(features);}catch{toast.message("Some saved map geometry could not be restored; the stored copy is still preserved.");}}
+      if(features.length){try{draw.addFeatures(features);}catch{setRestoreFailed(true);toast.error(tr("map.restoreFailed"));}}
       draw.setMode(mode);
       draw.on("change",()=>setFeatures(cleanFeatures(draw.getSnapshot())));
       draw.on("finish",()=>setFeatures(cleanFeatures(draw.getSnapshot())));
@@ -82,7 +85,7 @@ export default function MapMode(){
   function useDevicePosition(){if(!navigator.geolocation)return toast.error("Geolocation is not available in this browser");navigator.geolocation.getCurrentPosition(pos=>{const x=pos.coords.longitude,y=pos.coords.latitude;setLng(x);setLat(y);mapRef.current?.flyTo({center:[x,y],zoom:17});},()=>toast.error("Location permission was not granted"),{enableHighAccuracy:true,timeout:12000});}
   function markSelected(status){const d=drawRef.current;if(!d)return;const sel=d.getSnapshot().find(f=>f.properties?.selected&&!f.properties?.coordinatePoint);if(!sel)return toast.message("Choose Select / edit, tap a shape, then mark it.");d.updateFeatureProperties(sel.id,{edenStatus:status});setFeatures(cleanFeatures(d.getSnapshot()));toast.success(`Marked as ${status}. Save Map Mode to keep it.`);}
   function clearMap(){if(!window.confirm("Clear the editable Map Mode geometry?"))return;drawRef.current?.clear();setFeatures([]);}
-  async function save(){if(!state)return;const snapshot=cleanFeatures(drawRef.current?.getSnapshot?.()||features);const c=mapRef.current?.getCenter();const mapPlan={features:snapshot,center:c?[c.lng,c.lat]:[Number(lng),Number(lat)],zoom:mapRef.current?.getZoom?.()||zoom,style:MAP_STYLE,updatedAt:new Date().toISOString(),truthStatus:"user-drawn geographic geometry"};const next={...state,mapPlan};setBusy(true);try{const p=await updateProject(id,{state:next});setProject(p);setState(next);setFeatures(snapshot);cacheProject(p);toast.success("Geographic map plan saved");}catch(err){toast.error(err instanceof ConflictError?"The map was changed in another tab or device. Choose which version to keep in the banner above.":"Could not save the map yet. It is kept on this device; try Save again.");}finally{setBusy(false);}}
+  async function save(){if(!state||restoreFailed)return;const snapshot=cleanFeatures(drawRef.current?.getSnapshot?.()||features);const c=mapRef.current?.getCenter();const mapPlan={features:snapshot,center:c?[c.lng,c.lat]:[Number(lng),Number(lat)],zoom:mapRef.current?.getZoom?.()||zoom,style:MAP_STYLE,updatedAt:new Date().toISOString(),truthStatus:"user-drawn geographic geometry"};const next={...state,mapPlan};setBusy(true);try{const p=await updateProject(id,{state:next});setProject(p);setState(next);setFeatures(snapshot);cacheProject(p);toast.success("Geographic map plan saved");}catch(err){toast.error(tr(saveFailKey(err)));}finally{setBusy(false);}}
 
   if(!project||!state)return <div className="min-h-screen"><Nav/><div className="p-6 text-sm">Loading…</div></div>;
   return <div className="min-h-screen botanical-page-wash"><Nav project={project}/><main className="max-w-7xl mx-auto px-4 sm:px-5 py-7">
@@ -94,6 +97,6 @@ export default function MapMode(){
 
     <section className="mt-5 grid md:grid-cols-3 gap-3"><div className="botanical-card rounded-2xl p-4"><div className="text-[10px] uppercase tracking-widest text-[color:var(--moss)]">Lines</div><div className="serif text-3xl">{metrics.lines}</div><div className="text-xs text-[color:var(--ink-soft)]">≈ {metrics.meters.toFixed(1)} m total</div></div><div className="botanical-card rounded-2xl p-4"><div className="text-[10px] uppercase tracking-widest text-[color:var(--moss)]">Areas</div><div className="serif text-3xl">{metrics.polygons}</div><div className="text-xs text-[color:var(--ink-soft)]">zones / blocks / boundaries</div></div><div className="botanical-card rounded-2xl p-4"><div className="text-[10px] uppercase tracking-widest text-[color:var(--moss)]">Points</div><div className="serif text-3xl" data-testid="map-points-count">{metrics.points}</div><div className="text-xs text-[color:var(--ink-soft)]">trees / observations / reference points</div></div></section>
 
-    <section className="mt-6 flex flex-wrap gap-3 justify-between items-center"><div className="flex flex-wrap gap-2"><Button onClick={save} disabled={busy||!ready} className="eden-btn-primary rounded-full px-5">{busy?"Saving…":"Save Map Mode"}</Button><Link to={`/project/${id}/visual-plan`} className="eden-btn-ghost rounded-full px-4 py-2 text-sm">Photo / Canvas mode →</Link><Link to={`/project/${id}/scenarios`} className="eden-btn-ghost rounded-full px-4 py-2 text-sm">Scale + A/B/C scenarios →</Link></div><p className="text-xs text-[color:var(--ink-soft)] max-w-lg">Basemap: OpenFreeMap via MapLibre. Keep provider attribution visible. Uploaded third-party imagery stays a separate user-supplied workflow.</p></section>
+    <section className="mt-6 flex flex-wrap gap-3 justify-between items-center"><div className="flex flex-wrap gap-2"><Button onClick={save} disabled={busy||!ready||restoreFailed} className="eden-btn-primary rounded-full px-5">{busy?"Saving…":"Save Map Mode"}</Button><Link to={`/project/${id}/visual-plan`} className="eden-btn-ghost rounded-full px-4 py-2 text-sm">Photo / Canvas mode →</Link><Link to={`/project/${id}/scenarios`} className="eden-btn-ghost rounded-full px-4 py-2 text-sm">Scale + A/B/C scenarios →</Link></div><p className="text-xs text-[color:var(--ink-soft)] max-w-lg">Basemap: OpenFreeMap via MapLibre. Keep provider attribution visible. Uploaded third-party imagery stays a separate user-supplied workflow.</p></section>
   </main></div>;
 }
