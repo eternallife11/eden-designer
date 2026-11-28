@@ -76,7 +76,7 @@ let axeSource = null; try { axeSource = fs.readFileSync(require.resolve("axe-cor
     // Mentor in Portuguese
     await page2.click('[data-testid="mentor-starter-observe"]'); await page2.waitForSelector('[data-testid="mentor-answer"]');
     const ans = await page2.innerText('[data-testid="mentor-answer"]');
-    R(/curva de nível/.test(ans) && /sem IA/.test(ans), "Mentor answers in Portuguese and labels itself local, no AI");
+    R(/curva de nível/i.test(ans) && /sem IA/i.test(ans), "Mentor answers in Portuguese and labels itself local, no AI");
     // PDF text
     await page2.goto(APP + `/project/${id2}/summary`); await page2.waitForSelector('[data-testid="pilot-summary"]');
     const pdf = path.join(OUT, "pilot-pt-BR.pdf"); await page2.pdf({ path: pdf, format: "A4", printBackground: true });
@@ -92,7 +92,7 @@ let axeSource = null; try { axeSource = fs.readFileSync(require.resolve("axe-cor
     const id = page.url().match(/project\/([^/]+)\//)[1];
     await page.goto(APP + `/project/${id}/map`); await page.waitForSelector('[data-testid="map-lng"]');
     await page.fill('[data-testid="map-lng"]', "-8.1.2"); await page.click('[data-testid="map-go"]');
-    R(await page.locator("text=/não adivinha|não adivinha|válida/").first().isVisible().catch(() => false), "map coordinates: an ambiguous value is refused with a message");
+    R(await page.locator("[data-sonner-toast]").filter({ hasText: /não adivinha/ }).first().waitFor({ timeout: 5000 }).then(() => true).catch(() => false), "map coordinates: an ambiguous value is refused with a message");
     await ctx.close();
   }
 
