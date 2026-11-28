@@ -154,7 +154,7 @@ export default function ContourRow() {
           <div className="text-sm"><strong data-testid="cr-progress-text">{t("cr.ui.step", { n: step + 1, total: STEPS.length })}</strong> · <span className="text-[color:var(--ink-soft)]">{t("cr.ui.workingOn")}: {current.title}</span></div>
           <p role="status" aria-live="polite" className={`text-xs rounded-full px-3 py-1 ${statusStyle}`} data-testid="cr-save-status">{statusText}</p>
         </div>
-        <div className="mt-2 h-2 rounded-full bg-white/70 overflow-hidden" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1}><div className="h-full bg-[color:var(--forest)]" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} /></div>
+        <div className="mt-2 h-2 rounded-full bg-white/70 overflow-hidden" role="progressbar" aria-label={t("cr.ui.step", { n: step + 1, total: STEPS.length })} aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1}><div className="h-full bg-[color:var(--forest)]" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} /></div>
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
           <span data-testid="cr-unknown-count">{unknownCount ? t("cr.ui.unknownCount", { n: unknownCount }) : t("cr.ui.noUnknown")}</span>
           <span data-testid="cr-next-action">{t("cr.ui.nextAction")}: {nextText}</span>

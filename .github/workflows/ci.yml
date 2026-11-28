@@ -90,7 +90,8 @@ jobs:
 
   browser-smoke:
     name: Critical browser smoke (one origin)
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.56 does not support the newer ubuntu-latest image for --with-deps.
+    runs-on: ubuntu-24.04
     services:
       mongo:
         image: mongo:7
