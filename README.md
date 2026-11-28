@@ -1,3 +1,5 @@
+> **28 November 2026 status:** Active development continues from `codex/print-library-integration` (`f8fe422`, draft PR #7) through stacked `claude/*` sprint branches. The Emergent preview `pre-build-verify.preview.emergentagent.com` serves the 9 November Emergent build (Syntropic Eden 500 m² demo + printable plans), **not** this source; GitHub pushes do not update it. Emergent-only notes and sample PDFs from that workspace are preserved in [`docs/emergent-2026-11-09/`](docs/emergent-2026-11-09/). Older notes below are historical.
+
 > **9 November 2026 integration note:** For the combined September v2 advanced app + November Syntropic Eden 500 m² demo, use branch `integration/eden-designer-nov09` and read [`EMERGENT_START_HERE.md`](EMERGENT_START_HERE.md). This is a review candidate, not deployed or merged into main. Older instructions below describe the historical September release.
 
 # Eden Designer 🌱
@@ -12,7 +14,7 @@ Eden Designer is a visual regenerative land-design companion that helps people m
 - Builder's Fest v2 living source: `codex/eden-designer-v2`
 - Builder's Fest v2 release candidate: `release/builders-fest-v2`
 - Pre-Emergent safety snapshot: `safety/pre-emergent-builders-fest-2026-09-13`
-- Emergent preview of the original v1 build: `https://pre-build-verify.preview.emergentagent.com/`
+- Emergent preview (serves the 9 Nov Emergent build, not current source; verified 28 Nov): `https://pre-build-verify.preview.emergentagent.com/`
 
 `release/builders-fest-v1` stays untouched as the known-good rollback. The living v2 branch contains the expanded product vision and is the source Emergent/Codex should continue from after stabilization.
 
