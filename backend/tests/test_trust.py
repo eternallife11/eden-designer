@@ -231,3 +231,45 @@ def test_cors_wildcard_is_not_honoured():
     assert r.headers.get("access-control-allow-origin") != "*"
     ok = client.options("/api/projects/lookup", headers={"Origin": "http://localhost:3000", "Access-Control-Request-Method": "POST"})
     assert ok.headers.get("access-control-allow-origin") == "http://localhost:3000"
+
+
+# ---------- Contour-row pilot: Mentor context and local guidance ----------
+
+ROW = {"sampleFilled": False, "answers": {
+    "goals": {"priorities": ["fruit"], "hours_per_week": "1–3"},
+    "place": {"region": "Central Portugal (sample)", "climate_type": "mediterranean (dry summer, wet winter)", "hemisphere": "north",
+              "frost": "light (to about −3 °C)", "establishment_water": "none"},
+    "line": {"length_m": 36, "length_source": "estimated (paced or guessed)", "contour_checked": "no, it is a guess"},
+    "existing": {"trees": "neighbour's private olive grove story", "pressure": "rabbits"}},
+    "members": [{"plantId": "p02", "common": "Fig", "layer": "anchor"}]}
+
+
+def test_mentor_context_has_structured_row_facts_but_no_free_text_notes():
+    ctx = server.compact_project_context({"name": "x", "state": {"contourRow": ROW}})
+    row = ctx["contour_row"]
+    assert row["length_m"] == 36 and row["contour_checked"].startswith("no")
+    assert row["chosen_by_layer"] == {"anchor": ["Fig"]}
+    assert "neighbour" not in str(ctx)
+    assert ctx["location"] == "Central Portugal (sample)"
+    assert "whether the contour was checked on the ground" in server.mentor_missing_facts(ctx)
+
+
+def test_local_mentor_answers_the_pilot_questions_from_recorded_answers():
+    pid, token, _ = create({"contourRow": ROW})
+    def ask(q):
+        server._mentor_calls.clear()  # this test asks more questions than the test rate limit allows
+        return client.post("/api/mentor/chat", json={"project_id": pid, "message": q}, headers=auth(token)).json()["answer"]
+    assert "A-frame" in ask("What should I observe before planting here?")
+    assert "Missing layers" in ask("How can I improve this row's diversity and biomass?")
+    assert "drought-adapted" in ask("What changes if I have little summer irrigation?")
+    assert "moist" in ask("What can I establish this winter?")
+    assumptions = ask("Which assumptions could change this design?")
+    assert "estimated" in assumptions and "contour has not been checked" in assumptions
+    assert "next step" in ask("What is the smallest useful next step?").lower()
+
+
+def test_mentor_does_not_apply_mediterranean_calendar_without_climate():
+    row = {"answers": {"place": {"climate_type": "other", "hemisphere": "south"}}, "members": []}
+    pid, token, _ = create({"contourRow": row})
+    answer = client.post("/api/mentor/chat", json={"project_id": pid, "message": "What can I establish this winter?"}, headers=auth(token)).json()["answer"]
+    assert "won't apply a Mediterranean calendar" in answer

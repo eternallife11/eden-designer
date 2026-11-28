@@ -19,6 +19,8 @@ export PYTHON_DOTENV_DISABLED=1
 (cd "$root_dir/backend" && env -i PATH="$PATH" HOME="$HOME" PYTHON_DOTENV_DISABLED=1 MONGO_URL=mongodb://127.0.0.1:27017 DB_NAME=eden_review_local CORS_ORIGINS=http://localhost:3000 "$backend_python" -m uvicorn server:app --host 127.0.0.1 --port 8001) &
 backend_pid=$!
 trap 'kill "$backend_pid" 2>/dev/null || true' EXIT INT TERM
-printf '%s\n' 'Sample-only review: open http://localhost:3000 on this computer. Press Ctrl-C to stop.'
+version="$(git -C "$root_dir" rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)@$(git -C "$root_dir" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+dirty=""; [[ -z "$(git -C "$root_dir" status --porcelain 2>/dev/null)" ]] || dirty="+local-changes"
+printf 'Sample-only review of %s%s: open http://localhost:3000 on this computer. Press Ctrl-C to stop.\n' "$version" "$dirty"
 cd "$root_dir/frontend"
-env -i PATH="$PATH" HOME="$HOME" HOST=127.0.0.1 PORT=3000 BROWSER=none REACT_APP_BACKEND_URL=http://localhost:8001 corepack yarn start
+env -i PATH="$PATH" HOME="$HOME" HOST=127.0.0.1 PORT=3000 BROWSER=none REACT_APP_BACKEND_URL=http://localhost:8001 REACT_APP_EDEN_VERSION="$version$dirty" corepack yarn start

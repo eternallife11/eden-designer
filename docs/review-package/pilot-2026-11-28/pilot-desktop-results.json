@@ -1,0 +1,56 @@
+[
+ {
+  "n": 1,
+  "status": "PASS",
+  "check": "Start an anonymised, private project in the pilot",
+  "evidence": "project created with private token; no personal data entered"
+ },
+ {
+  "n": 2,
+  "status": "PASS",
+  "check": "Record goals and \"I don't know yet\" answers",
+  "evidence": "priorities fruit, biomass and soil; hours unknown; frost unknown"
+ },
+ {
+  "n": 3,
+  "status": "PASS",
+  "check": "Create a proposed row with honest measurement status",
+  "evidence": "Existing: 0 · Proposed: 1 · Unmarked: 0; length 4004.9 m, source \"map estimate\", contour \"no, it is a guess\""
+ },
+ {
+  "n": 4,
+  "status": "PASS",
+  "check": "Ask Mentor a contextual question and see its actual mode",
+  "evidence": "before: \"Local guidance · no AI\"; answer labelled \"LOCAL GUIDANCE (RULES WRITTEN BY AWAKENING EDEN, NO AI)\"; mentions this row's assumptions"
+ },
+ {
+  "n": 6,
+  "status": "PASS",
+  "check": "Choose planting candidates and see their assumptions",
+  "evidence": "added p05; quantity: About 1002 at 4 m (range 801–1335 for 3–5 m spacing; map estimate (approximate) length)"
+ },
+ {
+  "n": 5,
+  "status": "PASS",
+  "check": "Review and accept a suggestion without losing work; undo restores",
+  "evidence": "members 1 → 2 (accepted) → 1 (undo); answers and map unchanged"
+ },
+ {
+  "n": 7,
+  "status": "PASS",
+  "check": "Save, reload, recover from a failed save and a conflicting save",
+  "evidence": "2 plants after reload; offline: \"Not saved yet: kept on this device\", draft after reload true, restored spacing 4.5/1.2; conflict banner true, other tab's answer kept until the user chooses"
+ },
+ {
+  "n": 8,
+  "status": "PASS",
+  "check": "Export a useful plan with provenance intact",
+  "evidence": "report shows map-estimate length, unresolved questions, next-visit checklist, water caveat; JSON export keeps provenance, no token"
+ },
+ {
+  "n": 0,
+  "status": "PASS",
+  "check": "No page errors during the journey",
+  "evidence": "none"
+ }
+]

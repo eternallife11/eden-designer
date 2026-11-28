@@ -24,6 +24,7 @@ import VisualPlanner from "@/pages/VisualPlanner";
 import MentorPage from "@/pages/MentorPage";
 import WaterJourney from "@/pages/WaterJourney";
 import ScenarioStudio from "@/pages/ScenarioStudio";
+import ContourRow from "@/pages/ContourRow";
 
 const MapMode = lazy(() => import("@/pages/MapMode"));
 
@@ -49,6 +50,7 @@ function App() {
         <Route path="/project/:id/visual-plan" element={<VisualPlanner />} />
         <Route path="/project/:id/map" element={<Suspense fallback={<MapFallback/>}><MapMode /></Suspense>} />
         <Route path="/project/:id/scenarios" element={<ScenarioStudio />} />
+        <Route path="/project/:id/contour-row" element={<ContourRow />} />
         <Route path="/project/:id/mentor" element={<MentorPage />} />
         <Route path="/project/:id/field" element={<FieldMode />} />
         <Route path="/project/:id/pathways" element={<DesignPathways />} />

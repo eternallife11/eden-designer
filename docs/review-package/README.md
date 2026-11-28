@@ -1,5 +1,7 @@
 # Eden Designer review package
 
+**Latest (28 Nov 2026):** [Safe to save, safe to share](../31_SAFE_TO_SAVE_AND_SHARE_2026-11-28.md) ([evidence](trust-2026-11-28/)) and the [contour-row pilot with Benjy's checklist](../32_CONTOUR_ROW_PILOT_2026-11-28.md) ([evidence](pilot-2026-11-28/)). Projects are now private: each opens with its own private link kept in the browser that created it.
+
 These artifacts use illustrative demos or a fresh test project; they contain no private land data. This is not a live deployment.
 
 Follow-up tested application commit: `e92e9f5735bfb6f00adbdc96244a989b9538e29e`. [Current map](map-current.png) · [photo calibration](photo-current.png) · [map runtime evidence](map-runtime-evidence.txt) · [fresh-project phone PDF](beginner-current-phone.pdf) · [edge PDF](edge-current.pdf) · [all five rendered edge pages](edge-current-pages.jpg). See the [follow-up checklist](../30_BILINGUAL_WELCOME_AND_JOURNEY_SPRINT_2026-11-11.md#follow-up-verification--11-november-tested-application-e92e9f5735bfb6f00adbdc96244a989b9538e29e) for passed and still-untested combinations.

@@ -17,6 +17,7 @@ import { groupObservationsForSummary, statusLine, EMPTY_OBSERVATIONS_TEXT, OBS_T
 import { OLIVE_GROVE_COMPANION_ROW, hasOliveGroveCompanionRow } from "@/data/starterPatterns";
 import { LINKS } from "@/data/links";
 import { PrintPlan } from "@/components/print/PrintPlan";
+import { ContourRowReport } from "@/components/print/ContourRowReport";
 import { describeArea, withUnit } from "@/lib/provenance";
 import { ArtworkPage } from "@/components/print/ArtworkPage";
 import { SummaryDemoSite } from "@/components/SummaryDemoSite";
@@ -114,6 +115,8 @@ export default function Summary() {
           </Section>
 
           <Section title="Current plan & legend"><PrintPlan state={state} /></Section>
+
+          {state.contourRow && <Section title="Contour food-forest row"><ContourRowReport row={state.contourRow} /></Section>}
 
           {state.site && (
             <Section title="Site layout & design vision">
