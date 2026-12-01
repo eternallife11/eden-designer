@@ -1,5 +1,7 @@
 import { useT } from "@/i18n";
 import { BaseMapHelp } from "@/components/BaseMapHelp";
+import { LandmarkSymbol } from "@/components/LandmarkSymbol";
+import { LAND_ELEMENTS } from "@/data/landElements";
 import { saveVisualScenario } from "@/data/visualScenarioSave";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -63,10 +65,13 @@ function Symbol({ item, x, y, selected }) {
   if (s === "halfmoon") return <g><path d={`M${x-55},${y+15} Q${x},${y-55} ${x+55},${y+15}`} fill="none" stroke="#3B7B7E" strokeWidth={selected ? 6 : 4}/><circle cx={x} cy={y-2} r="9" fill="#6B8F5A"/><text x={x} y={y+34} textAnchor="middle" fontSize="12">{t("planner.halfmoon")}</text></g>;
   if (s === "island" || s === "tree_guild") return <g><circle cx={x} cy={y} r="54" fill="rgba(107,143,90,.17)" stroke={stroke} strokeWidth={selected ? 4 : 2} strokeDasharray="7 5"/><circle cx={x} cy={y} r="17" fill="#5C8A55"/><circle cx={x-28} cy={y+18} r="9" fill="#9DBE7E"/><circle cx={x+30} cy={y+15} r="8" fill="#8AA277"/><text x={x} y={y+78} textAnchor="middle" fontSize="13">{t("planner.tree_guild_island")}</text></g>;
   if (s === "bed" || s === "raised_bed") return <g><rect x={x-58} y={y-30} width="116" height="60" rx="10" fill="rgba(157,190,126,.26)" stroke={stroke} strokeWidth={selected ? 4 : 2}/><path d={`M${x-42},${y-12} H${x+42} M${x-42},${y+8} H${x+42}`} stroke="#6B8F5A" strokeWidth="2"/><text x={x} y={y+49} textAnchor="middle" fontSize="12">{t("planner.raised_bed")}</text></g>;
-  if (s === "tractor") return <g><rect x={x-60} y={y-30} width="120" height="60" rx="12" fill="rgba(201,162,107,.18)" stroke={stroke} strokeWidth={selected ? 4 : 2}/><path d={`M${x-45},${y-8} L${x},${y-35} L${x+45},${y-8}`} fill="none" stroke="#8A6B3F" strokeWidth="3"/><circle cx={x-42} cy={y+34} r="8" fill="#664C3C"/><circle cx={x+42} cy={y+34} r="8" fill="#664C3C"/><text x={x} y={y+5} textAnchor="middle" fontSize="13">{t("planner.mobile_chicken_tractor")}</text><text x={x} y={y+54} textAnchor="middle" fontSize="10">{t("planner.move_rest_observe")}</text></g>;
-  if (s === "coop" || s === "duck" || s === "building" || s === "shed" || s === "greenhouse" || s === "nursery") return <g><rect x={x-52} y={y-34} width="104" height="68" rx="9" fill={fill} stroke={stroke} strokeWidth={selected ? 4 : 2}/><path d={`M${x-56},${y-34} L${x},${y-65} L${x+56},${y-34}`} fill="none" stroke="#8A6B3F" strokeWidth="3"/><text x={x} y={y+5} textAnchor="middle" fontSize="13">{label}</text></g>;
   if (s === "tank") return <g><circle cx={x} cy={y} r="40" fill="rgba(59,123,126,.12)" stroke="#3B7B7E" strokeWidth={selected ? 4 : 2}/><circle cx={x} cy={y} r="30" fill="none" stroke="#3B7B7E"/><text x={x} y={y+4} textAnchor="middle" fontSize="12">{t("planner.tank")}</text></g>;
   if (s === "gate") return <g><line x1={x-50} y1={y} x2={x-8} y2={y} stroke="#6D5A45" strokeWidth="5"/><line x1={x+8} y1={y} x2={x+50} y2={y} stroke="#6D5A45" strokeWidth="5"/><path d={`M${x-8},${y} Q${x+8},${y-32} ${x+30},${y-28}`} fill="none" stroke={stroke} strokeWidth="3"/><text x={x} y={y+25} textAnchor="middle" fontSize="11">{t("planner.gate")}</text></g>;
+  if (LAND_ELEMENTS[item.type]?.kind === "landmark") return <g>
+    <LandmarkSymbol elementId={item.type} x={x} y={y} selected={selected} scale={2} />
+    <text x={x} y={y+57} textAnchor="middle" fontSize="13">{label}</text>
+  </g>;
+  if (s === "duck" || s === "building" || s === "shed" || s === "greenhouse" || s === "nursery") return <g><rect x={x-52} y={y-34} width="104" height="68" rx="9" fill={fill} stroke={stroke} strokeWidth={selected ? 4 : 2}/><path d={`M${x-56},${y-34} L${x},${y-65} L${x+56},${y-34}`} fill="none" stroke="#8A6B3F" strokeWidth="3"/><text x={x} y={y+5} textAnchor="middle" fontSize="13">{label}</text></g>;
   if (s === "compost" || s === "worms" || s === "biomass") return <g><path d={`M${x-45},${y+25} Q${x},${y-45} ${x+45},${y+25} Z`} fill="rgba(138,107,63,.25)" stroke={stroke} strokeWidth={selected ? 4 : 2}/><text x={x} y={y+48} textAnchor="middle" fontSize="12">{label}</text></g>;
   if (s === "flowers" || s === "wild" || s === "hedge" || s === "windbreak") return <g><ellipse cx={x} cy={y} rx="58" ry="34" fill="rgba(107,143,90,.19)" stroke={stroke} strokeWidth={selected ? 4 : 2} strokeDasharray="5 4"/><circle cx={x-24} cy={y} r="9" fill="#C88BA0"/><circle cx={x+4} cy={y-10} r="8" fill="#D6B65A"/><circle cx={x+28} cy={y+8} r="8" fill="#8B6D9A"/><text x={x} y={y+54} textAnchor="middle" fontSize="12">{label}</text></g>;
   return <g><rect x={x-56} y={y-28} width="112" height="56" rx="14" fill={fill} stroke={stroke} strokeWidth={selected ? 4 : 2}/><text x={x} y={y+4} textAnchor="middle" fontSize="12">{label}</text></g>;
@@ -250,6 +255,7 @@ export default function VisualPlanner() {
           {underlay && <label className="flex items-center gap-2">{t("planner.image_opacity")} <input type="range" min="0.15" max="1" step="0.05" value={underlay.opacity ?? .72} onChange={e => setUnderlay(v => ({...v,opacity:Number(e.target.value)}))}/></label>}
         </div>
 
+        {LAND_ELEMENTS[elementTool]?.guidance && <p className="mt-2 text-sm">{LAND_ELEMENTS[elementTool].guidance} Sketch symbols represent locations and layouts only.</p>}
         <div className="mt-3 rounded-2xl overflow-hidden border border-[color:var(--stone-dark)] bg-[color:var(--parchment)] shadow-inner">
           <svg ref={svgRef} viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} className="w-full min-h-[360px] sm:min-h-[520px]" style={{ touchAction:"none", cursor:elementTool?"crosshair":"crosshair" }}
             onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} data-testid="visual-sketch-canvas">
