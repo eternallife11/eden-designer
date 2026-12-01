@@ -93,8 +93,17 @@ async function checkCanvas(browser, phone, report) {
   } else {
     const desktopLibrary = await openLibrary();
     await desktopLibrary.getByLabel("Search elements").fill("tractor");
-    await desktopLibrary.getByTestId("palette-land:chicken_tractor").dragTo(svg, { targetPosition: { x: 220, y: 170 } });
+    const option = desktopLibrary.getByTestId("palette-land:chicken_tractor");
+    await svg.evaluate(node => window.scrollTo({ top: window.scrollY + node.getBoundingClientRect().top - 340, behavior: "instant" }));
+    const source = await option.boundingBox();
+    const target = await svg.boundingBox();
+    await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(target.x + 220, target.y + 170, { steps: 10 });
+    await page.mouse.move(target.x + 225, target.y + 170);
+    await page.mouse.up();
   }
+  await svg.getByRole("button", { name: "Mobile chicken tractor" }).waitFor();
   await saved();
   const tractor = (await stored()).canvas.features.find(f => f.elementId === "chicken_tractor");
   assert(tractor);
