@@ -22,6 +22,9 @@ import { regenerate } from "@/rules/regenerate";
 import { YEAR_STOPS, STAGE_NOTE, growthAt, BASE_R, groundOpacityAt } from "@/rules/succession";
 import { makeItRealDeck, typeLabel, goalLabel } from "@/data/quickStart";
 import { PLANT_GROUPS, SYSTEM_ITEMS, LAND_ITEMS, OBSERVATION_ITEM } from "@/data/library";
+import { DESIGN_MODES, getDesignMode } from "@/data/designModes";
+import { LAND_ELEMENTS } from "@/data/landElements";
+import { LandmarkSymbol } from "@/components/LandmarkSymbol";
 import { SYSTEM_MAP, instantiateSystem } from "@/data/systems";
 import {
   OLIVE_GROVE_COMPANION_ROW, applyOliveGroveCompanionRow, canApplyOliveGroveCompanionRow,
@@ -67,7 +70,7 @@ function cloneFeature(f) {
   else { g.x += 22; g.y += 22; }
   return g;
 }
-const DRAGGABLE = new Set(["plant", "tree", "zone", "groundcoverArea", "waterConcept", "swale", "keyline", "path", "building", "compost", "tank"]);
+const DRAGGABLE = new Set(["plant", "tree", "zone", "groundcoverArea", "waterConcept", "swale", "keyline", "path", "building", "compost", "tank", "landmark"]);
 const DEFAULT_TREE_CURVE = [0.7, 0.82, 0.92, 1, 1.12];
 
 function growthForFeature(f, yearIdx) {
@@ -95,59 +98,83 @@ function MicroTip({ term }) {
 }
 
 // ---- Palette ---------------------------------------------------------------
-function PaletteItem({ item, active, onPick, locked }) {
+const STAMP_MIME = "application/x-eden-element";
+const PALETTE_GROUPS = {
+  systems: [{ id: "systems", label: "Starter systems", items: SYSTEM_ITEMS, tip: "succession" }],
+  observe: [{ id: "observe", label: "Observe", items: [OBSERVATION_ITEM] }],
+  plants: PLANT_GROUPS.map(group => ({
+    ...group, tip: { ground: "biomass", trees: "stratification" }[group.id],
+  })),
+  water: [{ id: "water", label: "Water", items: LAND_ITEMS.filter(item =>
+    item.collection === "water" || ["pond", "swale", "keyline", "tank"].includes(item.kind)) }],
+  animals: [{ id: "animals", label: "Animals", items: LAND_ITEMS.filter(item => item.collection === "animals") }],
+  soil: [{ id: "soil", label: "Living soil", items: LAND_ITEMS.filter(item => ["compost", "groundcoverArea"].includes(item.kind)), tip: "living_roots" }],
+  land: [{ id: "land", label: "Structures & access", items: LAND_ITEMS.filter(item => ["path", "building", "zone"].includes(item.kind)) }],
+};
+const PALETTE_ITEMS = new Map(Object.values(PALETTE_GROUPS).flatMap(groups =>
+  groups.flatMap(group => group.items.map(item => [item.id, item]))));
+
+function Palette({ stamp, mode, onPick, fireAck, waterAck, onHowTo, draggable = false }) {
+  const [query, setQuery] = useState("");
+  const search = query.trim().toLowerCase();
+  const groups = mode.groups.flatMap(id => PALETTE_GROUPS[id]).map(group => ({
+    ...group, items: group.items.filter(item => `${group.label} ${item.label}`.toLowerCase().includes(search)),
+  })).filter(group => group.items.length);
   return (
-    <button type="button" onClick={() => onPick(item)} data-testid={`palette-${item.id}`}
-      className={`text-left text-xs px-2.5 py-1.5 rounded-lg border transition-colors ${active ? "bg-[color:var(--forest)] text-white border-[color:var(--forest-dark)]" : "eden-btn-ghost"}`}>
-      <span className="flex items-center gap-1">{item.label}{locked && <span title="needs a safety check">🔒</span>}</span>
-    </button>
-  );
-}
-
-function Palette({ stamp, onPick, fireAck, waterAck, onHowTo }) {
-  const isLocked = (it) => (it.gate === "fire" && !fireAck) || (it.gate === "water" && !waterAck);
-  return (
-    <div className="parchment-card rounded-2xl p-3 h-full overflow-y-auto" data-testid="design-palette" style={{ maxHeight: 620 }}>
-      <div className="serif text-lg text-[color:var(--forest-dark)] flex items-center">Design library</div>
-      <p className="text-[11px] text-[color:var(--ink-soft)] mt-0.5">Pick an item, then click the canvas to place. Drag placed items to move.</p>
-
-      <div className="mt-3">
-        <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)] flex items-center">Starter systems <MicroTip term="succession" /></div>
-        <div className="mt-1 space-y-1">
-          {SYSTEM_ITEMS.map(it => (
-            <div key={it.id} className="flex items-center gap-1">
-              <div className="flex-1"><PaletteItem item={it} active={stamp?.id === it.id} onPick={onPick} locked={isLocked(it)} /></div>
-              <button type="button" onClick={() => onHowTo(it.systemId)} data-testid={`howto-${it.systemId}`}
-                className="text-[10px] underline text-[color:var(--forest)] flex-shrink-0">How?</button>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-3">
-        <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">Observe</div>
-        <div className="mt-1"><PaletteItem item={OBSERVATION_ITEM} active={stamp?.id === OBSERVATION_ITEM.id} onPick={onPick} /></div>
-      </div>
-
-      {PLANT_GROUPS.map(g => (
-        <div key={g.id} className="mt-3">
-          <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)] flex items-center">
-            {g.label}{g.id === "ground" && <MicroTip term="biomass" />}{g.id === "trees" && <MicroTip term="stratification" />}
-          </div>
+    <section className="parchment-card rounded-2xl p-3 overflow-y-auto" aria-label="Design library"
+      data-testid="design-palette" style={{ maxHeight: draggable ? 620 : undefined }}>
+      {draggable && <h2 className="serif text-xl text-[color:var(--forest-dark)]">Design library</h2>}
+      <label className="block text-xs mt-2">Search elements
+        <Input type="search" value={query} onChange={event => setQuery(event.target.value)} className="mt-1 bg-white/70" />
+      </label>
+      {groups.length === 0 && <p className="mt-3 text-sm" role="status">No matching elements.</p>}
+      {groups.map(group => (
+        <div key={group.id} className="mt-4" data-testid={`palette-group-${group.id}`}>
+          <h3 className="text-xs font-semibold text-[color:var(--ink-soft)]">{group.label}{group.tip && <MicroTip term={group.tip} />}</h3>
           <div className="mt-1 flex flex-wrap gap-1">
-            {g.items.map(it => <PaletteItem key={it.id} item={it} active={stamp?.id === it.id} onPick={onPick} locked={isLocked(it)} />)}
+            {group.items.map(item => {
+              const locked = (item.gate === "fire" && !fireAck) || (item.gate === "water" && !waterAck);
+              const active = stamp?.id === item.id;
+              return <div key={item.id} className="flex items-center gap-1">
+                <button type="button" data-testid={`palette-${item.id}`} aria-pressed={active}
+                  draggable={draggable} onDragStart={draggable ? event => {
+                    event.dataTransfer.effectAllowed = "copy";
+                    event.dataTransfer.setData(STAMP_MIME, item.id);
+                  } : undefined}
+                  onClick={() => onPick(item)}
+                  className={`text-left text-xs min-h-[44px] px-2.5 py-1.5 rounded-lg border ${active ? "bg-[color:var(--forest)] text-white" : "eden-btn-ghost"}`}>
+                  {item.label}{locked && <span aria-label="Safety check required"> 🔒</span>}
+                </button>
+                {item.systemId && <button type="button" onClick={() => onHowTo(item.systemId)}
+                  aria-label={`How to use ${item.label}`} data-testid={`howto-${item.systemId}`}
+                  className="min-h-[44px] px-1 text-xs underline text-[color:var(--forest)]">How?</button>}
+              </div>;
+            })}
           </div>
         </div>
       ))}
-
-      <div className="mt-3">
-        <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)] flex items-center">Water + land <MicroTip term="living_roots" /></div>
-        <div className="mt-1 flex flex-wrap gap-1">
-          {LAND_ITEMS.map(it => <PaletteItem key={it.id} item={it} active={stamp?.id === it.id} onPick={onPick} locked={isLocked(it)} />)}
-        </div>
-      </div>
-    </div>
+    </section>
   );
+}
+
+const PLAN_WIDTH = 800;
+const PLAN_HEIGHT = 500;
+
+function CanvasPosition({ x, y, action, onSubmit, placing }) {
+  return <form data-placement={placing || undefined} className="my-2 flex flex-wrap items-end gap-2" onSubmit={event => {
+    event.preventDefault();
+    const { planX, planY } = event.currentTarget.elements;
+    onSubmit(planX.valueAsNumber, planY.valueAsNumber);
+  }}>
+    <label className="text-xs">Plan X
+      <Input data-plan-x name="planX" type="number" min={0} max={PLAN_WIDTH} step="any" required defaultValue={x} className="w-24 min-h-[44px] bg-white/70" />
+    </label>
+    <label className="text-xs">Plan Y
+      <Input name="planY" type="number" min={0} max={PLAN_HEIGHT} step="any" required defaultValue={y} className="w-24 min-h-[44px] bg-white/70" />
+    </label>
+    <button type="submit" className="eden-btn-ghost min-h-[44px]">{action}</button>
+    <p className="basis-full text-xs text-[color:var(--ink-soft)]">Plan units from the upper-left corner. X runs across and Y runs down.</p>
+  </form>;
 }
 
 // ---- Canvas ---------------------------------------------------------------
@@ -178,21 +205,21 @@ function Canvas({
     return pt.matrixTransform(svg.getScreenCTM().inverse());
   }
 
-  function placeStamp(x, y) {
-    if (!stamp) { setSelected(null); return; }
-    if (stamp.kind === "observation") { onPlaceObs({ cx: x, cy: y }); onClearStamp(); return; }
-    if (stamp.kind === "system") {
+  function placeStamp(x, y, item = stamp) {
+    if (!item) { setSelected(null); return; }
+    if (item.kind === "observation") { onPlaceObs({ cx: x, cy: y }); onClearStamp(); return; }
+    if (item.kind === "system") {
       if (!fireAck) { onNeedFireAck(); return; }
-      onPlaceSystem(stamp.systemId, x, y); return;
+      onPlaceSystem(item.systemId, x, y); return;
     }
-    const gate = stamp.gate;
+    const gate = item.gate;
     if (gate === "fire" && !fireAck) { onNeedFireAck(); return; }
     if (gate === "water" && !safetyAck) { onNeedWaterAck(); return; }
     let f = null;
-    const k = stamp.kind;
+    const k = item.kind;
     if (["tree", "shrub", "herb", "climber", "ground"].includes(k)) {
-      const p = PLANT_MAP[stamp.plantId];
-      f = { id: `plant-${Date.now()}`, type: "plant", kind: k, treeKind: p?.treeKind, plantId: stamp.plantId, cx: x, cy: y, label: p?.common, fireChecked: true };
+      const p = PLANT_MAP[item.plantId];
+      f = { id: `plant-${Date.now()}`, type: "plant", kind: k, treeKind: p?.treeKind, plantId: item.plantId, cx: x, cy: y, label: p?.common, fireChecked: true };
     } else if (k === "zone") f = { id: `z-${Date.now()}`, type: "zone", label: "Zone", x: x - 70, y: y - 45, w: 140, h: 90, fireChecked: true };
     else if (k === "groundcoverArea") f = { id: `gc-${Date.now()}`, type: "groundcoverArea", label: "Ground cover", x: x - 70, y: y - 30, w: 140, h: 60 };
     else if (k === "pond") f = { id: `w-${Date.now()}`, type: "waterConcept", label: "Water concept", cx: x, cy: y, r: 42, conceptState: "concept" };
@@ -202,6 +229,7 @@ function Canvas({
     else if (k === "tank") f = { id: `tk-${Date.now()}`, type: "tank", cx: x, cy: y };
     else if (k === "compost") f = { id: `co-${Date.now()}`, type: "compost", cx: x, cy: y };
     else if (k === "building") f = { id: `bu-${Date.now()}`, type: "building", label: "Structure", x: x - 35, y: y - 30, w: 70, h: 60 };
+    else if (k === "landmark") f = { id: `landmark-${Date.now()}`, type: k, elementId: item.elementId, label: item.label, cx: x, cy: y };
     if (f) { onChange([...features, f]); setSelected(f.id); onClearStamp(); }
   }
 
@@ -211,6 +239,14 @@ function Canvas({
     // A pointer interaction on a feature just occurred (select/drag) — don't place or deselect.
     if (drag.current) return;
     placeStamp(x, y);
+  }
+
+  function onSvgDrop(event) {
+    const item = PALETTE_ITEMS.get(event.dataTransfer.getData(STAMP_MIME));
+    if (!item) return;
+    event.preventDefault();
+    const { x, y } = toSvg(event);
+    if (x >= 0 && x <= PLAN_WIDTH && y >= 0 && y <= PLAN_HEIGHT) placeStamp(x, y, item);
   }
 
   function onFeatureDown(e, f) {
@@ -231,7 +267,11 @@ function Canvas({
   }
   function onSvgUp(e) {
     if (!drag.current) return;
-    if (drag.current.moved && live) onChange(live);
+    const { id, dx, dy, moved } = drag.current;
+    if (moved) {
+      const { x, y } = toSvg(e);
+      onChange(features.map(f => f.id === id ? moveFeatureTo(f, x - dx, y - dy) : f));
+    }
     try { svgRef.current.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
     setLive(null);
     setTimeout(() => { drag.current = null; }, 0);
@@ -240,7 +280,7 @@ function Canvas({
   const sel = view.find(f => f.id === selected);
   const selPlantId = sel?.plantId;
   const entries = view.filter(f => DRAGGABLE.has(f.type));
-  const nameOf = f => f.label || PLANT_MAP[f.plantId]?.common || ({
+  const nameOf = f => f.label || PLANT_MAP[f.plantId]?.common || LAND_ELEMENTS[f.elementId]?.label || ({
     groundcoverArea: "Living cover", waterConcept: "Water concept", tree: "Tree",
     compost: "Compost", tank: "Rain tank", path: "Path", swale: "Swale concept",
     keyline: "Keyline concept", building: "Structure", zone: "Zone",
@@ -286,6 +326,10 @@ function Canvas({
     if (f.type === "path") return (<g key={f.id} {...dragProps}><PathLine x1={f.x1} y1={f.y1} x2={f.x2} y2={f.y2} selected={isSel} /></g>);
     if (f.type === "building") return (<g key={f.id} {...dragProps}><BuildingSymbol x={f.x} y={f.y} w={f.w} h={f.h} selected={isSel} label={null} /><title>{nameOf(f)}</title><CanvasLabel x={f.x} y={f.y + f.h + 4} width={Math.max(f.w, 100)} height={labelSize * 2.5} text={nameOf(f)} fontSize={labelSize} /></g>);
     if (f.type === "compost") return (<g key={f.id} {...dragProps}><CompostSymbol cx={f.cx} cy={f.cy} selected={isSel} /></g>);
+    if (f.type === "landmark") return <g key={f.id} {...dragProps}>
+      <title>{nameOf(f)}</title>
+      <LandmarkSymbol elementId={f.elementId} x={f.cx} y={f.cy} selected={isSel} />
+    </g>;
     if (f.type === "tank") return (<g key={f.id} {...dragProps}><TankSymbol cx={f.cx} cy={f.cy} selected={isSel} /></g>);
 
     if (f.type === "tree" || f.type === "plant") {
@@ -344,10 +388,12 @@ function Canvas({
       <div className="canvas-tool-row flex flex-wrap items-center gap-2 mb-3">
         <button type="button" onClick={onClearStamp} data-testid="canvas-tool-select-btn"
           className={`text-xs px-3 py-1.5 rounded-full border ${!stamp ? "bg-[color:var(--forest)] text-white border-[color:var(--forest-dark)]" : "eden-btn-ghost"}`}>Select / move</button>
-        <button type="button" className="eden-btn-primary rounded-full px-4" data-testid="canvas-library-btn" onClick={onOpenLibrary}>+ Add elements</button>
-        {stamp && <span className="chip">Placing: {stamp.label} — click canvas</span>}
+        <button type="button" className="eden-btn-primary rounded-full px-4 min-h-[44px] xl:hidden" data-testid="canvas-library-btn" onClick={onOpenLibrary}>+ Add elements</button>
+        {stamp && <span className="chip" role="status">Placing {stamp.label}. Tap the plan or enter a position.</span>}
 
       </div>
+
+      {stamp && <CanvasPosition key={stamp.id} x={PLAN_WIDTH / 2} y={PLAN_HEIGHT / 2} placing action="Place at position" onSubmit={placeStamp} />}
 
       {underlay?.dataUrl && (
         <div className="flex flex-wrap items-center gap-3 mb-2 text-xs">
@@ -364,7 +410,13 @@ function Canvas({
 
       <div className="design-drawing-grid">
       <div className="min-w-0">
-      <svg ref={svgRef} viewBox="0 0 800 500" className="plan-svg w-full" onClick={onSvgClick}
+      <svg ref={svgRef} viewBox={`0 0 ${PLAN_WIDTH} ${PLAN_HEIGHT}`} className="plan-svg w-full" onClick={onSvgClick}
+        onDragOver={event => {
+          if (event.dataTransfer.types.includes(STAMP_MIME)) {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = "copy";
+          }
+        }} onDrop={onSvgDrop}
         onPointerMove={onSvgMove} onPointerUp={onSvgUp} onPointerCancel={() => { drag.current = null; setLive(null); }}
         role="group" aria-label="Editable 2D land plan" data-testid="canvas-svg"
         style={{ touchAction: "none", userSelect: "none", WebkitUserSelect: "none", cursor: stamp ? "crosshair" : "default" }}>
@@ -406,6 +458,14 @@ function Canvas({
             </label>
             <p className="mt-2 text-sm break-words" data-testid="canvas-full-label">{nameOf(sel)}</p>
             {(sel.type === "waterConcept" || sel.type === "swale" || sel.type === "keyline") && <p className="mt-2 text-sm" data-testid="canvas-water-review">State: {sel.conceptState || "concept"} · Qualified professional review and local permission checks are needed before earthworks.</p>}
+            {LAND_ELEMENTS[sel.elementId]?.guidance && <p className="mt-2 text-sm">{LAND_ELEMENTS[sel.elementId].guidance} The symbol marks a location on the plan.</p>}
+            {entries.includes(sel) && (() => {
+              const { x, y } = featureAnchor(sel);
+              return <CanvasPosition key={`${sel.id}-${x}-${y}`} x={x} y={y} action="Move to position"
+                onSubmit={(nx, ny) => {
+                  if (nx !== x || ny !== y) onChange(features.map(f => f.id === sel.id ? moveFeatureTo(f, nx, ny) : f));
+                }} />;
+            })()}
             {selPlantId && <button type="button" onClick={() => onInspect(selPlantId)} data-testid="canvas-inspect-btn" className="eden-btn-ghost">Inspect plant</button>}
             <div className="flex flex-wrap gap-2 mt-3">
               <button type="button" onClick={() => duplicate(sel.id)} data-testid="canvas-duplicate-btn" className="eden-btn-ghost">Duplicate</button>
@@ -890,6 +950,10 @@ function ReadTheLandPanel({ panel, onClose, onSave, onDelete, onArmMove }) {
 // ---- Workspace top-level --------------------------------------------------
 export default function Workspace() {
   const { id } = useParams();
+  return <ProjectWorkspace key={id} id={id} />;
+}
+
+function ProjectWorkspace({ id }) {
   const navigate = useNavigate();
   const { t: tr } = useI18n();
   const [project, setProject] = useState(null);
@@ -898,6 +962,8 @@ export default function Workspace() {
   const [saveFail, setSaveFail] = useState(null);
   const [copying, setCopying] = useState(false);
   const latestState = useRef(null);
+  const loaded = useRef(null);
+  const pendingSections = useRef(new Map());
   const saveQueue = useRef(Promise.resolve());
   const saveVersion = useRef(0);
   const [gateOpen, setGateOpen] = useState(false);
@@ -924,25 +990,56 @@ export default function Workspace() {
   const [, setHistTick] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+    function hydrate(p, fromCache) {
+      if (cancelled) return;
+      setProject(p);
+      if (!fromCache) cacheProject(p);
+      loaded.current = { loadedProject: p, verified: !fromCache };
+      latestState.current = p.state || {};
+      setState(latestState.current);
+      setSaveStatus(fromCache ? "failed" : "saved");
+      setSaveFail(fromCache ? "save.cacheCopy" : null);
+    }
     (async () => {
-      try { const p = await getProject(id); setProject(p); cacheProject(p); setState(p.state || {}); latestState.current = p.state || {}; setSaveStatus("saved"); setSaveFail(null); }
-      catch { const c = readCache(id); if (c) { setProject(c); setState(c.state || {}); latestState.current = c.state || {}; setSaveStatus("failed"); setSaveFail("save.cacheCopy"); } else toast.error("Could not load"); }
+      try { hydrate(await getProject(id), false); }
+      catch {
+        const cached = readCache(id);
+        if (cached) hydrate(cached, true);
+        else if (!cancelled) toast.error("Could not load");
+      }
     })();
+    return () => { cancelled = true; };
   }, [id]);
 
   useEffect(() => { const t = setInterval(() => setWhisperIdx(i => (i + 1) % WHISPERS.length), 12000); return () => clearInterval(t); }, []);
   useEffect(() => { const t = setInterval(() => setTipIdx(i => (i + 1) % EDEN_TIPS.length), 9000); return () => clearInterval(t); }, []);
 
   const persist = useCallback((patch) => {
-    const newState = { ...latestState.current, ...patch };
-    latestState.current = newState;
-    setState(newState);
-    setSaveStatus("saving");
     const version = ++saveVersion.current;
+    for (const [key, value] of Object.entries(patch)) pendingSections.current.set(key, { value, version });
+    latestState.current = { ...latestState.current, ...patch };
+    setState(latestState.current);
+    setSaveStatus("saving");
+
+    const overlay = (base, pending) => ({
+      ...base,
+      ...Object.fromEntries([...pending].map(([key, entry]) => [key, entry.value])),
+    });
     const task = saveQueue.current.catch(() => {}).then(async () => {
+      const pending = new Map(pendingSections.current);
       try {
-        const updated = await updateProject(id, { state: newState });
-        setProject(updated); cacheProject(updated);
+        const updated = await updateProject(id, {
+          state: overlay(loaded.current.loadedProject.state, pending),
+        }, loaded.current);
+        loaded.current = { loadedProject: updated, verified: true };
+        for (const [key, sent] of pending) {
+          if (pendingSections.current.get(key)?.version === sent.version) pendingSections.current.delete(key);
+        }
+        latestState.current = overlay(updated.state, pendingSections.current);
+        setState(latestState.current);
+        setProject(updated);
+        cacheProject(updated);
         if (version === saveVersion.current) { setSaveStatus("saved"); setSaveFail(null); }
       } catch (err) {
         if (version === saveVersion.current) { setSaveStatus("failed"); setSaveFail(saveFailKey(err)); }
@@ -1042,6 +1139,7 @@ export default function Workspace() {
   if (!project || !state) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm">Loading…</div></div>;
 
   const yearStop = YEAR_STOPS[yearIdx];
+  const mode = getDesignMode(state.canvas?.designMode);
 
   return (
     <div className="min-h-screen">
@@ -1064,6 +1162,22 @@ export default function Workspace() {
             {(state.quick.goals || []).map(g => <span key={g} className="chip chip-water">{goalLabel(g)}</span>)}
           </div>
         )}
+
+        <fieldset className="mb-5" data-testid="design-modes">
+          <legend className="serif text-xl text-[color:var(--forest-dark)]">What would you like to design?</legend>
+          <div className="mt-2 grid gap-2 md:grid-cols-3">
+            {DESIGN_MODES.map(option => <label key={option.id} className={`flex items-start gap-2 rounded-xl border p-3 cursor-pointer ${mode.id === option.id ? "border-[color:var(--forest)] bg-[color:var(--moss)]/15" : "border-[color:var(--stone-dark)] bg-white/50"}`}>
+              <input type="radio" className="mt-1 accent-[color:var(--forest)]" name="designMode" value={option.id}
+                checked={mode.id === option.id} onChange={() => persist({ canvas: { ...latestState.current.canvas, designMode: option.id } })} />
+              <span><strong className="block text-sm text-[color:var(--forest-dark)]">{option.label}</strong>
+                <span className="block mt-1 text-xs text-[color:var(--ink-soft)]">{option.description}</span></span>
+            </label>)}
+          </div>
+          <div className="mt-2 flex flex-wrap gap-x-4">
+            {mode.links.map(([route, label]) => <Link key={route} className="inline-flex items-center min-h-[44px] text-sm underline text-[color:var(--forest)]"
+              to={`/project/${id}/${route}`}>{label}</Link>)}
+          </div>
+        </fieldset>
 
         <Tabs defaultValue="canvas" className="tabs-eden">
           <TabsList className="workspace-tabs bg-[color:var(--stone)] flex gap-1 p-1 rounded-full">
@@ -1112,12 +1226,22 @@ export default function Workspace() {
 
 
               <Sheet open={paletteOpen} onOpenChange={setPaletteOpen}>
-                <SheetContent side="left" className="bg-[color:var(--parchment-soft)] overflow-y-auto">
-                  <SheetHeader><SheetTitle className="serif text-2xl">Design library</SheetTitle><SheetDescription>Pick an element, then tap the plan to place it.</SheetDescription></SheetHeader>
-                  <Palette stamp={stamp} onPick={it => { setStamp(it); setPaletteOpen(false); }} fireAck={fireAck} waterAck={gateSatisfied} onHowTo={setHowtoSystem} />
+                <SheetContent side="bottom" className="max-h-[75dvh] rounded-t-2xl bg-[color:var(--parchment-soft)] overflow-y-auto"
+                  onCloseAutoFocus={event => {
+                    event.preventDefault();
+                    const target = stamp
+                      ? document.querySelector("[data-placement] [data-plan-x]")
+                      : document.querySelector('[data-testid="canvas-library-btn"]');
+                    target?.focus({ preventScroll: true });
+                  }}>
+                  <SheetHeader><SheetTitle className="serif text-2xl">Design library</SheetTitle><SheetDescription>Choose an element, then tap the plan or enter a position.</SheetDescription></SheetHeader>
+                  <Palette stamp={stamp} mode={mode} onPick={it => { setStamp(it); setPaletteOpen(false); }} fireAck={fireAck} waterAck={gateSatisfied} onHowTo={setHowtoSystem} />
                 </SheetContent>
               </Sheet>
-              <div>
+              <div className="grid gap-4 xl:grid-cols-[220px_minmax(0,1fr)] items-start">
+                <aside className="hidden xl:block">
+                  <Palette stamp={stamp} mode={mode} onPick={setStamp} fireAck={fireAck} waterAck={gateSatisfied} onHowTo={setHowtoSystem} draggable />
+                </aside>
                 <div className="min-w-0"><Canvas features={canvasFeatures} safetyAck={gateSatisfied} fireAck={fireAck}
                   underlay={state.canvas?.underlay}
                   onUnderlay={(patch) => persist({ canvas: { ...(state.canvas || {}), features: canvasFeatures, underlay: { ...(state.canvas?.underlay || {}), ...patch } } })}

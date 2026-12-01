@@ -55,6 +55,17 @@ test("a page save patches only its own section with the loaded revision", async 
   expect(patch.body).toEqual({ base_revision: 1, set: { canvas: { v: 1 } }, unset: [] });
 });
 
+test("a queued editor can pin its loaded revision after a draft review reads the server", async () => {
+  const p = await createProject({ name: "Sample", state: { canvas: { v: 0 } } });
+  const loadedProject = { ...p, state: { ...p.state } };
+  server.projects[p.id] = { ...p, revision: 2, state: { canvas: { v: "other" }, shortlist: ["p01"] } };
+  await getProject(p.id);
+  server.failNext = { status: 409, data: { detail: { conflicting_sections: ["canvas"], current_revision: 2 } } };
+  await expect(updateProject(p.id, { state: { canvas: { v: "mine" } } }, { loadedProject })).rejects.toBeInstanceOf(ConflictError);
+  expect(requests.at(-1).body).toEqual({ base_revision: 1, set: { canvas: { v: "mine" } }, unset: [] });
+  expect(readDraft(p.id).set).toEqual({ canvas: { v: "mine" } });
+});
+
 test("a conflicting save keeps the user's edits as a draft and raises ConflictError", async () => {
   const p = await createProject({ name: "Sample", state: { canvas: { v: 0 } } });
   server.failNext = { status: 409, data: { detail: { conflicting_sections: ["canvas"], current_revision: 3 } } };
