@@ -178,12 +178,15 @@ export function BuildingSymbol({ x, y, w, h, selected, label }) {
 // Compost heap.
 export function CompostSymbol({ cx, cy, selected }) {
   return (
-    <g>
-      <ellipse cx={cx} cy={cy + 6} rx="14" ry="5" fill="rgba(42,42,38,0.12)" />
-      <path d={`M${cx - 14},${cy + 6} Q${cx},${cy - 12} ${cx + 14},${cy + 6} Z`} fill="#8A6B3F" />
-      <path d={`M${cx - 9},${cy + 3} Q${cx},${cy - 6} ${cx + 9},${cy + 3}`} fill="#B0894F" opacity="0.7" />
-      <path d={`M${cx - 3},${cy - 8} q3,-4 6,0`} fill="none" stroke="#6B8F5A" strokeWidth="1.4" />
-      {selected && <circle cx={cx} cy={cy} r="18" fill="none" stroke="#C97455" strokeWidth="2" strokeDasharray="4 4" />}
+    <g transform={`translate(${cx} ${cy})`}>
+      <rect x="-15" y="-12" width="30" height="24" rx="2" fill="#a77d52" stroke="#65482f" strokeWidth="1.5" />
+      <rect x="-11.5" y="-9" width="23" height="18" rx="2" fill="#493b2d" />
+      <path d="M-12-10h24M-12 10h24M-14-11v22M14-11v22" fill="none" stroke="#d3b086" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M-7-2q2-3 5-2l-2 7q-2 1-3-1Z" fill="#dc8749" stroke="#e8b276" strokeWidth=".5" />
+      <path d="M-5-4q-3-3-4-2m4 2q0-4 2-4m-2 4q2-3 4-2" fill="none" stroke="#a8bd76" strokeWidth="1" strokeLinecap="round" />
+      <path d="M3-6q5 0 5 4q-4 2-6-1q2 1 4 0" fill="#a9bd78" stroke="#7f985f" strokeWidth=".6" />
+      <path d="M0 4q3-4 6 0q-2 4-6 0M-9 5q2-3 4 0q-1 3-4 0" fill="#c3a06a" />
+      {selected && <rect x="-19" y="-16" width="38" height="32" rx="5" fill="none" stroke="#C97455" strokeWidth="2" strokeDasharray="4 4" />}
     </g>
   );
 }
