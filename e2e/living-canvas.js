@@ -129,7 +129,7 @@ async function checkCanvas(browser, phone, report) {
   assert.deepEqual((await stored()).shortlist, ["p01"]);
   assert.equal((await stored()).visualPlan.elements[0].id, "legacy-coop");
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
-  if (!phone) await svg.evaluate(node => node.scrollIntoView({ block: "center" }));
+  if (!phone) await svg.evaluate(node => window.scrollTo({ top: window.scrollY + node.getBoundingClientRect().top - 340, behavior: "instant" }));
   else await test("design-modes").scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${OUT}/living-canvas-${profile}.png`, animations: "disabled", scale: "css" });
   if (phone) {
