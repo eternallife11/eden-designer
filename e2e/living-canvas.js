@@ -195,10 +195,80 @@ async function checkCanvas(browser, phone, report) {
   await ctx.close();
 }
 
+async function checkQueuedConflict(browser, report) {
+  const project = await apiCreate({ canvas: { features: [], designMode: "general" } }, "Queued canvas edits");
+  const { id, edit_token: token } = project;
+  const ctx = await newContext(browser, { lang: "en" });
+  await seedAccess(ctx, id, token);
+  try {
+    const first = await ctx.newPage();
+    const second = await ctx.newPage();
+    const workspace = `${APP}/project/${id}/workspace`;
+    for (const page of [first, second]) {
+      await prep(page);
+      await page.goto(workspace);
+      await page.getByTestId("canvas-svg").waitFor();
+    }
+
+    let release;
+    const holdResponse = new Promise(resolve => { release = resolve; });
+    let responseReady;
+    const responseFetched = new Promise(resolve => { responseReady = resolve; });
+    let saveAttempts = 0;
+    await first.route(`**/api/projects/${id}/state`, async route => {
+      if (route.request().method() !== "PATCH" || ++saveAttempts > 1) return route.continue();
+      const result = await route.fetch();
+      responseReady(result.status());
+      await holdResponse;
+      await route.fulfill({ response: result });
+    });
+
+    try {
+      await second.locator('input[name=designMode][value=water]').check();
+      await second.getByTestId("workspace-save-status").filter({ hasText: /^Saved to the server$/ }).waitFor();
+      await first.getByText(/^Safety checks/).click();
+      await first.getByTestId("open-safety-gate-btn").click();
+      for (const number of [1, 2, 3]) await first.getByTestId(`safety-check-${number}`).click();
+      await first.getByTestId("safety-confirm-btn").click();
+      assert.equal(await responseFetched, 200);
+      await first.locator('input[name=designMode][value=syntropic]').check();
+    } finally {
+      release();
+    }
+
+    const conflict = first.getByTestId("draft-banner").and(first.locator('[data-variant="conflict"]'));
+    const savedStatus = first.getByTestId("workspace-save-status").filter({ hasText: /^Saved to the server$/ });
+    await conflict.or(savedStatus).waitFor();
+    const server = await apiGet(id, token);
+    assert.equal(server.state.canvas.designMode, "water", "the queued edit must preserve the other tab's canvas");
+    assert.equal(server.state.waterSafetyAck, true);
+    assert(await conflict.isVisible());
+    const draft = await first.evaluate(projectId => JSON.parse(localStorage.getItem(`eden.draft.v1.${projectId}`)), id);
+    assert.deepEqual(draft.sections, ["canvas"]);
+    assert.equal(draft.set.canvas.designMode, "syntropic");
+    assert.equal(draft.baseRevision, project.revision);
+
+    await first.getByTestId("workspace-retry-save").click();
+    await first.getByTestId("workspace-retry-save").waitFor();
+    assert.equal(saveAttempts, 1, "retry must keep a detected conflict local");
+    await first.getByTestId("draft-keep-mine").click();
+    await first.getByTestId("draft-confirm-replace").click();
+    await savedStatus.waitFor();
+    await conflict.waitFor({ state: "hidden" });
+    const restored = await apiGet(id, token);
+    assert.equal(restored.state.canvas.designMode, "syntropic");
+    assert.equal(restored.state.waterSafetyAck, true);
+    report(true, "two tabs: a queued canvas edit becomes a draft when a delayed unrelated save reveals a newer canvas");
+  } finally {
+    await ctx.close();
+  }
+}
+
 (async () => {
   const { R, save } = reporter();
   const browser = await chromium.launch({ executablePath: process.env.EDEN_CHROMIUM_PATH || undefined });
   try {
+    await checkQueuedConflict(browser, R);
     for (const phone of [false, true]) await checkCanvas(browser, phone, R);
   } finally {
     await browser.close();

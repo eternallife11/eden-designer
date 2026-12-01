@@ -40,6 +40,10 @@ PR #10’s remote head matched the supplied commit. PRs #7–#9 are ancestors. T
 
 Evidence from sample projects only: [desktop canvas](review-package/living-canvas-sprint-a/living-canvas-desktop.png), [phone mode cards](review-package/living-canvas-sprint-a/living-canvas-phone.png), [phone library](review-package/living-canvas-sprint-a/living-canvas-phone-drawer.png), [Living Canvas results](review-package/living-canvas-sprint-a/living-canvas-results.json), [critical smoke results](review-package/living-canvas-sprint-a/critical-smoke-results.json).
 
+## Save queue follow-up
+
+A two-tab browser regression reproduces a canvas overwrite when an unrelated save response arrives after a local canvas edit has queued. The workspace now keeps the queued canvas as a recoverable draft when that response reveals a newer canvas. The test verifies the saved canvas and unrelated edit, checks that retry preserves the conflict, and confirms that explicitly restoring the draft applies the intended canvas edit. The earlier desktop and phone checks also pass.
+
 ## Review decisions
 
 - **Terra** can review the first-time journey, mobile drawer, mode wording, tap targets, and the well and poultry marker silhouettes. Review how readily a beginner discovers keyboard coordinates and what the unit label communicates.
