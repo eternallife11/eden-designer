@@ -124,6 +124,9 @@ function Palette({ stamp, mode, onPick, fireAck, waterAck, onHowTo, draggable = 
     <section className="parchment-card rounded-2xl p-3 overflow-y-auto" aria-label="Design library"
       data-testid="design-palette" style={{ maxHeight: draggable ? 620 : undefined }}>
       {draggable && <h2 className="serif text-xl text-[color:var(--forest-dark)]">Design library</h2>}
+      {draggable && <p className="mt-1 text-xs text-[color:var(--ink-soft)]">
+        Drag an element onto the plan, or select it and enter a position.
+      </p>}
       <label className="block text-xs mt-2">Search elements
         <Input type="search" value={query} onChange={event => setQuery(event.target.value)} className="mt-1 bg-white/70" />
       </label>
