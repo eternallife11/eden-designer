@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Nav } from "@/components/Nav";
-import { getProject, updateProject, createProject, cacheProject, readCache } from "@/lib/api";
+import { getProject, updateProject, createProject, cacheProject, readCache, diffState, saveDraft, ConflictError } from "@/lib/api";
 import { useI18n } from "@/i18n";
 import { saveFailKey } from "@/lib/saveErrors";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -1020,7 +1020,10 @@ function ProjectWorkspace({ id }) {
 
   const persist = useCallback((patch) => {
     const version = ++saveVersion.current;
-    for (const [key, value] of Object.entries(patch)) pendingSections.current.set(key, { value, version });
+    for (const [key, value] of Object.entries(patch)) {
+      const conflictRevision = pendingSections.current.get(key)?.conflictRevision;
+      pendingSections.current.set(key, { value, version, conflictRevision });
+    }
     latestState.current = { ...latestState.current, ...patch };
     setState(latestState.current);
     setSaveStatus("saving");
@@ -1032,12 +1035,28 @@ function ProjectWorkspace({ id }) {
     const task = saveQueue.current.catch(() => {}).then(async () => {
       const pending = new Map(pendingSections.current);
       try {
-        const updated = await updateProject(id, {
-          state: overlay(loaded.current.loadedProject.state, pending),
-        }, loaded.current);
+        const base = loaded.current.loadedProject;
+        const expected = overlay(base.state, pending);
+        const changes = diffState(base.state, expected);
+        const conflicts = [...pending].filter(([key, entry]) =>
+          entry.conflictRevision !== undefined && Object.hasOwn(changes.set, key));
+        if (conflicts.length) {
+          const sections = conflicts.map(([key]) => key);
+          const baseRevision = Math.min(...conflicts.map(([, entry]) => entry.conflictRevision));
+          const where = saveDraft(id, { ...changes, baseRevision, reason: "conflict", sections });
+          throw new ConflictError(sections, base.revision, where);
+        }
+
+        const updated = await updateProject(id, { state: expected }, loaded.current);
         loaded.current = { loadedProject: updated, verified: true };
-        for (const [key, sent] of pending) {
-          if (pendingSections.current.get(key)?.version === sent.version) pendingSections.current.delete(key);
+        const serverChanges = diffState(expected, updated.state);
+        for (const [key, entry] of pendingSections.current) {
+          if (pending.get(key)?.version === entry.version) {
+            pendingSections.current.delete(key);
+          } else if (Object.hasOwn(serverChanges.set, key) || serverChanges.unset.includes(key)) {
+            // The queued edit was made before this newer section became visible.
+            entry.conflictRevision ??= base.revision;
+          }
         }
         latestState.current = overlay(updated.state, pendingSections.current);
         setState(latestState.current);
