@@ -1,5 +1,6 @@
 import { useT } from "@/i18n";
 import { BaseMapHelp } from "@/components/BaseMapHelp";
+import { CompostSymbol } from "@/components/Botanical";
 import { LandmarkSymbol } from "@/components/LandmarkSymbol";
 import { LAND_ELEMENTS } from "@/data/landElements";
 import { saveVisualScenario } from "@/data/visualScenarioSave";
@@ -72,7 +73,8 @@ function Symbol({ item, x, y, selected }) {
     <text x={x} y={y+57} textAnchor="middle" fontSize="13">{label}</text>
   </g>;
   if (s === "duck" || s === "building" || s === "shed" || s === "greenhouse" || s === "nursery") return <g><rect x={x-52} y={y-34} width="104" height="68" rx="9" fill={fill} stroke={stroke} strokeWidth={selected ? 4 : 2}/><path d={`M${x-56},${y-34} L${x},${y-65} L${x+56},${y-34}`} fill="none" stroke="#8A6B3F" strokeWidth="3"/><text x={x} y={y+5} textAnchor="middle" fontSize="13">{label}</text></g>;
-  if (s === "compost" || s === "worms" || s === "biomass") return <g><path d={`M${x-45},${y+25} Q${x},${y-45} ${x+45},${y+25} Z`} fill="rgba(138,107,63,.25)" stroke={stroke} strokeWidth={selected ? 4 : 2}/><text x={x} y={y+48} textAnchor="middle" fontSize="12">{label}</text></g>;
+  if (s === "compost") return <g><g transform={`translate(${x} ${y}) scale(2.5)`}><CompostSymbol cx={0} cy={0} selected={selected}/></g><text x={x} y={y+50} textAnchor="middle" fontSize="12">{label}</text></g>;
+  if (s === "worms" || s === "biomass") return <g><path d={`M${x-45},${y+25} Q${x},${y-45} ${x+45},${y+25} Z`} fill="rgba(138,107,63,.25)" stroke={stroke} strokeWidth={selected ? 4 : 2}/><text x={x} y={y+48} textAnchor="middle" fontSize="12">{label}</text></g>;
   if (s === "flowers" || s === "wild" || s === "hedge" || s === "windbreak") return <g><ellipse cx={x} cy={y} rx="58" ry="34" fill="rgba(107,143,90,.19)" stroke={stroke} strokeWidth={selected ? 4 : 2} strokeDasharray="5 4"/><circle cx={x-24} cy={y} r="9" fill="#C88BA0"/><circle cx={x+4} cy={y-10} r="8" fill="#D6B65A"/><circle cx={x+28} cy={y+8} r="8" fill="#8B6D9A"/><text x={x} y={y+54} textAnchor="middle" fontSize="12">{label}</text></g>;
   return <g><rect x={x-56} y={y-28} width="112" height="56" rx="14" fill={fill} stroke={stroke} strokeWidth={selected ? 4 : 2}/><text x={x} y={y+4} textAnchor="middle" fontSize="12">{label}</text></g>;
 }
