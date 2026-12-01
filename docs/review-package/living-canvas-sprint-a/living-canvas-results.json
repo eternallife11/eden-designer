@@ -1,0 +1,52 @@
+[
+ {
+  "status": "PASS",
+  "check": "desktop: legacy canvas, mode order, search and water gate",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: coordinate placement, legend selection, keyboard move, undo, redo and label",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: direct placement, duplicate, delete and mode reload preserve the canvas and unrelated sections",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: print, token-free export/import and legacy sketch compatibility",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: same-canvas conflict preserves the saved plan and keeps a recoverable draft",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: legacy canvas, mode order, search and water gate",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: coordinate placement, legend selection, keyboard move, undo, redo and label",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: direct placement, duplicate, delete and mode reload preserve the canvas and unrelated sections",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: print, token-free export/import and legacy sketch compatibility",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: same-canvas conflict preserves the saved plan and keeps a recoverable draft",
+  "evidence": ""
+ }
+]
