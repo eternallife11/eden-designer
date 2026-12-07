@@ -9,7 +9,7 @@ import { StorageIssueBanner } from "./StorageIssueBanner";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 // Pages whose text is translated. Other routes keep English labels with an "EN" badge and show one notice.
-const TRANSLATED = [/^\/$/, /^\/welcome$/, /^\/projects$/, /^\/open$/, /^\/about$/, /^\/project\/[^/]+\/(contour-row|map|summary)$/];
+const TRANSLATED = [/^\/$/, /^\/welcome$/, /^\/projects$/, /^\/open$/, /^\/about$/, /^\/project\/[^/]+\/(contour-row|map|summary|visual-plan|scenarios)$/];
 
 export function Nav({ project, right }) {
   const { t, lang } = useI18n();
@@ -29,14 +29,14 @@ export function Nav({ project, right }) {
             <span className="hidden 2xl:inline text-[color:var(--ink-soft)] mr-1"><span className="hand text-base text-[color:var(--forest)]">{project.name}</span></span>
             <Link to={`/project/${project.id}/contour-row`} className="eden-nav-pill" data-testid="nav-contour-row-link">{t("nav.contourRow")}</Link>
             <En to={`/project/${project.id}/quick-advice`} id="nav-quick-advice-link" label="Quick advice" />
-            <En to={`/project/${project.id}/visual-plan`} id="nav-visual-plan-link" label="Photo plan" />
+            <Link to={`/project/${project.id}/visual-plan`} data-testid="nav-visual-plan-link" className="eden-nav-pill">{t("planner.photo")}</Link>
             <Link to={`/project/${project.id}/map`} className="eden-nav-pill" data-testid="nav-map-link">{t("nav.map")}</Link>
             <En to={`/project/${project.id}/pathways`} id="nav-pathways-link" label="Systems" />
             <En to={`/project/${project.id}/palette`} id="nav-palette-link" label="Plants" />
             <En to={`/project/${project.id}/workspace`} id="nav-design-link" label="Canvas" />
             <En to={`/project/${project.id}/mentor`} id="nav-mentor-link" label="Mentor" />
             <En to={`/project/${project.id}/water`} id="nav-water-link" label="Water" cls="hidden lg:inline-flex" />
-            <En to={`/project/${project.id}/scenarios`} id="nav-scenarios-link" label="Compare" cls="hidden lg:inline-flex" />
+            <Link to={`/project/${project.id}/scenarios`} data-testid="nav-scenarios-link" className="eden-nav-pill">{t("planner.compare")}</Link>
             <En to={`/project/${project.id}/foundations`} id="nav-foundations-link" label="Foundations" cls="hidden xl:inline-flex" />
             <En to={`/project/${project.id}/syntropic-designer`} id="nav-syntropic-link" label="Size rows" cls="hidden xl:inline-flex" />
             <En to={`/project/${project.id}/field`} id="nav-field-link" label="Field notes" cls="hidden 2xl:inline-flex" />

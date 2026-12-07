@@ -1,3 +1,4 @@
+import { BaseMapHelp } from "@/components/BaseMapHelp";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Nav } from "@/components/Nav";
@@ -111,6 +112,7 @@ export default function QuickStart() {
     <div className="min-h-screen botanical-page-wash">
       <Nav />
       <section className="max-w-3xl mx-auto px-5 py-10">
+        <BaseMapHelp />
         <div className="parchment-card rounded-3xl p-6 enter">
           <span className="chip mb-3">about five minutes</span>
           <h1 className="serif text-4xl text-[color:var(--forest-dark)]">Quick project</h1>
