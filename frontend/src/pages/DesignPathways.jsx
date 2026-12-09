@@ -1,3 +1,4 @@
+import { FrameworkGuide } from "@/components/FrameworkGuide";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Nav } from "@/components/Nav";
@@ -95,6 +96,7 @@ export default function DesignPathways(){
       <article className="botanical-card rounded-3xl p-6"><span className="chip">Living design loop</span><h2 className="serif text-3xl text-[color:var(--forest-dark)] mt-2">Pattern → palette → canvas → regenerate</h2><p className="text-sm text-[color:var(--ink-soft)] mt-2">Use a pattern as scaffolding, replace species with site-fit plants, move everything on the canvas, then run Regenerate My Design and succession views.</p><Link to={`/project/${id}/workspace`} className="inline-flex mt-4 eden-btn-ghost rounded-full px-4 py-2 text-sm">Open living canvas →</Link></article>
     </section>}
 
+    <FrameworkGuide projectId={id} />
     <LearningShelf topics={["food_forest","syntropy","agroforestry","mediterranean","teachers","books"]} limit={6}
       title="Go deeper when you want to"
       intro="The simple layer stays simple. When you want more, open the exact teachers, projects, books and syntropic examples that illuminate the system you are designing." />
