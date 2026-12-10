@@ -12,6 +12,8 @@ Across the row, from one side to the other:
 
 `garden bed · Abundant Edge · tree row · Abundant Edge · garden bed`
 
+The tree row itself sits a little lower than the ground around it, like a **nest**: a gentle dip with compost on the surface, wood chip on top and a cover of straw, hay or cut grass. Rain and dew run in and organic matter stays. *(Mulch cutting evaporation: evidence. Sunken rows in dry climates: practitioner experience. Ernst Götsch shapes mulch on new tree lines into a concave saddle, thicker at the edges, sloping toward the plants: practitioner, as reported by J. Finch, Novia UAS, 2022.)*
+
 ## Two zones
 
 - **Bed:** manure and compost soil on top.
