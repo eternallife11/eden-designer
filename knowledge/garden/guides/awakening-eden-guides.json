@@ -1,0 +1,107 @@
+{
+  "status": "draft-for-benjy-review",
+  "updated": "2026-12-10",
+  "about": "Benjy and Sofia's own teaching materials that Eden Designer can link to. Links stay empty until Benjy and Sofia confirm the published page.",
+  "home": "https://awakeningeden.org",
+  "contact": "WhatsApp +351 920 067 347 · awakeningeden.org",
+  "guides": [
+    {
+      "id": "awakening-regeneration",
+      "title": "Awakening Regeneration · Free Guide (Living Guide No. 01)",
+      "type": "free",
+      "price": "pay what you want from €0 (gift spirit)",
+      "platform": "Payhip",
+      "status": "Draft 2 (lighter gift edition) ready for review; Payhip link pending",
+      "link": null,
+      "link_from": [
+        "Learn deeper on every tip",
+        "Share step"
+      ]
+    },
+    {
+      "id": "abundant-edge",
+      "title": "The Abundant Edge (Method, Soil and Root Enhancers)",
+      "type": "existing teaching material",
+      "status": "on the old library site; to move to awakeningeden.org",
+      "link": null,
+      "link_from": [
+        "edge tip",
+        "Prepare step"
+      ]
+    },
+    {
+      "id": "7-first-steps",
+      "title": "7 First Steps to Regenerate Your Land",
+      "type": "existing teaching material",
+      "status": "on the old library site",
+      "link": null,
+      "link_from": [
+        "Your land step"
+      ]
+    },
+    {
+      "id": "small-scale-farm-playbook",
+      "title": "Small-Scale Regenerative Farm Playbook",
+      "type": "existing teaching material",
+      "status": "on the old library site",
+      "link": null,
+      "link_from": [
+        "Design step"
+      ]
+    },
+    {
+      "id": "mediterranean-planting-chart",
+      "title": "Benjy's Mediterranean Planting Chart",
+      "type": "existing teaching material",
+      "status": "on the old library site",
+      "link": null,
+      "link_from": [
+        "plant tips"
+      ]
+    },
+    {
+      "id": "acacia-manual",
+      "title": "Acacia dealbata magic manual",
+      "type": "existing teaching material",
+      "status": "on the old library site; check it matches the never-plant rule before linking",
+      "link": null,
+      "link_from": [
+        "acacia tip"
+      ]
+    },
+    {
+      "id": "life-creating-life",
+      "title": "Life Creating Life",
+      "type": "paid guide (planned, first candidate)",
+      "platform": "Payhip",
+      "status": "planned",
+      "link": null
+    },
+    {
+      "id": "water-first",
+      "title": "Water First",
+      "type": "paid guide and course (planned)",
+      "platform": "Payhip",
+      "status": "planned",
+      "link": null
+    },
+    {
+      "id": "grow-back-abundance",
+      "title": "Grow Back Abundance",
+      "type": "paid guide and course (planned)",
+      "platform": "Payhip",
+      "status": "planned",
+      "link": null
+    },
+    {
+      "id": "land-clarity-session",
+      "title": "Land Clarity Session",
+      "type": "consulting",
+      "status": "offered on Work with Benjy",
+      "link": "https://awakeningeden.org/work-with-benjy",
+      "link_from": [
+        "Share step"
+      ]
+    }
+  ]
+}

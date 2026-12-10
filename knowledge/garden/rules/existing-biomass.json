@@ -1,0 +1,36 @@
+{
+  "status": "draft-for-benjy-review",
+  "updated": "2026-12-10",
+  "rule": "Never recommend planting eucalyptus or acacia. Where they already grow on the land, treat them as biomass for the design. Never cut and burn.",
+  "applies_to": [
+    {
+      "name": "Eucalyptus",
+      "scientific": "Eucalyptus spp.",
+      "plant": false,
+      "law": "New eucalyptus plantations are prohibited in Portugal since 1 January 2018, with legal exceptions (Lei 77/2017 amending DL 96/2013).",
+      "use_existing": [
+        "trunks and branches as logs in the Abundant Edge and trenches",
+        "chipped as mulch"
+      ],
+      "caution": "Some growers keep the leaves away from seedlings because of their natural compounds; how much this matters is still debated (emerging)."
+    },
+    {
+      "name": "Acacia",
+      "scientific": "Acacia spp.",
+      "plant": false,
+      "law": "Acacias are listed as invasive in Portugal (Decreto-Lei 92/2019).",
+      "use_existing": [
+        "wood in the edge",
+        "mulch"
+      ],
+      "caution": "Keep seed pods out of the mulch. Expect regrowth from stumps and roots; follow ICNF guidance for control."
+    }
+  ],
+  "never": [
+    "cut and burn",
+    "recommend new planting",
+    "leave seed-bearing material in mulch near open ground"
+  ],
+  "ui": "Show existing trees as a resource marker. Over the growth steps they turn into logs in the edge and mulch on the rows.",
+  "check_before_use": "Fire rules (faixas de gestão de combustível) and ICNF guidance for the parish; laws change, so the app links to the official source rather than quoting it as final."
+}

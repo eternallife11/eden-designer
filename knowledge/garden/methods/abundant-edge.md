@@ -1,0 +1,45 @@
+# The Abundant Edge · Benjy's method
+
+**Label:** practitioner method (Benjy, field-tested in Central Portugal). Not a measured prescription.
+
+![Abundant Edge on both sides of a tree row](../images/abundant-edge-both-sides.svg)
+
+## The idea
+
+In syntropic style, every tree row has an **Abundant Edge on both sides**. Each edge is a fertility pathway: a trench filled in layers that feeds the row for years, holds water like a sponge and can be walked on. Beyond each edge lies a garden bed in the alley.
+
+Across the row, from one side to the other:
+
+`garden bed · Abundant Edge · tree row · Abundant Edge · garden bed`
+
+## Two zones
+
+- **Bed:** manure and compost soil on top.
+- **Pathway (the edge):** filled from the bottom to the top.
+
+## Layers, bottom to top
+
+1. Logs and fallen wood (existing eucalyptus or acacia can be used here; never cut and burn)
+2. Forest IMO (indigenous microorganisms)
+3. Charcoal charged with manure and fertiliser
+4. More manure and green cuttings
+5. Hay, straw or woodchip cap
+
+**Wet as you go.** Water each layer as you build it.
+
+## What stays on site
+
+Depth and width are set on site by soil, slope and water. Buried wood is optional. On steep slopes, near roads or buildings, or where water collects, check with someone who knows earthworks before digging.
+
+## Why it works (labelled)
+
+- Roots of the tree row reach sideways into both edges over the years. *(practitioner)*
+- Woody material and cover hold water and feed soil life. *(evidence for mulch and organic matter improving infiltration and moisture; practitioner for the full layered method)*
+- Charged charcoal as a habitat for soil life. *(emerging; results vary by soil and charcoal quality)*
+
+## Other edge styles
+
+- **Hügel mound beds:** woody core under soil and mulch, as a mound beside the row. See `../images/hugel-mound-beds.svg`.
+- **Simple mulch edges:** a thick mulch path on both sides, when digging is not possible. See `../images/simple-mulch-edges.svg`.
+
+Learn deeper: Awakening Eden guides at [awakeningeden.org](https://awakeningeden.org).
