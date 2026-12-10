@@ -8,9 +8,9 @@ The living knowledge behind Eden Designer: Benjy and Sofia's methods, tips, soil
 
 | Folder | What it holds | Used by |
 |---|---|---|
-| `methods/` | The Abundant Edge (both sides of every tree row), Hügel and mulch edges, six soil checks | Prepare step, edge tips |
+| `methods/` | The Abundant Edge (both sides of every tree row), Hügel mound, logs on top (gentle start) and mulch edges, six soil checks | Prepare step, edge tips |
 | `patterns/` | Row patterns. The Mediterranean fruit row is a **draft** until Benjy replaces it | Design step, See it grow |
-| `rules/` | Non-negotiables, e.g. never plant eucalyptus or acacia; use existing trees as biomass; never cut and burn | Mentor, tips, plant pickers |
+| `rules/` | Non-negotiables: never plant eucalyptus or acacia; we don't pile and burn, we use the biomass on the land and in the surroundings, and we never use chemicals | Mentor, tips, plant pickers |
 | `tips/` | Tap-a-thing tips in plain words, each with evidence labels | Every element on the map |
 | `sources/` | The guiding library (bibliographic only) and free resources to link | "Learn deeper", Mentor citations |
 | `guides/` | Awakening Eden's own guides and offers, with link status | "Learn deeper", Share step |

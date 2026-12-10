@@ -1,7 +1,7 @@
 {
   "status": "draft-for-benjy-review",
   "updated": "2026-12-10",
-  "rule": "Never recommend planting eucalyptus or acacia. Where they already grow on the land, treat them as biomass for the design. Never cut and burn.",
+  "rule": "Eucalyptus and acacia are never planted. Where they already grow, they become wood and mulch for the design. We don't pile and burn: we use the biomass on the land and in the surroundings to feed the soil, and we never use chemicals.",
   "applies_to": [
     {
       "name": "Eucalyptus",
@@ -23,14 +23,15 @@
         "wood in the edge",
         "mulch"
       ],
-      "caution": "Keep seed pods out of the mulch. Expect regrowth from stumps and roots; follow ICNF guidance for control."
+      "caution": "Keep the seed pods out of the mulch. Expect regrowth from stumps, roots and seed: pull seedlings and keep cutting regrowth by hand. invasoras.pt describes control methods for each acacia; we choose the ones without chemicals."
     }
   ],
   "never": [
-    "cut and burn",
+    "pile and burn",
+    "use chemicals",
     "recommend new planting",
     "leave seed-bearing material in mulch near open ground"
   ],
   "ui": "Show existing trees as a resource marker. Over the growth steps they turn into logs in the edge and mulch on the rows.",
-  "check_before_use": "Fire rules (faixas de gestão de combustível) and ICNF guidance for the parish; laws change, so the app links to the official source rather than quoting it as final."
+  "check_before_use": "Fire rules for fuel-management strips (faixas de gestão de combustível) and the parish's guidance; laws change, so the app links to the official source rather than quoting it as final."
 }
