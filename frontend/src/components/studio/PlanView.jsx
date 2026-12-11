@@ -12,7 +12,7 @@ const BAND = { bed: { stroke: "#cfe3b5", opacity: 0.75 }, edge: { stroke: "#8a6b
 const path = (pts) => pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(" ");
 
 export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [], plants = [], selected, tool, draft = [], onBackground, onSelectRow, onSelectPlant,
-  onDragPlant, onDragVertex, labelFor, highlightRole }, ref) {
+  onDragPlant, onDragVertex, labelFor, fillFor, symbolFor, highlightRole, highlightIds }, ref) {
   const svgRef = useRef(null);
   const [view, setView] = useState({ x: 0, y: 0, w: extent.w, h: extent.h });
   const [pxPerM, setPxPerM] = useState(8);
@@ -85,12 +85,15 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
         </g>;
       })}
       {plants.map(p => {
-        const st = ROLE_STYLE[p.role] || ROLE_STYLE.companion; const isSel = selected?.kind === "plant" && selected.id === p.id;
+        const st = ROLE_STYLE[p.role] || ROLE_STYLE.companion; const isSel = (selected?.kind === "plant" && selected.id === p.id) || highlightIds?.includes(p.id);
         const r = Math.max(st.r, unit * 4); const dim = highlightRole && highlightRole !== p.role;
+        const fill = fillFor?.(p) || st.fill; const symbol = symbolFor?.(p, r);
         const label = labelFor?.(p);
         return <g key={p.id} data-testid={`studio-plant-${p.id}`} opacity={dim ? 0.3 : 1} onPointerDown={e => down(e, { kind: "plant", id: p.id })} style={{ cursor: "pointer" }}>
-          <circle cx={p.x} cy={p.y} r={r} fill={st.fill} stroke={isSel ? "#C97455" : p.locked ? "#1f3b25" : "#fff"} strokeWidth={unit * (isSel ? 3 : 1.2)} />
-          {label && pxPerM * r > 7 && <text x={p.x} y={p.y + r * 0.35} textAnchor="middle" fontSize={r * 0.95} fill="#fff" style={{ pointerEvents: "none" }}>{label}</text>}
+          {symbol || <circle cx={p.x} cy={p.y} r={r} fill={fill} stroke={isSel ? "#C97455" : p.locked ? "#1f3b25" : "#fff"} strokeWidth={unit * (isSel ? 3 : 1.2)} />}
+          {symbol && isSel && <circle cx={p.x} cy={p.y} r={r * 1.25} fill="none" stroke="#C97455" strokeWidth={unit * 3} />}
+          {label && (label.length <= 3 ? pxPerM * r > 7 : pxPerM > 14) && <text x={p.x} y={label.length <= 3 ? p.y + r * 0.35 : p.y + r + unit * 12} textAnchor="middle" fontSize={label.length <= 3 ? r * 0.8 : unit * 11}
+            fill={label.length <= 3 ? "#fff" : "#2f3b2a"} stroke={label.length <= 3 ? "none" : "#f4f1e6"} strokeWidth={unit * 3} paintOrder="stroke" style={{ pointerEvents: "none" }}>{label}</text>}
           <title>{ROLE_MAP[p.role]?.id}</title>
         </g>;
       })}

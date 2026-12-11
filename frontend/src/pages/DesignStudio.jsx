@@ -5,16 +5,22 @@ import { Nav } from "@/components/Nav";
 import { Tip } from "@/components/onboarding/Tip";
 import { PlanView } from "@/components/studio/PlanView";
 import { SectionView } from "@/components/studio/SectionView";
+import { PlantPanel } from "@/components/studio/PlantPanel";
+import { Legend } from "@/components/studio/Legend";
+import { PlantList } from "@/components/studio/PlantList";
+import { TreeSymbol, ShrubSymbol, HerbSymbol, ClimberSymbol } from "@/components/Botanical";
+import { assignCodes } from "@/design/codes";
+import { appearance, DISPLAY_MODES, shortName } from "@/design/display";
 import { getProject, updateProject, cacheProject, readCache } from "@/lib/api";
 import { saveFailKey } from "@/lib/saveErrors";
 import { useI18n } from "@/i18n";
 import { parseDecimal } from "@/i18n/core";
 import { PLANT_MAP } from "@/data/plants";
 import { jurisdictionOf } from "@/rules/legal";
-import { ensureDesign, emptyScenario, addSpecies, ORIGIN_COLOURS } from "@/design/model";
+import { ensureDesign, emptyScenario, addSpecies, updateSpecies, ORIGIN_COLOURS } from "@/design/model";
 import { newRow, regenerateRow, generateRow, candidatesForRole, rowMeasurement, ROLES, AREA_ROLES, PRESETS } from "@/design/rowBuilder";
 import { EDGE_STYLES, edgeSuitability, totalWidth, SUGGESTED } from "@/design/edges";
-import { offsetPoint, projectOnto } from "@/design/geometry";
+import { offsetPoint, projectOnto, polylineLength } from "@/design/geometry";
 
 const uid = (p) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 const BLANK = { w: 100, h: 60 };
@@ -54,14 +60,16 @@ export default function DesignStudio() {
   const [draft, setDraft] = useState([]);
   const [selected, setSelected] = useState(null);
   const [tab, setTab] = useState("plan");
+  const [mode, setMode] = useState("codes");
+  const [highlightIds, setHighlightIds] = useState(null);
   const hist = useRef({ past: [], future: [] });
   const saveTimer = useRef(null);
   const latest = useRef({ project: null, design: null });
   const planRef = useRef(null);
 
   useEffect(() => { (async () => {
-    try { const p = await getProject(id); setProject(p); cacheProject(p); setDesign(ensureDesign(p.state)); }
-    catch { const c = readCache(id); if (c) { setProject(c); setDesign(ensureDesign(c.state)); setStatus("failed"); } else toast.error(t("cr.ui.loadFail")); }
+    try { const p = await getProject(id); setProject(p); cacheProject(p); setDesign(assignCodes(ensureDesign(p.state))); }
+    catch { const c = readCache(id); if (c) { setProject(c); setDesign(assignCodes(ensureDesign(c.state))); setStatus("failed"); } else toast.error(t("cr.ui.loadFail")); }
   })(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   latest.current = { project, design };
 
@@ -74,8 +82,9 @@ export default function DesignStudio() {
   /** Every committed change goes into undo history and is saved shortly after. Drags pass commit:false until released. */
   const change = useCallback((fn, { commit = true } = {}) => {
     setDesign(prev => {
-      const next = fn(prev);
-      if (next === prev) return prev;
+      const raw = fn(prev);
+      if (raw === prev) return prev;
+      const next = assignCodes(raw);   // every species in the design always has its property code
       if (commit) { hist.current.past.push(prev); if (hist.current.past.length > 80) hist.current.past.shift(); hist.current.future = []; }
       return next;
     });
@@ -135,6 +144,24 @@ export default function DesignStudio() {
       return { ...sc, plants: sc.plants.map(x => (x.id === plantId ? { ...x, s: Math.round(s * 100) / 100, x: q.x, y: q.y, locked: true } : x)) };
     }, { commit: done });
   }
+  /** Change one plant: it becomes "edited by hand" (locked) so regenerating keeps it. Position follows its row. */
+  const editPlant = (plantId, fn) => setScenario(sc => ({ ...sc, plants: sc.plants.map(p => { if (p.id !== plantId) return p; const row = sc.rows.find(r => r.id === p.rowId); const next = { ...p, ...fn(p, row), locked: true };
+    if (row) { const q = offsetPoint(row.points, next.s, next.offset || 0); next.x = q.x; next.y = q.y; } return next; }) }));
+  function duplicatePlant(p) {
+    const nid = uid("pl");
+    setScenario(sc => { const row = sc.rows.find(r => r.id === p.rowId); const s2 = Math.min(polylineLength(row.points), p.s + 0.5); const q = offsetPoint(row.points, s2, p.offset || 0);
+      return { ...sc, plants: [...sc.plants, { ...p, id: nid, s: s2, x: q.x, y: q.y, locked: true }] }; });
+    setSelected({ kind: "plant", id: nid });
+  }
+  /** Replace every plant of one species in a row (or the whole design), after confirming how many. The row recipes follow. */
+  function replaceAll(fromKey, toKey, rowId) {
+    const hits = scenario.plants.filter(p => p.speciesKey === fromKey && (!rowId || p.rowId === rowId));
+    if (!window.confirm(t("st.plant.replaceConfirm", { n: hits.length, from: nameOf(fromKey), to: nameOf(toKey) }))) return;
+    setScenario(sc => ({ ...sc,
+      rows: sc.rows.map(r => (rowId && r.id !== rowId ? r : { ...r, roles: Object.fromEntries(Object.entries(r.roles || {}).map(([k, c]) => [k, { ...c, species: [...new Set((c.species || []).map(x => (x === fromKey ? toKey : x)))] }])) })),
+      plants: sc.plants.map(p => (p.speciesKey === fromKey && (!rowId || p.rowId === rowId) ? { ...p, speciesKey: toKey } : p)),
+      seedAreas: (sc.seedAreas || []).map(a => (!rowId || a.rowId === rowId ? { ...a, species: a.species.map(x => (x === fromKey ? toKey : x)) } : a)) }));
+  }
   const removePlant = (plantId) => { setScenario(sc => ({ ...sc, plants: sc.plants.filter(p => p.id !== plantId) })); setSelected(null); };
   const unlockPlant = (plantId) => setScenario(sc => { const p = sc.plants.find(x => x.id === plantId); const row = sc.rows.find(r => r.id === p?.rowId); const next = { ...sc, plants: sc.plants.filter(x => x.id !== plantId) }; return row ? regenerateRow(next, row) : next; });
 
@@ -156,7 +183,7 @@ export default function DesignStudio() {
       <div className="mt-3 grid gap-2 max-w-3xl"><Tip id="ffEdge" tracks={["food_forest", "general"]} /></div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2" role="toolbar" aria-label="Studio tools">
-        {["plan", "section"].map(v => <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)} data-testid={`studio-tab-${v}`}
+        {["plan", "section", "list"].map(v => <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)} data-testid={`studio-tab-${v}`}
           className={`rounded-full px-4 py-2 min-h-[44px] text-sm border ${tab === v ? "bg-[color:var(--forest)] text-white border-[color:var(--forest)]" : "eden-btn-ghost"}`}>{t(`st.view.${v}`)}</button>)}
         <span className="w-px h-8 bg-[color:var(--stone-dark)] mx-1" />
         {["select", "row"].map(v => <button key={v} type="button" aria-pressed={tool === v} onClick={() => { setTool(v); setDraft([]); setTab("plan"); }} data-testid={`studio-tool-${v}`}
@@ -181,8 +208,19 @@ export default function DesignStudio() {
             <PlanView ref={planRef} extent={plan.extent} basemap={plan.basemap} rows={rows} plants={scenario.plants || []} selected={selected} tool={tool} draft={draft}
               onBackground={(pt) => { if (tool === "row") setDraft(d => [...d, pt]); else setSelected(null); }}
               onSelectRow={(rid) => setSelected({ kind: "row", id: rid })} onSelectPlant={(pid) => setSelected({ kind: "plant", id: pid })}
-              onDragPlant={dragPlant} onDragVertex={dragVertex} labelFor={(p) => ROLES.find(r => r.id === p.role)?.code} />
+              onDragPlant={dragPlant} onDragVertex={dragVertex} highlightIds={highlightIds}
+              labelFor={(p) => (mode === "symbols" ? null : mode === "names" ? shortName(nameOf(p.speciesKey)) : design.species?.[p.speciesKey]?.code || ROLES.find(r => r.id === p.role)?.code)}
+              fillFor={(p) => appearance(mode, p).fill}
+              symbolFor={mode === "symbols" ? (p, r) => { const pl = PLANT_MAP[p.speciesKey]; const S = { tree: TreeSymbol, shrub: ShrubSymbol, herb: HerbSymbol, climber: ClimberSymbol }[pl?.symbol] || ShrubSymbol; return <S cx={p.x} cy={p.y} r={r * (pl?.symbol === "tree" ? 1.3 : 1)} kind={pl?.treeKind} />; } : undefined} />
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+              <label className="flex items-center gap-2">{t("st.display")}
+                <select value={mode} onChange={e => setMode(e.target.value)} data-testid="studio-display" className="rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px]">
+                  {DISPLAY_MODES.map(m => <option key={m} value={m}>{t(`st.display.${m}`)}</option>)}</select></label>
+            </div>
+            <Legend mode={mode} design={design} plants={scenario.plants || []} />
           </div>
+          {tab === "list" && <PlantList design={design} scenario={scenario} onSpecies={(key, patch) => change(d => updateSpecies(d, key, patch))}
+            onSelectPlants={(ids) => { setTab("plan"); setHighlightIds(ids); setSelected({ kind: "plant", id: ids[0] }); }} />}
           {tab === "section" && <SectionView row={selRow} plants={scenario.plants || []} nameOf={(p) => nameOf(p.speciesKey)} />}
           {tab === "section" && selRow && <p className="text-xs mt-2 text-[color:var(--ink-soft)]">{t("st.section.illustrative")}</p>}
           <div className="mt-3 grid sm:grid-cols-[auto_1fr] gap-2 items-center text-xs">
@@ -202,15 +240,13 @@ export default function DesignStudio() {
         <aside className="grid gap-3" data-testid="studio-panel">
           {!selRow && <div className="parchment-card rounded-2xl p-4 text-sm">{rows.length ? rows.map(r => <button key={r.id} type="button" onClick={() => setSelected({ kind: "row", id: r.id })} className="block w-full text-left eden-btn-ghost rounded-xl px-3 py-2 min-h-[44px] mb-1">{r.name || r.id}</button>) : t("st.rows.none")}</div>}
 
-          {selPlant && <div className="parchment-card rounded-2xl p-4 text-sm" data-testid="studio-plant-panel">
-            <strong className="text-base">{nameOf(selPlant.speciesKey)}</strong> {PLANT_MAP[selPlant.speciesKey] && <em className="text-[color:var(--ink-soft)]">{PLANT_MAP[selPlant.speciesKey].latin}</em>}
-            <p className="text-xs mt-1">{t(`st.role.${selPlant.role}`)} · {fmtN(selPlant.s)} m {selPlant.locked ? "· ✋" : ""}</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <button type="button" className="eden-btn-ghost rounded-full px-3 py-2 min-h-[40px] text-xs" onClick={() => removePlant(selPlant.id)} data-testid="studio-plant-remove">{t("cr.ui.remove")}</button>
-              {selPlant.locked && <button type="button" className="eden-btn-ghost rounded-full px-3 py-2 min-h-[40px] text-xs" onClick={() => unlockPlant(selPlant.id)}>↺</button>}
-            </div>
-          </div>}
-
+          {selPlant && <PlantPanel plant={selPlant} row={selRow} design={design} jurisdiction={jurisdiction} NumberInput={NumberInput}
+            onReplace={(key) => editPlant(selPlant.id, () => ({ speciesKey: key }))}
+            onReplaceAll={(key, scope) => replaceAll(selPlant.speciesKey, key, scope === "row" ? selPlant.rowId : null)}
+            onDuplicate={() => duplicatePlant(selPlant)} onRemove={() => removePlant(selPlant.id)} onUnlock={() => unlockPlant(selPlant.id)}
+            onNudge={(d) => editPlant(selPlant.id, (p, row) => ({ offset: Math.max(-row.layout.rowWidthM / 2, Math.min(row.layout.rowWidthM / 2, (p.offset || 0) + d)) }))}
+            onRoleSpacing={(v) => setRole(selRow, selPlant.role, { everyM: v })}
+            onRoleCount={(n) => { const cfg = selRow.roles[selPlant.role] || {}; const L = polylineLength(selRow.points); const first = cfg.firstAtM ?? 0; setRole(selRow, selPlant.role, { everyM: n > 1 ? Math.max(0.2, Math.round(((L - 0.25 - first) / (n - 1)) * 100) / 100) : L }); }} />}
           {selRow && <div className="parchment-card rounded-2xl p-4 text-sm grid gap-3" data-testid="studio-row-panel">
             <div className="flex items-start justify-between gap-2">
               <label className="block flex-1">{t("st.row.name")}<input defaultValue={selRow.name} key={selRow.id} onBlur={e => e.target.value !== selRow.name && updateRow(selRow.id, { name: e.target.value }, { regenerate: false })}

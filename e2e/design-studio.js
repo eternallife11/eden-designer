@@ -69,6 +69,52 @@ const path = require("path");
       R(await page.locator('[data-testid^="studio-row-"]').count() >= 1, `${tag}: the design is there after reload`);
       R(after.state.contourRow?.sampleFilled === true, `${tag}: the planting-row pilot data is untouched`);
     });
+    if (!phone) await guard(`${tag} plants`, async () => {
+      page.on("dialog", d => d.accept());
+      await page.click('[data-testid="studio-tab-plan"]');
+      const tap = async (loc) => { await loc.scrollIntoViewIfNeeded(); const b = await loc.boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
+      await tap(page.locator('[data-testid^="studio-plant-"][data-testid*=":main:"]').nth(1));
+      await page.waitForSelector('[data-testid="studio-plant-panel"]');
+      const facts = await page.textContent('[data-testid="studio-plant-facts"]');
+      R(/Mature height/.test(facts) && /Spacing/.test(facts) && /Planting season/.test(facts) && /Legal status/.test(facts), "selecting a plant shows its layer, height, spacing, season, care, cautions, legal status and sources");
+      R(/F0\d/.test(await page.textContent('[data-testid="studio-plant-panel"]')), "the plant shows its property code");
+      // replace one plant with fig
+      await page.selectOption('[data-testid="studio-plant-replace-select"]', { label: "Fig — Ficus carica" });
+      await page.click('[data-testid="studio-plant-replace"]');
+      await page.waitForTimeout(1200);
+      let d = (await apiGet(id, token)).state.design;
+      const figKey = Object.values(d.species).find(s => s.plantId && /Fig/.test(s.key) || s.key === "p02")?.key || "p02";
+      R(d.scenarios.A.plants.some(p => p.speciesKey === "p02" && p.locked), "a replaced plant is saved as edited by hand");
+      R(/^F\d\d$/.test(d.species.p02?.code || ""), "the new species gets its own property code", d.species.p02?.code);
+      // duplicate it: the copy sits next to it and a crowding note appears
+      await page.click('[data-testid="studio-plant-duplicate"]'); await page.waitForTimeout(1200);
+      d = (await apiGet(id, token)).state.design;
+      R(d.scenarios.A.plants.filter(p => p.speciesKey === "p02").length === 2, "duplicate adds a second fig");
+      // replace every quince in this row with pear
+      const target = page.locator('[data-testid^="studio-plant-"][data-testid*=":main:3"]');
+      const targetId = (await target.getAttribute("data-testid")).replace("studio-plant-", "");
+      const fromKey = d.scenarios.A.plants.find(p => p.id === targetId).speciesKey;
+      await tap(target);
+      await page.selectOption('[data-testid="studio-plant-replace-select"]', { label: "Pear — Pyrus communis" });
+      await page.click('[data-testid="studio-plant-replace-row"]'); await page.waitForTimeout(1200);
+      d = (await apiGet(id, token)).state.design;
+      R(!d.scenarios.A.plants.some(p => p.speciesKey === fromKey) && !d.scenarios.A.rows[0].roles.main.species.includes(fromKey), "replace all in the row changes every plant of that species and the row recipe", fromKey);
+      // display modes and legend
+      for (const m of ["names", "symbols", "function", "strata", "lifecycle", "codes"]) await page.selectOption('[data-testid="studio-display"]', m);
+      R(await page.locator('[data-testid^="legend-F0"]').count() >= 3, "the legend lists the species on the plan with their codes");
+      await page.selectOption('[data-testid="studio-display"]', "strata");
+      await page.screenshot({ path: `${shots}/studio-${tag}-strata.png`, fullPage: true });
+      await page.selectOption('[data-testid="studio-display"]', "codes");
+      // plant list
+      await page.click('[data-testid="studio-tab-list"]');
+      await page.waitForSelector('[data-testid="studio-plant-list"]');
+      const rowsText = await page.textContent('[data-testid="studio-plant-list"]');
+      R(/m²/.test(rowsText) && /Wanted/.test(rowsText) && /Still to place/.test(rowsText), "the plant list shows wanted, placed, still to place and areas in m²");
+      R(await page.isVisible('[data-testid="studio-warnings"]') && /closer than/.test(await page.textContent('[data-testid="studio-warnings"]')), "a duplicated plant too close to another is noted, not blocked");
+      await page.fill('[data-testid="studio-list-search"]', "fig");
+      R(await page.locator('[data-testid^="list-F"]').count() === 1, "the list can be filtered");
+      await page.screenshot({ path: `${shots}/studio-${tag}-list.png`, fullPage: true });
+    });
     await ctx.close();
   }
   NT("drawing on a real scaled site plan", "sample projects only in automated checks; try with your own plan");
