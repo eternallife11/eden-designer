@@ -15,7 +15,7 @@ export const SEED_RATES = {
   "Vicia villosa": [20, 45], "Avena sativa": [90, 140], "Secale cereale": [70, 150], "× Triticosecale": [80, 150],
   "Trifolium incarnatum": [15, 30], "Trifolium repens": [3, 8], "Trifolium subterraneum": [10, 30], "Medicago sativa": [15, 25],
   "Medicago polymorpha": [8, 20], "Lolium multiflorum": [15, 35], "Phacelia tanacetifolia": [7, 12], "Fagopyrum esculentum": [50, 100],
-  "Vicia faba": [120, 250], "Lupinus albus": [100, 180], "Raphanus sativus var. longipinnatus": [8, 15], "Crotalaria juncea": [30, 55],
+  "Vicia faba": [120, 250], "Lupinus albus": [100, 180], "Raphanus sativus var. longipinnatus": [8, 15], "Crotalaria juncea": [30, 55], "Lablab purpureus": [15, 35],
   "Sorghum bicolor × S. sudanense": [35, 55], "Vigna unguiculata": [70, 120], "Cichorium intybus": [4, 8], "Onobrychis viciifolia": [40, 80],
 };
 export const seedRateFor = (key) => SEED_RATES[PLANT_MAP[key]?.latin] || null;
@@ -55,16 +55,20 @@ export function biomassBalance(scenario) {
     const y = BIOMASS_KG[p.role]; if (!y) continue;
     plantsKg = add(plantsKg, y); byRole[p.role] = (byRole[p.role] || 0) + 1;
   }
-  let coverM2 = 0, pastureM2 = 0;
-  for (const a of scenario.seedAreas || []) { if (a.role === "ground") coverM2 += a.areaM2; if (a.role === "pasture") pastureM2 += a.areaM2; }
+  let coverM2 = 0, pastureM2 = 0, stripWinterM2 = 0, stripSummerM2 = 0;
+  for (const a of scenario.seedAreas || []) {
+    if (a.role === "ground") coverM2 += a.areaM2; if (a.role === "pasture") pastureM2 += a.areaM2;
+    if (a.role === "strip") { coverM2 += a.areaM2; if (a.season === "warm") stripSummerM2 += a.areaM2; else stripWinterM2 += a.areaM2; }
+  }
   const coverKgDM = range(COVER_DM_T_HA, coverM2 / 10); // t/ha × ha × 1000 kg/t = kg; coverM2/10000*1000
 
-  let edgeArea = 0, mulchPathArea = 0, trenchArea = 0, marketBedsM2 = 0, marketPathM2 = 0, fenceM = 0, guards = 0, pastureRows = 0;
+  let edgeArea = 0, mulchPathArea = 0, sidePathArea = 0, trenchArea = 0, marketBedsM2 = 0, marketPathM2 = 0, fenceM = 0, guards = 0, pastureRows = 0;
   for (const row of scenario.rows || []) {
     const L = polylineLength(row.points); const layout = { ...defaultLayout(), ...row.layout };
     const edges = crossSection(layout).filter(b => b.kind === "edge");
     const area = edges.reduce((s, b) => s + b.widthM * L, 0);
     if (layout.style === "mulch_path") mulchPathArea += area; else edgeArea += area;
+    sidePathArea += crossSection(layout).filter(b => b.kind === "path").reduce((s, b) => s + b.widthM * L, 0);
     if (DIGS.has(layout.style)) trenchArea += area;
     if (layout.alley === "market") { const plan = cropPlan(row, { years: 1 }); marketBedsM2 += plan.bedsAreaM2; marketPathM2 += plan.pathAreaM2; }
     if (layout.alley === "pasture") {
@@ -74,14 +78,15 @@ export function biomassBalance(scenario) {
     }
   }
   const needs = {
-    edgeMulchM3: r1(edgeArea * 0.1), mulchPathM3: r1(mulchPathArea * 0.1),
+    edgeMulchM3: r1(edgeArea * 0.1), mulchPathM3: r1((mulchPathArea + sidePathArea) * 0.1),
     buriedWoodM3: trenchArea ? [r1(trenchArea * 0.15), r1(trenchArea * 0.3)] : null,
     marketPathChipM3: marketPathM2 ? [r1(marketPathM2 * 0.05), r1(marketPathM2 * 0.1)] : null,
     compostM3PerYear: marketBedsM2 ? [r1(marketBedsM2 * 0.02), r1(marketBedsM2 * 0.05)] : null,
   };
   return {
+    strip: { winterM2: r1(stripWinterM2), summerM2: r1(stripSummerM2) },
     produced: { plantsKg: plantsKg.map(Math.round), byRole, coverKgDM: coverKgDM.map(Math.round), coverM2: r1(coverM2), pastureM2: r1(pastureM2) },
-    needs, areas: { edgeArea: r1(edgeArea), mulchPathArea: r1(mulchPathArea), trenchArea: r1(trenchArea), marketBedsM2: r1(marketBedsM2), marketPathM2: r1(marketPathM2) },
+    needs, areas: { edgeArea: r1(edgeArea), mulchPathArea: r1(mulchPathArea + sidePathArea), trenchArea: r1(trenchArea), marketBedsM2: r1(marketBedsM2), marketPathM2: r1(marketPathM2) },
     pasture: { rows: pastureRows, fenceM: Math.round(fenceM), guards, areaHa: Math.round(pastureM2 / 100) / 100 },
   };
 }

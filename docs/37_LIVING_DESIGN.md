@@ -53,6 +53,7 @@ scripts/review-container.sh testers     # http://127.0.0.1:8090, a separate serv
 | **Beside the row** | **Implemented.** Each row now chooses garden beds, market beds or grazed pasture alleys, shown on the plan (single beds, fence line) and in the side section. |
 | **Soil & seed view** | **Implemented.** Seed per species in kg, from typical published sowing rates, shared within mixes. Yearly chop-and-drop and cover-crop dry matter as rough ranges. What has to come in: woodchip, buried wood (only where digging is allowed), path chip, yearly compost, fence metres and tree guards. Also in the report. |
 | **Move a plant across its row** | **Implemented.** Drag sideways into an edge, bed or alley, or type the offset; it stays within the row footprint. **Not built:** a plant with no row at all. |
+| **Mulch path and biomass strip (M8)** | **Implemented.** Any row can now have a mulch path and a strip of chop-and-drop crops on each side, between the tree row and the beds or alley. Order from the centre: row · edge · path · strip · bed. Widths are editable; 0 means none. The strip carries a winter mix (fava, lupin, vetch, oats) and a summer mix (cowpea, lablab, sunn hemp). Each mix is counted by area for seed, and as biomass. A new preset, "Mediterranean fruit row with mulch path and biomass strip", sets this up, and the market alley now includes it. A summer mix is flagged as needing irrigation in Central Portugal. |
 | **Fire-safe spacing near buildings** | **Not built yet.** It needs the current official Portuguese fuel-management rules checked first. |
 
 The numbers are planning ranges, not prescriptions:
@@ -64,14 +65,14 @@ The numbers are planning ranges, not prescriptions:
 
 | Check | Result |
 | --- | --- |
-| Frontend unit tests (Jest) | PASS 236 |
+| Frontend unit tests (Jest) | PASS 240 |
 | Backend in-process tests | PASS 31 |
 | Critical smoke | PASS 10 |
 | Living Canvas | PASS 11 |
 | Onboarding and journey | PASS 35 |
 | Design studio | PASS 48 |
 | Scenarios and report (PDF text read back) | PASS 15 |
-| Presets, soil & seed, sideways move (desktop and phone) | PASS 39 |
+| Presets, biomass strip, soil & seed, sideways move (desktop and phone) | PASS 55 |
 | Storage and recovery, and Portuguese pilot runs | Run separately; results in the PR |
 | Docker review, testers and sample persistence | Run in CI |
 | Finger drag on a real phone, real printer, real scaled client plan, native Portuguese review, Cloudflare Access with real friends | NOT TESTED (human checks) |

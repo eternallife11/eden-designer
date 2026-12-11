@@ -123,3 +123,35 @@ test("rates come from the species' latin name", () => {
   expect(seedRateFor(id("Vicia villosa"))).toEqual([20, 45]);
   expect(seedRateFor(id("Olea europaea"))).toBeNull();
 });
+
+describe("mulch path and biomass strip", () => {
+  const row = newRow("fs", line(50), { presetId: "fruit_row_strip" });
+  test("order from the centre: row · edge · path · strip · bed", () => {
+    const left = crossSection(row.layout).filter(b => b.from >= 0 || b.to > 0).filter(b => b.kind !== "row").sort((a, b) => a.from - b.from).map(b => b.kind);
+    expect(left).toEqual(["edge", "path", "strip", "bed"]);
+    const strip = crossSection(row.layout).find(b => b.kind === "strip" && b.side === "left");
+    expect(strip.from).toBeCloseTo(0.75 + 1.2 + 0.6, 5); expect(strip.widthM).toBe(0.8);
+  });
+  test("winter and summer mixes each cover both strips in their season", () => {
+    const { areas } = generateRow(row);
+    const strips = areas.filter(a => a.role === "strip");
+    expect(strips.map(a => a.season).sort()).toEqual(["cool", "warm"]);
+    for (const a of strips) expect(a.areaM2).toBe(80);   // 50 m × 0.8 m × 2 sides
+    const summer = strips.find(a => a.season === "warm").species;
+    expect(summer).toEqual(expect.arrayContaining([id("Vigna unguiculata"), id("Lablab purpureus")]));
+    expect(strips.find(a => a.season === "cool").species).toEqual(expect.arrayContaining([id("Vicia faba"), id("Lupinus albus")]));
+  });
+  test("strip seed, path woodchip and biomass are counted", () => {
+    const sc = regenerateRow({ ...emptyScenario("A"), rows: [row] }, row);
+    const fava = seedNeeds(sc).find(s => s.key === id("Vicia faba"));
+    expect(fava.areaM2).toBe(20);                         // 80 m² shared by 4 winter species
+    expect(fava.kg).toEqual([0.2, 0.5]);
+    const bal = biomassBalance(sc);
+    expect(bal.strip).toEqual({ winterM2: 80, summerM2: 80 });
+    expect(bal.needs.mulchPathM3).toBe(6);                // 50 m × 0.6 m × 2 sides × 0.1 m
+  });
+  test("no strip role without a strip width; existing rows are unchanged", () => {
+    expect(roleApplies("strip", defaultLayout())).toBe(false);
+    expect(crossSection(defaultLayout()).some(b => ["path", "strip"].includes(b.kind))).toBe(false);
+  });
+});

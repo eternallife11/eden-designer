@@ -10,7 +10,8 @@ export const ROLE_STYLE = {
   companion: { r: 0.45, fill: "#6b8f5a" }, biomass: { r: 0.2, fill: "#8a6b3f" }, pollinator: { r: 0.22, fill: "#9a6bb0" },
 };
 const BAND = { bed: { stroke: "#cfe3b5", opacity: 0.75 }, edge: { stroke: "#8a6b3f", opacity: 0.7 }, row: { stroke: "#6b8f5a", opacity: 0.85 },
-  pasture: { stroke: "#e3e7b4", opacity: 0.6 }, market: { stroke: "#efe6d2", opacity: 0.6 } };
+  pasture: { stroke: "#e3e7b4", opacity: 0.6 }, market: { stroke: "#efe6d2", opacity: 0.6 },
+  path: { stroke: "#d9c39a", opacity: 0.85 }, strip: { stroke: "#7fa35a", opacity: 0.75 } };
 /** Market alleys are drawn bed by bed (paths between them stay pale); pasture alleys show the fence of the tree strip. */
 function bandPaths(row, b, i, groundShare) {
   const mid = (b.from + b.to) / 2;

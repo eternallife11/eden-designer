@@ -5,8 +5,8 @@ import { spacingForPlant } from "@/data/plantSpacing";
 import { SYNTROPIC_SUPPORT_IDS } from "@/rules/syntropicDesign";
 import { legalStatusFor, BLOCKING } from "@/rules/legal";
 import { polylineLength, offsetPoint, bearingOf } from "./geometry";
-import { defaultLayout } from "./edges";
-import { marketAreas } from "./marketGarden";
+import { defaultLayout, crossSection } from "./edges";
+import { marketAreas, seasonOf } from "./marketGarden";
 import { slugName } from "./model";
 
 // Roles in a syntropic row. code = species code prefix (see design/codes). place: where along/across the row.
@@ -20,14 +20,16 @@ export const ROLES = [
   { id: "understory", code: "V", place: "beds" },    // crops in the garden beds (area)
   { id: "ground", code: "G", place: "row" },         // living ground cover (area)
   { id: "pasture", code: "G", place: "beds" },       // sown pasture in grazed alleys (area)
+  { id: "strip", code: "B", place: "strip" },        // seasonal biomass / support crops beside the mulch path (area)
 ];
 export const ROLE_MAP = Object.fromEntries(ROLES.map(r => [r.id, r]));
-export const AREA_ROLES = new Set(["understory", "ground", "pasture"]);
+export const AREA_ROLES = new Set(["understory", "ground", "pasture", "strip"]);
 /** Which area roles apply to a layout: crops in beds or market beds, pasture in grazed alleys. */
 export function roleApplies(role, layout = {}) {
   const alley = layout.alley || "beds";
   if (role === "pasture") return alley === "pasture";
   if (role === "understory") return alley !== "pasture";
+  if (role === "strip") return Number(layout.stripWidthM) > 0;
   return true;
 }
 
@@ -42,6 +44,8 @@ export const ROLE_FIT = {
   pollinator: (p) => p.symbol === "herb" && f(p, "POLLINATOR", "AROMATIC", "MEDICINAL"),
   understory: (p) => p.symbol === "herb" && f(p, "FOOD") && p.lifecycle === "Pioneer",
   ground: (p) => p.symbol === "ground" || f(p, "GROUND_COVER"),
+  // Fast annual chop-and-drop and nitrogen-fixing crops: fava, lupin, vetch in winter; cowpea, lablab, sunn hemp in summer.
+  strip: (p) => ["herb", "ground", "climber", "shrub"].includes(p.symbol) && f(p, "BIOMASS") && /annual/i.test(p.seasonality || "") && p.symbol !== "tree",
   pasture: (p) => ["ground", "herb"].includes(p.symbol) && (f(p, "FODDER", "N_FIX") || (f(p, "GROUND_COVER") && !f(p, "FOOD", "AROMATIC"))),
 };
 export function candidatesForRole(role, jurisdiction = "unknown") {
@@ -70,6 +74,20 @@ export const PRESETS = {
     },
     customSpecies: [GIESTA],
   },
+  // Benjy's draft fruit row with a mulch path and a seasonal biomass strip on each side before the beds.
+  fruit_row_strip: {
+    layout: { style: "double_trench", pathWidthM: 0.6, stripWidthM: 0.8 },
+    roles: {
+      main: { species: ids("Diospyros kaki", "Cydonia oblonga", "Pyrus communis", "Prunus armeniaca", "Prunus domestica", "Ziziphus jujuba"), everyM: 5, firstAtM: 1 },
+      support: { species: [GIESTA.key], everyM: 5, firstAtM: 3.5 },
+      companion: { species: ids("Sambucus nigra"), everyM: 5, firstAtM: 2.25 },
+      pollinator: { species: ids("Thymus vulgaris", "Origanum vulgare", "Calendula officinalis", "Achillea millefolium"), everyM: 5, firstAtM: 4.75 },
+      biomass: { species: ids("Symphytum officinale"), everyM: 1, firstAtM: 0.5 },
+      ground: { species: ids("Trifolium incarnatum", "Trifolium repens") },
+      strip: { species: ids("Vicia faba", "Lupinus albus", "Vicia villosa", "Avena sativa", "Vigna unguiculata", "Lablab purpureus", "Crotalaria juncea") },
+    },
+    customSpecies: [GIESTA],
+  },
   shrub_row: {
     layout: { style: "surface_wood" },
     roles: {
@@ -93,13 +111,14 @@ export const PRESETS = {
   },
   // A fruit and flower hedge with standard market beds on both sides (0.75 m beds, 0.45 m paths, editable).
   market_alley: {
-    layout: { style: "surface_wood", alley: "market", rowWidthM: 1.2, bedWidthM: 6, beds: "both" },
+    layout: { style: "surface_wood", alley: "market", rowWidthM: 1.2, bedWidthM: 6, beds: "both", pathWidthM: 0.6, stripWidthM: 0.6 },
     roles: {
       main: { species: ids("Prunus persica", "Cydonia oblonga"), everyM: 6, firstAtM: 1.5 },
       companion: { species: ids("Punica granatum", "Sambucus nigra"), everyM: 6, firstAtM: 4.5 },
       pollinator: { species: ids("Calendula officinalis", "Achillea millefolium", "Borago officinalis"), everyM: 3, firstAtM: 3 },
       biomass: { species: ids("Symphytum officinale"), everyM: 1.5, firstAtM: 0.75 },
       ground: { species: ids("Trifolium repens") },
+      strip: { species: ids("Vicia faba", "Lupinus albus", "Vigna unguiculata", "Lablab purpureus") },
       understory: { species: ids("Lactuca sativa", "Brassica oleracea var. sabellica", "Daucus carota subsp. sativus", "Allium cepa", "Vicia faba",
         "Solanum lycopersicum", "Capsicum annuum", "Cucurbita pepo", "Phaseolus vulgaris", "Beta vulgaris subsp. vulgaris") },
     },
@@ -133,6 +152,18 @@ function lateral(role, layout, k) {
 }
 
 /**
+ * The biomass strip carries a winter mix (cool-season crops) and a summer mix (warm-season crops) on the same ground,
+ * one after the other: each mix covers the whole strip in its season. Crops without a clear season join the winter mix.
+ */
+export function stripAreas(row, layout, species, L) {
+  const sidesN = crossSection(layout).filter(b => b.kind === "strip").length;
+  const areaM2 = Math.round(L * layout.stripWidthM * sidesN * 10) / 10;
+  const winter = species.filter(k => seasonOf(k) !== "warm"), summer = species.filter(k => seasonOf(k) === "warm");
+  return [["cool", winter], ["warm", summer]].filter(([, sp]) => sp.length)
+    .map(([season, sp]) => ({ id: `${row.id}:strip:${season}`, rowId: row.id, role: "strip", season, species: [...sp], areaM2 }));
+}
+
+/**
  * Proposed arrangement for one row. Returns individual plants (trees, shrubs, herbs) and area plantings
  * (ground cover in the row, crops in the beds). Plants keep stable ids, so regenerating replaces only unlocked ones.
  */
@@ -146,6 +177,7 @@ export function generateRow(row) {
     if (AREA_ROLES.has(role)) {
       if (!roleApplies(role, layout)) continue;
       if (role === "understory" && layout.alley === "market") { areas.push(...marketAreas({ ...row, layout })); continue; }
+      if (role === "strip") { areas.push(...stripAreas(row, layout, cfg.species, L)); continue; }
       const beds = layout.beds === "both" ? 2 : layout.beds === "none" ? 0 : 1;
       const areaM2 = role === "ground" ? L * layout.rowWidthM : L * layout.bedWidthM * beds;
       areas.push({ id: `${row.id}:${role}`, rowId: row.id, role, species: [...cfg.species], areaM2: Math.round(areaM2 * 10) / 10 });

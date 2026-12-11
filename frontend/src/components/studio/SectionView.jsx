@@ -40,6 +40,10 @@ export function SectionView({ row, plants = [], nameOf, stageIdx = null, managem
         {b.use === "pasture" && Array.from({ length: Math.max(2, Math.round(w / 0.8)) }, (_, k) => <path key={k} d={`M${left + (k + 0.5) * w / Math.max(2, Math.round(w / 0.8))},${ground - 0.1} l-0.08,-0.3 M${left + (k + 0.5) * w / Math.max(2, Math.round(w / 0.8))},${ground - 0.1} l0.08,-0.34`} stroke="#6f8f3a" strokeWidth="0.04" />)}
         <text x={left + w / 2} y={ground + depth + 0.9} fontSize="0.32" textAnchor="middle" fill="#fff">{t(b.use === "pasture" ? "st.section.pasture" : b.use === "market" ? "st.section.market" : "st.section.bed")}</text></g>;
       if (b.kind === "row") return <g key={i}><path d={`M${left},${ground} q${w / 2},0.35 ${w},0`} fill="#c9a86b" stroke="#8a6b3f" strokeWidth="0.03" /><text x={left + w / 2} y={ground + depth + 0.9} fontSize="0.32" textAnchor="middle" fill="#fff">{t("st.section.row")}</text></g>;
+      if (b.kind === "path") return <g key={i} data-testid="section-path"><rect x={left} y={ground - 0.08} width={w} height="0.08" fill="#d9c39a" /><text transform={`translate(${left + w / 2},${ground + 0.15}) rotate(90)`} fontSize="0.2" fill="#fff" dominantBaseline="middle">{t("st.section.path")}</text></g>;
+      if (b.kind === "strip") { const n = Math.max(2, Math.round(w / 0.3)); return <g key={i} data-testid="section-strip">{Array.from({ length: n }, (_, k) => { const x = left + (k + 0.5) * w / n; const h = 0.5 + 0.5 * (stageIdx == null ? 1 : groundCover(stageIdx));
+          return <g key={k}><path d={`M${x},${ground} l0,-${h}`} stroke="#5f7f3a" strokeWidth="0.04" /><ellipse cx={x} cy={ground - h} rx="0.12" ry="0.08" fill="#7fa35a" /></g>; })}
+        <text transform={`translate(${left + w / 2},${ground + 0.15}) rotate(90)`} fontSize="0.2" fill="#fff" dominantBaseline="middle">{t("st.section.strip")}</text></g>; }
       // edge
       if (DIGS.has(b.style)) {
         const lh = depth / layers.length;

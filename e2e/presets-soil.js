@@ -62,6 +62,26 @@ const path = require("path");
       R(!sc.seedAreas.some(a => a.role === "pasture"), `${tag}: switching preset removes the pasture areas`);
       await page.screenshot({ path: `${shots}/presets-${tag}-market-soil.png`, fullPage: !phone });
     });
+    await guard(`${tag} strip`, async () => {
+      await page.click('[data-testid="studio-tab-plan"]');
+      await page.selectOption('[data-testid="studio-row-preset"]', "fruit_row_strip");
+      await page.waitForTimeout(1500);
+      R(await page.inputValue('[data-testid="studio-path-width"]') === "0.6" && await page.inputValue('[data-testid="studio-strip-width"]') === "0.8", `${tag}: the fruit row with strip sets a 0.6 m mulch path and a 0.8 m biomass strip`);
+      R(await page.inputValue('[data-testid="studio-alley"]') === "beds", `${tag}: choosing the fruit-row preset resets the market beds to garden beds`);
+      R(/fava, lupin/.test(await page.textContent('[data-testid="studio-strip-help"]')), `${tag}: the biomass strip explains the winter and summer mixes`);
+      R(await page.locator('[data-testid="studio-role-strip"]').count() === 1, `${tag}: the row offers the biomass strip role`);
+      await page.fill('[data-testid="studio-strip-width"]', "1"); await page.press('[data-testid="studio-strip-width"]', "Enter"); await page.waitForTimeout(1500);
+      const sc = (await apiGet(id, token)).state.design.scenarios.A;
+      const strips = sc.seedAreas.filter(a => a.role === "strip");
+      R(sc.rows[0].layout.stripWidthM === 1 && strips.length === 2 && strips.every(a => a.areaM2 > 100), `${tag}: a wider strip is saved and both season mixes are counted by area`, strips.map(a => `${a.season}:${a.areaM2}`).join(" "));
+      await page.click('[data-testid="studio-tab-section"]');
+      R(await page.locator('[data-testid="section-strip"]').count() === 2 && await page.locator('[data-testid="section-path"]').count() === 2, `${tag}: the side section shows path and strip on both sides`);
+      await page.screenshot({ path: `${shots}/presets-${tag}-strip-section.png`, fullPage: !phone });
+      await page.click('[data-testid="studio-tab-soil"]');
+      const strip = await page.textContent('[data-testid="soil-strip"]');
+      R(/winter mix/.test(strip) && /irrigation/.test(strip), `${tag}: Soil & seed shows both mixes and warns that a summer mix needs water`);
+      R(/Broad bean/.test(await page.textContent('[data-testid="soil-seed"]')), `${tag}: strip seed (fava) is in the seed list`);
+    });
     if (!phone) await guard(`${tag} move`, async () => {
       await page.click('[data-testid="studio-tab-plan"]');
       const tree = page.locator('[data-testid^="studio-plant-"][data-testid*=":main:"]').first();
@@ -82,7 +102,7 @@ const path = require("path");
       } else NT("typing a sideways offset", "the plant panel did not open after the drag");
       await page.goto(APP + `/project/${id}/studio/report?s=A`); await page.waitForSelector('[data-testid="studio-report"]');
       const rep = await page.textContent('[data-testid="studio-report"]');
-      R(/Seed to sow/.test(rep) && /Market beds/.test(rep), "the report includes soil, seed and the market bed plan");
+      R(/Seed to sow/.test(rep) && /Biomass strip: winter mix/.test(rep) && !/Market beds/.test(rep), "the report includes soil, seed and the biomass strip (and no market plan once the preset changed)");
     });
     await ctx.close();
   }

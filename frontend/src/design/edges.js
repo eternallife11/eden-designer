@@ -13,7 +13,7 @@ export const MARKET = { bedM: 0.75, pathM: 0.45 };
 
 export function defaultLayout() {
   return { style: "double_trench", side: "both", rowWidthM: SUGGESTED.rowWidthM, edgeWidthM: SUGGESTED.edgeWidthM, bedWidthM: SUGGESTED.bedWidthM, beds: "both",
-    alley: "beds", marketBedM: MARKET.bedM, marketPathM: MARKET.pathM, fenceStrip: false };
+    alley: "beds", marketBedM: MARKET.bedM, marketPathM: MARKET.pathM, fenceStrip: false, pathWidthM: 0, stripWidthM: 0 };
 }
 /** Standard market beds that fit in one side strip: beds and paths alternate, starting and ending with a bed. */
 export function marketBeds(layout) {
@@ -29,8 +29,9 @@ export function edgeSides(layout) {
 }
 
 /**
- * Bands across the row, left to right: bed · edge · tree row · edge · bed (missing parts are left out).
- * Each band: { kind: "bed"|"edge"|"row", widthM, from, to } with from/to as offsets from the row centre line (m).
+ * Bands across the row, from the centre out on each side: tree row · edge · mulch path · biomass strip · bed or alley
+ * (missing parts are left out; path and strip are optional, width 0 = none, and sit on the sides that carry beds).
+ * Each band: { kind: "bed"|"edge"|"row"|"path"|"strip", widthM, from, to } with from/to as offsets from the row centre line (m).
  */
 export function crossSection(layout = defaultLayout()) {
   const L = { ...defaultLayout(), ...layout };
@@ -41,7 +42,11 @@ export function crossSection(layout = defaultLayout()) {
     const sign = side === "left" ? 1 : -1;
     let edge = half;
     if (sides.has(side)) { bands.push({ kind: "edge", side, style: L.style, widthM: L.edgeWidthM, from: sign * half, to: sign * (half + L.edgeWidthM) }); edge = half + L.edgeWidthM; }
-    if (L.beds === "both" || L.beds === side) bands.push({ kind: "bed", use: ALLEYS.includes(L.alley) ? L.alley : "beds", side, widthM: L.bedWidthM, from: sign * edge, to: sign * (edge + L.bedWidthM) });
+    const bedSide = L.beds === "both" || L.beds === side;
+    const extraSide = bedSide || L.beds === "none";
+    if (extraSide && L.pathWidthM > 0) { bands.push({ kind: "path", side, widthM: L.pathWidthM, from: sign * edge, to: sign * (edge + L.pathWidthM) }); edge += L.pathWidthM; }
+    if (extraSide && L.stripWidthM > 0) { bands.push({ kind: "strip", side, widthM: L.stripWidthM, from: sign * edge, to: sign * (edge + L.stripWidthM) }); edge += L.stripWidthM; }
+    if (bedSide) bands.push({ kind: "bed", use: ALLEYS.includes(L.alley) ? L.alley : "beds", side, widthM: L.bedWidthM, from: sign * edge, to: sign * (edge + L.bedWidthM) });
   }
   return bands.sort((a, b) => Math.max(b.from, b.to) - Math.max(a.from, a.to));
 }

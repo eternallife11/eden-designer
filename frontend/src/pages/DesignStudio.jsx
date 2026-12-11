@@ -26,7 +26,7 @@ import { PLANT_MAP } from "@/data/plants";
 import { jurisdictionOf } from "@/rules/legal";
 import { ensureDesign, emptyScenario, addSpecies, updateSpecies, ORIGIN_COLOURS } from "@/design/model";
 import { newRow, regenerateRow, generateRow, candidatesForRole, rowMeasurement, roleApplies, ROLES, AREA_ROLES, PRESETS } from "@/design/rowBuilder";
-import { EDGE_STYLES, ALLEYS, edgeSuitability, totalWidth, footprint, marketBeds, SUGGESTED } from "@/design/edges";
+import { defaultLayout, EDGE_STYLES, ALLEYS, edgeSuitability, totalWidth, footprint, marketBeds, SUGGESTED } from "@/design/edges";
 import { offsetPoint, locateOn, polylineLength } from "@/design/geometry";
 import { planExtent, BLANK } from "@/design/extent";
 
@@ -144,7 +144,9 @@ export default function DesignStudio() {
     change(d => {
       const withCustom = addSpecies(d, (preset.customSpecies || []).filter(c => !d.species?.[c.key]).map(c => ({ customName: c.customName, origin: "consultant", requestedQty: null, source: "pattern" })), { mode: "add" });
       const sc = withCustom.scenarios[sid] || emptyScenario(sid);
-      const next = { ...row, presetId, roles: fresh.roles, layout: { ...row.layout, ...preset.layout } };
+      // The preset decides what lies beside the row: alley type, fence, path and strip are reset unless it sets them.
+      const d0 = defaultLayout(); const reset = { alley: d0.alley, fenceStrip: d0.fenceStrip, pathWidthM: d0.pathWidthM, stripWidthM: d0.stripWidthM };
+      const next = { ...row, presetId, roles: fresh.roles, layout: { ...row.layout, ...reset, ...preset.layout } };
       const keep = { ...sc, rows: sc.rows.map(r => (r.id === row.id ? next : r)), plants: sc.plants.filter(p => p.rowId !== row.id || p.locked) };
       return { ...withCustom, scenarios: { ...withCustom.scenarios, [sid]: regenerateRow(relocate(keep, next), next) } };
     });
@@ -387,6 +389,8 @@ export default function DesignStudio() {
               <div className="flex flex-wrap gap-3">
                 <NumberInput label={t("st.layout.row")} value={selRow.layout.rowWidthM} onCommit={v => v > 0 && updateRow(selRow.id, { layout: { ...selRow.layout, rowWidthM: v } })} testId="studio-row-width" />
                 {selRow.layout.style !== "none" && <NumberInput label={t("st.layout.edge")} value={selRow.layout.edgeWidthM} onCommit={v => v > 0 && updateRow(selRow.id, { layout: { ...selRow.layout, edgeWidthM: v } })} testId="studio-edge-width" />}
+                <NumberInput label={t("st.layout.path")} value={selRow.layout.pathWidthM ?? 0} onCommit={v => setLayout(selRow, { pathWidthM: v })} testId="studio-path-width" />
+                <NumberInput label={t("st.layout.strip")} value={selRow.layout.stripWidthM ?? 0} onCommit={v => setLayout(selRow, { stripWidthM: v })} testId="studio-strip-width" />
                 <NumberInput label={t(`st.layout.bed.${selRow.layout.alley || "beds"}`)} value={selRow.layout.bedWidthM} onCommit={v => v >= 0 && updateRow(selRow.id, { layout: { ...selRow.layout, bedWidthM: v } })} testId="studio-bed-width" />
               </div>
               {selRow.layout.alley === "market" && <div className="grid gap-1 rounded-xl bg-white/60 p-2" data-testid="studio-market-layout"><div className="flex flex-wrap gap-3">
@@ -405,6 +409,7 @@ export default function DesignStudio() {
                 return <div key={r.id} className="rounded-xl bg-white/60 p-2" data-testid={`studio-role-${r.id}`}>
                   <div className="flex items-center justify-between gap-2"><strong className="text-xs">{r.code} · {t(`st.role.${r.id}`)}</strong>
                     <span className="text-[11px] text-[color:var(--ink-soft)]">{area ? t("st.role.area") : cfg.species.length ? `${t("st.role.every", { m: fmtN(cfg.everyM || 0) })}` : ""}</span></div>
+                  {r.id === "strip" && <p className="text-[11px] mt-1 text-[color:var(--ink-soft)]" data-testid="studio-strip-help">{t("st.role.stripHelp")}</p>}
                   <div className="mt-1 flex flex-wrap gap-1">{cfg.species.length ? cfg.species.map(k => <button key={k} type="button" onClick={() => setRole(selRow, r.id, { species: cfg.species.filter(x => x !== k) })} aria-label={t("st.role.remove", { name: nameOf(k) })}
                       className="rounded-full border px-2 py-1 text-xs min-h-[32px]" style={{ borderColor: ORIGIN_COLOURS[design.species?.[k]?.origin] || "#cbbfa5" }} title={k.startsWith("custom:") ? t("st.role.custom") : ""}>{nameOf(k)}{k.startsWith("custom:") ? " *" : ""} ×</button>)
                     : <span className="text-xs text-[color:var(--ink-soft)]">{t("st.role.none")}</span>}</div>

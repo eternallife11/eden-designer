@@ -91,17 +91,57 @@
  },
  {
   "status": "PASS",
+  "check": "desktop: the fruit row with strip sets a 0.6 m mulch path and a 0.8 m biomass strip",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: choosing the fruit-row preset resets the market beds to garden beds",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: the biomass strip explains the winter and summer mixes",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: the row offers the biomass strip role",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: a wider strip is saved and both season mixes are counted by area",
+  "evidence": "cool:140.3 warm:140.3"
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: the side section shows path and strip on both sides",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: Soil & seed shows both mixes and warns that a summer mix needs water",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: strip seed (fava) is in the seed list",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
   "check": "a tree can be dragged sideways out of the row line into the bed strip",
   "evidence": "3.56"
  },
  {
   "status": "PASS",
   "check": "typing a sideways offset is kept inside the row's footprint",
-  "evidence": "-7.8"
+  "evidence": "-9.4"
  },
  {
   "status": "PASS",
-  "check": "the report includes soil, seed and the market bed plan",
+  "check": "the report includes soil, seed and the biomass strip (and no market plan once the preset changed)",
   "evidence": ""
  },
  {
@@ -192,6 +232,46 @@
  {
   "status": "PASS",
   "check": "phone: switching preset removes the pasture areas",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the fruit row with strip sets a 0.6 m mulch path and a 0.8 m biomass strip",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: choosing the fruit-row preset resets the market beds to garden beds",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the biomass strip explains the winter and summer mixes",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the row offers the biomass strip role",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: a wider strip is saved and both season mixes are counted by area",
+  "evidence": "cool:140.8 warm:140.8"
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the side section shows path and strip on both sides",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: Soil & seed shows both mixes and warns that a summer mix needs water",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: strip seed (fava) is in the seed list",
   "evidence": ""
  }
 ]

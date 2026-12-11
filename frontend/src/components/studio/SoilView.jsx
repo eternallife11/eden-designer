@@ -32,6 +32,7 @@ export function SoilView({ design, scenario, compact = false }) {
           <ul className="list-disc ml-5 text-xs mt-1 grid gap-1">
             <li data-testid="soil-plants-kg">{t("st.soil.plantsKg", { r: rng(fmtN, bal.produced.plantsKg, "kg") })}</li>
             {bal.produced.coverM2 > 0 && <li data-testid="soil-cover-kg">{t("st.soil.coverKg", { a: fmtN(bal.produced.coverM2), r: rng(fmtN, bal.produced.coverKgDM, "kg") })}</li>}
+            {(bal.strip.winterM2 > 0 || bal.strip.summerM2 > 0) && <li data-testid="soil-strip">{t("st.soil.strip", { w: fmtN(bal.strip.winterM2), s: fmtN(bal.strip.summerM2) })}{bal.strip.summerM2 > 0 ? ` ${t("st.soil.stripSummer")}` : ""}</li>}
             {bal.produced.pastureM2 > 0 && <li>{t("st.soil.pastureNote", { ha: fmtN(bal.pasture.areaHa) })}</li>}
           </ul></div>
         <div><h4 className="font-semibold text-xs uppercase tracking-wide">{t("st.soil.needs")}</h4>
