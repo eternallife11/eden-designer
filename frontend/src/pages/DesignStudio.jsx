@@ -10,6 +10,8 @@ import { Legend } from "@/components/studio/Legend";
 import { PlantList } from "@/components/studio/PlantList";
 import { StrataView } from "@/components/studio/StrataView";
 import { SeasonsView } from "@/components/studio/SeasonsView";
+import { CompareView } from "@/components/studio/CompareView";
+import { SCENARIO_IDS, copyScenario, applyTemplate, renameScenario, TEMPLATES } from "@/design/scenarios";
 import { STAGES, plantAt, groundCover, bedLight, stageCaption, DEFAULT_MANAGEMENT } from "@/design/growth";
 import { ELEMENTS, ELEMENT_CATEGORIES, newElement, nextZoneNumber, bboxOf, areaOf, needsWaterGate, inZone } from "@/design/elements";
 import { TreeSymbol, ShrubSymbol, HerbSymbol, ClimberSymbol } from "@/components/Botanical";
@@ -25,21 +27,13 @@ import { ensureDesign, emptyScenario, addSpecies, updateSpecies, ORIGIN_COLOURS 
 import { newRow, regenerateRow, generateRow, candidatesForRole, rowMeasurement, ROLES, AREA_ROLES, PRESETS } from "@/design/rowBuilder";
 import { EDGE_STYLES, edgeSuitability, totalWidth, SUGGESTED } from "@/design/edges";
 import { offsetPoint, projectOnto, polylineLength } from "@/design/geometry";
+import { planExtent, BLANK } from "@/design/extent";
 
 const uid = (p) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
-const BLANK = { w: 100, h: 60 };
 // What the plan shows: everything, only water and access (with zones), only the planting, or only zones and structures.
 const FILTERS = { all: { plants: true, rows: true, cats: null }, water: { plants: false, rows: false, cats: ["water", "access", "zones"] },
   planting: { plants: true, rows: true, cats: ["growing", "zones"] }, zones: { plants: false, rows: true, cats: ["zones", "structures", "animals", "habitat"] } };
 
-/** Where the plan's metres come from: a scaled image, an unscaled image with an assumed width, or a blank sketch. */
-export function planExtent(design, scenario) {
-  const map = (design.basemaps || []).find(m => m.id === scenario.basemapId);
-  if (!map) return { extent: BLANK, basemap: null, mpp: null, source: "blank" };
-  if (map.scale?.mPerPx) return { extent: { w: map.w * map.scale.mPerPx, h: map.h * map.scale.mPerPx }, basemap: map, mpp: map.scale.mPerPx, source: "scaled" };
-  const assumed = scenario.assumedWidthM || 100;
-  return { extent: { w: assumed, h: (assumed * map.h) / map.w }, basemap: map, mpp: assumed / map.w, source: "unscaled" };
-}
 /** Locked plants follow their row when its line changes (they keep their distance along it and their side offset). */
 function relocate(scenario, row) {
   return { ...scenario, plants: scenario.plants.map(p => { if (p.rowId !== row.id) return p; const q = offsetPoint(row.points, p.s, p.offset || 0); return { ...p, x: q.x, y: q.y }; }) };
@@ -216,9 +210,25 @@ export default function DesignStudio() {
         <p role="status" aria-live="polite" className={`text-xs rounded-full px-3 py-1 ${status === "failed" ? "bg-[#fbe6df] text-[#7a3620]" : "bg-[#e8f1e3]"}`} data-testid="studio-status">{statusText}</p>
       </div>
       <div className="mt-3 grid gap-2 max-w-3xl"><Tip id="ffEdge" tracks={["food_forest", "general"]} /></div>
+      <div className={`mt-3 flex flex-wrap items-center gap-2 ${presentation ? "hidden" : ""}`} data-testid="studio-scenarios">
+        <span className="text-xs font-semibold">{t("st.scenarios")}</span>
+        {SCENARIO_IDS.map(x => <button key={x} type="button" aria-pressed={sid === x} onClick={() => { change(d => ({ ...d, activeScenario: x })); setSelected(null); }} data-testid={`studio-scenario-${x}`}
+          className={`rounded-full px-3 py-2 min-h-[40px] text-xs border ${sid === x ? "bg-[color:var(--forest)] text-white border-[color:var(--forest)]" : "eden-btn-ghost"}`}>{x}{design.scenarios[x]?.name ? ` · ${design.scenarios[x].name.slice(0, 28)}` : ""}</button>)}
+        <input key={`name-${sid}`} defaultValue={scenario.name || ""} placeholder={t("st.scenarioName")} aria-label={t("st.scenarioName")} onBlur={e => e.target.value !== (scenario.name || "") && change(d => renameScenario(d, sid, e.target.value))}
+          className="rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px] text-xs w-56" data-testid="studio-scenario-name" />
+        <select value="" onChange={e => { const [kind, arg] = e.target.value.split(":"); e.target.value = "";
+            if (kind === "copy" && window.confirm(t("st.copyConfirm", { from: sid, to: arg }))) change(d => copyScenario(d, sid, arg));
+            if (kind === "tpl" && window.confirm(t("st.tplConfirm", { s: sid }))) { change(d => applyTemplate(d, sid, arg)); setSelected(null); } }}
+          aria-label={t("st.scenarioActions")} data-testid="studio-scenario-actions" className="rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px] text-xs">
+          <option value="">{t("st.scenarioActions")}</option>
+          {SCENARIO_IDS.filter(x => x !== sid).map(x => <option key={x} value={`copy:${x}`}>{t("st.copyTo", { s: x })}</option>)}
+          {Object.keys(TEMPLATES).map(k => <option key={k} value={`tpl:${k}`}>{t(`st.tpl.${k}`)}</option>)}
+        </select>
+        <Link to={`/project/${id}/studio/report?s=${sid}`} className="eden-btn-primary rounded-full px-4 py-2 min-h-[40px] text-xs inline-flex items-center" data-testid="studio-report-link">{t("st.report")}</Link>
+      </div>
 
       <div className={`mt-3 flex flex-wrap items-center gap-2 ${presentation ? "hidden" : ""}`} role="toolbar" aria-label="Studio tools">
-        {["plan", "section", "layers", "seasons", "list"].map(v => <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)} data-testid={`studio-tab-${v}`}
+        {["plan", "section", "layers", "seasons", "list", "compare"].map(v => <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)} data-testid={`studio-tab-${v}`}
           className={`rounded-full px-4 py-2 min-h-[44px] text-sm border ${tab === v ? "bg-[color:var(--forest)] text-white border-[color:var(--forest)]" : "eden-btn-ghost"}`}>{t(`st.view.${v}`)}</button>)}
         <span className="w-px h-8 bg-[color:var(--stone-dark)] mx-1" />
         {["select", "row", "element"].map(v => <button key={v} type="button" aria-pressed={tool === v} onClick={() => { setTool(v); setDraft([]); setTab("plan"); }} data-testid={`studio-tool-${v}`}
@@ -286,6 +296,7 @@ export default function DesignStudio() {
           {tab === "list" && <PlantList design={design} scenario={scenario} onSpecies={(key, patch) => change(d => updateSpecies(d, key, patch))}
             onSelectPlants={(ids) => { setTab("plan"); setHighlightIds(ids); setSelected({ kind: "plant", id: ids[0] }); }} />}
           {tab === "section" && <SectionView row={selRow} plants={scenario.plants || []} nameOf={(p) => nameOf(p.speciesKey)} stageIdx={stageIdx} management={management} />}
+          {tab === "compare" && <CompareView design={design} extent={plan.extent} onOpen={(x) => { change(d => ({ ...d, activeScenario: x })); setTab("plan"); setSelected(null); }} />}
           {tab === "layers" && <StrataView design={design} plants={scenario.plants || []} stageIdx={stageIdx} management={management} />}
           {tab === "seasons" && <SeasonsView design={design} scenario={scenario} hemisphere={project.state?.contourRow?.answers?.place?.hemisphere === "south" ? "south" : "north"}
             climateKnown={String(project.state?.contourRow?.answers?.place?.climate_type || "").startsWith("mediterranean")} />}

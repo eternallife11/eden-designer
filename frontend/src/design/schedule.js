@@ -68,3 +68,12 @@ export function designWarnings(scenario) {
   }
   return out;
 }
+
+/** The planting schedule as CSV for spreadsheets and nurseries. */
+const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+export function scheduleCsv(lines) {
+  const head = ["code", "plant", "scientific_name", "origin", "wanted", "placed", "still_to_place", "spacing_m", "where", "planting_season", "area_m2", "price_each", "cost"];
+  return [head, ...lines.map(l => [l.code, l.name, l.latin, l.origin, l.requested ?? "", l.mode === "area" ? "" : l.placed, l.remaining ?? "", l.spacingM ?? "", l.rows.join("; "), l.season ?? "", l.areaM2 || "", l.unitCost ?? "", l.cost ?? ""])]
+    .map(r => r.map(csvCell).join(",")).join("\n");
+}
+

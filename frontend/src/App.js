@@ -29,6 +29,7 @@ import About from "@/pages/About";
 import Journey from "@/pages/Journey";
 import MapsWishlist from "@/pages/MapsWishlist";
 import DesignStudio from "@/pages/DesignStudio";
+import StudioReport from "@/pages/StudioReport";
 import { WelcomeGuide } from "@/components/onboarding/WelcomeGuide";
 
 const MapMode = lazy(() => import("@/pages/MapMode"));
@@ -52,6 +53,7 @@ function App() {
         <Route path="/project/:id/journey" element={<Journey />} />
         <Route path="/project/:id/maps" element={<MapsWishlist />} />
         <Route path="/project/:id/studio" element={<DesignStudio />} />
+        <Route path="/project/:id/studio/report" element={<StudioReport />} />
         <Route path="/project/:id/intake" element={<Intake />} />
         <Route path="/project/:id/quick-advice" element={<QuickAdvice />} />
         <Route path="/project/:id/foundations" element={<Foundations />} />
