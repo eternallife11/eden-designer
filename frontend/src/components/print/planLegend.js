@@ -1,3 +1,4 @@
+import { LAND_ELEMENTS } from "@/data/landElements";
 import { PLANTS, PLANT_MAP } from "@/data/plants";
 import { OBS_TYPE_MAP, OBS_GROUP_COLORS, statusLine } from "@/data/observations";
 import { sitePxPerM } from "@/data/syntropicEdenDemo";
@@ -44,9 +45,9 @@ export function buildPlanLegend(features, site) {
       const code = `L${lines.length + 1}`;
       lines.push({ code, label: f.label || LINE_TYPES[f.type], type: f.type });
       codes[f.id] = code;
-    } else if (POINT_TYPES[f.type]) {
+    } else if (POINT_TYPES[f.type] || (f.type === "landmark" && LAND_ELEMENTS[f.elementId]?.kind === "landmark")) {
       const code = `S${points.length + 1}`;
-      points.push({ code, label: f.label || POINT_TYPES[f.type] });
+      points.push({ code, label: f.label || POINT_TYPES[f.type] || LAND_ELEMENTS[f.elementId].label });
       codes[f.id] = code;
     } else if (f.type === "observation" && OBS_TYPE_MAP[f.obsType]) {
       const code = `O${obs.length + 1}`;

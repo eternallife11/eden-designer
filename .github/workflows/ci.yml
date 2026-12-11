@@ -26,6 +26,8 @@ jobs:
           node-version: 20
       - name: Install locked dependencies
         run: yarn install --non-interactive --ignore-engines --frozen-lockfile
+      - name: Knowledge Garden files are valid
+        run: node ../knowledge/garden/validate.mjs
       - name: All frontend test suites
         env: { CI: "true" }
         run: yarn test --watchAll=false --runInBand
@@ -128,6 +130,7 @@ jobs:
           npm install --no-save playwright@1.56.1
           npx playwright install --with-deps chromium
           node critical-smoke.js
+          node living-canvas.js
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: critical-smoke, path: e2e/out }

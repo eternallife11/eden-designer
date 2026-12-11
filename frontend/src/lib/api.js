@@ -144,8 +144,12 @@ export class ConflictError extends Error {
   }
 }
 
+function projectBase(p, verified) {
+  return { revision: p.revision ?? 1, state: p.state || {}, name: p.name, project: p, verified };
+}
+
 function rememberBase(p, verified = true) {
-  if (p?.id) bases[p.id] = { revision: p.revision ?? 1, state: p.state || {}, name: p.name, project: p, verified };
+  if (p?.id) bases[p.id] = projectBase(p, verified);
   return p;
 }
 /** True when the page shows a project that was loaded from the server (not only from this device's copy). */
@@ -163,8 +167,10 @@ export const getProject = (id) => api.get(`/projects/${id}`).then(r => rememberB
  * otherwise only in memory. The thrown error carries `draftWhere` ("device" | "memory") and `draftKept`
  * (true only when the draft really is on this device), so the UI never claims more than is true.
  */
-export async function updateProject(id, payload) {
-  let base = bases[id];
+export async function updateProject(id, payload, { loadedProject, verified = true } = {}) {
+  // An editor with queued changes can pin the revision it actually displayed.
+  // A separate read (such as the draft review dialog) must not rebase those edits.
+  let base = loadedProject?.id === id ? projectBase(loadedProject, verified) : bases[id];
   if (!base) {
     const cached = readCache(id);
     if (cached) { rememberBase(cached, false); base = bases[id]; }

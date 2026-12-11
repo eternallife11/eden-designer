@@ -1,0 +1,52 @@
+[
+ {
+  "status": "PASS",
+  "check": "sample creation opens a new private project and remembers its token on this device",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the sample states Portugal explicitly and is marked as sample",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "English interface",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR interface",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-PT interface",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "document language follows the choice",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "changing language changes no stored project data (state deep-equal, revision unchanged)",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the answer reached the server",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "after reload the saved answer is still there",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "export is a project file with the answers and no secret token",
+  "evidence": ""
+ }
+]
