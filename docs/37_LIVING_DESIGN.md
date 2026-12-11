@@ -2,7 +2,7 @@
 
 - **Branch:** `claude/living-design` (draft PR #14). It builds on the #10 → #11 / #12 → #13 stack, not `main`, which is an unrelated older Emergent history.
 - **Rule for this branch:** no merge or deployment without Benjy and Sofia's approval.
-- **Data:** demo data only. No Adam & Sandra maps, photos or names are in the repository, tests or screenshots.
+- **Data:** demo data only. No client maps, photos or client details are in the repository, tests or screenshots.
 
 ## Try it on Benjy's Mac (exact version)
 

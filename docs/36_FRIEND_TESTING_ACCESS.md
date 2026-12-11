@@ -7,7 +7,7 @@ hosting and not a permanent app.
 **Two servers, kept apart:**
 | Server | Port | Who | Data |
 | --- | --- | --- | --- |
-| `review` | 8080 | Benjy and Sofia only (this Mac) | Client projects such as Adam & Sandra. **Never connected to a tunnel.** |
+| `review` | 8080 | Benjy and Sofia only (this Mac) | Real client projects. **Never connected to a tunnel.** |
 | `testers` | 8090 | Invited friends through Cloudflare Access | Sample projects only. Kept in its own volume `eden_testers_db`. Shows a "test server" banner. |
 
 ## 1. Once: install on the Mac
