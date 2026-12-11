@@ -6,6 +6,7 @@ import { Nav } from "@/components/Nav";
 import { createProject, readRegistry } from "@/lib/api";
 import { useI18n } from "@/i18n";
 import { sampleProjectPayload } from "@/data/contourRowSample";
+import { Tip } from "@/components/onboarding/Tip";
 import { PORTUGAL_DEMO } from "@/data/portugalDemo";
 import { SYNTROPIC_EDEN_DEMO } from "@/data/syntropicEdenDemo";
 import { LINKS } from "@/data/links";
@@ -74,6 +75,7 @@ export default function Landing() {
           <p className="mt-4"><Link to="/welcome" className="underline text-[color:var(--forest)]">{t("landing.why")}</Link></p>
 
           <h2 className="sr-only">{t("landing.actions")}</h2>
+          <Tip id="start" className="mt-5 max-w-xl" />
           <div className="mt-6 grid gap-3 max-w-xl" data-testid="landing-actions">
             <div className="parchment-card rounded-2xl p-4">
               <div className="serif text-xl text-[color:var(--forest-dark)]">{t("landing.sample.title")}</div>

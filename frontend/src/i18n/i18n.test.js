@@ -3,7 +3,9 @@ import { LANGS, detectLang, fmtDate, fmtNumber, format, getDict, lookup, makeT, 
 
 const dict = getDict();
 const placeholders = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(",");
-const enKeys = Object.keys(dict.en);
+// Areas marked englishFirst are built in English with translation keys; Portuguese follows once the wording settles.
+const ENGLISH_FIRST = new Set(ALL_AREAS.filter(a => a.meta?.englishFirst).flatMap(a => Object.keys(a.en)));
+const enKeys = Object.keys(dict.en).filter(k => !ENGLISH_FIRST.has(k));
 
 test("the three languages are the ones promised", () => {
   expect(LANGS.map(l => l.code)).toEqual(["en", "pt-BR", "pt-PT"]);
@@ -33,6 +35,10 @@ test("placeholders match the English source in every translation", () => {
 
 test("each area defines every language object", () => {
   for (const area of ALL_AREAS) for (const code of ["en", "pt", "pt-BR", "pt-PT"]) expect(typeof area[code]).toBe("object");
+});
+
+test("English-first areas still never show a raw key: every key has English text", () => {
+  for (const k of ENGLISH_FIRST) expect([k, typeof dict.en[k] === "string" && dict.en[k].length > 0]).toEqual([k, true]);
 });
 
 test("the regional pairs are real differences, not copies", () => {

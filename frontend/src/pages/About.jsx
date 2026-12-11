@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Nav } from "@/components/Nav";
 import { StorageExplainer } from "@/components/StorageExplainer";
+import { Tip } from "@/components/onboarding/Tip";
+import { TipsSettings } from "@/components/onboarding/WelcomeGuide";
 import { appVersion } from "@/lib/api";
 import { buildFeedback } from "@/lib/feedback";
 import { useI18n } from "@/i18n";
@@ -37,11 +39,13 @@ export default function About() {
       <p className="mt-2" data-testid="about-translation">{t("about.translation")}</p>
     </section>
     <StorageExplainer />
+    <TipsSettings />
     <section className="parchment-card rounded-2xl p-5 text-sm" data-testid="about-checklist">
       <h2 className="serif text-xl text-[color:var(--forest-dark)]">{t("about.check.h")}</h2>
       <ol className="list-decimal ml-5 mt-2 space-y-1">{[1, 2, 3, 4, 5, 6].map(n => <li key={n}>{t(`about.check.${n}`)}</li>)}</ol>
       <p className="mt-3 text-[color:var(--ink-soft)]">{t("about.check.tech")}</p>
     </section>
+    <Tip id="feedback" />
     <section className="parchment-card rounded-2xl p-5 text-sm" data-testid="about-feedback">
       <h2 className="serif text-xl text-[color:var(--forest-dark)]">{t("fb.h")}</h2>
       <p className="mt-1 text-[color:var(--ink-soft)]">{t("fb.intro")}</p>

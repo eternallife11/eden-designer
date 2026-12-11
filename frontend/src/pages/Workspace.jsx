@@ -23,6 +23,7 @@ import { YEAR_STOPS, STAGE_NOTE, growthAt, BASE_R, groundOpacityAt } from "@/rul
 import { makeItRealDeck, typeLabel, goalLabel } from "@/data/quickStart";
 import { PLANT_GROUPS, SYSTEM_ITEMS, LAND_ITEMS, OBSERVATION_ITEM } from "@/data/library";
 import { DESIGN_MODES, getDesignMode } from "@/data/designModes";
+import { Tip } from "@/components/onboarding/Tip";
 import { LAND_ELEMENTS } from "@/data/landElements";
 import { LandmarkSymbol } from "@/components/LandmarkSymbol";
 import { SYSTEM_MAP, instantiateSystem } from "@/data/systems";
@@ -1185,6 +1186,7 @@ function ProjectWorkspace({ id }) {
           </div>
         )}
 
+        <div className="mb-3 grid gap-2 max-w-3xl"><Tip id="canvasModes" /><Tip id="wSafety" tracks={["water"]} /></div>
         <fieldset className="mb-5" data-testid="design-modes">
           <legend className="serif text-xl text-[color:var(--forest-dark)]">What would you like to design?</legend>
           <div className="mt-2 grid gap-2 md:grid-cols-3">
@@ -1225,6 +1227,7 @@ function ProjectWorkspace({ id }) {
 
               {/* Succession slider + tools */}
               <div className="table-controls flex flex-wrap items-center justify-between gap-3 mb-3">
+                <Tip id="ffGrow" tracks={["food_forest"]} className="w-full" />
                 <div className="flex items-center gap-2 flex-wrap" data-testid="succession-slider">
                   <span className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)] flex items-center">See it grow <MicroTip term="succession" /></span>
                   <select className="mobile-stage-select" aria-label="See it grow" value={yearIdx} onChange={e => setYearIdx(Number(e.target.value))}>

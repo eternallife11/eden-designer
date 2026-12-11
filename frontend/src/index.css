@@ -170,6 +170,12 @@
   line-height: 1;
   transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
 }
+/* The pill sets its own display, so responsive show/hide must be restated for it (plain utilities lose to it). */
+.eden-nav-pill.hidden { display: none; }
+@media (min-width: 640px) { .eden-nav-pill.sm\:inline-flex { display: inline-flex; } }
+@media (min-width: 1024px) { .eden-nav-pill.lg\:inline-flex { display: inline-flex; } }
+@media (min-width: 1280px) { .eden-nav-pill.xl\:inline-flex { display: inline-flex; } }
+@media (min-width: 1536px) { .eden-nav-pill.\32xl\:inline-flex { display: inline-flex; } }
 .eden-nav-pill:hover { background: rgba(107,143,90,0.10); border-color: rgba(47,93,58,0.43); transform: translateY(-1px); }
 
 .chip {

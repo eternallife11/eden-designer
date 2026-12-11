@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Nav } from "@/components/Nav";
 import { EdenMentor } from "@/components/EdenMentor";
+import { Tip } from "@/components/onboarding/Tip";
 import { getProject, updateProject, cacheProject, readCache } from "@/lib/api";
 import { useI18n } from "@/i18n";
 import { parseDecimal } from "@/i18n/core";
@@ -149,6 +150,7 @@ export default function ContourRow() {
       </section>
 
       {/* Where am I, is it saved, what is unknown, what next */}
+      <div className="mt-4 grid gap-2 max-w-3xl"><Tip id="saving" /><Tip id="unknown" /></div>
       <section className="mt-5 parchment-card rounded-2xl p-3 sm:p-4" aria-label={t("cr.ui.step", { n: step + 1, total: STEPS.length })} data-testid="cr-summary-strip">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div className="text-sm"><strong data-testid="cr-progress-text">{t("cr.ui.step", { n: step + 1, total: STEPS.length })}</strong> · <span className="text-[color:var(--ink-soft)]">{t("cr.ui.workingOn")}: {current.title}</span></div>
@@ -172,6 +174,7 @@ export default function ContourRow() {
           {group && <>
             <h2 ref={headingRef} tabIndex={-1} className="serif text-2xl text-[color:var(--forest-dark)] outline-none">{group.title}</h2>
             <p className="mt-2 text-sm rounded-xl bg-white/55 p-3" data-testid="cr-why"><strong>{t("cr.ui.whyMatters")}</strong>{group.why}</p>
+            {group.id === "line" && <Tip id="wContour" tracks={["water", "food_forest"]} className="mt-4" />}
             {group.id === "line" && <div className="mt-4 rounded-2xl border border-[color:var(--stone-dark)] p-3 text-sm" data-testid="cr-map-lines">
               <strong>{t("cr.ui.mapLines")}</strong>
               {lines.length ? <ul className="mt-2 space-y-2">{lines.map(l => <li key={l.id} className="flex flex-wrap items-center gap-2">
@@ -190,6 +193,7 @@ export default function ContourRow() {
           </>}
 
           {current.id === "plants" && <>
+            <div className="mb-3 grid gap-2"><Tip id="ffLayers" tracks={["food_forest", "general"]} /><Tip id="ffSupport" tracks={["food_forest"]} /><Tip id="ffSpacing" tracks={["food_forest"]} /></div>
             <h2 ref={headingRef} tabIndex={-1} className="serif text-2xl text-[color:var(--forest-dark)] outline-none">{t("cr.ui.plants.h")}</h2>
             <p className="mt-2 text-sm rounded-xl bg-white/55 p-3"><strong>{t("cr.ui.plants.why.label")}</strong>{t("cr.ui.plants.why")}</p>
             <div className="mt-3 text-xs rounded-xl bg-white/55 p-3" data-testid="cr-legal-notice"><strong>{t("cr.ui.legalHeading")}: </strong>{legalNotice(row, t)}</div>
