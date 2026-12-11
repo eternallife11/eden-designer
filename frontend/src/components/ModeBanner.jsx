@@ -7,6 +7,6 @@ export function ModeBanner() {
   const { t } = useI18n();
   const [mode, setMode] = useState(null);
   useEffect(() => { appVersion().then(v => setMode(v.mode)).catch(() => {}); }, []);
-  if (mode !== "sample" && mode !== "review") return null;
-  return <p role="note" data-testid="mode-banner" className={`print:hidden text-xs px-4 py-2 border-b border-[color:var(--stone-dark)] ${mode === "sample" ? "bg-[#fbe6df] text-[#7a3620]" : "bg-[#e8f1e3]"}`}>{t(mode === "sample" ? "mode.sampleBanner" : "mode.reviewBanner")}</p>;
+  if (!["sample", "review", "testers"].includes(mode)) return null;
+  return <p role="note" data-testid="mode-banner" className={`print:hidden text-xs px-4 py-2 border-b border-[color:var(--stone-dark)] ${mode === "review" ? "bg-[#e8f1e3]" : "bg-[#fbe6df] text-[#7a3620]"}`}>{t(`mode.${mode}Banner`)}</p>;
 }
