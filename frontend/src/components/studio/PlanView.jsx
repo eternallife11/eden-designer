@@ -1,0 +1,103 @@
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { crossSection } from "@/design/edges";
+import { offsetPolyline } from "@/design/geometry";
+import { ROLE_MAP } from "@/design/rowBuilder";
+
+// Top-down plan in metres. The SVG viewBox is in metres, so widths drawn here are true to the design's scale.
+export const ROLE_STYLE = {
+  main: { r: 0.7, fill: "#3f6f3a" }, support: { r: 0.5, fill: "#b8862f" }, nfix: { r: 0.4, fill: "#7a9a3a" },
+  companion: { r: 0.45, fill: "#6b8f5a" }, biomass: { r: 0.2, fill: "#8a6b3f" }, pollinator: { r: 0.22, fill: "#9a6bb0" },
+};
+const BAND = { bed: { stroke: "#cfe3b5", opacity: 0.75 }, edge: { stroke: "#8a6b3f", opacity: 0.7 }, row: { stroke: "#6b8f5a", opacity: 0.85 } };
+const path = (pts) => pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(" ");
+
+export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [], plants = [], selected, tool, draft = [], onBackground, onSelectRow, onSelectPlant,
+  onDragPlant, onDragVertex, labelFor, highlightRole }, ref) {
+  const svgRef = useRef(null);
+  const [view, setView] = useState({ x: 0, y: 0, w: extent.w, h: extent.h });
+  const [pxPerM, setPxPerM] = useState(8);
+  const drag = useRef(null);
+
+  useEffect(() => { setView({ x: 0, y: 0, w: extent.w, h: extent.h }); }, [extent.w, extent.h]);
+  useEffect(() => {
+    const el = svgRef.current; if (!el) return undefined;
+    const update = () => setPxPerM(el.clientWidth / view.w || 8);
+    update();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null; ro?.observe(el);
+    return () => ro?.disconnect();
+  }, [view.w]);
+  const unit = 1 / Math.max(pxPerM, 0.01);   // metres per screen pixel, to keep handles a constant on-screen size
+
+  const toMetres = (e) => {
+    const svg = svgRef.current; const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const q = pt.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y];
+  };
+  const zoom = (k, centre) => setView(v => {
+    const w = Math.min(extent.w * 4, Math.max(2, v.w / k)), h = w * (v.h / v.w);
+    const c = centre || [v.x + v.w / 2, v.y + v.h / 2];
+    return { x: c[0] - (c[0] - v.x) * (w / v.w), y: c[1] - (c[1] - v.y) * (h / v.h), w, h };
+  });
+  useImperativeHandle(ref, () => ({ zoomIn: () => zoom(1.4), zoomOut: () => zoom(1 / 1.4), fit: () => setView({ x: 0, y: 0, w: extent.w, h: extent.h }) }));
+
+  function down(e, target) {
+    if (e.button !== undefined && e.button !== 0) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    drag.current = { target, start: [e.clientX, e.clientY], startView: view, moved: false, startM: toMetres(e) };
+    e.stopPropagation();
+  }
+  function move(e) {
+    const d = drag.current; if (!d) return;
+    const dx = e.clientX - d.start[0], dy = e.clientY - d.start[1];
+    if (!d.moved && Math.hypot(dx, dy) < 4) return;
+    d.moved = true;
+    if (d.target.kind === "background" && tool !== "row") setView({ ...d.startView, x: d.startView.x - dx * unit, y: d.startView.y - dy * unit });
+    else if (d.target.kind === "plant") onDragPlant?.(d.target.id, toMetres(e), false);
+    else if (d.target.kind === "vertex") onDragVertex?.(d.target.rowId, d.target.index, toMetres(e), false);
+  }
+  function up(e) {
+    const d = drag.current; drag.current = null; if (!d) return;
+    if (!d.moved) {
+      if (d.target.kind === "background") onBackground?.(toMetres(e));
+      else if (d.target.kind === "plant") onSelectPlant?.(d.target.id);
+      else if (d.target.kind === "row") (tool === "row" ? onBackground?.(toMetres(e)) : onSelectRow?.(d.target.id));
+      return;
+    }
+    if (d.target.kind === "plant") onDragPlant?.(d.target.id, toMetres(e), true);
+    if (d.target.kind === "vertex") onDragVertex?.(d.target.rowId, d.target.index, toMetres(e), true);
+  }
+  const wheel = (e) => { if (!e.ctrlKey && !e.metaKey && Math.abs(e.deltaY) < 1) return; zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, toMetres(e)); };
+
+  return (
+    <svg ref={svgRef} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} preserveAspectRatio="xMidYMid meet" data-testid="studio-plan"
+      className={`w-full h-[60vh] min-h-[360px] rounded-2xl border border-[color:var(--stone-dark)] bg-[#f4f1e6] touch-none select-none ${tool === "row" ? "cursor-crosshair" : "cursor-grab"}`}
+      onPointerDown={e => down(e, { kind: "background" })} onPointerMove={move} onPointerUp={up} onWheel={wheel} role="application" aria-label="Design plan">
+      {basemap && <image href={basemap.dataUrl} x="0" y="0" width={extent.w} height={extent.h} preserveAspectRatio="none" opacity="0.85" />}
+      {!basemap && <g opacity="0.35">{Array.from({ length: Math.ceil(extent.w / 10) + 1 }, (_, i) => <line key={`v${i}`} x1={i * 10} y1="0" x2={i * 10} y2={extent.h} stroke="#b9b29a" strokeWidth={unit} />)}
+        {Array.from({ length: Math.ceil(extent.h / 10) + 1 }, (_, i) => <line key={`h${i}`} x1="0" y1={i * 10} x2={extent.w} y2={i * 10} stroke="#b9b29a" strokeWidth={unit} />)}</g>}
+      {rows.map(row => {
+        const isSel = selected?.kind === "row" && selected.id === row.id;
+        return <g key={row.id} data-testid={`studio-row-${row.id}`} onPointerDown={e => down(e, { kind: "row", id: row.id })}>
+          {crossSection(row.layout).map((b, i) => { const mid = (b.from + b.to) / 2; const pts = offsetPolyline(row.points, mid);
+            return <path key={i} d={path(pts)} fill="none" stroke={BAND[b.kind].stroke} strokeOpacity={BAND[b.kind].opacity} strokeWidth={b.widthM} strokeLinecap="butt" strokeLinejoin="round" strokeDasharray={b.kind === "edge" ? `${b.widthM * 0.5} ${b.widthM * 0.15}` : undefined} />; })}
+          <path d={path(row.points)} fill="none" stroke={isSel ? "#C97455" : "#2f5d3a"} strokeWidth={unit * (isSel ? 3 : 1.5)} strokeDasharray={`${unit * 6} ${unit * 4}`} />
+          {isSel && tool !== "row" && row.points.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={unit * 9} fill="#fff" stroke="#C97455" strokeWidth={unit * 2} data-testid={`studio-vertex-${i}`}
+            onPointerDown={e => down(e, { kind: "vertex", rowId: row.id, index: i })} style={{ cursor: "move" }} />)}
+        </g>;
+      })}
+      {plants.map(p => {
+        const st = ROLE_STYLE[p.role] || ROLE_STYLE.companion; const isSel = selected?.kind === "plant" && selected.id === p.id;
+        const r = Math.max(st.r, unit * 4); const dim = highlightRole && highlightRole !== p.role;
+        const label = labelFor?.(p);
+        return <g key={p.id} data-testid={`studio-plant-${p.id}`} opacity={dim ? 0.3 : 1} onPointerDown={e => down(e, { kind: "plant", id: p.id })} style={{ cursor: "pointer" }}>
+          <circle cx={p.x} cy={p.y} r={r} fill={st.fill} stroke={isSel ? "#C97455" : p.locked ? "#1f3b25" : "#fff"} strokeWidth={unit * (isSel ? 3 : 1.2)} />
+          {label && pxPerM * r > 7 && <text x={p.x} y={p.y + r * 0.35} textAnchor="middle" fontSize={r * 0.95} fill="#fff" style={{ pointerEvents: "none" }}>{label}</text>}
+          <title>{ROLE_MAP[p.role]?.id}</title>
+        </g>;
+      })}
+      {draft.length > 0 && <g pointerEvents="none">
+        <path d={path(draft)} fill="none" stroke="#C97455" strokeWidth={unit * 2.5} />
+        {draft.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={unit * 6} fill="#C97455" />)}
+      </g>}
+    </svg>
+  );
+});

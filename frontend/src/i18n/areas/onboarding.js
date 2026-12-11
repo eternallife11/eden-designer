@@ -53,7 +53,7 @@ export default defineStrings({
     "journey.s7.title": "Orchard, food forest and gardens", "journey.s7.why": "Choose every plant: main crops, support, herbs, ground cover, with spacing and quantities.",
     "journey.s8.title": "Implement and monitor", "journey.s8.why": "A phased plan, materials, a planting list and a care calendar, then observe and adjust each season.",
     "journey.tool.field": "Field notes", "journey.tool.intake": "Site questions", "journey.tool.map": "Map", "journey.tool.photo": "Photo plan", "journey.tool.wishlist": "Maps & plant wishlist",
-    "journey.tool.canvas": "Design workspace", "journey.tool.water": "Water journey", "journey.tool.foundations": "Soil & biomass", "journey.tool.row": "Planting row",
+    "journey.tool.canvas": "Design workspace", "journey.tool.studio": "Design studio", "journey.tool.water": "Water journey", "journey.tool.foundations": "Soil & biomass", "journey.tool.row": "Planting row",
     "journey.tool.plants": "Plant palette", "journey.tool.list": "Planting list", "journey.tool.report": "Report & export", "journey.tool.scenarios": "Compare scenarios",
   },
 
@@ -107,7 +107,7 @@ export default defineStrings({
     "journey.s7.title": "Pomar, floresta comestível e hortas", "journey.s7.why": "Escolha cada planta: culturas principais, apoio, ervas, cobertura do solo, com espaçamentos e quantidades.",
     "journey.s8.title": "Implementar e acompanhar", "journey.s8.why": "Um plano por fases, materiais, uma lista de plantação e um calendário de cuidados; depois observar e ajustar em cada estação.",
     "journey.tool.field": "Notas de campo", "journey.tool.intake": "Perguntas sobre o local", "journey.tool.map": "Mapa", "journey.tool.photo": "Plano por foto", "journey.tool.wishlist": "Mapas e lista de plantas",
-    "journey.tool.canvas": "Espaço de desenho", "journey.tool.water": "Percurso da água", "journey.tool.foundations": "Solo e biomassa", "journey.tool.row": "Linha de plantação",
+    "journey.tool.canvas": "Espaço de desenho", "journey.tool.studio": "Estúdio de desenho", "journey.tool.water": "Percurso da água", "journey.tool.foundations": "Solo e biomassa", "journey.tool.row": "Linha de plantação",
     "journey.tool.plants": "Paleta de plantas", "journey.tool.list": "Lista de plantação", "journey.tool.report": "Relatório e exportação", "journey.tool.scenarios": "Comparar cenários",
   },
 
@@ -135,7 +135,7 @@ export default defineStrings({
     "journey.s6.title": "A estrutura de plantio",
     "journey.s7.why": "Escolha cada planta: culturas principais, apoio, ervas, cobertura do solo, com espaçamentos e quantidades.",
     "journey.s8.why": "Um plano por fases, materiais, uma lista de plantio e um calendário de cuidados; depois observar e ajustar a cada estação.",
-    "journey.tool.canvas": "Espaço de projeto", "journey.tool.row": "Linha de plantio", "journey.tool.list": "Lista de plantio",
+    "journey.tool.canvas": "Espaço de projeto", "journey.tool.studio": "Estúdio de projeto", "journey.tool.row": "Linha de plantio", "journey.tool.list": "Lista de plantio",
   },
   "pt-PT": {},
 });

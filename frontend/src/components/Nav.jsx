@@ -14,6 +14,7 @@ const TRANSLATED = [/^\/$/, /^\/welcome$/, /^\/projects$/, /^\/open$/, /^\/about
 // Secondary pages: inline from tablet width up (some only on wide screens); on phones they live in a "More" menu.
 // en: the page is still English (label kept in English, with an EN badge).  wide: tailwind breakpoint below which it hides inline.
 const SECONDARY = [
+  { path: "studio", id: "nav-studio-link", key: "journey.tool.studio" },
   { path: "visual-plan", id: "nav-visual-plan-link", key: "planner.photo" },
   { path: "scenarios", id: "nav-scenarios-link", key: "planner.compare" },
   { path: "maps", id: "nav-maps-link", key: "journey.tool.wishlist", wide: "lg" },

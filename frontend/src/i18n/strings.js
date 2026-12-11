@@ -10,9 +10,10 @@ import map from "./areas/map";
 import about from "./areas/about";
 import onboarding from "./areas/onboarding";
 import intake from "./areas/intake";
+import studio from "./areas/studio";
 
 // Every area file contributes {en, pt, "pt-BR", "pt-PT"} maps; add new areas here.
-export const ALL_AREAS = [storage, contourRow, cautions, pilotUi, mentor, summary, map, about, planner, onboarding, intake];
+export const ALL_AREAS = [storage, contourRow, cautions, pilotUi, mentor, summary, map, about, planner, onboarding, intake, studio];
 
 // Importing this module installs the tables, so rule modules and tests can translate outside React.
 installStrings(ALL_AREAS);

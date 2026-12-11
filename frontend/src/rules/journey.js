@@ -23,9 +23,9 @@ export const JOURNEY_STEPS = [
     auto: (s) => (ofType(s, "waterConcept", "swale", "keyline").length || s?.waterSafetyAck ? "started" : "todo") },
   { id: "s5", tools: ["foundations", "row"], tracks: ["all"],
     auto: (s) => (ofType(s, "groundcoverArea").length || rowMembers(s).some(m => ["support", "ground"].includes(m.layer)) ? "started" : "todo") },
-  { id: "s6", tools: ["row", "canvas"], tracks: ["all"],
-    auto: (s) => (s?.contourRow?.answers?.arrangement?.arrangement && rowMembers(s).length ? "done" : rowMembers(s).length || (design(s).rows || []).length ? "started" : "todo") },
-  { id: "s7", tools: ["plants", "list", "canvas"], tracks: ["all"],
+  { id: "s6", tools: ["studio", "row", "canvas"], tracks: ["all"],
+    auto: (s) => (s?.contourRow?.answers?.arrangement?.arrangement && rowMembers(s).length ? "done" : rowMembers(s).length || Object.values(design(s).scenarios || {}).some(sc => (sc.rows || []).length) ? "started" : "todo") },
+  { id: "s7", tools: ["studio", "plants", "list"], tracks: ["all"],
     auto: (s) => { const n = rowMembers(s).length + ofType(s, "plant", "tree").length + (s?.plantPaletteSelections || []).length; return n >= 5 ? "started" : "todo"; } },
   { id: "s8", tools: ["report", "scenarios"], tracks: ["all"], auto: () => "todo" },
 ];
@@ -34,7 +34,7 @@ export const JOURNEY_STEPS = [
 export const JOURNEY_TOOLS = {
   intake: (id) => `/project/${id}/intake`, field: (id) => `/project/${id}/field`, row: (id) => `/project/${id}/contour-row`,
   wishlist: (id) => `/project/${id}/maps`, map: (id) => `/project/${id}/map`, photo: (id) => `/project/${id}/visual-plan`,
-  canvas: (id) => `/project/${id}/workspace`, water: (id) => `/project/${id}/water`, foundations: (id) => `/project/${id}/foundations`,
+  canvas: (id) => `/project/${id}/workspace`, studio: (id) => `/project/${id}/studio`, water: (id) => `/project/${id}/water`, foundations: (id) => `/project/${id}/foundations`,
   plants: (id) => `/project/${id}/palette`, list: (id) => `/project/${id}/planting-list`, report: (id) => `/project/${id}/summary`,
   scenarios: (id) => `/project/${id}/scenarios`,
 };

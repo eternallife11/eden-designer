@@ -1,0 +1,273 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { toast } from "sonner";
+import { Nav } from "@/components/Nav";
+import { Tip } from "@/components/onboarding/Tip";
+import { PlanView } from "@/components/studio/PlanView";
+import { SectionView } from "@/components/studio/SectionView";
+import { getProject, updateProject, cacheProject, readCache } from "@/lib/api";
+import { saveFailKey } from "@/lib/saveErrors";
+import { useI18n } from "@/i18n";
+import { parseDecimal } from "@/i18n/core";
+import { PLANT_MAP } from "@/data/plants";
+import { jurisdictionOf } from "@/rules/legal";
+import { ensureDesign, emptyScenario, addSpecies, ORIGIN_COLOURS } from "@/design/model";
+import { newRow, regenerateRow, generateRow, candidatesForRole, rowMeasurement, ROLES, AREA_ROLES, PRESETS } from "@/design/rowBuilder";
+import { EDGE_STYLES, edgeSuitability, totalWidth, SUGGESTED } from "@/design/edges";
+import { offsetPoint, projectOnto } from "@/design/geometry";
+
+const uid = (p) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+const BLANK = { w: 100, h: 60 };
+
+/** Where the plan's metres come from: a scaled image, an unscaled image with an assumed width, or a blank sketch. */
+export function planExtent(design, scenario) {
+  const map = (design.basemaps || []).find(m => m.id === scenario.basemapId);
+  if (!map) return { extent: BLANK, basemap: null, mpp: null, source: "blank" };
+  if (map.scale?.mPerPx) return { extent: { w: map.w * map.scale.mPerPx, h: map.h * map.scale.mPerPx }, basemap: map, mpp: map.scale.mPerPx, source: "scaled" };
+  const assumed = scenario.assumedWidthM || 100;
+  return { extent: { w: assumed, h: (assumed * map.h) / map.w }, basemap: map, mpp: assumed / map.w, source: "unscaled" };
+}
+/** Locked plants follow their row when its line changes (they keep their distance along it and their side offset). */
+function relocate(scenario, row) {
+  return { ...scenario, plants: scenario.plants.map(p => { if (p.rowId !== row.id) return p; const q = offsetPoint(row.points, p.s, p.offset || 0); return { ...p, x: q.x, y: q.y }; }) };
+}
+
+function NumberInput({ label, value, onCommit, testId }) {
+  const { t, fmtN } = useI18n();
+  const [raw, setRaw] = useState(value == null ? "" : fmtN(value, { maximumFractionDigits: 2 }));
+  const [err, setErr] = useState("");
+  useEffect(() => { setRaw(value == null ? "" : fmtN(value, { maximumFractionDigits: 2 })); }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  const commit = () => { const r = parseDecimal(raw); if (!r.ok || r.empty || r.value < 0) { setErr(r.reason === "ambiguous" ? t("cr.ui.numAmbiguous") : t("cr.ui.numInvalid")); return; } setErr(""); if (r.value !== value) onCommit(r.value); };
+  return <label className="block text-xs">{label}
+    <input type="text" inputMode="decimal" value={raw} onChange={e => setRaw(e.target.value)} onBlur={commit} onKeyDown={e => e.key === "Enter" && commit()} data-testid={testId}
+      className={`mt-1 block w-24 rounded-lg border px-2 py-2 min-h-[40px] text-sm ${err ? "border-red-700" : "border-[color:var(--stone-dark)]"}`} />
+    {err && <span role="alert" className="block text-red-800 mt-1">{err}</span>}</label>;
+}
+
+export default function DesignStudio() {
+  const { id } = useParams();
+  const { t, fmtN } = useI18n();
+  const [project, setProject] = useState(null);
+  const [design, setDesign] = useState(null);
+  const [status, setStatus] = useState("saved");
+  const [tool, setTool] = useState("select");
+  const [draft, setDraft] = useState([]);
+  const [selected, setSelected] = useState(null);
+  const [tab, setTab] = useState("plan");
+  const hist = useRef({ past: [], future: [] });
+  const saveTimer = useRef(null);
+  const latest = useRef({ project: null, design: null });
+  const planRef = useRef(null);
+
+  useEffect(() => { (async () => {
+    try { const p = await getProject(id); setProject(p); cacheProject(p); setDesign(ensureDesign(p.state)); }
+    catch { const c = readCache(id); if (c) { setProject(c); setDesign(ensureDesign(c.state)); setStatus("failed"); } else toast.error(t("cr.ui.loadFail")); }
+  })(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  latest.current = { project, design };
+
+  const persist = useCallback(async () => {
+    const { project: p, design: d } = latest.current; if (!p || !d) return;
+    setStatus("saving");
+    try { const updated = await updateProject(id, { state: { ...(p.state || {}), design: d } }); setProject(updated); cacheProject(updated); setStatus("saved"); }
+    catch (err) { setStatus("failed"); toast.error(t(saveFailKey(err))); }
+  }, [id, t]);
+  /** Every committed change goes into undo history and is saved shortly after. Drags pass commit:false until released. */
+  const change = useCallback((fn, { commit = true } = {}) => {
+    setDesign(prev => {
+      const next = fn(prev);
+      if (next === prev) return prev;
+      if (commit) { hist.current.past.push(prev); if (hist.current.past.length > 80) hist.current.past.shift(); hist.current.future = []; }
+      return next;
+    });
+    if (commit) { setStatus("saving"); clearTimeout(saveTimer.current); saveTimer.current = setTimeout(persist, 700); }
+  }, [persist]);
+  const undo = () => { const prev = hist.current.past.pop(); if (!prev) return; hist.current.future.push(design); setDesign(prev); clearTimeout(saveTimer.current); saveTimer.current = setTimeout(persist, 700); };
+  const redo = () => { const next = hist.current.future.pop(); if (!next) return; hist.current.past.push(design); setDesign(next); clearTimeout(saveTimer.current); saveTimer.current = setTimeout(persist, 700); };
+  useEffect(() => () => clearTimeout(saveTimer.current), []);
+  useEffect(() => {
+    const key = (e) => { if (!(e.metaKey || e.ctrlKey) || e.target.closest?.("input,textarea,select")) return; if (e.key === "z" && !e.shiftKey) { e.preventDefault(); undo(); } if ((e.key === "z" && e.shiftKey) || e.key === "y") { e.preventDefault(); redo(); } };
+    window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
+  });
+
+  const sid = design?.activeScenario || "A";
+  const scenario = design ? (design.scenarios[sid] || emptyScenario(sid)) : null;
+  const setScenario = (fn, opts) => change(d => ({ ...d, scenarios: { ...d.scenarios, [sid]: fn(d.scenarios[sid] || emptyScenario(sid)) } }), opts);
+  const plan = useMemo(() => (design ? planExtent(design, scenario) : null), [design, scenario]);
+  const jurisdiction = jurisdictionOf(project?.state?.contourRow);
+  const site = project?.state?.contourRow?.answers?.line || {};
+
+  if (!project || !design) return <div className="min-h-screen"><Nav /><p className="p-6 text-sm" role="status">{t("st.loading")}</p></div>;
+  const rows = scenario.rows || [];
+  const selRow = selected?.kind === "row" ? rows.find(r => r.id === selected.id) : selected?.kind === "plant" ? rows.find(r => r.id === scenario.plants.find(p => p.id === selected.id)?.rowId) : null;
+  const selPlant = selected?.kind === "plant" ? scenario.plants.find(p => p.id === selected.id) : null;
+  const nameOf = (key) => (PLANT_MAP[key]?.common || design.species?.[key]?.customName || key);
+
+  function finishRow() {
+    if (draft.length < 2) return;
+    const rid = uid("r");
+    const row = { ...newRow(rid, draft, { name: t("st.row.title", { n: rows.length + 1 }) }), basemapId: plan.basemap?.id || null };
+    change(d => {
+      const withCustom = addSpecies(d, (PRESETS[row.presetId]?.customSpecies || []).filter(c => !d.species?.[c.key]).map(c => ({ customName: c.customName, origin: "consultant", requestedQty: null, source: "pattern" })), { mode: "add" });
+      const sc = withCustom.scenarios[sid] || emptyScenario(sid);
+      return { ...withCustom, scenarios: { ...withCustom.scenarios, [sid]: regenerateRow({ ...sc, rows: [...(sc.rows || []), row] }, row) } };
+    });
+    setDraft([]); setTool("select"); setSelected({ kind: "row", id: rid });
+  }
+  const updateRow = (rowId, patch, { regenerate = true, commit = true } = {}) => setScenario(sc => {
+    const rowsNext = sc.rows.map(r => (r.id === rowId ? { ...r, ...patch } : r));
+    const row = rowsNext.find(r => r.id === rowId);
+    let next = { ...sc, rows: rowsNext };
+    if (regenerate) next = regenerateRow(relocate(next, row), row);
+    return next;
+  }, { commit });
+  const deleteRow = (rowId) => { if (!window.confirm(t("st.row.deleteConfirm"))) return; setScenario(sc => ({ ...sc, rows: sc.rows.filter(r => r.id !== rowId), plants: sc.plants.filter(p => p.rowId !== rowId), seedAreas: (sc.seedAreas || []).filter(a => a.rowId !== rowId) })); setSelected(null); };
+  const setRole = (row, role, patch) => updateRow(row.id, { roles: { ...row.roles, [role]: { ...(row.roles?.[role] || { species: [] }), ...patch } } });
+
+  function dragVertex(rowId, index, pt, done) {
+    const row = rows.find(r => r.id === rowId); if (!row) return;
+    const points = row.points.map((p, i) => (i === index ? pt : p));
+    updateRow(rowId, { points }, { regenerate: true, commit: done });
+  }
+  function dragPlant(plantId, pt, done) {
+    setScenario(sc => {
+      const p = sc.plants.find(x => x.id === plantId); const row = sc.rows.find(r => r.id === p?.rowId); if (!p || !row) return sc;
+      const { s } = projectOnto(row.points, pt); const q = offsetPoint(row.points, s, p.offset || 0);
+      return { ...sc, plants: sc.plants.map(x => (x.id === plantId ? { ...x, s: Math.round(s * 100) / 100, x: q.x, y: q.y, locked: true } : x)) };
+    }, { commit: done });
+  }
+  const removePlant = (plantId) => { setScenario(sc => ({ ...sc, plants: sc.plants.filter(p => p.id !== plantId) })); setSelected(null); };
+  const unlockPlant = (plantId) => setScenario(sc => { const p = sc.plants.find(x => x.id === plantId); const row = sc.rows.find(r => r.id === p?.rowId); const next = { ...sc, plants: sc.plants.filter(x => x.id !== plantId) }; return row ? regenerateRow(next, row) : next; });
+
+  const statusText = status === "saving" ? t("st.saving") : status === "failed" ? t("st.failed") : t("st.saved");
+  const meas = selRow ? rowMeasurement(selRow, plan.basemap) : null;
+  const rowPlants = selRow ? scenario.plants.filter(p => p.rowId === selRow.id) : [];
+  const rowAreas = selRow ? (scenario.seedAreas || []).filter(a => a.rowId === selRow.id) : [];
+  const suit = selRow ? edgeSuitability(selRow.layout.style, site) : null;
+  const clientKeys = Object.values(design.species || {});
+
+  return <div className="min-h-screen botanical-page-wash"><Nav project={project} />
+    <main className="max-w-7xl mx-auto px-3 sm:px-5 py-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div><span className="chip">{t("st.chip", { s: sid })}</span>
+          <h1 className="serif text-3xl sm:text-4xl text-[color:var(--forest-dark)] mt-2">{t("st.h1")}</h1>
+          <p className="mt-1 text-sm text-[color:var(--ink-soft)] max-w-3xl">{t("st.intro")}</p></div>
+        <p role="status" aria-live="polite" className={`text-xs rounded-full px-3 py-1 ${status === "failed" ? "bg-[#fbe6df] text-[#7a3620]" : "bg-[#e8f1e3]"}`} data-testid="studio-status">{statusText}</p>
+      </div>
+      <div className="mt-3 grid gap-2 max-w-3xl"><Tip id="ffEdge" tracks={["food_forest", "general"]} /></div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2" role="toolbar" aria-label="Studio tools">
+        {["plan", "section"].map(v => <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)} data-testid={`studio-tab-${v}`}
+          className={`rounded-full px-4 py-2 min-h-[44px] text-sm border ${tab === v ? "bg-[color:var(--forest)] text-white border-[color:var(--forest)]" : "eden-btn-ghost"}`}>{t(`st.view.${v}`)}</button>)}
+        <span className="w-px h-8 bg-[color:var(--stone-dark)] mx-1" />
+        {["select", "row"].map(v => <button key={v} type="button" aria-pressed={tool === v} onClick={() => { setTool(v); setDraft([]); setTab("plan"); }} data-testid={`studio-tool-${v}`}
+          className={`rounded-full px-4 py-2 min-h-[44px] text-sm border ${tool === v ? "bg-[#C97455] text-white border-[#C97455]" : "eden-btn-ghost"}`}>{t(`st.tool.${v}`)}</button>)}
+        <button type="button" onClick={undo} disabled={!hist.current.past.length} className="eden-btn-ghost rounded-full px-3 py-2 min-h-[44px] text-sm disabled:opacity-40" data-testid="studio-undo">↶ {t("st.undo")}</button>
+        <button type="button" onClick={redo} disabled={!hist.current.future.length} className="eden-btn-ghost rounded-full px-3 py-2 min-h-[44px] text-sm disabled:opacity-40" data-testid="studio-redo">{t("st.redo")} ↷</button>
+        <span className="ml-auto flex gap-1">
+          <button type="button" onClick={() => planRef.current?.zoomIn()} aria-label={t("st.zoomIn")} className="eden-btn-ghost rounded-full w-11 h-11">+</button>
+          <button type="button" onClick={() => planRef.current?.zoomOut()} aria-label={t("st.zoomOut")} className="eden-btn-ghost rounded-full w-11 h-11">−</button>
+          <button type="button" onClick={() => planRef.current?.fit()} className="eden-btn-ghost rounded-full px-3 h-11 text-sm">{t("st.fit")}</button>
+        </span>
+      </div>
+      {tool === "row" && <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-[#fbf1e4] p-2 text-sm" data-testid="studio-draw-help">
+        <span className="flex-1 min-w-[200px]">{t("st.drawHelp")}</span>
+        <button type="button" disabled={draft.length < 2} onClick={finishRow} className="eden-btn-primary rounded-full px-4 py-2 min-h-[44px]" data-testid="studio-finish-row">{t("st.finish")}</button>
+        <button type="button" onClick={() => { setDraft([]); setTool("select"); }} className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px]">{t("st.cancel")}</button>
+      </div>}
+
+      <div className="mt-3 grid lg:grid-cols-[1fr_380px] gap-4 items-start">
+        <section>
+          <div className={tab === "plan" ? "" : "hidden"}>
+            <PlanView ref={planRef} extent={plan.extent} basemap={plan.basemap} rows={rows} plants={scenario.plants || []} selected={selected} tool={tool} draft={draft}
+              onBackground={(pt) => { if (tool === "row") setDraft(d => [...d, pt]); else setSelected(null); }}
+              onSelectRow={(rid) => setSelected({ kind: "row", id: rid })} onSelectPlant={(pid) => setSelected({ kind: "plant", id: pid })}
+              onDragPlant={dragPlant} onDragVertex={dragVertex} labelFor={(p) => ROLES.find(r => r.id === p.role)?.code} />
+          </div>
+          {tab === "section" && <SectionView row={selRow} plants={scenario.plants || []} nameOf={(p) => nameOf(p.speciesKey)} />}
+          {tab === "section" && selRow && <p className="text-xs mt-2 text-[color:var(--ink-soft)]">{t("st.section.illustrative")}</p>}
+          <div className="mt-3 grid sm:grid-cols-[auto_1fr] gap-2 items-center text-xs">
+            <label className="flex items-center gap-2">{t("st.basemap")}
+              <select value={scenario.basemapId || ""} onChange={e => setScenario(sc => ({ ...sc, basemapId: e.target.value || null }))} data-testid="studio-basemap"
+                className="rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px]">
+                <option value="">{t("st.basemap.none")}</option>
+                {(design.basemaps || []).map(m => <option key={m.id} value={m.id}>{m.name}{m.scale ? "" : " *"}</option>)}
+              </select></label>
+            <p data-testid="studio-scale-note">{plan.source === "scaled" ? t("st.basemap.scaled", { mpp: fmtN(plan.mpp, { maximumFractionDigits: 3 }) })
+              : plan.source === "unscaled" ? t("st.basemap.unscaled", { w: fmtN(plan.extent.w, { maximumFractionDigits: 0 }) })
+              : t("st.blank", { w: BLANK.w, h: BLANK.h })} <Link className="underline" to={`/project/${id}/maps`}>{t("st.basemap.add")}</Link></p>
+            {plan.source === "unscaled" && <NumberInput label={t("st.basemap.assumed")} value={scenario.assumedWidthM || 100} onCommit={v => v > 0 && setScenario(sc => ({ ...sc, assumedWidthM: v }))} />}
+          </div>
+        </section>
+
+        <aside className="grid gap-3" data-testid="studio-panel">
+          {!selRow && <div className="parchment-card rounded-2xl p-4 text-sm">{rows.length ? rows.map(r => <button key={r.id} type="button" onClick={() => setSelected({ kind: "row", id: r.id })} className="block w-full text-left eden-btn-ghost rounded-xl px-3 py-2 min-h-[44px] mb-1">{r.name || r.id}</button>) : t("st.rows.none")}</div>}
+
+          {selPlant && <div className="parchment-card rounded-2xl p-4 text-sm" data-testid="studio-plant-panel">
+            <strong className="text-base">{nameOf(selPlant.speciesKey)}</strong> {PLANT_MAP[selPlant.speciesKey] && <em className="text-[color:var(--ink-soft)]">{PLANT_MAP[selPlant.speciesKey].latin}</em>}
+            <p className="text-xs mt-1">{t(`st.role.${selPlant.role}`)} · {fmtN(selPlant.s)} m {selPlant.locked ? "· ✋" : ""}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" className="eden-btn-ghost rounded-full px-3 py-2 min-h-[40px] text-xs" onClick={() => removePlant(selPlant.id)} data-testid="studio-plant-remove">{t("cr.ui.remove")}</button>
+              {selPlant.locked && <button type="button" className="eden-btn-ghost rounded-full px-3 py-2 min-h-[40px] text-xs" onClick={() => unlockPlant(selPlant.id)}>↺</button>}
+            </div>
+          </div>}
+
+          {selRow && <div className="parchment-card rounded-2xl p-4 text-sm grid gap-3" data-testid="studio-row-panel">
+            <div className="flex items-start justify-between gap-2">
+              <label className="block flex-1">{t("st.row.name")}<input defaultValue={selRow.name} key={selRow.id} onBlur={e => e.target.value !== selRow.name && updateRow(selRow.id, { name: e.target.value }, { regenerate: false })}
+                className="mt-1 block w-full rounded-lg border border-[color:var(--stone-dark)] px-3 py-2 min-h-[40px]" data-testid="studio-row-name" /></label>
+              <button type="button" onClick={() => deleteRow(selRow.id)} className="underline text-xs min-h-[40px]">{t("st.row.delete")}</button>
+            </div>
+            <p data-testid="studio-row-length"><strong>{t("st.row.length")}:</strong> {meas.source === "scaled" ? t("st.row.lengthScaled", { m: fmtN(meas.lengthM) }) : t("st.row.lengthEstimate", { m: fmtN(meas.lengthM) })}
+              {meas.bearing && <span className="block text-xs text-[color:var(--ink-soft)]">{t("st.row.orientation", { axis: meas.bearing.axis, deg: Math.round(meas.bearing.deg) })}</span>}</p>
+            <label className="flex items-start gap-2 text-xs"><input type="checkbox" checked={!!selRow.followContour} onChange={e => updateRow(selRow.id, { followContour: e.target.checked }, { regenerate: false })} className="mt-1" />
+              <span><strong>{t("st.row.contour")}</strong><span className="block text-[color:var(--ink-soft)]">{t("st.row.contourHelp")}</span></span></label>
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="text-xs">{t("st.row.preset")}<select value={selRow.presetId} onChange={e => { if (window.confirm(t("st.row.applyConfirm"))) { const fresh = newRow(selRow.id, selRow.points, { presetId: e.target.value }); updateRow(selRow.id, { presetId: e.target.value, roles: fresh.roles, layout: { ...selRow.layout, style: fresh.layout.style } }); } }}
+                className="mt-1 block rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px]" data-testid="studio-row-preset">
+                {Object.keys(PRESETS).map(k => <option key={k} value={k}>{t(`st.preset.${k}`)}</option>)}</select></label>
+            </div>
+
+            <fieldset className="grid gap-2" data-testid="studio-layout"><legend className="font-semibold">{t("st.layout.h")}</legend>
+              <label className="text-xs">{t("st.layout.style")}<select value={selRow.layout.style} onChange={e => updateRow(selRow.id, { layout: { ...selRow.layout, style: e.target.value } })} data-testid="studio-edge-style"
+                className="mt-1 block w-full rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px]">{EDGE_STYLES.map(s => <option key={s} value={s}>{t(`st.style.${s}`)}</option>)}</select></label>
+              {selRow.layout.style === "single_edge" && <label className="text-xs">{t("st.layout.side")}<select value={selRow.layout.side} onChange={e => updateRow(selRow.id, { layout: { ...selRow.layout, side: e.target.value } })} className="ml-2 rounded-lg border px-2 py-2 min-h-[40px]">{["left", "right"].map(s => <option key={s} value={s}>{t(`st.side.${s}`)}</option>)}</select></label>}
+              <p className={`text-xs rounded-lg p-2 ${suit.status === "not_advised" ? "bg-[#fbe6df]" : suit.status === "check" ? "bg-[#fbf1e4]" : "bg-[#e8f1e3]"}`} data-testid="studio-suitability">
+                {suit.status === "not_advised" ? <>{t("st.suit.not_advised")} {suit.reasons.map(r => t(`st.suit.${r}`)).join("; ")}. {t("st.suit.alt")}</> : t(`st.suit.${suit.status}`)}</p>
+              <div className="flex flex-wrap gap-3">
+                <NumberInput label={t("st.layout.row")} value={selRow.layout.rowWidthM} onCommit={v => v > 0 && updateRow(selRow.id, { layout: { ...selRow.layout, rowWidthM: v } })} testId="studio-row-width" />
+                {selRow.layout.style !== "none" && <NumberInput label={t("st.layout.edge")} value={selRow.layout.edgeWidthM} onCommit={v => v > 0 && updateRow(selRow.id, { layout: { ...selRow.layout, edgeWidthM: v } })} testId="studio-edge-width" />}
+                <NumberInput label={t("st.layout.bed")} value={selRow.layout.bedWidthM} onCommit={v => v >= 0 && updateRow(selRow.id, { layout: { ...selRow.layout, bedWidthM: v } })} testId="studio-bed-width" />
+              </div>
+              <label className="text-xs">{t("st.layout.beds")}<select value={selRow.layout.beds} onChange={e => updateRow(selRow.id, { layout: { ...selRow.layout, beds: e.target.value } })} className="ml-2 rounded-lg border px-2 py-2 min-h-[40px]">{["both", "left", "right", "none"].map(s => <option key={s} value={s}>{t(`st.beds.${s}`)}</option>)}</select></label>
+              <p className="text-xs text-[color:var(--ink-soft)]">{t("st.layout.total", { w: fmtN(totalWidth(selRow.layout)) })} · {t("st.layout.suggestion")} ({fmtN(SUGGESTED.edgeRange[0])}–{fmtN(SUGGESTED.edgeRange[1])} m)</p>
+            </fieldset>
+
+            <fieldset className="grid gap-2" data-testid="studio-roles"><legend className="font-semibold">{t("st.roles.h")}</legend>
+              <p className="text-xs text-[color:var(--ink-soft)]">{t("st.legal")}</p>
+              {ROLES.map(r => { const cfg = selRow.roles?.[r.id] || { species: [] }; const area = AREA_ROLES.has(r.id); const cands = candidatesForRole(r.id, jurisdiction);
+                return <div key={r.id} className="rounded-xl bg-white/60 p-2" data-testid={`studio-role-${r.id}`}>
+                  <div className="flex items-center justify-between gap-2"><strong className="text-xs">{r.code} · {t(`st.role.${r.id}`)}</strong>
+                    <span className="text-[11px] text-[color:var(--ink-soft)]">{area ? t("st.role.area") : cfg.species.length ? `${t("st.role.every", { m: fmtN(cfg.everyM || 0) })}` : ""}</span></div>
+                  <div className="mt-1 flex flex-wrap gap-1">{cfg.species.length ? cfg.species.map(k => <button key={k} type="button" onClick={() => setRole(selRow, r.id, { species: cfg.species.filter(x => x !== k) })} aria-label={t("st.role.remove", { name: nameOf(k) })}
+                      className="rounded-full border px-2 py-1 text-xs min-h-[32px]" style={{ borderColor: ORIGIN_COLOURS[design.species?.[k]?.origin] || "#cbbfa5" }} title={k.startsWith("custom:") ? t("st.role.custom") : ""}>{nameOf(k)}{k.startsWith("custom:") ? " *" : ""} ×</button>)
+                    : <span className="text-xs text-[color:var(--ink-soft)]">{t("st.role.none")}</span>}</div>
+                  <select value="" onChange={e => e.target.value && setRole(selRow, r.id, { species: [...cfg.species, e.target.value], ...(area || cfg.everyM ? {} : { everyM: 2, firstAtM: 1 }) })} className="mt-1 w-full rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px] text-xs" data-testid={`studio-role-add-${r.id}`}>
+                    <option value="">{t("st.role.add")}</option>
+                    {clientKeys.filter(s => !cfg.species.includes(s.key)).map(s => <option key={s.key} value={s.key}>★ {nameOf(s.key)} ({t(`origin.${s.origin}`)})</option>)}
+                    {cands.filter(c => !cfg.species.includes(c.plant.id) && !design.species?.[c.plant.id]).map(c => <option key={c.plant.id} value={c.plant.id}>{c.plant.common} — {c.plant.latin}</option>)}
+                  </select>
+                  {!area && cfg.species.length > 0 && <div className="mt-1 flex gap-3">
+                    <NumberInput label={t("st.role.everyLabel")} value={cfg.everyM} onCommit={v => v > 0.1 && setRole(selRow, r.id, { everyM: v })} testId={`studio-role-every-${r.id}`} />
+                    <NumberInput label={t("st.role.firstLabel")} value={cfg.firstAtM} onCommit={v => setRole(selRow, r.id, { firstAtM: v })} />
+                  </div>}
+                </div>; })}
+            </fieldset>
+            <button type="button" onClick={() => { updateRow(selRow.id, {}); toast.success(t("st.generated", { n: generateRow(selRow).plants.length })); }} className="eden-btn-primary rounded-full px-4 py-2 min-h-[44px]" data-testid="studio-generate">{t("st.generate")}</button>
+            <p className="text-xs" data-testid="studio-row-counts">{t("st.counts", { n: rowPlants.length })}{rowAreas.map(a => ` · ${t("st.areas", { a: fmtN(a.areaM2), what: t(`st.role.${a.role}`).toLowerCase() })}`).join("")}</p>
+            <p className="text-xs text-[color:var(--ink-soft)]">{t("st.estimate")}</p>
+          </div>}
+        </aside>
+      </div>
+    </main>
+  </div>;
+}

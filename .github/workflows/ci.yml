@@ -132,6 +132,7 @@ jobs:
           node critical-smoke.js
           node living-canvas.js
           node onboarding-journey.js
+          node design-studio.js
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: critical-smoke, path: e2e/out }
