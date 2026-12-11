@@ -1,6 +1,7 @@
 import { crossSection, abundantEdgeLayers, DIGS } from "@/design/edges";
 import { PLANT_MAP } from "@/data/plants";
 import { useI18n } from "@/i18n";
+import { plantAt, matureSize, groundCover } from "@/design/growth";
 
 // Illustrative side section across one row. Horizontal widths follow the layout; heights are indicative by layer.
 const HEIGHT = { Emergent: 12, High: 8, Medium: 5, Low: 2, Ground: 0.3 };
@@ -9,7 +10,7 @@ const LAYER_FILL = ["#d8c690", "#9ab56a", "#2b2b2b", "#6e5640", "#8a6b3f", "#4a3
 
 export function plantHeight(plantId, role) { const p = PLANT_MAP[plantId]; return (p && HEIGHT[p.stratum]) || ROLE_H[role] || 2; }
 
-export function SectionView({ row, plants = [], nameOf }) {
+export function SectionView({ row, plants = [], nameOf, stageIdx = null, management }) {
   const { t } = useI18n();
   if (!row) return <p className="text-sm p-4" data-testid="studio-section-empty">{t("st.section.none")}</p>;
   const bands = crossSection(row.layout);
@@ -21,8 +22,13 @@ export function SectionView({ row, plants = [], nameOf }) {
   const byRole = {};
   const CAP = { biomass: 1.2, pollinator: 0.8 };   // herbs stay low whatever their layer says
   for (const p of plants.filter(p => p.rowId === row.id)) { const h = Math.min(plantHeight(p.speciesKey, p.role), CAP[p.role] ?? 99); if (!byRole[p.role] || h > byRole[p.role].h) byRole[p.role] = { ...p, h }; }
-  const reps = Object.values(byRole);
-  const maxH = Math.max(3, ...reps.map(r => r.h));
+  // With a growth stage, every plant takes its height and canopy from the growth scenario (removed plants disappear).
+  const reps = Object.values(byRole).map(r => {
+    if (stageIdx == null) return r;
+    const g = plantAt(r, stageIdx, management);
+    return g.state === "removed" ? null : { ...r, h: Math.min(g.h, CAP[r.role] ?? 99), g, mature: Math.min(matureSize(r.speciesKey, r.role).h, CAP[r.role] ?? 99) };
+  }).filter(Boolean);
+  const maxH = Math.max(3, ...Object.values(byRole).map(r => (stageIdx == null ? r.h : Math.min(matureSize(r.speciesKey, r.role).h, CAP[r.role] ?? 99))));
   const sky = Math.min(maxH, 9);
   const scaleH = (h) => (Math.min(h, 12) / maxH) * sky;
   const layers = abundantEdgeLayers();
@@ -30,7 +36,7 @@ export function SectionView({ row, plants = [], nameOf }) {
     <rect x="0" y={ground} width={W} height={depth + 1.2} fill="#a98a63" />
     {bands.map((b, i) => {
       const left = xOf(Math.max(b.from, b.to)), w = b.widthM;
-      if (b.kind === "bed") return <g key={i}><rect x={left} y={ground - 0.12} width={w} height="0.12" fill="#5f8f45" /><text x={left + w / 2} y={ground + depth + 0.9} fontSize="0.32" textAnchor="middle" fill="#fff">{t("st.section.bed")}</text></g>;
+      if (b.kind === "bed") return <g key={i}><rect x={left} y={ground - 0.12} width={w} height="0.12" fill="#5f8f45" opacity={stageIdx == null ? 1 : 0.4 + 0.6 * groundCover(stageIdx)} /><text x={left + w / 2} y={ground + depth + 0.9} fontSize="0.32" textAnchor="middle" fill="#fff">{t("st.section.bed")}</text></g>;
       if (b.kind === "row") return <g key={i}><path d={`M${left},${ground} q${w / 2},0.35 ${w},0`} fill="#c9a86b" stroke="#8a6b3f" strokeWidth="0.03" /><text x={left + w / 2} y={ground + depth + 0.9} fontSize="0.32" textAnchor="middle" fill="#fff">{t("st.section.row")}</text></g>;
       // edge
       if (DIGS.has(b.style)) {
@@ -50,7 +56,7 @@ export function SectionView({ row, plants = [], nameOf }) {
         biomass: edgeL ? (edgeL.from + edgeL.to) / 2 : half * 0.8, pollinator: edgeR ? (edgeR.from + edgeR.to) / 2 : -half * 0.8 }[p.role] ?? 0;
       const x = xOf(spot);
       const h = scaleH(p.h), tree = ["main", "support", "nfix"].includes(p.role);
-      const crown = tree ? Math.min(1.6, Math.max(0.35, h * 0.28)) : Math.min(0.9, Math.max(0.2, h * 0.3));
+      const crown = p.g ? Math.max(0.12, Math.min(tree ? 2.2 : 0.9, p.g.r)) : tree ? Math.min(1.6, Math.max(0.35, h * 0.28)) : Math.min(0.9, Math.max(0.2, h * 0.3));
       // trees: trunk and crown; shrubs and herbs: a bush rooted on the ground, as tall as its layer
       const ry = tree ? crown * 0.85 : h / 2;
       const cy = tree ? ground - h + crown * 0.9 : ground - h / 2;

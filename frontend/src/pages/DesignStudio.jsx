@@ -8,6 +8,10 @@ import { SectionView } from "@/components/studio/SectionView";
 import { PlantPanel } from "@/components/studio/PlantPanel";
 import { Legend } from "@/components/studio/Legend";
 import { PlantList } from "@/components/studio/PlantList";
+import { StrataView } from "@/components/studio/StrataView";
+import { SeasonsView } from "@/components/studio/SeasonsView";
+import { STAGES, plantAt, groundCover, bedLight, stageCaption, DEFAULT_MANAGEMENT } from "@/design/growth";
+import { ELEMENTS, ELEMENT_CATEGORIES, newElement, nextZoneNumber, bboxOf, areaOf, needsWaterGate, inZone } from "@/design/elements";
 import { TreeSymbol, ShrubSymbol, HerbSymbol, ClimberSymbol } from "@/components/Botanical";
 import { assignCodes } from "@/design/codes";
 import { appearance, DISPLAY_MODES, shortName } from "@/design/display";
@@ -24,6 +28,9 @@ import { offsetPoint, projectOnto, polylineLength } from "@/design/geometry";
 
 const uid = (p) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 const BLANK = { w: 100, h: 60 };
+// What the plan shows: everything, only water and access (with zones), only the planting, or only zones and structures.
+const FILTERS = { all: { plants: true, rows: true, cats: null }, water: { plants: false, rows: false, cats: ["water", "access", "zones"] },
+  planting: { plants: true, rows: true, cats: ["growing", "zones"] }, zones: { plants: false, rows: true, cats: ["zones", "structures", "animals", "habitat"] } };
 
 /** Where the plan's metres come from: a scaled image, an unscaled image with an assumed width, or a blank sketch. */
 export function planExtent(design, scenario) {
@@ -60,12 +67,18 @@ export default function DesignStudio() {
   const [draft, setDraft] = useState([]);
   const [selected, setSelected] = useState(null);
   const [tab, setTab] = useState("plan");
+  const [stageIdx, setStageIdx] = useState(0);
+  const [viewFilter, setViewFilter] = useState("all");
+  const [presentation, setPresentation] = useState(false);
+  const [elementType, setElementType] = useState("");
+  const [gate, setGate] = useState(null);
   const [mode, setMode] = useState("codes");
   const [highlightIds, setHighlightIds] = useState(null);
   const hist = useRef({ past: [], future: [] });
   const saveTimer = useRef(null);
   const latest = useRef({ project: null, design: null });
   const planRef = useRef(null);
+  const dragOrigin = useRef(null);
 
   useEffect(() => { (async () => {
     try { const p = await getProject(id); setProject(p); cacheProject(p); setDesign(assignCodes(ensureDesign(p.state))); }
@@ -165,6 +178,28 @@ export default function DesignStudio() {
   const removePlant = (plantId) => { setScenario(sc => ({ ...sc, plants: sc.plants.filter(p => p.id !== plantId) })); setSelected(null); };
   const unlockPlant = (plantId) => setScenario(sc => { const p = sc.plants.find(x => x.id === plantId); const row = sc.rows.find(r => r.id === p?.rowId); const next = { ...sc, plants: sc.plants.filter(x => x.id !== plantId) }; return row ? regenerateRow(next, row) : next; });
 
+  const management = { ...DEFAULT_MANAGEMENT, ...(scenario.management || {}) };
+  const light = selRow ? bedLight(selRow, scenario.plants || [], stageIdx, management) : null;
+  const selEl = selected?.kind === "element" ? (scenario.elements || []).find(e => e.id === selected.id) : null;
+  function placeElement(type, pt) {
+    const place = () => { const el = newElement(type, pt, { zoneNumber: nextZoneNumber(scenario.elements) }); setScenario(sc => ({ ...sc, elements: [...(sc.elements || []), el] })); setSelected({ kind: "element", id: el.id }); setTool("select"); };
+    if (needsWaterGate(type) && !project.state?.waterSafetyAck) { setGate({ place }); return; }
+    place();
+  }
+  const patchEl = (eid, patch) => setScenario(sc => ({ ...sc, elements: sc.elements.map(e => (e.id === eid ? { ...e, ...patch } : e)) }));
+  function dragElement(eid, [dx, dy], done) {
+    const el = (scenario.elements || []).find(e => e.id === eid); if (!el) return;
+    if (!dragOrigin.current || dragOrigin.current.id !== eid) dragOrigin.current = { id: eid, el };
+    const o = dragOrigin.current.el;
+    const moved = o.points ? { points: o.points.map(p => [p[0] + dx, p[1] + dy]) } : { x: o.x + dx, y: o.y + dy };
+    setScenario(sc => ({ ...sc, elements: sc.elements.map(e => (e.id === eid ? { ...e, ...moved } : e)) }), { commit: done });
+    if (done) dragOrigin.current = null;
+  }
+  async function acceptGate() {
+    try { const updated = await updateProject(id, { state: { ...(project.state || {}), waterSafetyAck: true } }); setProject(updated); cacheProject(updated); gate.place(); }
+    catch (err) { toast.error(t(saveFailKey(err))); }
+    setGate(null);
+  }
   const statusText = status === "saving" ? t("st.saving") : status === "failed" ? t("st.failed") : t("st.saved");
   const meas = selRow ? rowMeasurement(selRow, plan.basemap) : null;
   const rowPlants = selRow ? scenario.plants.filter(p => p.rowId === selRow.id) : [];
@@ -182,11 +217,11 @@ export default function DesignStudio() {
       </div>
       <div className="mt-3 grid gap-2 max-w-3xl"><Tip id="ffEdge" tracks={["food_forest", "general"]} /></div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2" role="toolbar" aria-label="Studio tools">
-        {["plan", "section", "list"].map(v => <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)} data-testid={`studio-tab-${v}`}
+      <div className={`mt-3 flex flex-wrap items-center gap-2 ${presentation ? "hidden" : ""}`} role="toolbar" aria-label="Studio tools">
+        {["plan", "section", "layers", "seasons", "list"].map(v => <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)} data-testid={`studio-tab-${v}`}
           className={`rounded-full px-4 py-2 min-h-[44px] text-sm border ${tab === v ? "bg-[color:var(--forest)] text-white border-[color:var(--forest)]" : "eden-btn-ghost"}`}>{t(`st.view.${v}`)}</button>)}
         <span className="w-px h-8 bg-[color:var(--stone-dark)] mx-1" />
-        {["select", "row"].map(v => <button key={v} type="button" aria-pressed={tool === v} onClick={() => { setTool(v); setDraft([]); setTab("plan"); }} data-testid={`studio-tool-${v}`}
+        {["select", "row", "element"].map(v => <button key={v} type="button" aria-pressed={tool === v} onClick={() => { setTool(v); setDraft([]); setTab("plan"); }} data-testid={`studio-tool-${v}`}
           className={`rounded-full px-4 py-2 min-h-[44px] text-sm border ${tool === v ? "bg-[#C97455] text-white border-[#C97455]" : "eden-btn-ghost"}`}>{t(`st.tool.${v}`)}</button>)}
         <button type="button" onClick={undo} disabled={!hist.current.past.length} className="eden-btn-ghost rounded-full px-3 py-2 min-h-[44px] text-sm disabled:opacity-40" data-testid="studio-undo">↶ {t("st.undo")}</button>
         <button type="button" onClick={redo} disabled={!hist.current.future.length} className="eden-btn-ghost rounded-full px-3 py-2 min-h-[44px] text-sm disabled:opacity-40" data-testid="studio-redo">{t("st.redo")} ↷</button>
@@ -196,23 +231,52 @@ export default function DesignStudio() {
           <button type="button" onClick={() => planRef.current?.fit()} className="eden-btn-ghost rounded-full px-3 h-11 text-sm">{t("st.fit")}</button>
         </span>
       </div>
+      {tool === "element" && <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-[#fbf1e4] p-2 text-sm" data-testid="studio-element-help">
+        <label className="flex items-center gap-2">{t("st.el.choose")}
+          <select value={elementType} onChange={e => setElementType(e.target.value)} data-testid="studio-element-type" className="rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[44px]">
+            <option value="">—</option>
+            {ELEMENT_CATEGORIES.map(c => <optgroup key={c} label={t(`st.elcat.${c}`)}>{Object.entries(ELEMENTS).filter(([, d]) => d.cat === c).map(([k]) => <option key={k} value={k}>{t(`st.el.${k}`)}</option>)}</optgroup>)}
+          </select></label>
+        <span className="flex-1 min-w-[200px]">{t("st.el.help")}</span>
+        <button type="button" onClick={() => setTool("select")} className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px]">{t("st.cancel")}</button>
+      </div>}
+      {!presentation && <div className="mt-2 rounded-2xl bg-white/60 border border-[color:var(--stone-dark)] p-2 text-xs" data-testid="studio-timeline">
+        <div className="flex flex-wrap items-center gap-1"><strong className="mr-1">{t("st.grow")}</strong>
+          {STAGES.map((st, i) => <button key={st.id} type="button" aria-pressed={stageIdx === i} onClick={() => setStageIdx(i)} data-testid={`studio-stage-${st.id}`}
+            className={`rounded-full px-3 py-1.5 min-h-[36px] border ${stageIdx === i ? "bg-[color:var(--teal-water)] text-white border-[color:var(--teal-water)]" : "eden-btn-ghost"}`}>{t(`st.stage.${st.id}`)}</button>)}
+        </div>
+        <p className="mt-1" data-testid="studio-stage-caption">{stageCaption(STAGES[stageIdx].id) || (t.has(`st.stageNote.${STAGES[stageIdx].id}`) ? t(`st.stageNote.${STAGES[stageIdx].id}`) : "")} <em className="text-[color:var(--ink-soft)]">{t("st.growth.disclaimer")}</em></p>
+        <div className="mt-1 flex flex-wrap gap-3 items-center">
+          <label className="flex items-center gap-1"><input type="checkbox" checked={management.chopAndDrop} onChange={e => setScenario(sc => ({ ...sc, management: { ...management, chopAndDrop: e.target.checked } }))} data-testid="studio-chopdrop" />{t("st.mgmt.chop")}</label>
+          <label className="flex items-center gap-1">{t("st.mgmt.support")}<select value={management.supportOutYear || 0} onChange={e => setScenario(sc => ({ ...sc, management: { ...management, supportOutYear: Number(e.target.value) } }))} className="rounded-lg border px-2 py-1 min-h-[36px]" data-testid="studio-support-out">
+            {[5, 10, 0].map(y => <option key={y} value={y}>{y ? t("st.mgmt.year", { y }) : t("st.mgmt.never")}</option>)}</select></label>
+          {selRow && light && <span data-testid="studio-bed-light">{t(`st.light.${light.crops}`, { p: Math.round(light.shaded * 100) })}</span>}
+        </div>
+      </div>}
       {tool === "row" && <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-[#fbf1e4] p-2 text-sm" data-testid="studio-draw-help">
         <span className="flex-1 min-w-[200px]">{t("st.drawHelp")}</span>
         <button type="button" disabled={draft.length < 2} onClick={finishRow} className="eden-btn-primary rounded-full px-4 py-2 min-h-[44px]" data-testid="studio-finish-row">{t("st.finish")}</button>
         <button type="button" onClick={() => { setDraft([]); setTool("select"); }} className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px]">{t("st.cancel")}</button>
       </div>}
 
-      <div className="mt-3 grid lg:grid-cols-[1fr_380px] gap-4 items-start">
+      <div className={`mt-3 grid gap-4 items-start ${presentation ? "" : "lg:grid-cols-[1fr_380px]"}`}>
         <section>
           <div className={tab === "plan" ? "" : "hidden"}>
             <PlanView ref={planRef} extent={plan.extent} basemap={plan.basemap} rows={rows} plants={scenario.plants || []} selected={selected} tool={tool} draft={draft}
-              onBackground={(pt) => { if (tool === "row") setDraft(d => [...d, pt]); else setSelected(null); }}
+              onBackground={(pt) => { if (tool === "row") setDraft(d => [...d, pt]); else if (tool === "element" && elementType) placeElement(elementType, pt); else setSelected(null); }}
+              elements={scenario.elements || []} onSelectElement={(eid) => setSelected({ kind: "element", id: eid })} onDragElement={dragElement}
+              growthFor={stageIdx > 0 ? (p) => plantAt(p, stageIdx, management) : undefined} groundShare={stageIdx > 0 ? groundCover(stageIdx) : 1}
+              show={FILTERS[viewFilter]} clean={presentation}
               onSelectRow={(rid) => setSelected({ kind: "row", id: rid })} onSelectPlant={(pid) => setSelected({ kind: "plant", id: pid })}
               onDragPlant={dragPlant} onDragVertex={dragVertex} highlightIds={highlightIds}
               labelFor={(p) => (mode === "symbols" ? null : mode === "names" ? shortName(nameOf(p.speciesKey)) : design.species?.[p.speciesKey]?.code || ROLES.find(r => r.id === p.role)?.code)}
               fillFor={(p) => appearance(mode, p).fill}
               symbolFor={mode === "symbols" ? (p, r) => { const pl = PLANT_MAP[p.speciesKey]; const S = { tree: TreeSymbol, shrub: ShrubSymbol, herb: HerbSymbol, climber: ClimberSymbol }[pl?.symbol] || ShrubSymbol; return <S cx={p.x} cy={p.y} r={r * (pl?.symbol === "tree" ? 1.3 : 1)} kind={pl?.treeKind} />; } : undefined} />
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+              <label className="flex items-center gap-2">{t("st.filter")}
+                <select value={viewFilter} onChange={e => setViewFilter(e.target.value)} data-testid="studio-filter" className="rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px]">
+                  {Object.keys(FILTERS).map(f => <option key={f} value={f}>{t(`st.filter.${f}`)}</option>)}</select></label>
+              <label className="flex items-center gap-2 min-h-[40px]"><input type="checkbox" checked={presentation} onChange={e => { setPresentation(e.target.checked); setSelected(null); setTool("select"); }} data-testid="studio-presentation" />{t("st.presentation")}</label>
               <label className="flex items-center gap-2">{t("st.display")}
                 <select value={mode} onChange={e => setMode(e.target.value)} data-testid="studio-display" className="rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px]">
                   {DISPLAY_MODES.map(m => <option key={m} value={m}>{t(`st.display.${m}`)}</option>)}</select></label>
@@ -221,7 +285,10 @@ export default function DesignStudio() {
           </div>
           {tab === "list" && <PlantList design={design} scenario={scenario} onSpecies={(key, patch) => change(d => updateSpecies(d, key, patch))}
             onSelectPlants={(ids) => { setTab("plan"); setHighlightIds(ids); setSelected({ kind: "plant", id: ids[0] }); }} />}
-          {tab === "section" && <SectionView row={selRow} plants={scenario.plants || []} nameOf={(p) => nameOf(p.speciesKey)} />}
+          {tab === "section" && <SectionView row={selRow} plants={scenario.plants || []} nameOf={(p) => nameOf(p.speciesKey)} stageIdx={stageIdx} management={management} />}
+          {tab === "layers" && <StrataView design={design} plants={scenario.plants || []} stageIdx={stageIdx} management={management} />}
+          {tab === "seasons" && <SeasonsView design={design} scenario={scenario} hemisphere={project.state?.contourRow?.answers?.place?.hemisphere === "south" ? "south" : "north"}
+            climateKnown={String(project.state?.contourRow?.answers?.place?.climate_type || "").startsWith("mediterranean")} />}
           {tab === "section" && selRow && <p className="text-xs mt-2 text-[color:var(--ink-soft)]">{t("st.section.illustrative")}</p>}
           <div className="mt-3 grid sm:grid-cols-[auto_1fr] gap-2 items-center text-xs">
             <label className="flex items-center gap-2">{t("st.basemap")}
@@ -237,9 +304,26 @@ export default function DesignStudio() {
           </div>
         </section>
 
-        <aside className="grid gap-3" data-testid="studio-panel">
+        <aside className={`grid gap-3 ${presentation ? "hidden" : ""}`} data-testid="studio-panel">
           {!selRow && <div className="parchment-card rounded-2xl p-4 text-sm">{rows.length ? rows.map(r => <button key={r.id} type="button" onClick={() => setSelected({ kind: "row", id: r.id })} className="block w-full text-left eden-btn-ghost rounded-xl px-3 py-2 min-h-[44px] mb-1">{r.name || r.id}</button>) : t("st.rows.none")}</div>}
 
+          {selEl && <div className="parchment-card rounded-2xl p-4 text-sm grid gap-2" data-testid="studio-element-panel">
+            <div className="flex items-start justify-between gap-2"><strong>{t(`st.el.${selEl.type}`)}{selEl.type === "zone" ? ` ${selEl.number}` : ""}</strong>
+              <button type="button" className="underline text-xs min-h-[40px]" onClick={() => { setScenario(sc => ({ ...sc, elements: sc.elements.filter(e => e.id !== selEl.id) })); setSelected(null); }} data-testid="studio-el-delete">{t("cr.ui.remove")}</button></div>
+            <label className="text-xs">{t("st.el.name")}<input key={selEl.id} defaultValue={selEl.name} onBlur={e => e.target.value !== selEl.name && patchEl(selEl.id, { name: e.target.value })} className="mt-1 block w-full rounded-lg border border-[color:var(--stone-dark)] px-3 py-2 min-h-[40px]" data-testid="studio-el-name" /></label>
+            <div className="flex flex-wrap gap-3">
+              {selEl.w != null && <><NumberInput label={t("st.el.w")} value={Math.round(selEl.w * 100) / 100} onCommit={v => v > 0 && patchEl(selEl.id, { w: v })} testId="studio-el-w" /><NumberInput label={t("st.el.h")} value={Math.round(selEl.h * 100) / 100} onCommit={v => v > 0 && patchEl(selEl.id, { h: v })} testId="studio-el-h" />
+                <NumberInput label={t("st.el.rotation")} value={selEl.rotation || 0} onCommit={v => patchEl(selEl.id, { rotation: v % 360 })} /></>}
+              {selEl.r != null && <NumberInput label={t("st.el.r")} value={selEl.r} onCommit={v => v > 0 && patchEl(selEl.id, { r: v })} testId="studio-el-r" />}
+              {selEl.widthM != null && <NumberInput label={t("st.el.width")} value={selEl.widthM} onCommit={v => v > 0 && patchEl(selEl.id, { widthM: v })} />}
+            </div>
+            {areaOf(selEl) != null && <p className="text-xs" data-testid="studio-el-area">{t("st.el.area", { a: fmtN(areaOf(selEl), { maximumFractionDigits: 1 }) })} · {plan.source === "scaled" ? t("st.el.scaled") : t("st.el.estimate")}</p>}
+            <label className="text-xs">{t("st.el.status")}<select value={selEl.status || "proposed"} onChange={e => patchEl(selEl.id, { status: e.target.value })} className="ml-2 rounded-lg border px-2 py-2 min-h-[40px]">{["existing", "proposed"].map(x => <option key={x} value={x}>{t(`st.el.status.${x}`)}</option>)}</select></label>
+            <label className="text-xs">{t("st.el.notes")}<textarea key={`n${selEl.id}`} defaultValue={selEl.notes} rows={2} onBlur={e => e.target.value !== selEl.notes && patchEl(selEl.id, { notes: e.target.value })} className="mt-1 block w-full rounded-lg border border-[color:var(--stone-dark)] px-3 py-2" /></label>
+            {ELEMENTS[selEl.type]?.gate === "water" && <p className="text-xs rounded-lg bg-[#e8f1f3] p-2">{t("st.el.waterNote")}</p>}
+            {selEl.type === "zone" && <div className="flex flex-wrap gap-2 items-center"><button type="button" className="eden-btn-ghost rounded-full px-3 py-2 min-h-[40px] text-xs" onClick={() => { setTab("plan"); planRef.current?.fitTo(bboxOf(selEl)); }} data-testid="studio-zone-zoom">{t("st.el.zoom")}</button>
+              <span className="text-xs">{t("st.el.zonePlants", { n: inZone(selEl, scenario.plants || []).length })}</span></div>}
+          </div>}
           {selPlant && <PlantPanel plant={selPlant} row={selRow} design={design} jurisdiction={jurisdiction} NumberInput={NumberInput}
             onReplace={(key) => editPlant(selPlant.id, () => ({ speciesKey: key }))}
             onReplaceAll={(key, scope) => replaceAll(selPlant.speciesKey, key, scope === "row" ? selPlant.rowId : null)}
@@ -304,6 +388,14 @@ export default function DesignStudio() {
           </div>}
         </aside>
       </div>
+      {gate && <div role="dialog" aria-modal="true" aria-labelledby="gate-title" className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" data-testid="studio-water-gate">
+        <div className="parchment-card rounded-2xl p-5 max-w-lg text-sm grid gap-2">
+          <h2 id="gate-title" className="serif text-xl">{t("st.gate.title")}</h2>
+          <p>{t("st.gate.body")}</p>
+          <ul className="list-disc ml-5"><li>{t("st.gate.p1")}</li><li>{t("st.gate.p2")}</li><li>{t("st.gate.p3")}</li></ul>
+          <div className="flex gap-2 mt-2"><button type="button" className="eden-btn-primary rounded-full px-4 py-2 min-h-[44px]" onClick={acceptGate} data-testid="studio-gate-accept">{t("st.gate.accept")}</button>
+            <button type="button" className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px]" onClick={() => setGate(null)}>{t("st.cancel")}</button></div>
+        </div></div>}
     </main>
   </div>;
 }

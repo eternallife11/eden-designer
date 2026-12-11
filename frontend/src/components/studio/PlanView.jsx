@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import { crossSection } from "@/design/edges";
 import { offsetPolyline } from "@/design/geometry";
 import { ROLE_MAP } from "@/design/rowBuilder";
+import { ELEMENTS } from "@/design/elements";
 
 // Top-down plan in metres. The SVG viewBox is in metres, so widths drawn here are true to the design's scale.
 export const ROLE_STYLE = {
@@ -12,7 +13,8 @@ const BAND = { bed: { stroke: "#cfe3b5", opacity: 0.75 }, edge: { stroke: "#8a6b
 const path = (pts) => pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(" ");
 
 export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [], plants = [], selected, tool, draft = [], onBackground, onSelectRow, onSelectPlant,
-  onDragPlant, onDragVertex, labelFor, fillFor, symbolFor, highlightRole, highlightIds }, ref) {
+  onDragPlant, onDragVertex, labelFor, fillFor, symbolFor, highlightRole, highlightIds,
+  elements = [], onSelectElement, onDragElement, growthFor, groundShare = 1, show = { plants: true, rows: true, cats: null }, clean = false }, ref) {
   const svgRef = useRef(null);
   const [view, setView] = useState({ x: 0, y: 0, w: extent.w, h: extent.h });
   const [pxPerM, setPxPerM] = useState(8);
@@ -37,7 +39,8 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
     const c = centre || [v.x + v.w / 2, v.y + v.h / 2];
     return { x: c[0] - (c[0] - v.x) * (w / v.w), y: c[1] - (c[1] - v.y) * (h / v.h), w, h };
   });
-  useImperativeHandle(ref, () => ({ zoomIn: () => zoom(1.4), zoomOut: () => zoom(1 / 1.4), fit: () => setView({ x: 0, y: 0, w: extent.w, h: extent.h }) }));
+  useImperativeHandle(ref, () => ({ zoomIn: () => zoom(1.4), zoomOut: () => zoom(1 / 1.4), fit: () => setView({ x: 0, y: 0, w: extent.w, h: extent.h }),
+    fitTo: (b) => { const pad = Math.max(b.w, b.h) * 0.15 + 2; const w = Math.max(4, b.w + pad * 2), h = w * (extent.h / extent.w); setView({ x: b.x - pad, y: b.y + b.h / 2 - h / 2, w, h }); } }));
 
   function down(e, target) {
     if (e.button !== undefined && e.button !== 0) return;
@@ -53,15 +56,18 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
     if (d.target.kind === "background" && tool !== "row") setView({ ...d.startView, x: d.startView.x - dx * unit, y: d.startView.y - dy * unit });
     else if (d.target.kind === "plant") onDragPlant?.(d.target.id, toMetres(e), false);
     else if (d.target.kind === "vertex") onDragVertex?.(d.target.rowId, d.target.index, toMetres(e), false);
+    else if (d.target.kind === "element") { const m = toMetres(e); onDragElement?.(d.target.id, [m[0] - d.startM[0], m[1] - d.startM[1]], false); }
   }
   function up(e) {
     const d = drag.current; drag.current = null; if (!d) return;
     if (!d.moved) {
       if (d.target.kind === "background") onBackground?.(toMetres(e));
       else if (d.target.kind === "plant") onSelectPlant?.(d.target.id);
-      else if (d.target.kind === "row") (tool === "row" ? onBackground?.(toMetres(e)) : onSelectRow?.(d.target.id));
+      else if (d.target.kind === "row") (tool !== "select" ? onBackground?.(toMetres(e)) : onSelectRow?.(d.target.id));
+      else if (d.target.kind === "element") (tool !== "select" ? onBackground?.(toMetres(e)) : onSelectElement?.(d.target.id));
       return;
     }
+    if (d.target.kind === "element") { const m = toMetres(e); onDragElement?.(d.target.id, [m[0] - d.startM[0], m[1] - d.startM[1]], true); }
     if (d.target.kind === "plant") onDragPlant?.(d.target.id, toMetres(e), true);
     if (d.target.kind === "vertex") onDragVertex?.(d.target.rowId, d.target.index, toMetres(e), true);
   }
@@ -74,22 +80,41 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
       {basemap && <image href={basemap.dataUrl} x="0" y="0" width={extent.w} height={extent.h} preserveAspectRatio="none" opacity="0.85" />}
       {!basemap && <g opacity="0.35">{Array.from({ length: Math.ceil(extent.w / 10) + 1 }, (_, i) => <line key={`v${i}`} x1={i * 10} y1="0" x2={i * 10} y2={extent.h} stroke="#b9b29a" strokeWidth={unit} />)}
         {Array.from({ length: Math.ceil(extent.h / 10) + 1 }, (_, i) => <line key={`h${i}`} x1="0" y1={i * 10} x2={extent.w} y2={i * 10} stroke="#b9b29a" strokeWidth={unit} />)}</g>}
-      {rows.map(row => {
+      {elements.filter(el => !show.cats || show.cats.includes(ELEMENTS[el.type]?.cat)).map(el => {
+        const def = ELEMENTS[el.type] || {}; const isSel = selected?.kind === "element" && selected.id === el.id;
+        const common = { "data-testid": `studio-el-${el.id}`, onPointerDown: e => down(e, { kind: "element", id: el.id }), style: { cursor: clean ? "default" : "move" } };
+        const stroke = isSel ? "#C97455" : def.stroke || "rgba(47,93,58,.5)";
+        const label = el.type === "zone" ? `${el.number || ""} ${el.name || ""}`.trim() : el.name;
+        if (def.shape === "line") return <g key={el.id} {...common}><path d={path(el.points)} fill="none" stroke={def.fill} strokeWidth={el.widthM} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
+          {isSel && <path d={path(el.points)} fill="none" stroke="#C97455" strokeWidth={unit * 2} />}{label && <text x={el.points[0][0]} y={el.points[0][1] - el.widthM} fontSize={unit * 12} fill="#2f3b2a">{label}</text>}</g>;
+        if (def.shape === "point") return <g key={el.id} {...common}><circle cx={el.x} cy={el.y} r={el.r} fill={def.fill} stroke={stroke} strokeWidth={unit * (isSel ? 3 : 1)} />
+          {label && <text x={el.x} y={el.y - el.r - unit * 4} textAnchor="middle" fontSize={unit * 12} fill="#2f3b2a">{label}</text>}</g>;
+        return <g key={el.id} {...common} transform={el.rotation ? `rotate(${el.rotation} ${el.x + el.w / 2} ${el.y + el.h / 2})` : undefined}>
+          <rect x={el.x} y={el.y} width={el.w} height={el.h} fill={def.fill} stroke={stroke} strokeWidth={unit * (isSel ? 3 : 1.5)} strokeDasharray={def.dash ? `${unit * 8} ${unit * 5}` : undefined} rx={el.type === "zone" ? unit * 6 : 0} />
+          {def.rows && Array.from({ length: Math.max(0, Math.floor(el.w / 1.2)) }, (_, i) => <line key={i} x1={el.x + 0.6 + i * 1.2} y1={el.y + 0.3} x2={el.x + 0.6 + i * 1.2} y2={el.y + el.h - 0.3} stroke="#6b8f5a" strokeWidth="0.25" />)}
+          {label && <text x={el.x + unit * 6} y={el.y + unit * 16} fontSize={unit * (el.type === "zone" ? 15 : 12)} fill={el.type === "zone" ? "#6d4c35" : "#2f3b2a"} fontWeight={el.type === "zone" ? 700 : 400}>{label}</text>}
+        </g>;
+      })}
+      {(show.rows !== false) && rows.map(row => {
         const isSel = selected?.kind === "row" && selected.id === row.id;
         return <g key={row.id} data-testid={`studio-row-${row.id}`} onPointerDown={e => down(e, { kind: "row", id: row.id })}>
           {crossSection(row.layout).map((b, i) => { const mid = (b.from + b.to) / 2; const pts = offsetPolyline(row.points, mid);
-            return <path key={i} d={path(pts)} fill="none" stroke={BAND[b.kind].stroke} strokeOpacity={BAND[b.kind].opacity} strokeWidth={b.widthM} strokeLinecap="butt" strokeLinejoin="round" strokeDasharray={b.kind === "edge" ? `${b.widthM * 0.5} ${b.widthM * 0.15}` : undefined} />; })}
+            return <path key={i} d={path(pts)} fill="none" stroke={BAND[b.kind].stroke} strokeOpacity={BAND[b.kind].opacity * (b.kind === "row" ? 0.35 + 0.65 * groundShare : 1)} strokeWidth={b.widthM} strokeLinecap="butt" strokeLinejoin="round" strokeDasharray={b.kind === "edge" ? `${b.widthM * 0.5} ${b.widthM * 0.15}` : undefined} />; })}
           <path d={path(row.points)} fill="none" stroke={isSel ? "#C97455" : "#2f5d3a"} strokeWidth={unit * (isSel ? 3 : 1.5)} strokeDasharray={`${unit * 6} ${unit * 4}`} />
-          {isSel && tool !== "row" && row.points.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={unit * 9} fill="#fff" stroke="#C97455" strokeWidth={unit * 2} data-testid={`studio-vertex-${i}`}
+          {isSel && !clean && tool === "select" && row.points.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={unit * 9} fill="#fff" stroke="#C97455" strokeWidth={unit * 2} data-testid={`studio-vertex-${i}`}
             onPointerDown={e => down(e, { kind: "vertex", rowId: row.id, index: i })} style={{ cursor: "move" }} />)}
         </g>;
       })}
-      {plants.map(p => {
+      {show.plants !== false && plants.map(p => {
         const st = ROLE_STYLE[p.role] || ROLE_STYLE.companion; const isSel = (selected?.kind === "plant" && selected.id === p.id) || highlightIds?.includes(p.id);
         const r = Math.max(st.r, unit * 4); const dim = highlightRole && highlightRole !== p.role;
         const fill = fillFor?.(p) || st.fill; const symbol = symbolFor?.(p, r);
+        const g = growthFor?.(p);
+        if (g?.state === "removed") return <g key={p.id} data-testid={`studio-plant-${p.id}`} opacity="0.5"><circle cx={p.x} cy={p.y} r={r * 0.8} fill="none" stroke="#8a6b3f" strokeWidth={unit} strokeDasharray={`${unit * 3} ${unit * 3}`} /><title>removed</title></g>;
+        const canopy = g && g.r > r ? <circle cx={p.x} cy={p.y} r={g.r} fill={fill} opacity={g.state === "pruned" ? 0.22 : 0.34} stroke={fill} strokeOpacity="0.7" strokeWidth={unit} /> : null;
         const label = labelFor?.(p);
-        return <g key={p.id} data-testid={`studio-plant-${p.id}`} opacity={dim ? 0.3 : 1} onPointerDown={e => down(e, { kind: "plant", id: p.id })} style={{ cursor: "pointer" }}>
+        return <g key={p.id} data-testid={`studio-plant-${p.id}`} data-canopy={g ? g.r : undefined} opacity={dim ? 0.3 : 1} onPointerDown={e => down(e, { kind: "plant", id: p.id })} style={{ cursor: "pointer" }}>
+          {canopy}
           {symbol || <circle cx={p.x} cy={p.y} r={r} fill={fill} stroke={isSel ? "#C97455" : p.locked ? "#1f3b25" : "#fff"} strokeWidth={unit * (isSel ? 3 : 1.2)} />}
           {symbol && isSel && <circle cx={p.x} cy={p.y} r={r * 1.25} fill="none" stroke="#C97455" strokeWidth={unit * 3} />}
           {label && (label.length <= 3 ? pxPerM * r > 7 : pxPerM > 14) && <text x={p.x} y={label.length <= 3 ? p.y + r * 0.35 : p.y + r + unit * 12} textAnchor="middle" fontSize={label.length <= 3 ? r * 0.8 : unit * 11}
