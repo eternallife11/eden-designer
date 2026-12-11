@@ -6,6 +6,7 @@ import { SYNTROPIC_SUPPORT_IDS } from "@/rules/syntropicDesign";
 import { legalStatusFor, BLOCKING } from "@/rules/legal";
 import { polylineLength, offsetPoint, bearingOf } from "./geometry";
 import { defaultLayout } from "./edges";
+import { marketAreas } from "./marketGarden";
 import { slugName } from "./model";
 
 // Roles in a syntropic row. code = species code prefix (see design/codes). place: where along/across the row.
@@ -18,9 +19,17 @@ export const ROLES = [
   { id: "pollinator", code: "P", place: "edge" },    // flowering and aromatic plants
   { id: "understory", code: "V", place: "beds" },    // crops in the garden beds (area)
   { id: "ground", code: "G", place: "row" },         // living ground cover (area)
+  { id: "pasture", code: "G", place: "beds" },       // sown pasture in grazed alleys (area)
 ];
 export const ROLE_MAP = Object.fromEntries(ROLES.map(r => [r.id, r]));
-export const AREA_ROLES = new Set(["understory", "ground"]);
+export const AREA_ROLES = new Set(["understory", "ground", "pasture"]);
+/** Which area roles apply to a layout: crops in beds or market beds, pasture in grazed alleys. */
+export function roleApplies(role, layout = {}) {
+  const alley = layout.alley || "beds";
+  if (role === "pasture") return alley === "pasture";
+  if (role === "understory") return alley !== "pasture";
+  return true;
+}
 
 const f = (p, ...k) => (p.functions || []).some(x => k.includes(x));
 /** Which catalogue plants make sense for a role (the person can still choose any plant). */
@@ -33,6 +42,7 @@ export const ROLE_FIT = {
   pollinator: (p) => p.symbol === "herb" && f(p, "POLLINATOR", "AROMATIC", "MEDICINAL"),
   understory: (p) => p.symbol === "herb" && f(p, "FOOD") && p.lifecycle === "Pioneer",
   ground: (p) => p.symbol === "ground" || f(p, "GROUND_COVER"),
+  pasture: (p) => ["ground", "herb"].includes(p.symbol) && (f(p, "FODDER", "N_FIX") || (f(p, "GROUND_COVER") && !f(p, "FOOD", "AROMATIC"))),
 };
 export function candidatesForRole(role, jurisdiction = "unknown") {
   return PLANTS.filter(ROLE_FIT[role] || (() => true)).map(p => ({ plant: p, legal: legalStatusFor(p, jurisdiction) }))
@@ -43,6 +53,8 @@ const byLatin = (latin) => PLANTS.find(p => p.latin === latin)?.id;
 const ids = (...latins) => latins.map(byLatin).filter(Boolean);
 // The native support plant in Benjy's pattern is not in the catalogue yet: it is added as a named plant without catalogue checks.
 export const GIESTA = { key: `custom:${slugName("Giesta (Cytisus striatus)")}`, customName: "Giesta (Cytisus striatus)" };
+// Native narrow-leaved ash, the traditional leaf-fodder tree of Iberian field edges; not in the catalogue yet.
+export const FREIXO = { key: `custom:${slugName("Freixo (Fraxinus angustifolia)")}`, customName: "Freixo (Fraxinus angustifolia)" };
 
 /** Presets. every/first are planning figures from the draft pattern (to be replaced by Benjy), never prescriptions. */
 export const PRESETS = {
@@ -65,6 +77,31 @@ export const PRESETS = {
       biomass: { species: ids("Symphytum officinale"), everyM: 1, firstAtM: 0.5 },
       pollinator: { species: ids("Rosmarinus officinalis", "Thymus vulgaris", "Achillea millefolium"), everyM: 2.5, firstAtM: 2.25 },
       ground: { species: ids("Trifolium repens") },
+    },
+    customSpecies: [],
+  },
+  // Trees and fodder shrubs in a protected strip, with wide grazed alleys of legume-rich pasture between rows.
+  // Alley width (12 m each side here) follows the machinery and the animals: change it to fit the land.
+  silvopasture: {
+    layout: { style: "none", alley: "pasture", rowWidthM: 3, bedWidthM: 12, beds: "both", fenceStrip: true },
+    roles: {
+      main: { species: [...ids("Morus nigra", "Ceratonia siliqua", "Quercus suber"), FREIXO.key], everyM: 8, firstAtM: 2 },
+      support: { species: ids("Atriplex halimus"), everyM: 8, firstAtM: 6 },
+      pasture: { species: ids("Trifolium subterraneum", "Lolium multiflorum", "Cichorium intybus", "Trifolium incarnatum") },
+    },
+    customSpecies: [FREIXO],
+  },
+  // A fruit and flower hedge with standard market beds on both sides (0.75 m beds, 0.45 m paths, editable).
+  market_alley: {
+    layout: { style: "surface_wood", alley: "market", rowWidthM: 1.2, bedWidthM: 6, beds: "both" },
+    roles: {
+      main: { species: ids("Prunus persica", "Cydonia oblonga"), everyM: 6, firstAtM: 1.5 },
+      companion: { species: ids("Punica granatum", "Sambucus nigra"), everyM: 6, firstAtM: 4.5 },
+      pollinator: { species: ids("Calendula officinalis", "Achillea millefolium", "Borago officinalis"), everyM: 3, firstAtM: 3 },
+      biomass: { species: ids("Symphytum officinale"), everyM: 1.5, firstAtM: 0.75 },
+      ground: { species: ids("Trifolium repens") },
+      understory: { species: ids("Lactuca sativa", "Brassica oleracea var. sabellica", "Daucus carota subsp. sativus", "Allium cepa", "Vicia faba",
+        "Solanum lycopersicum", "Capsicum annuum", "Cucurbita pepo", "Phaseolus vulgaris", "Beta vulgaris subsp. vulgaris") },
     },
     customSpecies: [],
   },
@@ -107,6 +144,8 @@ export function generateRow(row) {
     const cfg = row.roles?.[role];
     if (!cfg?.species?.length) continue;
     if (AREA_ROLES.has(role)) {
+      if (!roleApplies(role, layout)) continue;
+      if (role === "understory" && layout.alley === "market") { areas.push(...marketAreas({ ...row, layout })); continue; }
       const beds = layout.beds === "both" ? 2 : layout.beds === "none" ? 0 : 1;
       const areaM2 = role === "ground" ? L * layout.rowWidthM : L * layout.bedWidthM * beds;
       areas.push({ id: `${row.id}:${role}`, rowId: row.id, role, species: [...cfg.species], areaM2: Math.round(areaM2 * 10) / 10 });

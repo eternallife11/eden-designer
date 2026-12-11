@@ -50,3 +50,8 @@ export function offsetPolyline(points, offset, step = 0.5) {
   const n = Math.max(2, Math.ceil(L / step) + 1);
   return Array.from({ length: n }, (_, i) => { const p = offsetPoint(points, (L * i) / (n - 1), offset); return [p.x, p.y]; });
 }
+/** Where a point sits relative to a row: distance along it and signed sideways offset (positive = left). */
+export function locateOn(points, p) {
+  const { s } = projectOnto(points, p); const q = pointAt(points, s);
+  return { s, offset: (p[0] - q.x) * Math.sin(q.angle) - (p[1] - q.y) * Math.cos(q.angle) };
+}

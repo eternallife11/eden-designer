@@ -6,9 +6,20 @@ import edgesKnowledge from "@/knowledge/methods/edges.json";
 export const EDGE_STYLES = ["double_trench", "single_edge", "surface_wood", "hugel", "mulch_path", "none"];
 export const DIGS = new Set(["double_trench", "single_edge"]);          // trench with buried wood
 export const SUGGESTED = { rowWidthM: 1.5, edgeWidthM: 1.2, edgeRange: [1, 1.5], bedWidthM: 3 };
+// What fills the strips beside the row: garden beds (default), standard market-garden beds, or grazed pasture alleys.
+export const ALLEYS = ["beds", "market", "pasture"];
+// Market-garden starting points: 0.75 m beds with 0.45 m paths is a common small-scale standard (editable).
+export const MARKET = { bedM: 0.75, pathM: 0.45 };
 
 export function defaultLayout() {
-  return { style: "double_trench", side: "both", rowWidthM: SUGGESTED.rowWidthM, edgeWidthM: SUGGESTED.edgeWidthM, bedWidthM: SUGGESTED.bedWidthM, beds: "both" };
+  return { style: "double_trench", side: "both", rowWidthM: SUGGESTED.rowWidthM, edgeWidthM: SUGGESTED.edgeWidthM, bedWidthM: SUGGESTED.bedWidthM, beds: "both",
+    alley: "beds", marketBedM: MARKET.bedM, marketPathM: MARKET.pathM, fenceStrip: false };
+}
+/** Standard market beds that fit in one side strip: beds and paths alternate, starting and ending with a bed. */
+export function marketBeds(layout) {
+  const L = { ...defaultLayout(), ...layout };
+  const bed = L.marketBedM > 0 ? L.marketBedM : MARKET.bedM, path = L.marketPathM >= 0 ? L.marketPathM : MARKET.pathM;
+  return Math.max(0, Math.floor((L.bedWidthM + path + 1e-9) / (bed + path)));
 }
 /** Which sides carry an edge for a style (the double Abundant Edge is the default conceptual arrangement). */
 export function edgeSides(layout) {
@@ -30,7 +41,7 @@ export function crossSection(layout = defaultLayout()) {
     const sign = side === "left" ? 1 : -1;
     let edge = half;
     if (sides.has(side)) { bands.push({ kind: "edge", side, style: L.style, widthM: L.edgeWidthM, from: sign * half, to: sign * (half + L.edgeWidthM) }); edge = half + L.edgeWidthM; }
-    if (L.beds === "both" || L.beds === side) bands.push({ kind: "bed", side, widthM: L.bedWidthM, from: sign * edge, to: sign * (edge + L.bedWidthM) });
+    if (L.beds === "both" || L.beds === side) bands.push({ kind: "bed", use: ALLEYS.includes(L.alley) ? L.alley : "beds", side, widthM: L.bedWidthM, from: sign * edge, to: sign * (edge + L.bedWidthM) });
   }
   return bands.sort((a, b) => Math.max(b.from, b.to) - Math.max(a.from, a.to));
 }
@@ -59,3 +70,8 @@ export function edgeSuitability(style, site = {}) {
 /** Layers of the Abundant Edge, top to bottom, with their evidence labels (from the Knowledge Garden). */
 export const abundantEdgeLayers = () => edgesKnowledge.styles.abundant_edge.layers_top_to_bottom;
 export const edgeRule = () => ({ rule: edgesKnowledge.rule, biomass: edgesKnowledge.biomass_rule, golden: edgesKnowledge.golden_rule, status: edgesKnowledge.status });
+/** Sideways limits of the whole row footprint (row, edges and beds or alleys), for moving a plant across it. */
+export function footprint(layout) {
+  const b = crossSection(layout); if (!b.length) return [0, 0];
+  const all = b.flatMap(x => [x.from, x.to]); return [Math.min(...all), Math.max(...all)];
+}

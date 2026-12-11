@@ -19,7 +19,7 @@ function Illustration({ plant }) {
 const Row = ({ label, children }) => (children ? <div className="grid grid-cols-[110px_1fr] gap-2 py-1 border-b border-[color:var(--stone-dark)]/40"><dt className="text-[color:var(--ink-soft)]">{label}</dt><dd>{children}</dd></div> : null);
 
 /** Everything about one plant in the design, and the simple actions on it. */
-export function PlantPanel({ plant, row, design, jurisdiction, onReplace, onReplaceAll, onDuplicate, onRemove, onNudge, onRoleSpacing, onRoleCount, onUnlock, NumberInput }) {
+export function PlantPanel({ plant, row, design, jurisdiction, onReplace, onReplaceAll, onDuplicate, onRemove, onNudge, onRoleSpacing, onRoleCount, onUnlock, onOffset, NumberInput }) {
   const { t, fmtN } = useI18n();
   const [replaceWith, setReplaceWith] = useState("");
   const p = PLANT_MAP[plant.speciesKey];
@@ -76,6 +76,7 @@ export function PlantPanel({ plant, row, design, jurisdiction, onReplace, onRepl
         <button type="button" onClick={onRemove} className="eden-btn-ghost rounded-full px-3 py-2 min-h-[40px] text-xs" data-testid="studio-plant-remove">{t("cr.ui.remove")}</button>
         {plant.locked && <button type="button" onClick={onUnlock} className="underline text-xs min-h-[40px]">{t("st.plant.unlock")}</button>}
       </div>
+      {onOffset && <NumberInput label={t("st.plant.offset")} value={Math.round((plant.offset || 0) * 100) / 100} onCommit={onOffset} testId="studio-plant-offset" allowNegative />}
       <p className="text-[11px] text-[color:var(--ink-soft)]">{t("st.plant.moveHelp")}</p>
       {row && !["understory", "ground"].includes(plant.role) && <div className="flex flex-wrap gap-3 rounded-xl bg-white/60 p-2">
         <NumberInput label={t("st.plant.roleSpacing")} value={cfg.everyM} onCommit={v => v > 0.1 && onRoleSpacing(v)} testId="studio-plant-spacing" />

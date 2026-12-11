@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { crossSection } from "@/design/edges";
+import { crossSection, marketBeds, defaultLayout } from "@/design/edges";
 import { offsetPolyline } from "@/design/geometry";
 import { ROLE_MAP } from "@/design/rowBuilder";
 import { ELEMENTS } from "@/design/elements";
@@ -9,7 +9,25 @@ export const ROLE_STYLE = {
   main: { r: 0.7, fill: "#3f6f3a" }, support: { r: 0.5, fill: "#b8862f" }, nfix: { r: 0.4, fill: "#7a9a3a" },
   companion: { r: 0.45, fill: "#6b8f5a" }, biomass: { r: 0.2, fill: "#8a6b3f" }, pollinator: { r: 0.22, fill: "#9a6bb0" },
 };
-const BAND = { bed: { stroke: "#cfe3b5", opacity: 0.75 }, edge: { stroke: "#8a6b3f", opacity: 0.7 }, row: { stroke: "#6b8f5a", opacity: 0.85 } };
+const BAND = { bed: { stroke: "#cfe3b5", opacity: 0.75 }, edge: { stroke: "#8a6b3f", opacity: 0.7 }, row: { stroke: "#6b8f5a", opacity: 0.85 },
+  pasture: { stroke: "#e3e7b4", opacity: 0.6 }, market: { stroke: "#efe6d2", opacity: 0.6 } };
+/** Market alleys are drawn bed by bed (paths between them stay pale); pasture alleys show the fence of the tree strip. */
+function bandPaths(row, b, i, groundShare) {
+  const mid = (b.from + b.to) / 2;
+  const kind = b.kind === "bed" && b.use !== "beds" && b.use ? b.use : b.kind;
+  const base = <path key={i} d={path(offsetPolyline(row.points, mid))} fill="none" stroke={BAND[kind].stroke} strokeOpacity={BAND[kind].opacity * (b.kind === "row" ? 0.35 + 0.65 * groundShare : 1)}
+    strokeWidth={b.widthM} strokeLinecap="butt" strokeLinejoin="round" strokeDasharray={b.kind === "edge" ? `${b.widthM * 0.5} ${b.widthM * 0.15}` : undefined} data-band={kind} />;
+  if (kind === "market") {
+    const L = { ...defaultLayout(), ...row.layout }; const sign = Math.sign(b.from + b.to) || 1; const inner = Math.min(Math.abs(b.from), Math.abs(b.to));
+    return <g key={i}>{base}{Array.from({ length: marketBeds(L) }, (_, j) => { const c = sign * (inner + j * (L.marketBedM + L.marketPathM) + L.marketBedM / 2);
+      return <path key={j} d={path(offsetPolyline(row.points, c))} fill="none" stroke="#a9cf8a" strokeOpacity="0.85" strokeWidth={L.marketBedM} data-testid="studio-market-bed" />; })}</g>;
+  }
+  if (kind === "pasture" && row.layout?.fenceStrip) {
+    const sign = Math.sign(b.from + b.to) || 1; const inner = Math.min(Math.abs(b.from), Math.abs(b.to));
+    return <g key={i}>{base}<path d={path(offsetPolyline(row.points, sign * inner))} fill="none" stroke="#7a5a3a" strokeWidth="0.15" strokeDasharray="0.6 0.4" data-testid="studio-fence" /></g>;
+  }
+  return base;
+}
 const path = (pts) => pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(" ");
 
 export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [], plants = [], selected, tool, draft = [], onBackground, onSelectRow, onSelectPlant,
@@ -98,8 +116,7 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
       {(show.rows !== false) && rows.map(row => {
         const isSel = selected?.kind === "row" && selected.id === row.id;
         return <g key={row.id} data-testid={`studio-row-${row.id}`} onPointerDown={e => down(e, { kind: "row", id: row.id })}>
-          {crossSection(row.layout).map((b, i) => { const mid = (b.from + b.to) / 2; const pts = offsetPolyline(row.points, mid);
-            return <path key={i} d={path(pts)} fill="none" stroke={BAND[b.kind].stroke} strokeOpacity={BAND[b.kind].opacity * (b.kind === "row" ? 0.35 + 0.65 * groundShare : 1)} strokeWidth={b.widthM} strokeLinecap="butt" strokeLinejoin="round" strokeDasharray={b.kind === "edge" ? `${b.widthM * 0.5} ${b.widthM * 0.15}` : undefined} />; })}
+          {crossSection(row.layout).map((b, i) => bandPaths(row, b, i, groundShare))}
           <path d={path(row.points)} fill="none" stroke={isSel ? "#C97455" : "#2f5d3a"} strokeWidth={unit * (isSel ? 3 : 1.5)} strokeDasharray={`${unit * 6} ${unit * 4}`} />
           {isSel && !clean && tool === "select" && row.points.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={unit * 9} fill="#fff" stroke="#C97455" strokeWidth={unit * 2} data-testid={`studio-vertex-${i}`}
             onPointerDown={e => down(e, { kind: "vertex", rowId: row.id, index: i })} style={{ cursor: "move" }} />)}

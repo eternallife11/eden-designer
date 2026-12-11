@@ -47,7 +47,7 @@ const path = require("path");
       if (phone) { NT(`${tag}: dragging a plant with a finger`, "Playwright cannot drag with touch; checked with the mouse on desktop"); }
       const tree = page.locator('[data-testid^="studio-plant-"][data-testid*=":main:"]').first();
       const tid = (await tree.getAttribute("data-testid")).replace("studio-plant-", "");
-      const tb = await tree.boundingBox();
+      await tree.scrollIntoViewIfNeeded(); const tb = await tree.boundingBox();
       await page.mouse.move(tb.x + tb.width / 2, tb.y + tb.height / 2); await page.mouse.down();
       await page.mouse.move(tb.x + tb.width / 2 + 25, tb.y + tb.height / 2, { steps: 5 }); await page.mouse.up();
       await page.waitForTimeout(1200);

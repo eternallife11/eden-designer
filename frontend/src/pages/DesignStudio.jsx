@@ -11,6 +11,7 @@ import { PlantList } from "@/components/studio/PlantList";
 import { StrataView } from "@/components/studio/StrataView";
 import { SeasonsView } from "@/components/studio/SeasonsView";
 import { CompareView } from "@/components/studio/CompareView";
+import { SoilView } from "@/components/studio/SoilView";
 import { SCENARIO_IDS, copyScenario, applyTemplate, renameScenario, TEMPLATES } from "@/design/scenarios";
 import { STAGES, plantAt, groundCover, bedLight, stageCaption, DEFAULT_MANAGEMENT } from "@/design/growth";
 import { ELEMENTS, ELEMENT_CATEGORIES, newElement, nextZoneNumber, bboxOf, areaOf, needsWaterGate, inZone } from "@/design/elements";
@@ -24,9 +25,9 @@ import { parseDecimal } from "@/i18n/core";
 import { PLANT_MAP } from "@/data/plants";
 import { jurisdictionOf } from "@/rules/legal";
 import { ensureDesign, emptyScenario, addSpecies, updateSpecies, ORIGIN_COLOURS } from "@/design/model";
-import { newRow, regenerateRow, generateRow, candidatesForRole, rowMeasurement, ROLES, AREA_ROLES, PRESETS } from "@/design/rowBuilder";
-import { EDGE_STYLES, edgeSuitability, totalWidth, SUGGESTED } from "@/design/edges";
-import { offsetPoint, projectOnto, polylineLength } from "@/design/geometry";
+import { newRow, regenerateRow, generateRow, candidatesForRole, rowMeasurement, roleApplies, ROLES, AREA_ROLES, PRESETS } from "@/design/rowBuilder";
+import { EDGE_STYLES, ALLEYS, edgeSuitability, totalWidth, footprint, marketBeds, SUGGESTED } from "@/design/edges";
+import { offsetPoint, locateOn, polylineLength } from "@/design/geometry";
 import { planExtent, BLANK } from "@/design/extent";
 
 const uid = (p) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
@@ -39,12 +40,12 @@ function relocate(scenario, row) {
   return { ...scenario, plants: scenario.plants.map(p => { if (p.rowId !== row.id) return p; const q = offsetPoint(row.points, p.s, p.offset || 0); return { ...p, x: q.x, y: q.y }; }) };
 }
 
-function NumberInput({ label, value, onCommit, testId }) {
+function NumberInput({ label, value, onCommit, testId, allowNegative = false }) {
   const { t, fmtN } = useI18n();
   const [raw, setRaw] = useState(value == null ? "" : fmtN(value, { maximumFractionDigits: 2 }));
   const [err, setErr] = useState("");
   useEffect(() => { setRaw(value == null ? "" : fmtN(value, { maximumFractionDigits: 2 })); }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
-  const commit = () => { const r = parseDecimal(raw); if (!r.ok || r.empty || r.value < 0) { setErr(r.reason === "ambiguous" ? t("cr.ui.numAmbiguous") : t("cr.ui.numInvalid")); return; } setErr(""); if (r.value !== value) onCommit(r.value); };
+  const commit = () => { const r = parseDecimal(raw, { allowNegative }); if (!r.ok || r.empty || (r.value < 0 && !allowNegative)) { setErr(r.reason === "ambiguous" ? t("cr.ui.numAmbiguous") : t("cr.ui.numInvalid")); return; } setErr(""); if (r.value !== value) onCommit(r.value); };
   return <label className="block text-xs">{label}
     <input type="text" inputMode="decimal" value={raw} onChange={e => setRaw(e.target.value)} onBlur={commit} onKeyDown={e => e.key === "Enter" && commit()} data-testid={testId}
       className={`mt-1 block w-24 rounded-lg border px-2 py-2 min-h-[40px] text-sm ${err ? "border-red-700" : "border-[color:var(--stone-dark)]"}`} />
@@ -137,6 +138,18 @@ export default function DesignStudio() {
     return next;
   }, { commit });
   const deleteRow = (rowId) => { if (!window.confirm(t("st.row.deleteConfirm"))) return; setScenario(sc => ({ ...sc, rows: sc.rows.filter(r => r.id !== rowId), plants: sc.plants.filter(p => p.rowId !== rowId), seedAreas: (sc.seedAreas || []).filter(a => a.rowId !== rowId) })); setSelected(null); };
+  /** Start a row from a preset: its plants, its layout (alley type, widths) and any named plants it brings. */
+  function applyPreset(row, presetId) {
+    const preset = PRESETS[presetId] || PRESETS.empty; const fresh = newRow(row.id, row.points, { presetId });
+    change(d => {
+      const withCustom = addSpecies(d, (preset.customSpecies || []).filter(c => !d.species?.[c.key]).map(c => ({ customName: c.customName, origin: "consultant", requestedQty: null, source: "pattern" })), { mode: "add" });
+      const sc = withCustom.scenarios[sid] || emptyScenario(sid);
+      const next = { ...row, presetId, roles: fresh.roles, layout: { ...row.layout, ...preset.layout } };
+      const keep = { ...sc, rows: sc.rows.map(r => (r.id === row.id ? next : r)), plants: sc.plants.filter(p => p.rowId !== row.id || p.locked) };
+      return { ...withCustom, scenarios: { ...withCustom.scenarios, [sid]: regenerateRow(relocate(keep, next), next) } };
+    });
+  }
+  const setLayout = (row, patch) => updateRow(row.id, { layout: { ...row.layout, ...patch } });
   const setRole = (row, role, patch) => updateRow(row.id, { roles: { ...row.roles, [role]: { ...(row.roles?.[role] || { species: [] }), ...patch } } });
 
   function dragVertex(rowId, index, pt, done) {
@@ -147,8 +160,10 @@ export default function DesignStudio() {
   function dragPlant(plantId, pt, done) {
     setScenario(sc => {
       const p = sc.plants.find(x => x.id === plantId); const row = sc.rows.find(r => r.id === p?.rowId); if (!p || !row) return sc;
-      const { s } = projectOnto(row.points, pt); const q = offsetPoint(row.points, s, p.offset || 0);
-      return { ...sc, plants: sc.plants.map(x => (x.id === plantId ? { ...x, s: Math.round(s * 100) / 100, x: q.x, y: q.y, locked: true } : x)) };
+      // A plant can be moved anywhere across its row's footprint: along the row and sideways into an edge, bed or alley.
+      const at = locateOn(row.points, pt); const [lo, hi] = footprint(row.layout);
+      const offset = Math.round(Math.max(lo, Math.min(hi, at.offset)) * 100) / 100; const q = offsetPoint(row.points, at.s, offset);
+      return { ...sc, plants: sc.plants.map(x => (x.id === plantId ? { ...x, s: Math.round(at.s * 100) / 100, offset, x: q.x, y: q.y, locked: true } : x)) };
     }, { commit: done });
   }
   /** Change one plant: it becomes "edited by hand" (locked) so regenerating keeps it. Position follows its row. */
@@ -219,7 +234,7 @@ export default function DesignStudio() {
         <select value="" onChange={e => { const [kind, arg] = e.target.value.split(":"); e.target.value = "";
             if (kind === "copy" && window.confirm(t("st.copyConfirm", { from: sid, to: arg }))) change(d => copyScenario(d, sid, arg));
             if (kind === "tpl" && window.confirm(t("st.tplConfirm", { s: sid }))) { change(d => applyTemplate(d, sid, arg)); setSelected(null); } }}
-          aria-label={t("st.scenarioActions")} data-testid="studio-scenario-actions" className="rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px] text-xs">
+          aria-label={t("st.scenarioActions")} data-testid="studio-scenario-actions" className="max-w-full rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px] text-xs">
           <option value="">{t("st.scenarioActions")}</option>
           {SCENARIO_IDS.filter(x => x !== sid).map(x => <option key={x} value={`copy:${x}`}>{t("st.copyTo", { s: x })}</option>)}
           {Object.keys(TEMPLATES).map(k => <option key={k} value={`tpl:${k}`}>{t(`st.tpl.${k}`)}</option>)}
@@ -228,7 +243,7 @@ export default function DesignStudio() {
       </div>
 
       <div className={`mt-3 flex flex-wrap items-center gap-2 ${presentation ? "hidden" : ""}`} role="toolbar" aria-label="Studio tools">
-        {["plan", "section", "layers", "seasons", "list", "compare"].map(v => <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)} data-testid={`studio-tab-${v}`}
+        {["plan", "section", "layers", "seasons", "list", "soil", "compare"].map(v => <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)} data-testid={`studio-tab-${v}`}
           className={`rounded-full px-4 py-2 min-h-[44px] text-sm border ${tab === v ? "bg-[color:var(--forest)] text-white border-[color:var(--forest)]" : "eden-btn-ghost"}`}>{t(`st.view.${v}`)}</button>)}
         <span className="w-px h-8 bg-[color:var(--stone-dark)] mx-1" />
         {["select", "row", "element"].map(v => <button key={v} type="button" aria-pressed={tool === v} onClick={() => { setTool(v); setDraft([]); setTab("plan"); }} data-testid={`studio-tool-${v}`}
@@ -296,6 +311,7 @@ export default function DesignStudio() {
           {tab === "list" && <PlantList design={design} scenario={scenario} onSpecies={(key, patch) => change(d => updateSpecies(d, key, patch))}
             onSelectPlants={(ids) => { setTab("plan"); setHighlightIds(ids); setSelected({ kind: "plant", id: ids[0] }); }} />}
           {tab === "section" && <SectionView row={selRow} plants={scenario.plants || []} nameOf={(p) => nameOf(p.speciesKey)} stageIdx={stageIdx} management={management} />}
+          {tab === "soil" && <SoilView design={design} scenario={scenario} />}
           {tab === "compare" && <CompareView design={design} extent={plan.extent} onOpen={(x) => { change(d => ({ ...d, activeScenario: x })); setTab("plan"); setSelected(null); }} />}
           {tab === "layers" && <StrataView design={design} plants={scenario.plants || []} stageIdx={stageIdx} management={management} />}
           {tab === "seasons" && <SeasonsView design={design} scenario={scenario} hemisphere={project.state?.contourRow?.answers?.place?.hemisphere === "south" ? "south" : "north"}
@@ -339,7 +355,8 @@ export default function DesignStudio() {
             onReplace={(key) => editPlant(selPlant.id, () => ({ speciesKey: key }))}
             onReplaceAll={(key, scope) => replaceAll(selPlant.speciesKey, key, scope === "row" ? selPlant.rowId : null)}
             onDuplicate={() => duplicatePlant(selPlant)} onRemove={() => removePlant(selPlant.id)} onUnlock={() => unlockPlant(selPlant.id)}
-            onNudge={(d) => editPlant(selPlant.id, (p, row) => ({ offset: Math.max(-row.layout.rowWidthM / 2, Math.min(row.layout.rowWidthM / 2, (p.offset || 0) + d)) }))}
+            onNudge={(d) => editPlant(selPlant.id, (p, row) => { const [lo, hi] = footprint(row.layout); return { offset: Math.max(lo, Math.min(hi, (p.offset || 0) + d)) }; })}
+            onOffset={(v) => editPlant(selPlant.id, (p, row) => { const [lo, hi] = footprint(row.layout); return { offset: Math.max(lo, Math.min(hi, v)) }; })}
             onRoleSpacing={(v) => setRole(selRow, selPlant.role, { everyM: v })}
             onRoleCount={(n) => { const cfg = selRow.roles[selPlant.role] || {}; const L = polylineLength(selRow.points); const first = cfg.firstAtM ?? 0; setRole(selRow, selPlant.role, { everyM: n > 1 ? Math.max(0.2, Math.round(((L - 0.25 - first) / (n - 1)) * 100) / 100) : L }); }} />}
           {selRow && <div className="parchment-card rounded-2xl p-4 text-sm grid gap-3" data-testid="studio-row-panel">
@@ -353,29 +370,38 @@ export default function DesignStudio() {
             <label className="flex items-start gap-2 text-xs"><input type="checkbox" checked={!!selRow.followContour} onChange={e => updateRow(selRow.id, { followContour: e.target.checked }, { regenerate: false })} className="mt-1" />
               <span><strong>{t("st.row.contour")}</strong><span className="block text-[color:var(--ink-soft)]">{t("st.row.contourHelp")}</span></span></label>
             <div className="flex flex-wrap items-end gap-2">
-              <label className="text-xs">{t("st.row.preset")}<select value={selRow.presetId} onChange={e => { if (window.confirm(t("st.row.applyConfirm"))) { const fresh = newRow(selRow.id, selRow.points, { presetId: e.target.value }); updateRow(selRow.id, { presetId: e.target.value, roles: fresh.roles, layout: { ...selRow.layout, style: fresh.layout.style } }); } }}
+              <label className="text-xs">{t("st.row.preset")}<select value={selRow.presetId} onChange={e => { if (window.confirm(t("st.row.applyConfirm"))) applyPreset(selRow, e.target.value); }}
                 className="mt-1 block rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px]" data-testid="studio-row-preset">
                 {Object.keys(PRESETS).map(k => <option key={k} value={k}>{t(`st.preset.${k}`)}</option>)}</select></label>
             </div>
+            {t.has(`st.presetNote.${selRow.presetId}`) && <p className="text-xs rounded-lg bg-white/60 p-2" data-testid="studio-preset-note">{t(`st.presetNote.${selRow.presetId}`)}</p>}
 
             <fieldset className="grid gap-2" data-testid="studio-layout"><legend className="font-semibold">{t("st.layout.h")}</legend>
               <label className="text-xs">{t("st.layout.style")}<select value={selRow.layout.style} onChange={e => updateRow(selRow.id, { layout: { ...selRow.layout, style: e.target.value } })} data-testid="studio-edge-style"
                 className="mt-1 block w-full rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px]">{EDGE_STYLES.map(s => <option key={s} value={s}>{t(`st.style.${s}`)}</option>)}</select></label>
+              <label className="text-xs">{t("st.layout.alley")}<select value={selRow.layout.alley || "beds"} onChange={e => setLayout(selRow, { alley: e.target.value })} data-testid="studio-alley"
+                className="mt-1 block w-full rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px]">{ALLEYS.map(a => <option key={a} value={a}>{t(`st.alley.${a}`)}</option>)}</select></label>
               {selRow.layout.style === "single_edge" && <label className="text-xs">{t("st.layout.side")}<select value={selRow.layout.side} onChange={e => updateRow(selRow.id, { layout: { ...selRow.layout, side: e.target.value } })} className="ml-2 rounded-lg border px-2 py-2 min-h-[40px]">{["left", "right"].map(s => <option key={s} value={s}>{t(`st.side.${s}`)}</option>)}</select></label>}
               <p className={`text-xs rounded-lg p-2 ${suit.status === "not_advised" ? "bg-[#fbe6df]" : suit.status === "check" ? "bg-[#fbf1e4]" : "bg-[#e8f1e3]"}`} data-testid="studio-suitability">
                 {suit.status === "not_advised" ? <>{t("st.suit.not_advised")} {suit.reasons.map(r => t(`st.suit.${r}`)).join("; ")}. {t("st.suit.alt")}</> : t(`st.suit.${suit.status}`)}</p>
               <div className="flex flex-wrap gap-3">
                 <NumberInput label={t("st.layout.row")} value={selRow.layout.rowWidthM} onCommit={v => v > 0 && updateRow(selRow.id, { layout: { ...selRow.layout, rowWidthM: v } })} testId="studio-row-width" />
                 {selRow.layout.style !== "none" && <NumberInput label={t("st.layout.edge")} value={selRow.layout.edgeWidthM} onCommit={v => v > 0 && updateRow(selRow.id, { layout: { ...selRow.layout, edgeWidthM: v } })} testId="studio-edge-width" />}
-                <NumberInput label={t("st.layout.bed")} value={selRow.layout.bedWidthM} onCommit={v => v >= 0 && updateRow(selRow.id, { layout: { ...selRow.layout, bedWidthM: v } })} testId="studio-bed-width" />
+                <NumberInput label={t(`st.layout.bed.${selRow.layout.alley || "beds"}`)} value={selRow.layout.bedWidthM} onCommit={v => v >= 0 && updateRow(selRow.id, { layout: { ...selRow.layout, bedWidthM: v } })} testId="studio-bed-width" />
               </div>
+              {selRow.layout.alley === "market" && <div className="grid gap-1 rounded-xl bg-white/60 p-2" data-testid="studio-market-layout"><div className="flex flex-wrap gap-3">
+                <NumberInput label={t("st.layout.marketBed")} value={selRow.layout.marketBedM ?? 0.75} onCommit={v => v > 0 && setLayout(selRow, { marketBedM: v })} testId="studio-market-bed-width" />
+                <NumberInput label={t("st.layout.marketPath")} value={selRow.layout.marketPathM ?? 0.45} onCommit={v => setLayout(selRow, { marketPathM: v })} testId="studio-market-path-width" /></div>
+                <p className="text-xs" data-testid="studio-market-count">{t("st.layout.marketCount", { n: marketBeds(selRow.layout) })}</p></div>}
+              {selRow.layout.alley === "pasture" && <label className="flex items-start gap-2 text-xs rounded-xl bg-white/60 p-2"><input type="checkbox" checked={!!selRow.layout.fenceStrip} onChange={e => setLayout(selRow, { fenceStrip: e.target.checked })} className="mt-1" data-testid="studio-fence-strip" />
+                <span><strong>{t("st.layout.fence")}</strong><span className="block text-[color:var(--ink-soft)]">{t("st.layout.fenceHelp")}</span></span></label>}
               <label className="text-xs">{t("st.layout.beds")}<select value={selRow.layout.beds} onChange={e => updateRow(selRow.id, { layout: { ...selRow.layout, beds: e.target.value } })} className="ml-2 rounded-lg border px-2 py-2 min-h-[40px]">{["both", "left", "right", "none"].map(s => <option key={s} value={s}>{t(`st.beds.${s}`)}</option>)}</select></label>
               <p className="text-xs text-[color:var(--ink-soft)]">{t("st.layout.total", { w: fmtN(totalWidth(selRow.layout)) })} · {t("st.layout.suggestion")} ({fmtN(SUGGESTED.edgeRange[0])}–{fmtN(SUGGESTED.edgeRange[1])} m)</p>
             </fieldset>
 
             <fieldset className="grid gap-2" data-testid="studio-roles"><legend className="font-semibold">{t("st.roles.h")}</legend>
               <p className="text-xs text-[color:var(--ink-soft)]">{t("st.legal")}</p>
-              {ROLES.map(r => { const cfg = selRow.roles?.[r.id] || { species: [] }; const area = AREA_ROLES.has(r.id); const cands = candidatesForRole(r.id, jurisdiction);
+              {ROLES.filter(r => roleApplies(r.id, selRow.layout) && (r.id !== "pasture" || selRow.layout.alley === "pasture")).map(r => { const cfg = selRow.roles?.[r.id] || { species: [] }; const area = AREA_ROLES.has(r.id); const cands = candidatesForRole(r.id, jurisdiction);
                 return <div key={r.id} className="rounded-xl bg-white/60 p-2" data-testid={`studio-role-${r.id}`}>
                   <div className="flex items-center justify-between gap-2"><strong className="text-xs">{r.code} · {t(`st.role.${r.id}`)}</strong>
                     <span className="text-[11px] text-[color:var(--ink-soft)]">{area ? t("st.role.area") : cfg.species.length ? `${t("st.role.every", { m: fmtN(cfg.everyM || 0) })}` : ""}</span></div>
@@ -394,7 +420,7 @@ export default function DesignStudio() {
                 </div>; })}
             </fieldset>
             <button type="button" onClick={() => { updateRow(selRow.id, {}); toast.success(t("st.generated", { n: generateRow(selRow).plants.length })); }} className="eden-btn-primary rounded-full px-4 py-2 min-h-[44px]" data-testid="studio-generate">{t("st.generate")}</button>
-            <p className="text-xs" data-testid="studio-row-counts">{t("st.counts", { n: rowPlants.length })}{rowAreas.map(a => ` · ${t("st.areas", { a: fmtN(a.areaM2), what: t(`st.role.${a.role}`).toLowerCase() })}`).join("")}</p>
+            <p className="text-xs" data-testid="studio-row-counts">{t("st.counts", { n: rowPlants.length })}{Object.entries(rowAreas.reduce((m, a) => ({ ...m, [a.role]: (m[a.role] || 0) + a.areaM2 }), {})).map(([role, area]) => ` · ${t("st.areas", { a: fmtN(Math.round(area * 10) / 10), what: t(`st.role.${role}`).toLowerCase() })}`).join("")}</p>
             <p className="text-xs text-[color:var(--ink-soft)]">{t("st.estimate")}</p>
           </div>}
         </aside>

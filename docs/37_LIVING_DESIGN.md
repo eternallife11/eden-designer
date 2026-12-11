@@ -44,17 +44,34 @@ scripts/review-container.sh testers     # http://127.0.0.1:8090, a separate serv
 | 13 | Implementation and export | **Implemented:** a 13-section report with the separations you asked for, print to PDF and plant-list CSV. **Not built:** a DOCX or PPTX export. |
 | 14 | Milestones, testing, review entry, mobile option | **Implemented:** see below. |
 
+## M7 · Silvopasture, market gardens, soil and seed (after first review)
+
+| Feature | Status |
+| --- | --- |
+| **Silvopasture preset** | **Implemented.** Fodder and food trees (black mulberry, carob, cork oak and native *freixo*, *Fraxinus angustifolia*, as a named plant) every 8 m. Mediterranean saltbush between them. A 3 m fenced tree strip with 12 m grazed alleys each side, sown with a legume-rich pasture mix. All values are editable. |
+| **Market-garden alley preset** | **Implemented.** A low fruit-and-flower hedge with standard market beds (0.75 m beds, 0.45 m paths, editable). Every bed carries a cool-season and a warm-season crop. Crops move one bed along each year, with families interleaved so the same family rarely returns to a bed; any repeat is reported. |
+| **Beside the row** | **Implemented.** Each row now chooses garden beds, market beds or grazed pasture alleys, shown on the plan (single beds, fence line) and in the side section. |
+| **Soil & seed view** | **Implemented.** Seed per species in kg, from typical published sowing rates, shared within mixes. Yearly chop-and-drop and cover-crop dry matter as rough ranges. What has to come in: woodchip, buried wood (only where digging is allowed), path chip, yearly compost, fence metres and tree guards. Also in the report. |
+| **Move a plant across its row** | **Implemented.** Drag sideways into an edge, bed or alley, or type the offset; it stays within the row footprint. **Not built:** a plant with no row at all. |
+| **Fire-safe spacing near buildings** | **Not built yet.** It needs the current official Portuguese fuel-management rules checked first. |
+
+The numbers are planning ranges, not prescriptions:
+- **Sowing rates:** typical extension ranges for each species sown alone (e.g. SARE *Managing Cover Crops Profitably*).
+- **Biomass yields:** rough practitioner-style ranges. Weigh a few barrows of cuttings on site.
+- **Pasture:** legume-rich biodiverse sown pastures are a documented Portuguese practice. On acidic granite soils, check acid-tolerant subterranean clover cultivars and serradela with the seed supplier.
+
 ## Tests (local, at the PR head)
 
 | Check | Result |
 | --- | --- |
-| Frontend unit tests (Jest) | PASS 218 |
+| Frontend unit tests (Jest) | PASS 236 |
 | Backend in-process tests | PASS 31 |
 | Critical smoke | PASS 10 |
 | Living Canvas | PASS 11 |
 | Onboarding and journey | PASS 35 |
 | Design studio | PASS 48 |
 | Scenarios and report (PDF text read back) | PASS 15 |
+| Presets, soil & seed, sideways move (desktop and phone) | PASS 39 |
 | Storage and recovery, and Portuguese pilot runs | Run separately; results in the PR |
 | Docker review, testers and sample persistence | Run in CI |
 | Finger drag on a real phone, real printer, real scaled client plan, native Portuguese review, Cloudflare Access with real friends | NOT TESTED (human checks) |

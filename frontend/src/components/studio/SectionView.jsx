@@ -36,7 +36,9 @@ export function SectionView({ row, plants = [], nameOf, stageIdx = null, managem
     <rect x="0" y={ground} width={W} height={depth + 1.2} fill="#a98a63" />
     {bands.map((b, i) => {
       const left = xOf(Math.max(b.from, b.to)), w = b.widthM;
-      if (b.kind === "bed") return <g key={i}><rect x={left} y={ground - 0.12} width={w} height="0.12" fill="#5f8f45" opacity={stageIdx == null ? 1 : 0.4 + 0.6 * groundCover(stageIdx)} /><text x={left + w / 2} y={ground + depth + 0.9} fontSize="0.32" textAnchor="middle" fill="#fff">{t("st.section.bed")}</text></g>;
+      if (b.kind === "bed") return <g key={i} data-testid={`section-band-${b.use || "beds"}`}><rect x={left} y={ground - 0.12} width={w} height="0.12" fill={b.use === "pasture" ? "#9fb35a" : "#5f8f45"} opacity={stageIdx == null ? 1 : 0.4 + 0.6 * groundCover(stageIdx)} />
+        {b.use === "pasture" && Array.from({ length: Math.max(2, Math.round(w / 0.8)) }, (_, k) => <path key={k} d={`M${left + (k + 0.5) * w / Math.max(2, Math.round(w / 0.8))},${ground - 0.1} l-0.08,-0.3 M${left + (k + 0.5) * w / Math.max(2, Math.round(w / 0.8))},${ground - 0.1} l0.08,-0.34`} stroke="#6f8f3a" strokeWidth="0.04" />)}
+        <text x={left + w / 2} y={ground + depth + 0.9} fontSize="0.32" textAnchor="middle" fill="#fff">{t(b.use === "pasture" ? "st.section.pasture" : b.use === "market" ? "st.section.market" : "st.section.bed")}</text></g>;
       if (b.kind === "row") return <g key={i}><path d={`M${left},${ground} q${w / 2},0.35 ${w},0`} fill="#c9a86b" stroke="#8a6b3f" strokeWidth="0.03" /><text x={left + w / 2} y={ground + depth + 0.9} fontSize="0.32" textAnchor="middle" fill="#fff">{t("st.section.row")}</text></g>;
       // edge
       if (DIGS.has(b.style)) {

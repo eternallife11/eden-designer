@@ -1,0 +1,197 @@
+[
+ {
+  "status": "PASS",
+  "check": "desktop: the silvopasture preset sets grazed pasture alleys",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: the preset explains itself (alleys, tree protection, acid soils)",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: the row offers a sown-pasture role instead of bed crops",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: the fenced tree strip is drawn on the plan",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: alley type, fence and 12 m alleys are saved",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: the native ash is added to the plant list as a named plant",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: the pasture alleys are counted by area",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: the side section shows pasture alleys on both sides",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: Soil & seed lists the pasture seed with rates and kg needed",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: fence metres and tree guards are listed",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: the market preset sets market-garden beds",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: a 6 m strip fits 5 standard beds a side",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: every market bed is drawn on the plan",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: narrower paths (0,3 m) are accepted and the bed count updates",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: the bed plan shows cool and warm crops over four years",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: yearly compost for the beds is estimated",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: market layout and per-crop bed areas are saved",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: switching preset removes the pasture areas",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "a tree can be dragged sideways out of the row line into the bed strip",
+  "evidence": "3.56"
+ },
+ {
+  "status": "PASS",
+  "check": "typing a sideways offset is kept inside the row's footprint",
+  "evidence": "-7.8"
+ },
+ {
+  "status": "PASS",
+  "check": "the report includes soil, seed and the market bed plan",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the silvopasture preset sets grazed pasture alleys",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the preset explains itself (alleys, tree protection, acid soils)",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the row offers a sown-pasture role instead of bed crops",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the fenced tree strip is drawn on the plan",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: alley type, fence and 12 m alleys are saved",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the native ash is added to the plant list as a named plant",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the pasture alleys are counted by area",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the side section shows pasture alleys on both sides",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: Soil & seed lists the pasture seed with rates and kg needed",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: fence metres and tree guards are listed",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the market preset sets market-garden beds",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: a 6 m strip fits 5 standard beds a side",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: every market bed is drawn on the plan",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: narrower paths (0,3 m) are accepted and the bed count updates",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the bed plan shows cool and warm crops over four years",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: yearly compost for the beds is estimated",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: market layout and per-crop bed areas are saved",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: switching preset removes the pasture areas",
+  "evidence": ""
+ }
+]

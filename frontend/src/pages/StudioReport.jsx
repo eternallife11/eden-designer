@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Nav } from "@/components/Nav";
 import { MiniPlan } from "@/components/studio/MiniPlan";
 import { SectionView } from "@/components/studio/SectionView";
+import { SoilView } from "@/components/studio/SoilView";
 import { SeasonsView } from "@/components/studio/SeasonsView";
 import { getProject, cacheProject, readCache, appVersion } from "@/lib/api";
 import { useI18n } from "@/i18n";
@@ -132,6 +133,7 @@ export default function StudioReport() {
         <li>{t("rp.mat.seed", { a: fmtN(Math.round((sc.seedAreas || []).reduce((s, a) => s + a.areaM2, 0))) })}</li>
         <li>{t("rp.mat.biomass")}</li>
       </ul>
+      <div className="mt-3"><SoilView design={design} scenario={sc} compact /></div>
 
       <H n={10}>{t("rp.s10")}</H>
       <div className="mt-2"><SeasonsView design={design} scenario={sc} hemisphere={project.state?.contourRow?.answers?.place?.hemisphere === "south" ? "south" : "north"} climateKnown={String(project.state?.contourRow?.answers?.place?.climate_type || "").startsWith("mediterranean")} /></div>
