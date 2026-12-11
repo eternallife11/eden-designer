@@ -21,8 +21,8 @@ function DimInput({ label, testid, value, onCommit }) {
 }
 
 const ART = [
-  { key: "visionCaption", src: "/art/fionas-oasis-finished-concept.webp", alt: "Painted regenerative garden concept (Fiona's Oasis) used as a design-style reference", chip: "Style reference" },
-  { key: "layersCaption", src: "/art/06-mediterranean-food-forest-layers.webp", alt: "Painted board of Mediterranean food forest layers", chip: "Concept illustration" },
+  { key: "visionCaption", src: `${process.env.PUBLIC_URL}/art/fionas-oasis-finished-concept.webp`, alt: "Painted regenerative garden concept (Fiona's Oasis) used as a design-style reference", chip: "Style reference" },
+  { key: "layersCaption", src: `${process.env.PUBLIC_URL}/art/06-mediterranean-food-forest-layers.webp`, alt: "Painted board of Mediterranean food forest layers", chip: "Concept illustration" },
 ];
 
 // Painted artwork + editable labels for the Syntropic Eden 500 m² demo.

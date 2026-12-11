@@ -1,6 +1,6 @@
 import "@/App.css";
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 import Landing from "@/pages/Landing";
 import Welcome from "@/pages/Welcome";
@@ -31,6 +31,7 @@ import MapsWishlist from "@/pages/MapsWishlist";
 import DesignStudio from "@/pages/DesignStudio";
 import StudioReport from "@/pages/StudioReport";
 import { WelcomeGuide } from "@/components/onboarding/WelcomeGuide";
+import { ConfirmHost } from "@/components/ConfirmHost";
 
 const MapMode = lazy(() => import("@/pages/MapMode"));
 
@@ -38,11 +39,14 @@ function MapFallback(){
   return <div className="min-h-screen botanical-page-wash"><div className="max-w-7xl mx-auto px-5 py-10 text-sm text-[color:var(--ink-soft)]">Opening geographic Map Mode…</div></div>;
 }
 
+const Router = process.env.REACT_APP_DEMO === "1" ? HashRouter : BrowserRouter;
+
 function App() {
   return (
-    <BrowserRouter>
+    <Router>
       <Toaster position="top-center" richColors closeButton />
       <WelcomeGuide />
+      <ConfirmHost />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/welcome" element={<Welcome />} />
@@ -76,7 +80,7 @@ function App() {
         <Route path="/impact" element={<Impact />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </BrowserRouter>
+    </Router>
   );
 }
 

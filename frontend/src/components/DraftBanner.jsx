@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { askConfirm } from "@/lib/confirm";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { readDraft, draftWhere, restoreDraft, discardDraft, getProject, exportProjectFile } from "@/lib/api";
@@ -57,8 +58,8 @@ export function DraftBanner({ projectId }) {
       downloadProjectFile(file, file.project?.name); toast.success(t("draft.downloaded"));
     } catch { toast.error(t("export.failed")); }
   }
-  function useSaved() {
-    if (!window.confirm(t("draft.discardConfirm"))) return;
+  async function useSaved() {
+    if (!(await askConfirm(t("draft.discardConfirm")))) return;
     discardDraft(projectId); window.location.reload();
   }
 

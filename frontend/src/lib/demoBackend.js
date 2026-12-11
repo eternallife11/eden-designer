@@ -1,0 +1,137 @@
+// Browser-only test backend: answers the same API calls as the server, keeping each project in this browser's
+// own storage. Used only for the shareable test build (REACT_APP_DEMO=1); the real app always uses the server.
+// Each visitor's projects live on their own device. Nothing is sent anywhere.
+const KEY = "eden.demo.db.v1";
+const FORMAT = "eden-designer-project";
+const MAX_BYTES = 12 * 1024 * 1024;
+const VERSION = { app: "eden-designer", version: process.env.REACT_APP_EDEN_VERSION || "test", commit: process.env.REACT_APP_EDEN_COMMIT || "unknown",
+  built_at: process.env.REACT_APP_EDEN_BUILT_AT || "unknown", mode: "demo", hosted_ai: false };
+
+let memory = null; // used when the browser blocks storage
+const now = () => new Date().toISOString();
+const uuid = () => (window.crypto?.randomUUID ? window.crypto.randomUUID() : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`);
+const token = () => Array.from(window.crypto?.getRandomValues ? window.crypto.getRandomValues(new Uint8Array(24)) : Array.from({ length: 24 }, () => Math.random() * 256 | 0), b => b.toString(16).padStart(2, "0")).join("");
+
+function load() {
+  if (memory) return memory;
+  try { return JSON.parse(window.localStorage.getItem(KEY) || "{}") || {}; } catch { memory = {}; return memory; }
+}
+function store(db) {
+  try { window.localStorage.setItem(KEY, JSON.stringify(db)); memory = null; return true; }
+  catch (e) { if (e?.name === "QuotaExceededError" || /quota/i.test(String(e?.message))) return "full"; memory = db; return true; }
+}
+const pub = (doc) => { const { tokenValue, stateMeta, nameRevision, ...rest } = doc; return rest; };
+const size = (state) => new Blob([JSON.stringify(state)]).size;
+const VALID_KEY = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
+
+class HttpError extends Error { constructor(status, detail) { super(typeof detail === "string" ? detail : detail?.message || `HTTP ${status}`); this.status = status; this.detail = detail; } }
+
+function checkSections(state) {
+  const need = (c, n, w) => { if (!c) throw new HttpError(422, `Section '${n}' is not valid: ${w}.`); };
+  const d = state.design;
+  if (d !== undefined && d !== null) {
+    need(typeof d === "object", "design", "expected an object");
+    for (const [sid, sc] of Object.entries(d.scenarios || {})) for (const part of ["zones", "elements", "rows", "plants", "seedAreas"]) need(Array.isArray(sc?.[part] ?? []), "design", `scenario ${sid}: ${part} must be a list`);
+  }
+  for (const k of Object.keys(state)) if (!VALID_KEY.test(k)) throw new HttpError(422, `Invalid state section name: ${k}`);
+}
+function insert(name, pathway, state) {
+  checkSections(state); if (size(state) > MAX_BYTES) throw new HttpError(413, "This project is too large.");
+  const db = load(); const t = token(); const ts = now();
+  const doc = { id: uuid(), name: String(name || "Untitled Land").slice(0, 200), pathway: pathway || "guided", state, revision: 1, created_at: ts, updated_at: ts, tokenValue: t,
+    stateMeta: Object.fromEntries(Object.keys(state).map(k => [k, 1])), nameRevision: 0 };
+  db[doc.id] = doc;
+  if (store(db) === "full") throw new HttpError(413, "This browser's storage is full. Remove photos or old test projects.");
+  return { ...pub(doc), edit_token: t };
+}
+function authorized(id, headers) {
+  const doc = load()[id];
+  if (!doc) throw new HttpError(404, "Project not found");
+  const t = headers?.["X-Eden-Project-Token"] || headers?.["x-eden-project-token"];
+  if (!t || t !== doc.tokenValue) throw new HttpError(403, "This device does not hold the key for this project.");
+  return doc;
+}
+
+function route(method, url, body, headers) {
+  const path = url.replace(/^https?:\/\/[^/]+/, "").replace(/^\/api/, "").split("?")[0];
+  let m;
+  if (method === "get" && (path === "/version")) return VERSION;
+  if (method === "get" && path === "/mentor/status") return { hosted_key_present: false, hosted_enabled: false, model: null, default_mode: "local-rules" };
+  if (method === "post" && path === "/projects") return insert(body?.name, body?.pathway, body?.state || {});
+  if (method === "post" && path === "/projects/lookup") {
+    const db = load();
+    return (body?.items || []).map(i => db[i.id]).filter((d, k) => d && d.tokenValue === body.items[k].token)
+      .map(d => ({ id: d.id, name: d.name, pathway: d.pathway, updated_at: d.updated_at, revision: d.revision })).sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || ""));
+  }
+  if (method === "post" && path === "/projects/import") {
+    if (body?.format !== FORMAT) throw new HttpError(422, "This file is not an Eden Designer project export.");
+    if (body?.version !== 1) throw new HttpError(422, `Unsupported export version ${body?.version}.`);
+    const st = body.project?.state; if (!st || typeof st !== "object") throw new HttpError(422, "The export has no project state.");
+    return insert(body.project.name || "Imported land", body.project.pathway, st);
+  }
+  if ((m = path.match(/^\/projects\/([^/]+)$/))) {
+    const doc = authorized(m[1], headers);
+    if (method === "get") return pub(doc);
+    if (method === "delete") { const db = load(); delete db[doc.id]; store(db); return { deleted: 1 }; }
+    if (method === "put") {
+      if (body?.base_revision != null && body.base_revision !== doc.revision) throw new HttpError(409, { message: "This project changed elsewhere.", current_revision: doc.revision });
+      const db = load(); const d = db[doc.id]; d.revision += 1; d.updated_at = now();
+      if (body?.name != null) d.name = body.name; if (body?.state) { checkSections(body.state); d.state = body.state; d.stateMeta = Object.fromEntries(Object.keys(body.state).map(k => [k, d.revision])); }
+      if (store(db) === "full") throw new HttpError(413, "This browser's storage is full."); return pub(d);
+    }
+  }
+  if ((m = path.match(/^\/projects\/([^/]+)\/state$/)) && method === "patch") {
+    authorized(m[1], headers);
+    const db = load(); const d = db[m[1]]; const set = body?.set || {}, unset = body?.unset || [];
+    checkSections(set); for (const k of unset) if (!VALID_KEY.test(k)) throw new HttpError(422, `Invalid state section name: ${k}`);
+    const touched = new Set([...Object.keys(set), ...unset]);
+    if (body.base_revision > d.revision) throw new HttpError(409, { message: "Unknown base revision.", current_revision: d.revision, conflicting_sections: [...touched].sort() });
+    if (body.base_revision < d.revision) {
+      const changed = new Set(Object.entries(d.stateMeta || {}).filter(([, v]) => v > body.base_revision).map(([k]) => k));
+      if (body.name != null && d.nameRevision > body.base_revision) changed.add("__name__");
+      const overlap = [...changed].filter(k => touched.has(k) || (k === "__name__" && body.name != null)).sort();
+      if (overlap.length) throw new HttpError(409, { message: "Another tab or device changed the same part of this project.", current_revision: d.revision, conflicting_sections: overlap });
+    }
+    const state = { ...d.state, ...set }; for (const k of unset) delete state[k];
+    if (size(state) > MAX_BYTES) throw new HttpError(413, "This project is too large.");
+    const rev = d.revision + 1;
+    const prev = { ...d };
+    d.state = state; d.revision = rev; d.updated_at = now(); d.stateMeta = { ...(d.stateMeta || {}) };
+    for (const k of touched) d.stateMeta[k] = rev;
+    if (body.name != null) { d.name = body.name; d.nameRevision = rev; }
+    if (store(db) === "full") { db[d.id] = prev; throw new HttpError(413, "This browser's storage is full. Remove photos or old test projects."); }
+    return pub(d);
+  }
+  if ((m = path.match(/^\/projects\/([^/]+)\/export$/)) && method === "get") {
+    const d = authorized(m[1], headers);
+    return { format: FORMAT, version: 1, exported_at: now(), note: "Portable Eden Designer project (test version). Keep it private. It contains no access token.",
+      project: { id: d.id, name: d.name, pathway: d.pathway, state: d.state, revision: d.revision, created_at: d.created_at, updated_at: d.updated_at } };
+  }
+  if (method === "post" && path === "/mentor/chat") return { answer: "The Mentor runs on the full version on Benjy's Mac. In this test version, use the tips, the journey and the design studio.",
+    mode: "local-rules", mode_label: "Test version", model: null, truth_note: "The test version has no Mentor.", truth_note_id: "truth", missing_ids: [], context_used: [], missing: [] };
+  if (method === "post" && (path === "/feedback" || path === "/expert-requests")) return { id: uuid(), created_at: now(), ...(body || {}) };
+  if (method === "get" && path === "/feedback/summary") return { total: 0, items: [] };
+  if (method === "get" && path === "/expert-requests/count") return { count: 0 };
+  throw new HttpError(404, "Not available in the test version");
+}
+
+/** axios adapter: resolves like a server response, rejects with an axios-style error carrying response.status. */
+export function demoAdapter(config) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      let body = config.data;
+      try { if (typeof body === "string") body = JSON.parse(body); } catch { /* keep raw */ }
+      try {
+        const data = JSON.parse(JSON.stringify(route(String(config.method || "get").toLowerCase(), config.url || "", body, config.headers || {})));
+        resolve({ data, status: 200, statusText: "OK", headers: {}, config, request: null });
+      } catch (e) {
+        const status = e instanceof HttpError ? e.status : 500;
+        const err = new Error(e.message || "Request failed");
+        err.isAxiosError = true; err.config = config;
+        err.response = { status, data: { detail: e instanceof HttpError ? e.detail : String(e) }, headers: {}, config };
+        reject(err);
+      }
+    }, 0);
+  });
+}
+export const DEMO = process.env.REACT_APP_DEMO === "1";

@@ -1,4 +1,5 @@
 import { useT } from "@/i18n";
+import { askConfirm } from "@/lib/confirm";
 import { BaseMapHelp } from "@/components/BaseMapHelp";
 import { LandmarkSymbol } from "@/components/LandmarkSymbol";
 import { LAND_ELEMENTS } from "@/data/landElements";
@@ -249,7 +250,7 @@ export default function VisualPlanner() {
           {VISUAL_LAYERS.map(layer => <button key={layer.id} onClick={() => { setLayerId(layer.id); setElementTool(null); }} className={`rounded-full px-3 py-1.5 text-[11px] border ${!elementTool && layerId===layer.id ? "text-white border-transparent" : "eden-btn-ghost"}`} style={!elementTool && layerId===layer.id ? { background: layer.tone } : {}}>{t(`planner.layer.${layer.id}`)}</button>)}
           <button onClick={undoLast} className="eden-btn-ghost rounded-full px-3 py-1.5 text-[11px]">{t("planner.undo")}</button>
           <button onClick={deleteSelected} disabled={!selectedStroke&&!selectedElement} className="eden-btn-ghost rounded-full px-3 py-1.5 text-[11px] disabled:opacity-40">{t("planner.delete_selected")}</button>
-          <button onClick={() => { if(window.confirm(t("planner.clear_this_visual_sketch"))){setStrokes([]);setElements([]);setConcepts([]);} }} className="eden-btn-ghost rounded-full px-3 py-1.5 text-[11px]">{t("planner.clear")}</button>
+          <button onClick={() => { askConfirm(t("planner.clear_this_visual_sketch")).then(ok=>{if(ok){setStrokes([]);setElements([]);setConcepts([]);}}); }} className="eden-btn-ghost rounded-full px-3 py-1.5 text-[11px]">{t("planner.clear")}</button>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">

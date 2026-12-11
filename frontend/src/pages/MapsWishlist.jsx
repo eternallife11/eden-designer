@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { askConfirm } from "@/lib/confirm";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Nav } from "@/components/Nav";
@@ -104,7 +105,7 @@ export default function MapsWishlist() {
     if (added.length) await saveDesign({ ...design, basemaps: [...maps, ...added] });
   }
   const patchMap = (mapId, patch) => saveDesign({ ...design, basemaps: maps.map(m => (m.id === mapId ? { ...m, ...patch } : m)) });
-  const removeMap = (mapId) => { if (window.confirm(t("mw.maps.removeConfirm"))) saveDesign({ ...design, basemaps: maps.filter(m => m.id !== mapId) }); };
+  const removeMap = (mapId) => { askConfirm(t("mw.maps.removeConfirm")).then(ok => ok && saveDesign({ ...design, basemaps: maps.filter(m => m.id !== mapId) })); };
 
   function readFile(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { setCsvText(String(r.result)); setPreview(buildPreview(String(r.result), context)); }; r.readAsText(f); e.target.value = ""; }
   const setLine = (n, patch) => setPreview(p => ({ ...p, lines: p.lines.map(l => (l.n === n ? { ...l, ...patch } : l)) }));

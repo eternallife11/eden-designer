@@ -159,7 +159,7 @@ export default function Landing() {
           <button disabled={busy} onClick={openEden500} data-testid="landing-open-eden500-btn"
             className="text-left parchment-card rounded-2xl overflow-hidden hover:-translate-y-0.5 transition-transform">
             <div className="relative">
-              <img src="/art/06-mediterranean-food-forest-layers.webp" alt="Painted Mediterranean food forest layers" loading="lazy" decoding="async" width="1536" height="1024" className="w-full h-48 sm:h-60 object-cover" />
+              <img src={`${process.env.PUBLIC_URL}/art/06-mediterranean-food-forest-layers.webp`} alt="Painted Mediterranean food forest layers" loading="lazy" decoding="async" width="1536" height="1024" className="w-full h-48 sm:h-60 object-cover" />
             </div>
             <div className="p-5">
               <span className="chip">500 m² · illustrative demo · concept artwork</span>

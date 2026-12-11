@@ -1,8 +1,8 @@
 import { EDEN500_DEFAULT_ART } from "@/data/syntropicEdenDemo";
 
 const ART = [
-  { key: "visionCaption", src: "/art/print/fionas-oasis-finished-concept.webp", alt: "Painted design-style reference" },
-  { key: "layersCaption", src: "/art/print/06-mediterranean-food-forest-layers.webp", alt: "Mediterranean food forest layers board" },
+  { key: "visionCaption", src: `${process.env.PUBLIC_URL}/art/print/fionas-oasis-finished-concept.webp`, alt: "Painted design-style reference" },
+  { key: "layersCaption", src: `${process.env.PUBLIC_URL}/art/print/06-mediterranean-food-forest-layers.webp`, alt: "Mediterranean food forest layers board" },
 ];
 
 // Final print page: painted artwork kept apart from the editable plan.

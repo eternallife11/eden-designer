@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { askConfirm } from "@/lib/confirm";
 import { Link, useParams } from "react-router-dom";
 import { Map as MapLibreMap, NavigationControl, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -95,7 +96,7 @@ export default function MapMode(){
   }
   function useDevicePosition(){if(!navigator.geolocation)return toast.error(tr("map.noGeo"));navigator.geolocation.getCurrentPosition(pos=>{const x=pos.coords.longitude,y=pos.coords.latitude;setCoordText(null);setLng(x);setLat(y);mapRef.current?.flyTo({center:[x,y],zoom:17});},()=>toast.error(tr("map.geoDenied")),{enableHighAccuracy:true,timeout:12000});}
   function markSelected(status){const d=drawRef.current;if(!d)return;const sel=d.getSnapshot().find(f=>f.properties?.selected&&!f.properties?.coordinatePoint);if(!sel)return toast.message(tr("map.chooseSelect"));d.updateFeatureProperties(sel.id,{edenStatus:status});setFeatures(cleanFeatures(d.getSnapshot()));toast.success(tr("map.marked",{status:tr(status==="existing"?"map.existing":"map.proposed")}));}
-  function clearMap(){if(!window.confirm(tr("map.clearConfirm")))return;drawRef.current?.clear();setFeatures([]);}
+  function clearMap(){askConfirm(tr("map.clearConfirm")).then(ok=>{if(!ok)return;drawRef.current?.clear();setFeatures([]);});}
   async function save(){if(!state||restoreFailed)return;const snapshot=cleanFeatures(drawRef.current?.getSnapshot?.()||features);const c=mapRef.current?.getCenter();const mapPlan={features:snapshot,center:c?[c.lng,c.lat]:[Number(lng),Number(lat)],zoom:mapRef.current?.getZoom?.()||zoom,style:MAP_STYLE,updatedAt:new Date().toISOString(),truthStatus:"user-drawn geographic geometry"};const next={...state,mapPlan};setBusy(true);try{const p=await updateProject(id,{state:next});setProject(p);setState(next);setFeatures(snapshot);cacheProject(p);toast.success(tr("map.saved"));}catch(err){toast.error(tr(saveFailKey(err)));}finally{setBusy(false);}}
 
   if(!project||!state)return <div className="min-h-screen"><Nav/><div className="p-6 text-sm" role="status">{tr("cr.ui.loading")}</div></div>;

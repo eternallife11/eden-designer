@@ -64,3 +64,18 @@ exemplo". Dicas curtas vão te guiar (você pode fechar ou desligar). Em Ajuda e
 - Remove a friend: delete their email from the Access policy (takes effect at their next sign-in; lower the session time if needed).
 - Stop everything: Ctrl-C in the tunnel terminal, then `scripts/review-container.sh testers stop` (tester projects are kept).
 - Fallback for your own devices only: Tailscale.
+
+## 7. Browser-only test link (no Mac needed)
+
+A separate build keeps every project in the visitor's own browser (`frontend/src/lib/demoBackend.js`), so it needs no
+server and can be shared as a private link.
+
+```
+cd frontend
+PUBLIC_URL=. REACT_APP_DEMO=1 REACT_APP_BACKEND_URL="" CI=false BUILD_PATH=../demo-build GENERATE_SOURCEMAP=false yarn build
+```
+
+- Sample projects only. Nothing leaves the visitor's device, and nothing is shared between visitors.
+- The Mentor, private links between devices, map tiles and anything that needs the server are not available.
+- "Are you sure?" questions are shown inside the page, because the private link blocks the browser's own question boxes.
+- The normal build is unchanged when `REACT_APP_DEMO` is not set.

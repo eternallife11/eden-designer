@@ -1,11 +1,13 @@
 import axios from "axios";
 import { buildExportFile, validateExport } from "@/lib/projectFile";
 
+import { demoAdapter, DEMO } from "./demoBackend";
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || "";
 export const API = `${BACKEND_URL}/api`;
 export const TOKEN_HEADER = "X-Eden-Project-Token";
 
 export const api = axios.create({ baseURL: API, timeout: 45000 });
+if (DEMO) api.defaults.adapter = demoAdapter;
 
 // ---------------------------------------------------------------------------
 // Device storage. Every write reports whether it worked: the browser may be out of space or have
@@ -93,6 +95,7 @@ export function clearAllDeviceData() {
   return keys.length;
 }
 export function privateLink(id, origin = window.location.origin) {
+  if (DEMO) return null; // the test version keeps projects on this device only; a link would open nothing elsewhere
   const token = getToken(id);
   return token ? `${origin}/open#p=${encodeURIComponent(id)}&t=${encodeURIComponent(token)}` : null;
 }

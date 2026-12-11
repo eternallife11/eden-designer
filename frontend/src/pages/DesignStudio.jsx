@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { askConfirm } from "@/lib/confirm";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Nav } from "@/components/Nav";
@@ -137,7 +138,7 @@ export default function DesignStudio() {
     if (regenerate) next = regenerateRow(relocate(next, row), row);
     return next;
   }, { commit });
-  const deleteRow = (rowId) => { if (!window.confirm(t("st.row.deleteConfirm"))) return; setScenario(sc => ({ ...sc, rows: sc.rows.filter(r => r.id !== rowId), plants: sc.plants.filter(p => p.rowId !== rowId), seedAreas: (sc.seedAreas || []).filter(a => a.rowId !== rowId) })); setSelected(null); };
+  const deleteRow = async (rowId) => { if (!(await askConfirm(t("st.row.deleteConfirm")))) return; setScenario(sc => ({ ...sc, rows: sc.rows.filter(r => r.id !== rowId), plants: sc.plants.filter(p => p.rowId !== rowId), seedAreas: (sc.seedAreas || []).filter(a => a.rowId !== rowId) })); setSelected(null); };
   /** Start a row from a preset: its plants, its layout (alley type, widths) and any named plants it brings. */
   function applyPreset(row, presetId) {
     const preset = PRESETS[presetId] || PRESETS.empty; const fresh = newRow(row.id, row.points, { presetId });
@@ -178,9 +179,9 @@ export default function DesignStudio() {
     setSelected({ kind: "plant", id: nid });
   }
   /** Replace every plant of one species in a row (or the whole design), after confirming how many. The row recipes follow. */
-  function replaceAll(fromKey, toKey, rowId) {
+  async function replaceAll(fromKey, toKey, rowId) {
     const hits = scenario.plants.filter(p => p.speciesKey === fromKey && (!rowId || p.rowId === rowId));
-    if (!window.confirm(t("st.plant.replaceConfirm", { n: hits.length, from: nameOf(fromKey), to: nameOf(toKey) }))) return;
+    if (!(await askConfirm(t("st.plant.replaceConfirm", { n: hits.length, from: nameOf(fromKey), to: nameOf(toKey) })))) return;
     setScenario(sc => ({ ...sc,
       rows: sc.rows.map(r => (rowId && r.id !== rowId ? r : { ...r, roles: Object.fromEntries(Object.entries(r.roles || {}).map(([k, c]) => [k, { ...c, species: [...new Set((c.species || []).map(x => (x === fromKey ? toKey : x)))] }])) })),
       plants: sc.plants.map(p => (p.speciesKey === fromKey && (!rowId || p.rowId === rowId) ? { ...p, speciesKey: toKey } : p)),
@@ -234,8 +235,8 @@ export default function DesignStudio() {
         <input key={`name-${sid}`} defaultValue={scenario.name || ""} placeholder={t("st.scenarioName")} aria-label={t("st.scenarioName")} onBlur={e => e.target.value !== (scenario.name || "") && change(d => renameScenario(d, sid, e.target.value))}
           className="rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px] text-xs w-56" data-testid="studio-scenario-name" />
         <select value="" onChange={e => { const [kind, arg] = e.target.value.split(":"); e.target.value = "";
-            if (kind === "copy" && window.confirm(t("st.copyConfirm", { from: sid, to: arg }))) change(d => copyScenario(d, sid, arg));
-            if (kind === "tpl" && window.confirm(t("st.tplConfirm", { s: sid }))) { change(d => applyTemplate(d, sid, arg)); setSelected(null); } }}
+            if (kind === "copy") askConfirm(t("st.copyConfirm", { from: sid, to: arg })).then(ok => ok && change(d => copyScenario(d, sid, arg)));
+            if (kind === "tpl") askConfirm(t("st.tplConfirm", { s: sid })).then(ok => { if (ok) { change(d => applyTemplate(d, sid, arg)); setSelected(null); } }); }}
           aria-label={t("st.scenarioActions")} data-testid="studio-scenario-actions" className="max-w-full rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px] text-xs">
           <option value="">{t("st.scenarioActions")}</option>
           {SCENARIO_IDS.filter(x => x !== sid).map(x => <option key={x} value={`copy:${x}`}>{t("st.copyTo", { s: x })}</option>)}
@@ -372,7 +373,7 @@ export default function DesignStudio() {
             <label className="flex items-start gap-2 text-xs"><input type="checkbox" checked={!!selRow.followContour} onChange={e => updateRow(selRow.id, { followContour: e.target.checked }, { regenerate: false })} className="mt-1" />
               <span><strong>{t("st.row.contour")}</strong><span className="block text-[color:var(--ink-soft)]">{t("st.row.contourHelp")}</span></span></label>
             <div className="flex flex-wrap items-end gap-2">
-              <label className="text-xs">{t("st.row.preset")}<select value={selRow.presetId} onChange={e => { if (window.confirm(t("st.row.applyConfirm"))) applyPreset(selRow, e.target.value); }}
+              <label className="text-xs">{t("st.row.preset")}<select value={selRow.presetId} onChange={e => { const v = e.target.value, row = selRow; askConfirm(t("st.row.applyConfirm")).then(ok => ok && applyPreset(row, v)); }}
                 className="mt-1 block rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px]" data-testid="studio-row-preset">
                 {Object.keys(PRESETS).map(k => <option key={k} value={k}>{t(`st.preset.${k}`)}</option>)}</select></label>
             </div>
