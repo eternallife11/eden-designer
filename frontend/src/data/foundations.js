@@ -1,3 +1,4 @@
+import { SEED_MIX_CARDS } from "./seedMixes";
 // Whole-property planning foundations for Eden Designer.
 // The default is observe -> plan water/access -> diagnose soil -> build living cover/biomass -> plant.
 // Mechanised soil disturbance is never prescribed automatically.
@@ -114,6 +115,8 @@ export const BIOMASS_MIXES = [
     management: "Favor species already proving themselves locally. Cut or graze strategically, retain cover, and allow the perennial root system to do slow structural work.",
     cautions: ["Do not introduce invasive support species simply because they are popular in permaculture.", "Summer-dry biomass must be actively managed for fire context."],
   },
+  // Purpose- and soil-specific mixes from the seed-mix library (seedMixes.js).
+  ...SEED_MIX_CARDS,
 ];
 
 export function foundationFacts(state = {}) {

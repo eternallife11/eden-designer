@@ -9,7 +9,7 @@ import { StorageIssueBanner } from "./StorageIssueBanner";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 // Pages whose text is translated. Other routes keep English labels with an "EN" badge and show one notice.
-const TRANSLATED = [/^\/$/, /^\/welcome$/, /^\/projects$/, /^\/open$/, /^\/about$/, /^\/project\/[^/]+\/(contour-row|map|summary|visual-plan|scenarios|journey|maps)$/];
+const TRANSLATED = [/^\/$/, /^\/welcome$/, /^\/place$/, /^\/projects$/, /^\/open$/, /^\/about$/, /^\/project\/[^/]+\/(contour-row|map|summary|visual-plan|scenarios|journey|maps)$/];
 
 // Secondary pages: inline from tablet width up (some only on wide screens); on phones they live in a "More" menu.
 // en: the page is still English (label kept in English, with an EN badge).  wide: tailwind breakpoint below which it hides inline.
