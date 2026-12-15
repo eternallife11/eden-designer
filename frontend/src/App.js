@@ -4,6 +4,7 @@ import { BrowserRouter, HashRouter, Routes, Route, Navigate } from "react-router
 import { Toaster } from "sonner";
 import Landing from "@/pages/Landing";
 import Welcome from "@/pages/Welcome";
+import PlaceStart from "@/pages/PlaceStart";
 import Intake from "@/pages/Intake";
 import Workspace from "@/pages/Workspace";
 import Summary from "@/pages/Summary";
@@ -50,6 +51,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/welcome" element={<Welcome />} />
+        <Route path="/place" element={<PlaceStart />} />
         <Route path="/about" element={<About />} />
         <Route path="/quick" element={<QuickStart />} />
         <Route path="/projects" element={<Projects />} />

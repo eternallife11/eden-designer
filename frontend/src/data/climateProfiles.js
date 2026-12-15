@@ -53,7 +53,7 @@ export const CLIMATE_FAMILIES = {
     coverCropSeason: "Sow with the first autumn rains; finish in spring before the soil dries.",
     water: "Catch and sink winter rain (swales, berms, ponds, mulch, living roots) so the land carries itself through 3–5 dry months.",
     cautions: ["Plan for summer fire: fuel breaks, short green zones near buildings, managed dry biomass.", "Plant trees in autumn–early winter, not spring."],
-    defaultMixes: ["benjy_winter_mix", "orchard_alley_self_reseeding", "fava_nitrogen_bank"],
+    defaultMixes: ["benjy_winter_mix", "compaction_breaker", "orchard_alley_self_reseeding", "native_flower_meadow"],
   },
   semi_arid_winter_rain: {
     label: "Semi-arid with winter rain",
@@ -63,7 +63,7 @@ export const CLIMATE_FAMILIES = {
     coverCropSeason: "Autumn sowing only after rain has wetted the soil; drought-hardy medics and barley over vetch and pea.",
     water: "Water harvesting first: micro-catchments, half-moons, mulch basins, check dams; plants second.",
     cautions: ["Bare soil after sowing is a risk: sow into mulch or stubble.", "Favour native dryland trees and shrubs as the support layer."],
-    defaultMixes: ["alkaline_clay", "slope_quick_cover"],
+    defaultMixes: ["alkaline_clay", "slope_quick_cover", "native_flower_meadow"],
   },
   semi_arid_summer_rain: {
     label: "Semi-arid with summer rain",
@@ -73,7 +73,7 @@ export const CLIMATE_FAMILIES = {
     coverCropSeason: "Warm-season legumes and grasses at the start of the rains.",
     water: "Water harvesting and zaï/half-moon pits; protect from runoff at storm onset.",
     cautions: ["Mediterranean sowing dates do not apply here."],
-    defaultMixes: [],
+    defaultMixes: ["summer_cover_with_water"],
   },
   oceanic: {
     label: "Oceanic: mild, rain all year",
@@ -93,7 +93,7 @@ export const CLIMATE_FAMILIES = {
     coverCropSeason: "Summer: cowpea, sunn hemp, sorghum-sudangrass. Winter: oats, rye, vetch, clover.",
     water: "Manage heavy storms and runoff; store for short summer droughts.",
     cautions: ["Tropical syntropic species lists work better here than in the Mediterranean, but check frost."],
-    defaultMixes: ["compaction_breaker", "flowering_beneficials"],
+    defaultMixes: ["summer_cover_with_water", "compaction_breaker", "flowering_beneficials"],
   },
   continental: {
     label: "Continental: cold winters",
@@ -113,7 +113,7 @@ export const CLIMATE_FAMILIES = {
     coverCropSeason: "Continuous: biomass grasses, legumes and banana as support species.",
     water: "Heavy rain: protect soil from erosion; in Aw, store for the dry season.",
     cautions: ["This is where most syntropic recipes come from; they are the reference here, not elsewhere."],
-    defaultMixes: [],
+    defaultMixes: ["summer_cover_with_water"],
   },
   polar_alpine: {
     label: "Polar or high alpine",

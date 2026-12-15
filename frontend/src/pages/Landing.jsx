@@ -12,6 +12,7 @@ import { SYNTROPIC_EDEN_DEMO } from "@/data/syntropicEdenDemo";
 import { LINKS } from "@/data/links";
 import { TreeSymbol, ShrubSymbol, PondConcept, HerbSymbol, ContourLine } from "@/components/Botanical";
 import { toast } from "sonner";
+import { readPlace, placeLabel, withSavedPlace } from "@/lib/place";
 
 const PATHWAYS = [
   { id: "guided", title: "Design + guidance", tag: "Recommended", desc: "Tell Eden about the place, then move from context to templates, plants, design and practical next actions." },
@@ -24,6 +25,7 @@ export default function Landing() {
   const [busy, setBusy] = useState(false);
   const nav = useNavigate();
   const onDevice = Object.keys(readRegistry() || {}).length;
+  const place = readPlace();
 
   async function openSample() {
     setBusy(true);
@@ -37,7 +39,7 @@ export default function Landing() {
   async function begin(pathway) {
     setBusy(true);
     try {
-      const p = await createProject({ name: pathway === "contour-row" ? t("landing.newName") : "Untitled Land", pathway, state: {} });
+      const p = await createProject({ name: pathway === "contour-row" ? t("landing.newName") : "Untitled Land", pathway, state: withSavedPlace({}) });
       toast.success(t("landing.created"));
       nav(pathway === "contour-row" ? `/project/${p.id}/contour-row` : pathway === "guided" ? `/project/${p.id}/intake` : `/project/${p.id}/workspace`);
     } catch { toast.error(t("landing.error")); setBusy(false); }
@@ -77,6 +79,11 @@ export default function Landing() {
           <h2 className="sr-only">{t("landing.actions")}</h2>
           <Tip id="start" className="mt-5 max-w-xl" />
           <div className="mt-6 grid gap-3 max-w-xl" data-testid="landing-actions">
+            <div className="parchment-card rounded-2xl p-4" data-testid="landing-place">
+              <div className="serif text-xl text-[color:var(--forest-dark)]">{t("place.card.title")}</div>
+              <p className="text-sm mt-1 text-[color:var(--ink-soft)]" data-testid="landing-place-desc">{place ? t("place.card.current", { label: placeLabel(place) }) : t("place.card.desc")}</p>
+              <Link to="/place" data-testid="landing-place-btn" className={`${place ? "eden-btn-ghost" : "eden-btn-primary"} rounded-full px-5 py-3 min-h-[44px] text-sm mt-3 inline-flex items-center`}>{place ? t("place.card.change") : t("place.card.btn")}</Link>
+            </div>
             <div className="parchment-card rounded-2xl p-4">
               <div className="serif text-xl text-[color:var(--forest-dark)]">{t("landing.sample.title")}</div>
               <p className="text-sm mt-1 text-[color:var(--ink-soft)]">{t("landing.sample.desc")}</p>

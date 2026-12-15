@@ -43,3 +43,25 @@ describe("Seed-mix library", () => {
     expect(new Set(BIOMASS_MIXES.map((b) => b.id)).size).toBe(BIOMASS_MIXES.length);
   });
 });
+
+describe("Common regenerative mixtures", () => {
+  const byId = (id) => SEED_MIX_LIBRARY.find((m) => m.id === id);
+
+  test("the library holds the common mixtures alongside Benjy's own", () => {
+    for (const id of ["multispecies_cocktail", "summer_cover_with_water", "biofumigation_brassicas", "herbal_ley_grazing", "native_flower_meadow", "perennial_biomass_strip"]) expect(byId(id)).toBeDefined();
+    expect(new Set(SEED_MIX_LIBRARY.map((m) => m.id)).size).toBe(SEED_MIX_LIBRARY.length);
+  });
+
+  test("the honest limits travel with the mix", () => {
+    expect(byId("multispecies_cocktail").cautions.join(" ")).toMatch(/rarely beat the best single species/);
+    expect(byId("summer_cover_with_water").cautions.join(" ")).toMatch(/Without summer water/);
+    expect(byId("biofumigation_brassicas").evidence).toBe("Context dependent");
+    expect(byId("native_flower_meadow").cautions.join(" ")).toMatch(/non-native/);
+    expect(byId("perennial_biomass_strip").soilFit.ph).not.toContain("acid");
+  });
+
+  test("a summer cover is not offered as a Mediterranean default", () => {
+    const med = recommendSeedMixes({ climateFamily: "mediterranean" });
+    expect(med.find((r) => r.mix.id === "summer_cover_with_water").warnings.join(" ")).toMatch(/another climate/);
+  });
+});

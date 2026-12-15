@@ -73,3 +73,23 @@ myself" door first so the start works offline; add the lookup where the network 
 - Choosing "continental" hides Mediterranean sowing dates and shows the honest out-of-scope message.
 - Skipping still lets the person design, with every climate-dependent tip marked "depends on your climate".
 - Nothing is sent anywhere until the person presses "look up".
+
+## Built (15 Dec 2026)
+
+- Route `/place` (`frontend/src/pages/PlaceStart.jsx`), Portuguese and English (`i18n/areas/place.js`).
+- After the first-visit welcome, the designer opens `/place` unless a place is already kept on this device. The landing
+  page has a "Where is your land?" card that shows the kept place and lets the person change it.
+- Doors: type the place (Open-Meteo geocoding, or "lat, lon" typed directly), choose the climate yourself (family,
+  Mediterranean zone, hemisphere), or skip.
+- Lookup: 2006–2020 daily ERA5 values from Open-Meteo's archive at the point rounded to 0.1°, reduced to monthly
+  normals (`lib/climateLookup.js`) and classified (`data/climateProfiles.js`). Errors (daily limit, network, bad data)
+  are explained and point to the manual door.
+- Frost is asked, never guessed. The page shows climate family guidance, the family's starting seed mixes, and seed
+  suppliers nearest first (`data/seedSuppliers.js`).
+- The place is stored per device (`lib/place.js`, key `eden.place.v1`). New empty projects (landing, welcome and this
+  page) get it pre-filled into empty Intake climate answers and Contour Row place answers. Samples and demos are
+  untouched; a site minimum temperature is never invented. Madeira and the Azores are not treated as mainland Portugal.
+- Tests: `lib/climateLookup.test.js`, `lib/place.test.js`, `data/seedSuppliers.test.js`; browser check with mocked
+  Open-Meteo in English and Portuguese (Portugal). `e2e/onboarding-journey.js` now expects the place step.
+- Still open: Open-Meteo's free tier is for non-commercial use. A paid plan or an offline Portugal table is needed
+  before any paid release.

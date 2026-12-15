@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { readPlace } from "@/lib/place";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useI18n } from "@/i18n";
 import { useTips } from "./TipsContext";
@@ -14,8 +16,14 @@ export function WelcomeGuide() {
   const { t } = useI18n();
   const tips = useTips();
   const [noTips, setNoTips] = useState(false);
+  const nav = useNavigate();
+  const { pathname } = useLocation();
   const open = !tips.welcomed && !tips.off;
-  const choose = (track) => { if (noTips) tips.turnOff(); else tips.setTrack(track); };
+  // After the first choice, ask where the land is (docs/38), unless a place is already kept or the person opened a project link.
+  const choose = (track) => {
+    if (noTips) tips.turnOff(); else tips.setTrack(track);
+    if (!readPlace() && (pathname === "/" || pathname === "/welcome")) nav("/place");
+  };
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) tips.markWelcomed(); }}>
       <DialogContent data-testid="welcome-guide" className="max-w-lg max-h-[92vh] overflow-y-auto">

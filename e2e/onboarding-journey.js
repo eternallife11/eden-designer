@@ -32,7 +32,10 @@ function png(w, h) {
       R(true, `${tag}: a first visit shows the welcome with three guidance choices`);
       await page.click('[data-testid="welcome-track-water"]');
       R(await page.waitForSelector('[data-testid="welcome-guide"]', { state: "detached", timeout: 5000 }).then(() => true).catch(() => false), `${tag}: choosing a guidance closes the welcome`);
-      await page.reload(); await page.waitForTimeout(500);
+      await page.waitForURL(/\/place$/, { timeout: 5000 }).catch(() => {});
+      R(/\/place$/.test(page.url()), `${tag}: after the welcome, Eden asks where the land is`, page.url());
+      R(await page.isVisible('[data-testid="place-door-skip"]'), `${tag}: the place question can be skipped`);
+      await page.goto(APP + "/"); await page.waitForTimeout(500);
       R(!(await page.isVisible('[data-testid="welcome-guide"]')), `${tag}: the welcome does not return after reload`);
       R(await page.isVisible('[data-testid="tip-start"]'), `${tag}: a general tip shows on the start page`);
       await page.click('[data-testid="tip-start-close"]');
