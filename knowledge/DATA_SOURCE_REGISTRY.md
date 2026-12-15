@@ -94,3 +94,15 @@ Keep AI concept visualization clearly labeled as conceptual.
 ## First implementation priority
 
 Start with a small curated Mediterranean dataset, approximately 60–100 species, and a handful of high-quality templates. Expand only after schema/provenance/import logic is stable.
+
+## Seed mixes, soil and climate (added 15 Dec 2026)
+
+- Seed mixes and soil amendments: `frontend/src/data/seedMixes.js` keeps a `sources` id on every mix and amendment,
+  resolved in `SEED_MIX_SOURCES` (SARE, INIAV, EU CAP Network, AFINET, Biolivar, GRDC, NSW DPI, Chen 2009, NWRM).
+  Rates marked `verify` are not yet checked against a primary source.
+- Climate from place (`frontend/src/data/climateProfiles.js`, `docs/38_CLIMATE_AND_PLACE_START.md`), candidates:
+  - Open-Meteo geocoding and climate APIs: no key; free for non-commercial use, paid plan for commercial use.
+  - Beck et al. 2023 Köppen–Geiger 1-km maps (gloh2o.org/koppen): cite the paper; check the licence before bundling a raster.
+  - IPMA climate normals for Portugal: check reuse terms.
+- The full Mediterranean source register and the extraction plan live in the Awakening Eden Library repository:
+  `docs/awakening-eden/knowledge/eden-designer/` (02 register, 03 plan). Edit there first; this file only points to it.
