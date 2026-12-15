@@ -10,6 +10,8 @@ import { parseDecimal } from "@/i18n/core";
 import { saveFailKey } from "@/lib/saveErrors";
 import { mapLines } from "@/lib/mapFeatures";
 import { PLANT_MAP } from "@/data/plants";
+import { RowDrawing } from "@/components/RowDrawing";
+import { rowLayout } from "@/rules/rowLayout";
 import {
   QUESTION_GROUPS, LAYERS, SAMPLE_ANSWERS, emptyContourRow, rowLength, candidatesFor, quantityFor, layerTotals, layerRole, arrangementOf,
   arrangementExplanation, legalNotice, suggestionsFor, acceptSuggestion, undoLast, establishmentPlan, nextVisitChecklist, provenanceSummary,
@@ -241,6 +243,11 @@ export default function ContourRow() {
                 : t("cr.ui.plan.totalsRow", { layer: layerTitle(t, l.layer), plants: l.plants, min: l.min, max: l.max })}</li>)}</ul>
             </>}
             <p className="mt-2 text-xs text-[color:var(--ink-soft)]">{t("cr.qty.note")}</p>
+            {row.members.length > 0 && <div className="mt-4 rounded-2xl border border-[color:var(--stone-dark)] bg-white/40 p-3" data-testid="cr-row-drawing">
+              <h3 className="serif text-xl">{t("rp.drawing.h")}</h3>
+              <RowDrawing layout={rowLayout(row, t)} />
+              <Link to={`/project/${id}/planting-day`} className="mt-3 inline-flex eden-btn-primary rounded-full px-5 py-3 min-h-[44px]" data-testid="cr-to-planting-day">{t("rp.open")}</Link>
+            </div>}
             {plan.phases.map(ph => <div key={ph.id} className="mt-4"><h3 className="serif text-xl">{ph.title}</h3><ul className="list-disc ml-5 mt-1 text-sm space-y-1">{ph.tasks.map(x => <li key={x}>{x}</li>)}</ul></div>)}
             <h3 className="serif text-xl mt-4">{t("cr.ui.plan.materials")}</h3><ul className="list-disc ml-5 mt-1 text-sm">{plan.materials.map(x => <li key={x}>{x}</li>)}</ul>
             <h3 className="serif text-xl mt-4">{t("cr.ui.plan.visit")}</h3><ul className="list-disc ml-5 mt-1 text-sm" data-testid="cr-next-visit">{nextVisitChecklist(row, t).map(x => <li key={x}>{x}</li>)}</ul>
