@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useI18n } from "@/i18n";
-import { LAYER_COLOR, LANE, segments } from "@/rules/rowLayout";
+import { LAYER_COLOR, LANE, segments, STAGES, heightAtStage } from "@/rules/rowLayout";
 import { layerTitle } from "@/rules/contourRow";
 
 // The Contour Row to scale, in metres: a top view (bed, lanes, canopy rings, a spacing dimension) and a side view
@@ -28,6 +28,7 @@ export function RowDrawing({ layout, compact = false }) {
   const { t, fmtN } = useI18n();
   const stretches = useMemo(() => segments(layout.lengthM, layout.lengthM > 24 ? 20 : layout.lengthM), [layout.lengthM]);
   const [si, setSi] = useState(0);
+  const [stage, setStage] = useState(null);
   const [a, b] = stretches[Math.min(si, stretches.length - 1)];
   const half = layout.bedWidthM / 2;
   const maxCrown = Math.max(half, ...layout.plants.map(crownFor));
@@ -65,13 +66,16 @@ export function RowDrawing({ layout, compact = false }) {
     </svg>
 
     {!compact && <>
-      <div className="mt-3 text-xs font-semibold">{t("rp.drawing.side")}</div>
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs"><span className="font-semibold">{t("rp.drawing.side")}</span>
+        <span role="group" aria-label={t("rp.stage.label")} className="flex flex-wrap gap-1" data-testid="rd-stages">{STAGES.map(y => <button key={String(y)} type="button" aria-pressed={stage === y} onClick={() => setStage(y)}
+          className={`rounded-full border px-3 py-1 min-h-[32px] ${stage === y ? "bg-[color:var(--forest)] text-white border-[color:var(--forest)]" : "eden-btn-ghost"}`} data-testid={`rd-stage-${y ?? "mature"}`}>{y == null ? t("rp.stage.mature") : t("rp.stage.year", { n: y })}</button>)}</span></div>
+      {stage != null && <p className="text-[11px] text-[color:var(--ink-soft)]" data-testid="rd-stage-note">{t("rp.stage.note")}</p>}
       <svg viewBox={`${a - pad} ${-(maxH + 0.6)} ${b - a + 2 * pad} ${maxH + 1.4}`} className="w-full rounded-2xl border border-[color:var(--stone-dark)] bg-[#eef3f6]" role="img"
         aria-label={t("rp.drawing.side")} data-testid="rd-side">
         <rect x={a - pad} y={0} width={b - a + 2 * pad} height={0.8} fill="#cdb48a" />
         {layout.bands.length > 0 && <rect x={a} y={-0.25} width={b - a} height={0.25} fill={LAYER_COLOR.ground} fillOpacity="0.7" />}
-        {[...layout.plants].sort((p, q) => q.height - p.height).flatMap(p => p.positions.filter(inView).map(x => {
-          const h = p.height, w = Math.max(0.3, crownFor(p));
+        {[...layout.plants].sort((p, q) => heightAtStage(q, stage) - heightAtStage(p, stage)).flatMap(p => p.positions.filter(inView).map(x => {
+          const h = heightAtStage(p, stage), w = Math.max(0.2, crownFor(p) * Math.min(1, h / p.height));
           const c = LAYER_COLOR[p.layer];
           if (h < 1.3 || p.form === "herb" || p.form === "ground") return <ellipse key={`${p.plantId}-s-${x}`} cx={x} cy={-h / 2} rx={Math.min(w, 0.5)} ry={h / 2} fill={c} fillOpacity="0.85" />;
           return <g key={`${p.plantId}-s-${x}`}><line x1={x} x2={x} y1={0} y2={-h * 0.45} stroke="#5a4632" strokeWidth={p.layer === "anchor" ? 0.14 : 0.08} />

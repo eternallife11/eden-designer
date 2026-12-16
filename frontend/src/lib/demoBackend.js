@@ -1,11 +1,13 @@
 // Browser-only test backend: answers the same API calls as the server, keeping each project in this browser's
 // own storage. Used only for the shareable test build (REACT_APP_DEMO=1); the real app always uses the server.
 // Each visitor's projects live on their own device. Nothing is sent anywhere.
+import { companionReply } from "@/lib/companion";
+
 const KEY = "eden.demo.db.v1";
 const FORMAT = "eden-designer-project";
 const MAX_BYTES = 12 * 1024 * 1024;
 const VERSION = { app: "eden-designer", version: process.env.REACT_APP_EDEN_VERSION || "test", commit: process.env.REACT_APP_EDEN_COMMIT || "unknown",
-  built_at: process.env.REACT_APP_EDEN_BUILT_AT || "unknown", mode: "demo", hosted_ai: false };
+  built_at: process.env.REACT_APP_EDEN_BUILT_AT || "unknown", mode: process.env.REACT_APP_BETA === "1" ? "beta" : "demo", hosted_ai: false };
 
 let memory = null; // used when the browser blocks storage
 const now = () => new Date().toISOString();
@@ -107,8 +109,12 @@ function route(method, url, body, headers) {
     return { format: FORMAT, version: 1, exported_at: now(), note: "Portable Eden Designer project (test version). Keep it private. It contains no access token.",
       project: { id: d.id, name: d.name, pathway: d.pathway, state: d.state, revision: d.revision, created_at: d.created_at, updated_at: d.updated_at } };
   }
-  if (method === "post" && path === "/mentor/chat") return { answer: "The Mentor runs on the full version on Benjy's Mac. In this test version, use the tips, the journey and the design studio.",
-    mode: "local-rules", mode_label: "Test version", model: null, truth_note: "The test version has no Mentor.", truth_note_id: "truth", missing_ids: [], context_used: [], missing: [] };
+  if (method === "post" && path === "/mentor/chat") {
+    // The Companion answers in the browser from written rules (lib/companion.js); the project never leaves the device.
+    let project = {};
+    try { project = authorized(body?.project_id, headers); } catch { /* answer without project facts */ }
+    return companionReply({ project, message: body?.message || "", intent: body?.intent, lang: body?.lang || "en" });
+  }
   if (method === "post" && (path === "/feedback" || path === "/expert-requests")) return { id: uuid(), created_at: now(), ...(body || {}) };
   if (method === "get" && path === "/feedback/summary") return { total: 0, items: [] };
   if (method === "get" && path === "/expert-requests/count") return { count: 0 };

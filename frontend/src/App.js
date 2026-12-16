@@ -27,6 +27,7 @@ import WaterJourney from "@/pages/WaterJourney";
 import ScenarioStudio from "@/pages/ScenarioStudio";
 import ContourRow from "@/pages/ContourRow";
 import PlantingDay from "@/pages/PlantingDay";
+import FieldGuides from "@/pages/FieldGuides";
 import About from "@/pages/About";
 import Journey from "@/pages/Journey";
 import MapsWishlist from "@/pages/MapsWishlist";
@@ -54,6 +55,8 @@ function App() {
         <Route path="/welcome" element={<Welcome />} />
         <Route path="/place" element={<PlaceStart />} />
         <Route path="/about" element={<About />} />
+        <Route path="/guides" element={<FieldGuides />} />
+        <Route path="/guides/:id" element={<FieldGuides />} />
         <Route path="/quick" element={<QuickStart />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/open" element={<OpenProject />} />

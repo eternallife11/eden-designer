@@ -13,9 +13,12 @@ import intake from "./areas/intake";
 import studio from "./areas/studio";
 import place from "./areas/place";
 import rowPlan from "./areas/rowPlan";
+import companionRules from "./areas/companionRules";
+import guides from "./areas/guides";
+import beta from "./areas/beta";
 
 // Every area file contributes {en, pt, "pt-BR", "pt-PT"} maps; add new areas here.
-export const ALL_AREAS = [storage, contourRow, cautions, pilotUi, mentor, summary, map, about, planner, onboarding, intake, studio, place, rowPlan];
+export const ALL_AREAS = [storage, contourRow, cautions, pilotUi, mentor, summary, map, about, planner, onboarding, intake, studio, place, rowPlan, companionRules, guides, beta];
 
 // Importing this module installs the tables, so rule modules and tests can translate outside React.
 installStrings(ALL_AREAS);

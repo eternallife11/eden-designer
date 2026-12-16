@@ -66,6 +66,7 @@ export default function Landing() {
   return (
     <div className="min-h-screen relative overflow-hidden hero-vignette">
       <Nav />
+      <main id="main">
       <section className="max-w-6xl mx-auto px-5 pt-10 sm:pt-16 pb-8 grid md:grid-cols-2 gap-10 items-center relative">
         <div className="grain absolute inset-0 pointer-events-none" />
         <div className="relative enter">
@@ -255,6 +256,7 @@ export default function Landing() {
 
       </div>
       </details>
+      </main>
       <footer className="border-t border-[color:var(--stone-dark)] py-6 text-center text-xs text-[color:var(--ink-soft)]">
         Awakening Eden · Eden Designer · Grow Back Eden · <Link to="/impact" className="underline">founder impact</Link>
       </footer>

@@ -18,7 +18,8 @@ import {
   localizeGroups, optionLabel, layerTitle, layerWhy, cautionText,
 } from "@/rules/contourRow";
 
-const MENTOR_STARTERS = ["observe", "diversity", "water", "winter", "assumptions", "next"].map(intent => ({ intent, key: `cr.ui.starter.${intent}` }));
+const MENTOR_STARTERS = ["observe", "diversity", "water", "winter", "assumptions", "next"].map(intent => ({ intent, key: `cr.ui.starter.${intent}` }))
+  .concat([{ intent: "rain", key: "mentor.s.rain" }, { intent: "roads", key: "mentor.s.roads" }]);
 const CONTROL = "mt-1 w-full rounded-xl border border-[color:var(--stone-dark)] bg-white/70 px-3 py-3 text-base";
 
 /** Decimal text input: accepts one decimal comma or point, rejects ambiguous text (for example 1.234) instead of guessing. */

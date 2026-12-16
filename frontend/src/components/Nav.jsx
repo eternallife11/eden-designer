@@ -9,7 +9,7 @@ import { StorageIssueBanner } from "./StorageIssueBanner";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 // Pages whose text is translated. Other routes keep English labels with an "EN" badge and show one notice.
-const TRANSLATED = [/^\/$/, /^\/welcome$/, /^\/place$/, /^\/projects$/, /^\/open$/, /^\/about$/, /^\/project\/[^/]+\/(contour-row|planting-day|map|summary|visual-plan|scenarios|journey|maps)$/];
+const TRANSLATED = [/^\/$/, /^\/welcome$/, /^\/place$/, /^\/projects$/, /^\/open$/, /^\/about$/, /^\/guides(\/[a-z]+)?$/, /^\/project\/[^/]+\/(contour-row|planting-day|map|summary|visual-plan|scenarios|journey|maps)$/];
 
 // Secondary pages: inline from tablet width up (some only on wide screens); on phones they live in a "More" menu.
 // en: the page is still English (label kept in English, with an EN badge).  wide: tailwind breakpoint below which it hides inline.
@@ -22,7 +22,7 @@ const SECONDARY = [
   { path: "palette", id: "nav-palette-link", label: "Plants", en: true },
   { path: "quick-advice", id: "nav-quick-advice-link", label: "Quick advice", en: true },
   { path: "pathways", id: "nav-pathways-link", label: "Systems", en: true },
-  { path: "mentor", id: "nav-mentor-link", label: "Mentor", en: true },
+  { path: "mentor", id: "nav-mentor-link", label: "Companion", en: true },
   { path: "water", id: "nav-water-link", label: "Water", en: true, wide: "lg" },
   { path: "foundations", id: "nav-foundations-link", label: "Foundations", en: true, wide: "xl" },
   { path: "syntropic-designer", id: "nav-syntropic-link", label: "Size rows", en: true, wide: "xl" },
@@ -55,11 +55,13 @@ export function Nav({ project, right }) {
           {secondary.map(l => <Link key={l.id} to={`/project/${project.id}/${l.path}`} className={`eden-nav-pill ${INLINE[l.wide]}`} data-testid={l.id}>{label(l)}</Link>)}
           <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" className="eden-nav-pill hidden 2xl:inline-flex" data-testid="nav-library-link">Living Library</a>
           <Link to="/welcome" className="eden-nav-pill hidden sm:inline-flex" data-testid="nav-learn-link">{t("nav.learn")}</Link>
+          <Link to="/guides" className="eden-nav-pill hidden sm:inline-flex" data-testid="nav-guides-link">{t("fg.nav")}</Link>
           <Link to="/about" className="eden-nav-pill" data-testid="nav-about-link">{t("nav.about")}</Link>
           <details className="relative sm:hidden" data-testid="nav-more">
             <summary className="eden-nav-pill cursor-pointer list-none">{t("nav.more")} ▾</summary>
             <div className="absolute left-0 z-50 mt-2 w-64 max-h-[70vh] overflow-y-auto rounded-2xl border border-[color:var(--stone-dark)] bg-[color:var(--parchment-soft)] p-2 shadow-lg grid gap-1">
               {secondary.map(l => <Link key={l.id} to={`/project/${project.id}/${l.path}`} className="eden-nav-pill justify-start" data-testid={`more-${l.id}`}>{label(l)}</Link>)}
+              <Link to="/guides" className="eden-nav-pill justify-start" data-testid="more-guides-link">{t("fg.nav")}</Link>
               <Link to="/welcome" className="eden-nav-pill justify-start">{t("nav.learn")}</Link>
               <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" className="eden-nav-pill justify-start">Living Library</a>
             </div>
