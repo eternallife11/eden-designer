@@ -50,6 +50,17 @@ const assert = require("assert");
     R(pressed === "true", "after reload the saved answer is still there");
   });
 
+  await guard("planting day", async () => {
+    await page.goto(require("./lib").APP + `/project/${id}/planting-day`);
+    await page.waitForSelector('[data-testid="pd-steps"]');
+    R(await page.locator('[data-testid="rd-plan"]').count() === 1 && await page.locator('[data-testid="pd-peg-p02"]').count() === 1, "planting day draws the sample row to scale and lists the fig pegs");
+    await page.click('[data-testid="pd-step-gather"]');
+    await page.waitForFunction(() => /^1 /.test(document.querySelector('[data-testid="pd-progress"]')?.textContent || ""));
+    let ticked = false;
+    for (let i = 0; i < 20 && !ticked; i++) { ticked = (await apiGet(id, token)).state?.plantingDay?.done?.gather === true; if (!ticked) await page.waitForTimeout(250); }
+    R(ticked, "a planting-day tick is saved with the project");
+  });
+
   await guard("export", async () => {
     await page.goto(require("./lib").APP + `/project/${id}/summary`);
     await page.waitForSelector('[data-testid="pilot-summary"]');

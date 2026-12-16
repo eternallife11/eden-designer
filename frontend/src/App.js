@@ -26,6 +26,7 @@ import MentorPage from "@/pages/MentorPage";
 import WaterJourney from "@/pages/WaterJourney";
 import ScenarioStudio from "@/pages/ScenarioStudio";
 import ContourRow from "@/pages/ContourRow";
+import PlantingDay from "@/pages/PlantingDay";
 import About from "@/pages/About";
 import Journey from "@/pages/Journey";
 import MapsWishlist from "@/pages/MapsWishlist";
@@ -69,6 +70,7 @@ function App() {
         <Route path="/project/:id/map" element={<Suspense fallback={<MapFallback/>}><MapMode /></Suspense>} />
         <Route path="/project/:id/scenarios" element={<ScenarioStudio />} />
         <Route path="/project/:id/contour-row" element={<ContourRow />} />
+        <Route path="/project/:id/planting-day" element={<PlantingDay />} />
         <Route path="/project/:id/mentor" element={<MentorPage />} />
         <Route path="/project/:id/field" element={<FieldMode />} />
         <Route path="/project/:id/pathways" element={<DesignPathways />} />
