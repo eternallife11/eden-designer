@@ -71,7 +71,7 @@ export function rowLayout(row = {}, t = enT) {
     const sp = spacingForPlant(plant);
     const q = quantityFor(m, row, t);
     const spacing = Number(m.spacingM) > 0 ? Number(m.spacingM) : sp.alongM;
-    const base = { plantId: m.plantId, name: plant?.common || m.common || m.plantId, latin: plant?.latin || "", form: plant?.symbol || null, layer: m.layer, spacing, range: sp.range,
+    const base = { plantId: m.plantId, name: plant?.common || m.common || m.plantId, latin: plant?.latin || "", form: plant?.symbol || null, lifecycle: plant?.lifecycle || null, layer: m.layer, spacing, range: sp.range,
       height: indicativeHeight(m.plantId, m.layer), later: !!q.later };
     if (sp.mode === "area") { bands.push({ ...base, areaM2: q.mode === "area" ? q.areaM2 : null }); continue; }
     // Only what would be planted: a layer the arrangement leaves out is not drawn.
@@ -130,4 +130,46 @@ export function plantingDaySteps(row = {}, layout, t = enT) {
   if (pressure && !["none known", "unknown"].includes(pressure)) steps.push({ id: "guards", text: t("rp.step.guards") });
   steps.push({ id: "photo", text: t("rp.step.photo") });
   return steps;
+}
+
+/** The peg walk as CSV (comma-separated, metres with a decimal point) for a spreadsheet or a GPS/field app. */
+export function pegCsv(layout) {
+  const q = (v) => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const lane = (o) => (o === 0 ? "centre" : o > 0 ? "A" : "B");
+  const latin = Object.fromEntries(layout.plants.map(p => [p.code, p.latin]));
+  return ["mark,plant,latin,lane,offset_m,at_m", ...pegWalk(layout).map(w => [w.code, w.name, latin[w.code] || "", lane(w.offsetM), Math.abs(w.offsetM), w.x].map(q).join(","))].join("\n") + "\n";
+}
+
+/** Stages shown in the side view (years after planting; null = mature). */
+export const STAGES = [1, 3, 7, 15, null];
+const YEARS_TO_MATURE = { Pioneer: 2, Secondary: 6, Climax: 15 };
+/**
+ * Illustrative height at a stage: plants reach mature height over a time set by their place in succession
+ * (pioneers fast, climax trees slow). Support plants are cut back to feed the soil, so from year 3 they are drawn
+ * at about 60% of their height. A teaching picture, not a growth model: water, soil, variety and pruning change it.
+ */
+export function heightAtStage(plant, years) {
+  if (years == null) return plant.height;
+  const t = YEARS_TO_MATURE[plant.lifecycle] || (plant.layer === "anchor" ? 12 : 4);
+  const f = Math.min(1, 0.15 + 0.85 * Math.min(1, years / t));
+  const h = plant.height * f;
+  return plant.layer === "support" && years >= 3 ? Math.min(h, plant.height * 0.6) : h;
+}
+
+/** Several parallel rows with alleys between them: the space they take and the plants they need.
+ * Straight-row arithmetic: real contour rows converge and spread, so this is a planning estimate. */
+export const ALLEY_DEFAULT_M = 5;
+export function rowSet(layout, { rows = 3, alleyM = ALLEY_DEFAULT_M, slopePct = null } = {}) {
+  const n = Math.min(12, Math.max(1, Math.round(Number(rows) || 1)));
+  const alley = Math.min(30, Math.max(0.5, Number(alleyM) || ALLEY_DEFAULT_M));
+  const bed = layout.bedWidthM;
+  const pitchM = r2(bed + alley);
+  const widthM = r2(n * bed + (n - 1) * alley);
+  const areaM2 = Math.round(layout.lengthM * widthM);
+  const s = Number(slopePct) > 0 ? Number(slopePct) / 100 : null;
+  // Row centres are measured along the ground; the drop between them follows the slope.
+  const dropM = s == null || n < 2 ? null : r2(pitchM * s / Math.sqrt(1 + s * s));
+  const plants = layout.plants.map((p) => ({ code: p.code, name: p.name, latin: p.latin, layer: p.layer, perRow: p.count, total: p.count * n }));
+  return { rows: n, alleyM: alley, bedWidthM: bed, pitchM, widthM, areaM2, areaHa: r2(areaM2 / 10000), dropM, plants,
+    totalPlants: plants.reduce((a, p) => a + p.total, 0), illustrative: layout.illustrative, lengthM: layout.lengthM };
 }

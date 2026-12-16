@@ -1,4 +1,4 @@
-import { rowLayout, pegWalk, segments, evenMarks, plantingDaySteps, MIN_GAP_M, ILLUSTRATIVE_M, indicativeHeight } from "./rowLayout";
+import { rowLayout, pegWalk, pegCsv, heightAtStage, STAGES, segments, evenMarks, plantingDaySteps, MIN_GAP_M, ILLUSTRATIVE_M, indicativeHeight } from "./rowLayout";
 import { quantityFor, SAMPLE_ANSWERS } from "./contourRow";
 import { sampleContourRow } from "@/data/contourRowSample";
 import { makeT } from "@/i18n/core";
@@ -100,4 +100,46 @@ test("indicative heights stay modest for herbs and ground covers", () => {
   expect(indicativeHeight("p02", "anchor")).toBeGreaterThan(2);
   expect(indicativeHeight("a40", "support")).toBeLessThanOrEqual(1.2); // comfrey is herbaceous whatever its layer
   expect(SAMPLE_ANSWERS.line.length_m).toBe(36);
+});
+
+test("the peg CSV has one line per peg, in walking order", () => {
+  const L = rowLayout(sample());
+  const lines = pegCsv(L).trim().split("\n");
+  expect(lines[0]).toBe("mark,plant,latin,lane,offset_m,at_m");
+  expect(lines.length - 1).toBe(L.pegs);
+  expect(lines[1]).toMatch(/^[A-Z],/);
+});
+
+test("succession stages: everything grows towards its mature height, support plants stay cut back", () => {
+  const L = rowLayout(sample());
+  for (const p of L.plants) {
+    const hs = STAGES.map(y => heightAtStage(p, y));
+    for (let i = 1; i < hs.length - 1; i++) expect(hs[i]).toBeGreaterThanOrEqual(hs[i - 1] - 1e-9);
+    expect(hs[hs.length - 1]).toBe(p.height);
+    expect(hs[0]).toBeLessThan(p.height);
+  }
+  const fig = L.plants.find(p => p.layer === "anchor");
+  expect(heightAtStage(fig, 1)).toBeLessThan(heightAtStage(fig, 7));
+});
+
+describe("rowSet", () => {
+  const { rowSet } = require("./rowLayout");
+  const layout = { lengthM: 40, bedWidthM: 1.5, illustrative: false, plants: [{ code: "A", name: "Fig", latin: "Ficus carica", layer: "anchor", count: 5 }, { code: "B", name: "Comfrey", latin: "", layer: "herb", count: 20 }] };
+  test("width, area and plant totals for three rows", () => {
+    const s = rowSet(layout, { rows: 3, alleyM: 5 });
+    expect(s.widthM).toBe(14.5);       // 3 × 1.5 + 2 × 5
+    expect(s.areaM2).toBe(580);        // 40 × 14.5
+    expect(s.plants.map(p => p.total)).toEqual([15, 60]);
+    expect(s.totalPlants).toBe(75);
+    expect(s.dropM).toBeNull();
+  });
+  test("drop between rows follows the slope along the ground", () => {
+    const s = rowSet(layout, { rows: 2, alleyM: 5, slopePct: 20 });
+    expect(s.dropM).toBeCloseTo(6.5 * 0.2 / Math.sqrt(1.04), 2);
+  });
+  test("one row has no alley and nonsense input is kept in range", () => {
+    expect(rowSet(layout, { rows: 1, alleyM: 5 }).widthM).toBe(1.5);
+    const s = rowSet(layout, { rows: "99", alleyM: -3 });
+    expect(s.rows).toBe(12); expect(s.alleyM).toBe(0.5);
+  });
 });

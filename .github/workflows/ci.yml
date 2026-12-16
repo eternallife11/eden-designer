@@ -128,7 +128,7 @@ jobs:
         env: { APP: "http://127.0.0.1:8000", API: "http://127.0.0.1:8000/api", OUT: out }
         run: |
           sudo apt-get install -y poppler-utils >/dev/null
-          npm install --no-save playwright@1.56.1
+          npm install --no-save playwright@1.56.1 axe-core@4.10.3
           npx playwright install --with-deps chromium
           node critical-smoke.js
           node living-canvas.js
@@ -136,6 +136,17 @@ jobs:
           node design-studio.js
           node scenarios-report.js
           node presets-soil.js
+          node storage.js
+          node pilot-pt.js
+      - name: Build the public beta (browser-only, no server, with its security headers)
+        run: scripts/build-beta.sh
+      - name: Beta checks (Companion guides, field guides, feedback, phone, accessibility, security policy)
+        working-directory: e2e
+        env: { APP: "http://127.0.0.1:3200", OUT: out }
+        run: |
+          nohup node serve-static.js ../frontend/build-beta 3200 > /tmp/beta-serve.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:3200/ >/dev/null && break; sleep 1; done
+          node beta.js
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: critical-smoke, path: e2e/out }

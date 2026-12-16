@@ -3,11 +3,12 @@ import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Nav } from "@/components/Nav";
 import { RowDrawing } from "@/components/RowDrawing";
+import { RowSet } from "@/components/RowSet";
 import { getProject, updateProject, cacheProject, readCache } from "@/lib/api";
 import { useI18n } from "@/i18n";
 import { saveFailKey } from "@/lib/saveErrors";
 import { emptyContourRow, establishmentPlan } from "@/rules/contourRow";
-import { rowLayout, plantingDaySteps, LAYER_COLOR } from "@/rules/rowLayout";
+import { rowLayout, plantingDaySteps, pegCsv, LAYER_COLOR } from "@/rules/rowLayout";
 
 // Planting day: the row to scale, a peg list measured from one start peg, what to bring and the order of work.
 // Ticks are saved with the project (state.plantingDay.done) so a group can share one checklist on the day.
@@ -37,6 +38,12 @@ export default function PlantingDay() {
     catch (err) { toast.error(t(saveFailKey(err))); }
   }
 
+  function downloadCsv() {
+    const url = URL.createObjectURL(new Blob([pegCsv(layout)], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = `${(project.name || "row").replace(/[^\w-]+/g, "-").toLowerCase()}-pegs.csv`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   if (failed) return <div className="min-h-screen"><Nav /><p className="p-6 text-sm" role="alert">{t("rp.loadFail")}</p></div>;
   if (!project) return <div className="min-h-screen"><Nav /><p className="p-6 text-sm" role="status">{t("rp.loading")}</p></div>;
 
@@ -60,6 +67,8 @@ export default function PlantingDay() {
           <RowDrawing layout={layout} />
         </section>
 
+        <RowSet layout={layout} slopePct={project.state?.intake?.landform?.slope_avg_pct ?? null} />
+
         {planting && <section className="mt-6"><h2 className="serif text-2xl">{t("rp.when.h")}</h2>
           <ul className="list-disc ml-5 mt-1 text-sm space-y-1">{planting.tasks.slice(0, 2).map(x => <li key={x}>{x}</li>)}</ul></section>}
 
@@ -77,7 +86,8 @@ export default function PlantingDay() {
                 <td className="py-2 pr-2 text-xs">{lane(p)}</td>
                 <td className="py-2 text-xs tabular-nums">{p.positions.map(x => fmtN(x)).join(" · ")}</td></tr>)}</tbody>
             </table></div>
-            <p className="mt-1 text-xs" data-testid="pd-peg-total">{t("rp.pegs.total", { n: layout.pegs })}</p>
+            <div className="mt-1 flex flex-wrap items-center gap-3"><p className="text-xs" data-testid="pd-peg-total">{t("rp.pegs.total", { n: layout.pegs })}</p>
+              <button type="button" onClick={downloadCsv} className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px] text-sm print:hidden" data-testid="pd-csv">{t("rp.pegs.csv")}</button></div>
           </>}
         </section>
 

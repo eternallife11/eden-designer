@@ -135,7 +135,7 @@ export default function PlaceStart() {
                 <Button type="submit" data-testid="place-search-btn" disabled={!!busy || query.trim().length < 2} className="eden-btn-primary rounded-full px-5 min-h-[44px] mt-1">{t("place.search.btn")}</Button>
               </div>
             </form>
-            <p className="text-xs mt-2 text-[color:var(--ink-soft)]">{t("place.search.privacy")}</p>
+            <p className="text-xs mt-2 text-[color:var(--ink-soft)]">{t("place.search.privacy")} <a className="underline" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" data-testid="place-attribution">{t("place.attribution")}</a></p>
             {busy === "search" && <p className="mt-3 text-sm" role="status">{t("place.search.searching")}</p>}
             {results && results.length === 0 && <p className="mt-3 text-sm" data-testid="place-none">{t("place.search.none")}</p>}
             {results && results.length > 0 && (
@@ -197,7 +197,7 @@ export default function PlaceStart() {
                 {Number.isFinite(place.coldest_month_mean_c) && <div><dt className="text-xs text-[color:var(--ink-soft)]">{t("place.result.cold")}</dt><dd className="font-semibold">{t("place.result.c", { n: place.coldest_month_mean_c })}</dd></div>}
                 {Number.isFinite(place.hottest_month_mean_c) && <div><dt className="text-xs text-[color:var(--ink-soft)]">{t("place.result.hot")}</dt><dd className="font-semibold">{t("place.result.c", { n: place.hottest_month_mean_c })}</dd></div>}
               </dl>
-              {place.period && <p className="text-xs mt-3 text-[color:var(--ink-soft)]">{t("place.result.source", { period: place.period })} {t("place.result.frostNote")}</p>}
+              {place.period && <p className="text-xs mt-3 text-[color:var(--ink-soft)]">{t("place.result.source", { period: place.period })} {t("place.result.frostNote")} <a className="underline" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">{t("place.attribution")}</a></p>}
 
               <fieldset className="mt-4">
                 <legend className="text-sm font-semibold">{t("place.frost.q")}</legend>
