@@ -155,3 +155,21 @@ export function heightAtStage(plant, years) {
   const h = plant.height * f;
   return plant.layer === "support" && years >= 3 ? Math.min(h, plant.height * 0.6) : h;
 }
+
+/** Several parallel rows with alleys between them: the space they take and the plants they need.
+ * Straight-row arithmetic: real contour rows converge and spread, so this is a planning estimate. */
+export const ALLEY_DEFAULT_M = 5;
+export function rowSet(layout, { rows = 3, alleyM = ALLEY_DEFAULT_M, slopePct = null } = {}) {
+  const n = Math.min(12, Math.max(1, Math.round(Number(rows) || 1)));
+  const alley = Math.min(30, Math.max(0.5, Number(alleyM) || ALLEY_DEFAULT_M));
+  const bed = layout.bedWidthM;
+  const pitchM = r2(bed + alley);
+  const widthM = r2(n * bed + (n - 1) * alley);
+  const areaM2 = Math.round(layout.lengthM * widthM);
+  const s = Number(slopePct) > 0 ? Number(slopePct) / 100 : null;
+  // Row centres are measured along the ground; the drop between them follows the slope.
+  const dropM = s == null || n < 2 ? null : r2(pitchM * s / Math.sqrt(1 + s * s));
+  const plants = layout.plants.map((p) => ({ code: p.code, name: p.name, latin: p.latin, layer: p.layer, perRow: p.count, total: p.count * n }));
+  return { rows: n, alleyM: alley, bedWidthM: bed, pitchM, widthM, areaM2, areaHa: r2(areaM2 / 10000), dropM, plants,
+    totalPlants: plants.reduce((a, p) => a + p.total, 0), illustrative: layout.illustrative, lengthM: layout.lengthM };
+}

@@ -50,6 +50,11 @@ road water, in words or with a starter button.
 
 - Peg list download as CSV on the planting day.
 - Succession stages in the row side view (year 1, 3, 7, 15, mature), indicative only.
+- **Several rows with alleys** on the planting day (`components/RowSet.jsx`, `rowSet()` in
+  `rules/rowLayout.js`): 1–12 parallel rows, alley 0.5–30 m; a plan to scale, the width and area of
+  the set, the drop between rows on the recorded slope, and plant totals. Alley guidance is labelled
+  practitioner practice; the page says real contour rows converge and spread, so the figures are a
+  straight-row estimate to check on site. Not saved with the project yet.
 - CI: axe accessibility checks, `storage.js`, `pilot-pt.js` and the public beta checks
   (`e2e/beta.js`) run in the browser smoke job.
 

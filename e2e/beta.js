@@ -68,6 +68,14 @@ async function axe(page, R, NT, name) {
   const [csv] = await Promise.all([page.waitForEvent("download"), page.click('[data-testid="pd-csv"]')]);
   const csvText = fs.readFileSync(await csv.path(), "utf8");
   R(/^mark,plant,latin,lane,offset_m,at_m/m.test(csvText) && csvText.trim().split("\n").length > 10, "the peg list downloads as a CSV file", csvText.split("\n")[1]);
+  await page.waitForSelector('[data-testid="row-set"]');
+  const total3 = await page.textContent('[data-testid="rs-total"]');
+  await page.fill('[data-testid="rs-rows"]', "4");
+  await page.fill('[data-testid="rs-alley"]', "6");
+  await page.waitForFunction((t) => document.querySelector('[data-testid="rs-total"]')?.textContent !== t, total3);
+  R(/4 rows/.test(await page.textContent('[data-testid="rs-width"]')) && await page.locator('[data-testid="rs-plan"] rect').count() >= 7,
+    "several rows with alleys: the plan and totals follow the number of rows", await page.textContent('[data-testid="rs-width"]'));
+  await page.locator('[data-testid="row-set"]').screenshot({ path: `${OUT}/beta-row-set.png` });
   await axe(page, R, NT, "planting day");
 
   await page.goto(H(`/project/${id}/map`));

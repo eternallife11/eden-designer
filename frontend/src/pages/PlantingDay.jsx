@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Nav } from "@/components/Nav";
 import { RowDrawing } from "@/components/RowDrawing";
+import { RowSet } from "@/components/RowSet";
 import { getProject, updateProject, cacheProject, readCache } from "@/lib/api";
 import { useI18n } from "@/i18n";
 import { saveFailKey } from "@/lib/saveErrors";
@@ -65,6 +66,8 @@ export default function PlantingDay() {
           <p className="text-xs text-[color:var(--ink-soft)]">{layout.lengthLabel}</p>
           <RowDrawing layout={layout} />
         </section>
+
+        <RowSet layout={layout} slopePct={project.state?.intake?.landform?.slope_avg_pct ?? null} />
 
         {planting && <section className="mt-6"><h2 className="serif text-2xl">{t("rp.when.h")}</h2>
           <ul className="list-disc ml-5 mt-1 text-sm space-y-1">{planting.tasks.slice(0, 2).map(x => <li key={x}>{x}</li>)}</ul></section>}

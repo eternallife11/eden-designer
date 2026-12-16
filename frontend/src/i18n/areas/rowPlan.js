@@ -4,6 +4,21 @@ import { defineStrings } from "../core";
 
 export default defineStrings({
   en: {
+    "rs.h": "Several rows with alleys",
+    "rs.intro": "Plan a set of parallel rows with this design. Change the number of rows and the alley between them to see the space and the plants it takes.",
+    "rs.rows": "Rows",
+    "rs.alley": "Alley width (m)",
+    "rs.width": "Width of the whole set: {w} m ({n} rows of {bed} m and {a} alleys of {alley} m).",
+    "rs.area": "Area: about {m2} m² ({ha} ha) along {len} m.",
+    "rs.drop": "On a {slope}% slope, each row sits about {drop} m lower than the one above.",
+    "rs.plants": "Plants for {n} rows",
+    "rs.total": "{total} plants in all.",
+    "rs.illustrative": "Your row length is not set yet, so these totals use a 20 m sample row.",
+    "rs.evidence": "Practitioner practice",
+    "rs.alleyHint": "Choose the alley for what has to pass through it and for the light: a path and a wheelbarrow need about 1.5–2 m, a walk-behind mower 2–3 m, a small tractor its own width plus 1–2 m. Wider alleys give more light to vegetables, grain or pasture between the rows, and more ground to keep covered through the dry summer.",
+    "rs.contour": "Real contour rows are not exactly parallel: they spread apart over a ridge and close up in a valley. Set the alley at the narrowest place, and use the wider places for short extra rows, pasture or cover crops. These figures are a straight-row estimate to check on site.",
+    "rs.alt": "Plan of {n} parallel rows, {w} m wide in all, {len} m long",
+    "rs.alleyLabel": "alley {a} m",
     "rp.drawing.h": "Your row, drawn to scale",
     "rp.drawing.plan": "Seen from above",
     "rp.drawing.side": "Side view: indicative mature heights",
@@ -66,6 +81,21 @@ export default defineStrings({
   },
 
   pt: {
+    "rs.h": "Várias linhas com entrelinhas",
+    "rs.intro": "Planeie um conjunto de linhas paralelas com este desenho. Mude o número de linhas e a entrelinha para ver o espaço e as plantas de que precisa.",
+    "rs.rows": "Linhas",
+    "rs.alley": "Largura da entrelinha (m)",
+    "rs.width": "Largura do conjunto: {w} m ({n} linhas de {bed} m e {a} entrelinhas de {alley} m).",
+    "rs.area": "Área: cerca de {m2} m² ({ha} ha) ao longo de {len} m.",
+    "rs.drop": "Num declive de {slope}%, cada linha fica cerca de {drop} m abaixo da linha de cima.",
+    "rs.plants": "Plantas para {n} linhas",
+    "rs.total": "{total} plantas no total.",
+    "rs.illustrative": "O comprimento da linha ainda não está definido, por isso estes totais usam uma linha de exemplo de 20 m.",
+    "rs.evidence": "Prática de praticantes",
+    "rs.alleyHint": "Escolha a entrelinha pelo que tem de passar por ela e pela luz: um caminho e um carrinho de mão precisam de cerca de 1,5–2 m, um corta-relva de empurrar 2–3 m, um trator pequeno a sua largura mais 1–2 m. Entrelinhas mais largas dão mais luz às hortícolas, cereais ou pastagem entre as linhas, e mais chão para manter coberto durante o verão seco.",
+    "rs.contour": "As linhas em curva de nível reais não são exatamente paralelas: afastam-se sobre uma lomba e aproximam-se num vale. Defina a entrelinha no ponto mais estreito e use os sítios mais largos para linhas curtas extra, pastagem ou culturas de cobertura. Estes valores são uma estimativa com linhas retas, a confirmar no terreno.",
+    "rs.alt": "Planta de {n} linhas paralelas, com {w} m de largura no total e {len} m de comprimento",
+    "rs.alleyLabel": "entrelinha {a} m",
     "rp.drawing.h": "A sua linha, desenhada à escala",
     "rp.drawing.plan": "Vista de cima",
     "rp.drawing.side": "Vista lateral: alturas adultas indicativas",
@@ -128,6 +158,9 @@ export default defineStrings({
   },
 
   "pt-BR": {
+    "rs.intro": "Planeje um conjunto de linhas paralelas com este desenho. Mude o número de linhas e a entrelinha para ver o espaço e as plantas de que precisa.",
+    "rs.alleyHint": "Escolha a entrelinha pelo que tem de passar por ela e pela luz: um caminho e um carrinho de mão precisam de cerca de 1,5–2 m, uma roçadeira ou cortador de grama 2–3 m, um trator pequeno a sua largura mais 1–2 m. Entrelinhas mais largas dão mais luz às hortaliças, grãos ou pastagem entre as linhas, e mais chão para manter coberto durante a estação seca.",
+    "rs.contour": "As linhas em curva de nível reais não são exatamente paralelas: se afastam sobre um espigão e se aproximam numa baixada. Defina a entrelinha no ponto mais estreito e use os lugares mais largos para linhas curtas extras, pastagem ou plantas de cobertura. Estes valores são uma estimativa com linhas retas, para conferir no terreno.",
     "rp.pegs.csv": "Baixar a lista de estacas (CSV)",
     "rp.intro": "Tudo para o dia em que você planta esta linha: onde vai cada estaca, o que levar e a ordem do trabalho. Imprima ou deixe aberto no celular.",
     "rp.loading": "Carregando a linha…",

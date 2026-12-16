@@ -121,3 +121,25 @@ test("succession stages: everything grows towards its mature height, support pla
   const fig = L.plants.find(p => p.layer === "anchor");
   expect(heightAtStage(fig, 1)).toBeLessThan(heightAtStage(fig, 7));
 });
+
+describe("rowSet", () => {
+  const { rowSet } = require("./rowLayout");
+  const layout = { lengthM: 40, bedWidthM: 1.5, illustrative: false, plants: [{ code: "A", name: "Fig", latin: "Ficus carica", layer: "anchor", count: 5 }, { code: "B", name: "Comfrey", latin: "", layer: "herb", count: 20 }] };
+  test("width, area and plant totals for three rows", () => {
+    const s = rowSet(layout, { rows: 3, alleyM: 5 });
+    expect(s.widthM).toBe(14.5);       // 3 × 1.5 + 2 × 5
+    expect(s.areaM2).toBe(580);        // 40 × 14.5
+    expect(s.plants.map(p => p.total)).toEqual([15, 60]);
+    expect(s.totalPlants).toBe(75);
+    expect(s.dropM).toBeNull();
+  });
+  test("drop between rows follows the slope along the ground", () => {
+    const s = rowSet(layout, { rows: 2, alleyM: 5, slopePct: 20 });
+    expect(s.dropM).toBeCloseTo(6.5 * 0.2 / Math.sqrt(1.04), 2);
+  });
+  test("one row has no alley and nonsense input is kept in range", () => {
+    expect(rowSet(layout, { rows: 1, alleyM: 5 }).widthM).toBe(1.5);
+    const s = rowSet(layout, { rows: "99", alleyM: -3 });
+    expect(s.rows).toBe(12); expect(s.alleyM).toBe(0.5);
+  });
+});
