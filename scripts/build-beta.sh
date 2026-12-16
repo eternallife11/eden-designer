@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../frontend"
 OUT="${BUILD_PATH:-build-beta}"
 REACT_APP_DEMO=1 REACT_APP_BETA=1 PUBLIC_URL=. REACT_APP_BACKEND_URL="" \
 REACT_APP_EDEN_VERSION="${REACT_APP_EDEN_VERSION:-beta-1}" \
-REACT_APP_EDEN_COMMIT="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)" \
+REACT_APP_EDEN_COMMIT="${REACT_APP_EDEN_COMMIT:-$(git rev-parse --short HEAD 2>/dev/null || echo unknown)}" \
 REACT_APP_EDEN_BUILT_AT="$(date -u +%FT%TZ)" \
 CI=false GENERATE_SOURCEMAP=false INLINE_RUNTIME_CHUNK=false BUILD_PATH="$OUT" npx craco build
 
