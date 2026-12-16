@@ -57,8 +57,18 @@ road water, in words or with a starter button.
 
 ```
 scripts/build-beta.sh                                  # frontend/build-beta + _headers
-npx wrangler deploy --config wrangler.beta.jsonc       # Cloudflare Worker, static assets only
+npx wrangler deploy --config wrangler.beta.jsonc       # Worker with static assets, or:
+node scripts/make-beta-worker.js && cd beta-worker && npx wrangler deploy
 ```
+
+The live beta (first deployed 2026-12-16) uses the second route: `make-beta-worker.js` wraps the
+build into one Worker that serves the files itself and applies `_headers` (about 2.7 MB
+compressed, under the 3 MB Worker limit). It exists because the asset-upload API was not
+reachable from the cloud session that deployed it. If the build grows past 3 MB, deploy with
+static assets instead (`wrangler.beta.jsonc`).
+
+The domain's Cloudflare visit beacon is blocked by the beta's policy on purpose, so the banner's
+promise that nothing is sent to Awakening Eden stays true.
 
 `_headers` carries a strict Content-Security-Policy (scripts only from the site itself, the one
 inline template script allowed by its hash), and limits outside connections to Google Fonts,

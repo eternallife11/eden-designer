@@ -29,7 +29,9 @@ async function axe(page, R, NT, name) {
   const watch = (page) => {
     page.on("pageerror", e => errors.push(e.message));
     // When served with its _headers (as on the host), nothing may be blocked by the security policy.
-    page.on("console", m => { if (/Content Security Policy/i.test(m.text())) csp.push(m.text().slice(0, 160)); });
+    // The one intended block: the domain's Cloudflare visit beacon, kept out so the beta's promise
+    // "nothing is sent to us" stays true.
+    page.on("console", m => { const t = m.text(); if (/Content Security Policy/i.test(t) && !/cloudflareinsights/.test(t)) csp.push(t.slice(0, 160)); });
   };
 
   // ---- desktop, English ----
