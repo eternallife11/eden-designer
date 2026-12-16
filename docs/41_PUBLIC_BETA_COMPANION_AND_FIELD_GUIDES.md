@@ -52,3 +52,16 @@ road water, in words or with a starter button.
 - Succession stages in the row side view (year 1, 3, 7, 15, mature), indicative only.
 - CI: axe accessibility checks, `storage.js`, `pilot-pt.js` and the public beta checks
   (`e2e/beta.js`) run in the browser smoke job.
+
+## Build and deploy
+
+```
+scripts/build-beta.sh                                  # frontend/build-beta + _headers
+npx wrangler deploy --config wrangler.beta.jsonc       # Cloudflare Worker, static assets only
+```
+
+`_headers` carries a strict Content-Security-Policy (scripts only from the site itself, the one
+inline template script allowed by its hash), and limits outside connections to Google Fonts,
+Open-Meteo and OpenFreeMap tiles. `X-Robots-Tag: noindex` keeps the beta out of search results;
+it is shared by link from the website. `e2e/serve-static.js` applies the same headers locally and
+in CI, and `e2e/beta.js` fails if anything is blocked by the policy.

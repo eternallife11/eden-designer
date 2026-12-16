@@ -138,11 +138,9 @@ jobs:
           node presets-soil.js
           node storage.js
           node pilot-pt.js
-      - name: Build the public beta (browser-only, no server)
-        working-directory: frontend
-        env: { CI: "false", REACT_APP_DEMO: "1", REACT_APP_BETA: "1", REACT_APP_BACKEND_URL: "", PUBLIC_URL: ".", BUILD_PATH: build-beta, GENERATE_SOURCEMAP: "false", INLINE_RUNTIME_CHUNK: "false" }
-        run: yarn build
-      - name: Beta checks (Companion guides, field guides, feedback, phone, accessibility)
+      - name: Build the public beta (browser-only, no server, with its security headers)
+        run: scripts/build-beta.sh
+      - name: Beta checks (Companion guides, field guides, feedback, phone, accessibility, security policy)
         working-directory: e2e
         env: { APP: "http://127.0.0.1:3200", OUT: out }
         run: |

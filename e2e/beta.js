@@ -10,7 +10,9 @@ async function axe(page, R, NT, name) {
   if (!axeSource) { NT(`axe: ${name}`, "axe-core is not installed"); return; }
   // Let entrance animations and fades finish: axe measures colours as drawn at that moment.
   await page.waitForTimeout(1000);
-  await page.addScriptTag({ content: axeSource });
+  // Served as a same-origin file, so the page's strict security policy can stay on.
+  await page.route("**/__axe.js", r => r.fulfill({ contentType: "text/javascript", body: axeSource }));
+  await page.addScriptTag({ url: new URL("/__axe.js", page.url()).href });
   const res = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ["violations"] })).violations
     .map(v => ({ id: v.id, impact: v.impact, n: v.nodes.length, sample: v.nodes[0]?.target?.join(" ") })));
   const bad = res.filter(v => ["serious", "critical"].includes(v.impact));
@@ -23,7 +25,12 @@ async function axe(page, R, NT, name) {
   const { R, NT, save, failed } = reporter();
   const browser = await chromium.launch();
   const errors = [];
-  const watch = (page) => page.on("pageerror", e => errors.push(e.message));
+  const csp = [];
+  const watch = (page) => {
+    page.on("pageerror", e => errors.push(e.message));
+    // When served with its _headers (as on the host), nothing may be blocked by the security policy.
+    page.on("console", m => { if (/Content Security Policy/i.test(m.text())) csp.push(m.text().slice(0, 160)); });
+  };
 
   // ---- desktop, English ----
   const ctx = await newContext(browser, { lang: "en" });
@@ -60,6 +67,11 @@ async function axe(page, R, NT, name) {
   const csvText = fs.readFileSync(await csv.path(), "utf8");
   R(/^mark,plant,latin,lane,offset_m,at_m/m.test(csvText) && csvText.trim().split("\n").length > 10, "the peg list downloads as a CSV file", csvText.split("\n")[1]);
   await axe(page, R, NT, "planting day");
+
+  await page.goto(H(`/project/${id}/map`));
+  await page.waitForSelector('[data-testid="maplibre-map"] canvas, [data-testid="maplibre-map"] .maplibregl-canvas', { timeout: 20000 }).catch(() => {});
+  await page.waitForTimeout(1500);
+  R(await page.locator('[data-testid="maplibre-map"]').count() === 1, "the map page opens");
 
   await page.goto(H("/guides"));
   await page.waitForSelector('[data-testid="fg-card-roads"]');
@@ -98,6 +110,7 @@ async function axe(page, R, NT, name) {
   await pctx.close();
 
   R(errors.length === 0, "no page errors", errors.join(" | "));
+  R(csp.length === 0, "nothing is blocked by the security policy", [...new Set(csp)].join(" | "));
   save("beta");
   await browser.close();
   process.exit(failed() ? 1 : 0);
