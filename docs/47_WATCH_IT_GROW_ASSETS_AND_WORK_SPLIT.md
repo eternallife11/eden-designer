@@ -17,11 +17,12 @@ Continues docs/46 (Living Maps & Terrain). Inventory first, so nothing is drawn 
 | Edge drawings (Abundant Edge both sides, hügel, logs on top, mulch, growth storyboard) | `frontend/public/knowledge/*.svg`, `knowledge/garden/images/` | live | Learn how nature grows, Soil lens |
 | Painted art: Mediterranean food forest layers, Fiona's Oasis concept | `frontend/public/art/` | live | Learn how nature grows |
 | Knowledge: tips, edges, soil checks, draft fruit row, biomass rule, library | `frontend/src/knowledge/`, `knowledge/garden/` | live (draft content) | every lens |
-| "Watch the row grow" animation, draft 8 (3:28, 16:9 and 9:16, voice version) | Sofia's MacBook, Ai Studio (not in GitHub or Drive) | exists, not in the app | Learn how nature grows (video), once approved |
+| Forest story paintings 1–7 (planting day → forest 10–15 years, with roots and soil life), row with roots, root and mycelium close-up, little-animals sheet | MacBook: `Ai Studio/04 Awakening Eden/graphics-library/forest-story-2026-12-16/`; web copies (WebP 1600 px, 140–400 KB) in `Ai Studio/04 Awakening Eden/EDEN-DESIGNER/assets/learn-how-nature-grows/` | draft, AI paintings ("Vision · illustrative") | Learn how nature grows, Roots and Soil lenses, once approved |
+| "Watch a food forest grow" film draft 9 (MASTER + WEB) and 1-minute Short, with film recipe code | MacBook: `Ai Studio/01 In Progress/2026-12-16 watch-a-food-forest-grow/` | draft, voices to re-record | Learn how nature grows (video), once approved |
 | 46 guide paintings (succession, syntropic layers, soil food web, biomass trench, rain, etc.) | Sofia's MacBook: `Desktop/Ai Studio/04 Awakening Eden/GUIDE-ART-LIBRARY_2026-12-15/` with INDEX.csv | exists; paid-guide boards stay private | public boards and free-guide chapters only |
-| Root systems and soil food-web animation as separate files | not found | missing | build from the paintings or SVG, once approved |
+| Root systems and soil food-web animation as separate files | not found | missing | animate the root and mycelium paintings with the film recipe, or SVG, once approved |
 
-Not reachable from this session: the MacBook folders (no device connection). The paths above come from the project notes of 15 and 16 December. Paid-guide paintings must not go into this public repository.
+Checked on the MacBook on 17 Dec. The full inventory lives in `Ai Studio/04 Awakening Eden/EDEN-DESIGNER/INVENTORY.md`, next to private project folders (not in this repo). Paid-guide paintings and client files must not go into this public repository.
 
 ## Who builds what
 
