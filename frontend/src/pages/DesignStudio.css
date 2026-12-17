@@ -31,3 +31,6 @@
  .studio-page [role=toolbar] button{padding:5px 9px;font-size:13px;min-height:38px}
  .studio-page [data-testid=studio-plan]{height:53vh}
 }
+@media(max-width:639px){
+ .studio-page:has([data-testid="open-layouts"][aria-expanded=true]) [role=toolbar] [data-testid^=studio-]:is([data-testid=studio-undo],[data-testid=studio-redo]){position:static}
+}

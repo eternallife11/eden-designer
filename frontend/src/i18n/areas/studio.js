@@ -4,6 +4,8 @@ import { defineStrings } from "../core";
 export default defineStrings({
   meta: { englishFirst: true },
   en: {
+    "st.el.raised_mandala":"Round raised mandala", "st.el.raised_rectangle":"Rectangular raised mandala", "st.el.raised_triangle":"Triangular raised mandala",
+    "st.el.bedHeight":"Bed height (cm, optional)", "st.el.base":"Base (m)", "st.el.altitude":"Depth to apex (m)", "st.el.raisedHint":"Bed height is a planning note. Check access, drainage and edge stability on site.",
     "st.el.mandala":"Mandala garden", "st.el.herb_spiral":"Herb spiral", "st.el.potager":"Kitchen garden", "st.el.keyhole":"Keyhole garden", "st.el.greenhouse":"Greenhouse / tunnel",
     "st.layouts":"Garden layouts", "st.measured":"Measured rows", "st.reach":"Footprint includes paths. Check reach and access after resizing. Symbols are illustrative.",
     "st.placeArt":"Choose a layout, then tap the plan. Drag to move. Edit dimensions below the plan or in the side panel.",
@@ -206,6 +208,8 @@ export default defineStrings({
     "st.label.evidence": "evidence", "st.label.practitioner": "practitioner", "st.label.emerging": "emerging", "st.label.tradition": "tradition", "st.label.portugal-law": "Portugal law",
   },
   pt: {
+    "st.el.raised_mandala":"Mandala elevada circular", "st.el.raised_rectangle":"Mandala elevada retangular", "st.el.raised_triangle":"Mandala elevada triangular", "st.el.raised_bed":"Canteiro elevado",
+    "st.el.bedHeight":"Altura do canteiro (cm, opcional)", "st.el.base":"Base (m)", "st.el.altitude":"Distância ao vértice (m)", "st.el.raisedHint":"A altura é uma nota de planeamento. Verifique o acesso, a drenagem e a estabilidade das bordas no local.",
     "st.el.mandala":"Horta mandala", "st.el.herb_spiral":"Espiral de aromáticas", "st.el.potager":"Horta doméstica", "st.el.keyhole":"Horta em fechadura", "st.el.greenhouse":"Estufa / túnel",
     "st.layouts":"Modelos de horta", "st.measured":"Linhas medidas", "st.reach":"A área inclui caminhos. Confirme o alcance e o acesso após redimensionar. Símbolos ilustrativos.",
     "st.placeArt":"Escolha um modelo e toque na planta. Arraste para mover. Ajuste as medidas abaixo ou no painel lateral.",

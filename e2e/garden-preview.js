@@ -42,6 +42,19 @@ require("fs").mkdirSync(out,{recursive:true});
  await click(page.locator("[data-element-type=greenhouse] svg"));assert.equal(await t("studio-el-w").inputValue(),"14");assert.equal(await t("studio-el-h").inputValue(),"6");
  assert(await t("zone-guide").locator("input[type=checkbox]").first().isChecked());
  await plan.evaluate(el=>el.scrollIntoView({block:"center"}));await shot("plan");
+ for(const [i,k] of ["raised_bed","raised_mandala","raised_rectangle","raised_triangle"].entries()){
+  await click(t("open-layouts"));await click(t("layout-"+k));await place([.12,.37,.6,.86][i],.79);
+  await fill(t(i===1?"studio-el-r":"studio-el-w"),[3,5,14,12][i]);
+  if(i!==1)await fill(t("studio-el-h"),8);
+  await fill(t("bed-height"),35);
+  if(i===3)assert.match(await t("studio-el-area").innerText(),/48/);
+ }
+ await page.waitForTimeout(1100);await page.reload({waitUntil:"domcontentloaded"});await plan.waitFor();
+ assert.equal(await page.locator("[data-element-type]").count(),9);
+ await click(page.locator("[data-element-type=raised_triangle] svg"));assert.equal(await t("bed-height").inputValue(),"35");
+ await click(t("studio-el-fence-around"));
+ await t("studio-element-panel").getByRole("button",{name:/See detail|Ver detalhe/}).click();await shot("raised");
+ await page.locator('[role=toolbar] span button').last().click();
  await click(t("open-measured"));const panel=t("measured-panel");
  await click(panel.locator("button").first());assert.equal(await t("row-preview").count(),5);await click(panel.locator("button").last());
  const rows=plan.locator('[data-testid^=studio-row-]');assert.equal(await rows.count(),5);
@@ -51,7 +64,7 @@ require("fs").mkdirSync(out,{recursive:true});
  await click(t("studio-tool-element"));await t("studio-element-type").selectOption("zone");await place(.8,.5);await t("zone-guide").locator("select").selectOption("market");
  await page.waitForTimeout(1000);
  if(phone)await click(page.locator(".studio-drawers button").nth(2));
- await click(t("studio-report-link"));await t("report-overview").waitFor();assert.equal(await page.locator("[data-testid^=report-zone-guide-]").count(),6);
+ await click(t("studio-report-link"));await t("report-overview").waitFor();assert.equal(await page.locator("[data-testid^=report-zone-guide-]").count(),10);
  assert((await page.locator("body").innerText()).includes("Peg the footprint"));
  if(!phone&&lang==="en")await page.pdf({path:out+"/garden-report.pdf",format:"A4",printBackground:true});
  await page.goto(base+"/",{waitUntil:"domcontentloaded"});await t("open-design").waitFor();assert(!/lives on the server|no servidor/i.test(await page.locator("body").innerText()));

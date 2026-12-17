@@ -12,13 +12,38 @@ function rosette(x,y,r,i) {
 const turn = i => `rotate(${45*i} 50 50)`;
 const polar = (angle,r) => [50+Math.cos(angle)*r,50+Math.sin(angle)*r];
 const spiral = t => polar(t*4.5*Math.PI,4+41*t);
+// Split each side at its midpoint and inset the wedges to leave paths.
+function RadialBeds({triangle}) {
+  const corners=triangle?[[50,0],[100,100],[0,100]]:[[0,0],[100,0],[100,100],[0,100]];
+  const centre=[50,triangle?200/3:50];
+  const mix=(a,b,t)=>a.map((n,i)=>n*(1-t)+b[i]*t);
+  const rim=corners.flatMap((a,i)=>[a,mix(a,corners[(i+1)%corners.length],.5)]);
+  return <>
+    <polygon points={corners.join(" ")} fill="#f2dbb2" stroke="#906446" strokeWidth="1.7"/>
+    {rim.map((a,i)=>{
+      const b=rim[(i+1)%rim.length], left=mix(a,b,.095), right=mix(a,b,.905);
+      const pos=(s,t)=>mix(centre,mix(left,right,s),t);
+      return <g key={i}>
+        <polygon points={[pos(0,.33),pos(0,.91),pos(1,.91),pos(1,.33)].join(" ")} stroke="#865333" strokeWidth="2.6" fill={i%2?"#aac778":"#7fab81"}/>
+        {[[.5,.46],[.26,.64],[.74,.64],[.2,.81],[.51,.81],[.82,.81]].map(([s,t],j)=>rosette(...pos(s,t),triangle?3.5:3.9,i+j))}
+      </g>;
+    })}
+    <circle cx={centre[0]} cy={centre[1]} r="8" fill="#728c50" stroke="#885134" strokeWidth="2"/>
+    {rosette(...centre,6,5)}
+  </>;
+}
 export function GardenArt({type,...props}) {
   return <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" {...props}>
-    {type==="greenhouse" || type==="potager" ? <rect x="1" y="1" width="98" height="98" rx="3" fill={type==="potager"?"#f6deb3":"#d2ebe2"} stroke="#447164" strokeWidth="2"/> :
+    {type==="raised_triangle" || type==="raised_rectangle" ? <RadialBeds triangle={type==="raised_triangle"}/> :
+      type==="raised_bed" ? <>
+        <rect x="3" y="2" width="94" height="96" fill="#afd085" stroke="#885239" strokeWidth="4"/>
+        {repeat(12,i=><g key={i} transform={`translate(${i%2?70:30} ${10+Math.floor(i/2)*16}) scale(2.6 1)`}>{rosette(0,0,6,i)}</g>)}
+      </> :
+      type==="greenhouse" || type==="potager" ? <rect x="1" y="1" width="98" height="98" rx="3" fill={type==="potager"?"#f6deb3":"#d2ebe2"} stroke="#447164" strokeWidth="2"/> :
       <circle cx="50" cy="50" r="49" fill="#f5e1bc" stroke="#8d693e" strokeWidth="1.5"/>}
-    {type==="mandala" && <>
+    {(type==="mandala"||type==="raised_mandala") && <>
       {repeat(8,i=><g key={i} transform={turn(i)}>
-        <path d="M50 37 Q29 14 50 4 Q71 14 50 37Z" fill={i%2?"#b2c680":"#83ad87"} stroke="#446446"/>
+        <path d="M50 37 Q29 14 50 4 Q71 14 50 37Z" fill={i%2?"#b2c680":"#83ad87"} stroke={type==="mandala"?"#446446":"#8c5231"} strokeWidth={type==="mandala"?1:2.4}/>
         <path d="M50 33V9" stroke="#f2da9c" strokeWidth="1.6"/>
         {[[50,11],[45,18],[55,18],[47,25],[53,25],[50,31]].map(([x,y],j)=>rosette(x,y,j===5?2:3.5,i*6+j+i))}
         <path d="M63 12L67 8L68 14Z" fill="#ae633e"/>
@@ -55,7 +80,8 @@ export function GardenFootprint({el,unit=0.1,selected,label,...events}) {
   const {x,y,w,h}=bboxOf(el), cx=x+w/2,cy=y+h/2;
   return <g {...events}><g transform={`rotate(${el.rotation||0} ${cx} ${cy})`}>
     <GardenArt x={x} y={y} width={w} height={h} type={el.type}/>
-    {el.fenced && <rect x={x-.4} y={y-.4} width={w+.8} height={h+.8} rx={el.r?el.r+.4:0} fill="none" stroke="#6d5a45" strokeWidth=".15" strokeDasharray=".8 .5"/>}
-    {selected && <rect x={x} y={y} width={w} height={h} rx={el.r||0} fill="none" stroke="#bf5836" strokeWidth={unit*2}/>}
+    {el.type==="raised_triangle" && (el.fenced||selected) && <polygon points={[[cx,y],[x+w,y+h],[x,y+h]].join(" ")} stroke={selected?"#bf5836":"#6d5a45"} strokeWidth={selected?unit*2:.15} strokeDasharray={el.fenced?".8 .5":undefined} fill="none"/>}
+    {el.type!=="raised_triangle" && el.fenced && <rect x={x-.4} y={y-.4} width={w+.8} height={h+.8} rx={el.r?el.r+.4:0} fill="none" stroke="#6d5a45" strokeWidth=".15" strokeDasharray=".8 .5"/>}
+    {el.type!=="raised_triangle" && selected && <rect x={x} y={y} width={w} height={h} rx={el.r||0} fill="none" stroke="#bf5836" strokeWidth={unit*2}/>}
   </g>{label && <text x={cx} y={y-unit*5} fontSize={unit*12} textAnchor="middle" fill="#283f31">{label}</text>}</g>;
 }

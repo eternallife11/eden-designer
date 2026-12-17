@@ -23,8 +23,10 @@ const r1 = (x) => Math.round(x * 10) / 10;
 export const surfaceOf = (el) => el.surface || DEFAULT_SURFACE[el.type] || "woodchip";
 export const depthOf = (el) => (el.depthM != null ? el.depthM : SURFACES[surfaceOf(el)]?.depthM ?? 0);
 export const lineLength = (el) => (el?.points ? polylineLength(el.points) : 0);
-/** Perimeter of a rectangle element (the panel's "fence around"). */
-export const perimeterOf = (el) => (el?.w != null ? 2 * (el.w + el.h) : el?.r != null ? 2 * Math.PI * el.r : 0);
+/** Perimeter of an element (the panel's "fence around"). */
+export const perimeterOf = (el) => el?.type === "raised_triangle"
+  ? el.w + 2 * Math.hypot(el.w / 2, el.h)
+  : (el?.w != null ? 2 * (el.w + el.h) : el?.r != null ? 2 * Math.PI * el.r : 0);
 /** Posts for a straight run: one at each end plus one every spacing. */
 export const postsFor = (lengthM, spacingM = DEFAULT_POST_SPACING_M) => (lengthM > 0 ? Math.ceil(lengthM / Math.max(0.5, spacingM)) + 1 : 0);
 

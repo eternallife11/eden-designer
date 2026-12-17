@@ -1,3 +1,4 @@
+import { perimeterOf } from "@/design/access";
 import { areaOf, newElement, bboxOf } from "@/design/elements";
 import { measuredLines, duplicateLine } from "./MeasuredRows";
 import { zoneGuideContent } from "@/design/zoneGuide";
@@ -11,7 +12,7 @@ test("five measured eastbound rows at centre spacing",()=>{
  expect(duplicateLine([[10,6],[50,6]],12)).toEqual([[10,18],[50,18]]);
  expect(duplicateLine([[0,0],[0,0]],12)).toEqual([]);
 });
-test.each(["mandala","herb_spiral","keyhole","potager","greenhouse"])("%s keeps dimensions and editable guide",type=>{
+test.each(["mandala","herb_spiral","keyhole","potager","greenhouse","raised_mandala","raised_triangle","raised_rectangle","raised_bed"])("%s keeps dimensions and editable guide",type=>{
  const el=newElement(type,[30,30]);
  const box=bboxOf(el);
  expect(box.x+box.w/2).toBe(30);
@@ -22,4 +23,9 @@ test.each(["mandala","herb_spiral","keyhole","potager","greenhouse"])("%s keeps 
   expect(zoneGuideContent(el,lang).fields).toHaveLength(5);
   expect(zoneGuideContent({...el,guide:{steps:"mark"}},lang).fields[2]).toBe("mark");
  }
+});
+test("triangular footprint and fence use the base and two sloping sides",()=>{
+ const triangle={...newElement("raised_triangle",[0,0]),w:6,h:4,rotation:60};
+ expect(areaOf(triangle)).toBe(12);
+ expect(perimeterOf(triangle)).toBe(16);
 });

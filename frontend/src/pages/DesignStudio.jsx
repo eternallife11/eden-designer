@@ -294,8 +294,8 @@ export default function DesignStudio() {
         <button type="button" className="sm:hidden underline text-xs" onClick={()=>setExpanded(!expanded)}>{t("st.details")} ▾</button>
         {drawer==="layouts" && <section className="w-full rounded-2xl p-3 bg-[#f8f3e7]">
           <p className="text-sm mb-2">{t("st.placeArt")}</p>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">{Object.keys(ELEMENTS).filter(k=>ELEMENTS[k].art).map(k=><button key={k} type="button" data-testid={"layout-"+k} className="rounded-xl border bg-white/70 hover:bg-[#ecf1df] text-sm p-2 text-center" onClick={()=>{setDrawer("");setElementType(k);setViewFilter("all");setTool("element");}}>
-            <GardenArt type={k} className="mx-auto mb-2 w-24 h-24 sm:w-32 sm:h-32"/>{t("st.el."+k)}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">{Object.keys(ELEMENTS).filter(k=>ELEMENTS[k].art).map(k=><button key={k} type="button" data-testid={"layout-"+k} className="rounded-xl border bg-white/70 hover:bg-[#ecf1df] text-sm p-2 text-center" onClick={()=>{setDrawer("");setElementType(k);setViewFilter("all");setTool("element");}}>
+            <GardenArt type={k} className="mx-auto mb-2 w-24 h-24 sm:w-32 sm:h-32" style={{width:k==="raised_bed"?"34%":undefined,height:k==="raised_rectangle"?"5rem":undefined}}/>{t("st.el."+k)}
           </button>)}</div>
         </section>}
         {drawer==="measured" && <div className="w-full rounded-2xl p-3 bg-[#f8f3e7] text-sm" data-testid="measured-panel">
@@ -387,15 +387,27 @@ export default function DesignStudio() {
               <button type="button" className="underline text-xs min-h-[40px]" onClick={() => { setScenario(sc => ({ ...sc, elements: sc.elements.filter(e => e.id !== selEl.id) })); setSelected(null); }} data-testid="studio-el-delete">{t("cr.ui.remove")}</button></div>
             <label className="text-xs">{t("st.el.name")}<input key={selEl.id} defaultValue={selEl.name} onBlur={e => e.target.value !== selEl.name && patchEl(selEl.id, { name: e.target.value })} className="mt-1 block w-full rounded-lg border border-[color:var(--stone-dark)] px-3 py-2 min-h-[40px]" data-testid="studio-el-name" /></label>
             <div className="flex flex-wrap gap-3">
-              {selEl.w != null && <><NumberInput label={t("st.el.w")} value={Math.round(selEl.w * 100) / 100} onCommit={v => v > 0 && patchEl(selEl.id, { w: v })} testId="studio-el-w" /><NumberInput label={t("st.el.h")} value={Math.round(selEl.h * 100) / 100} onCommit={v => v > 0 && patchEl(selEl.id, { h: v })} testId="studio-el-h" />
+              {selEl.w != null && <><NumberInput label={t(selEl.type==="raised_triangle"?"st.el.base":"st.el.w")} value={Math.round(selEl.w * 100) / 100} onCommit={v => v > 0 && patchEl(selEl.id, { w: v })} testId="studio-el-w" /><NumberInput label={t(selEl.type==="raised_triangle"?"st.el.altitude":"st.el.h")} value={Math.round(selEl.h * 100) / 100} onCommit={v => v > 0 && patchEl(selEl.id, { h: v })} testId="studio-el-h" />
                 <NumberInput label={t("st.el.rotation")} value={selEl.rotation || 0} onCommit={v => patchEl(selEl.id, { rotation: v % 360 })} /></>}
               {selEl.r != null && <NumberInput label={t("st.el.r")} value={selEl.r} onCommit={v => v > 0 && patchEl(selEl.id, { r: v })} testId="studio-el-r" />}
               {selEl.widthM != null && <NumberInput label={t("st.el.width")} value={selEl.widthM} onCommit={v => v > 0 && patchEl(selEl.id, { widthM: v })} />}
             </div>
+            {ELEMENTS[selEl.type]?.raised && <>
+              <label className="text-xs">{t("st.el.bedHeight")}
+                <input className="block border p-2 rounded-lg" key={selEl.id+"-"+selEl.bedHeightCm} type="number" min="0" step="any" defaultValue={selEl.bedHeightCm??""} data-testid="bed-height"
+                  onBlur={e=>{
+                    const n=e.target.valueAsNumber;
+                    if(e.target.validity.badInput||n<0){e.target.value=selEl.bedHeightCm??"";return;}
+                    const next=n>0?n:null;
+                    if(next!==(selEl.bedHeightCm??null))patchEl(selEl.id,{bedHeightCm:next});
+                    if(!next)e.target.value="";
+                  }}/>
+              </label>
+              <p className="text-xs">{t("st.el.raisedHint")}</p></>}
             {ELEMENTS[selEl.type]?.art && <>
               {selEl.r && <NumberInput label={t("st.el.rotation")} value={selEl.rotation||0} onCommit={v=>patchEl(selEl.id,{rotation:v%360})}/>}
               <button type="button" className="underline" onClick={()=>{planRef.current?.fitTo(bboxOf(selEl));document.querySelector('[data-testid="studio-plan"]')?.scrollIntoView({block:"center"});}}>{t("st.zoomArt")}</button>
-              {selEl.type!=="greenhouse" && <p className="text-xs">{t("st.reach")}</p>}
+              {!["greenhouse","raised_bed"].includes(selEl.type) && <p className="text-xs">{t("st.reach")}</p>}
             </>}
             {selEl.points && <p className="text-xs" data-testid="studio-el-length">{t("st.el.length", { m: fmtN(lineLength(selEl), { maximumFractionDigits: 1 }) })} · {plan.source === "scaled" ? t("st.el.scaled") : t("st.el.estimate")}</p>}
             {PATH_TYPES.has(selEl.type) && (() => { const q = pathQuantities(selEl); return <div className="grid gap-2 rounded-lg bg-white/60 p-2" data-testid="studio-el-path">
