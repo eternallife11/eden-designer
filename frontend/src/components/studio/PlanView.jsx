@@ -35,7 +35,7 @@ const path = (pts) => pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(2)},${p[
 
 export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [], plants = [], selected, tool, draft = [], onBackground, onSelectRow, onSelectPlant,
   onDragPlant, onDragVertex, labelFor, fillFor, symbolFor, highlightRole, highlightIds,
-  elements = [], onSelectElement, onDragElement, growthFor, groundShare = 1, show = { plants: true, rows: true, cats: null }, clean = false }, ref) {
+  elements = [], elementLabel, onSelectElement, onDragElement, growthFor, groundShare = 1, show = { plants: true, rows: true, cats: null }, clean = false }, ref) {
   const svgRef = useRef(null);
   const [view, setView] = useState({ x: 0, y: 0, w: extent.w, h: extent.h });
   const [pxPerM, setPxPerM] = useState(8);
@@ -103,10 +103,10 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
         {Array.from({ length: Math.ceil(extent.h / 10) + 1 }, (_, i) => <line key={`h${i}`} x1="0" y1={i * 10} x2={extent.w} y2={i * 10} stroke="#b9b29a" strokeWidth={unit} />)}</g>}
       {elements.filter(el => !show.cats || show.cats.includes(ELEMENTS[el.type]?.cat)).map(el => {
         const def = ELEMENTS[el.type] || {}; const isSel = selected?.kind === "element" && selected.id === el.id;
-        const common = { "data-testid": `studio-el-${el.id}`, onPointerDown: e => down(e, { kind: "element", id: el.id }), style: { cursor: clean ? "default" : "move" } };
+        const common = { "data-element-type": el.type, "data-testid": `studio-el-${el.id}`, onPointerDown: e => down(e, { kind: "element", id: el.id }), style: { cursor: clean ? "default" : "move" } };
         const stroke = isSel ? "#C97455" : def.stroke || "rgba(47,93,58,.5)";
-        const label = el.type === "zone" ? `${el.number || ""} ${el.name || ""}`.trim() : el.name;
-        if (def.shape === "line") return <g key={el.id} {...common}><path d={path(el.points)} fill="none" stroke={SURFACE_FILL[el.surface] || def.fill} strokeWidth={el.widthM} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
+        const label = el.type === "zone" ? `${el.number || ""} ${el.name || ""}`.trim() : el.name || (def.defaultLabel ? elementLabel?.(el.type) : null);
+        if (def.shape === "line") return <g key={el.id} {...common}><path d={path(el.points)} fill="none" stroke={SURFACE_FILL[el.surface] || def.fill} strokeWidth={def.dashPattern ? Math.max(el.widthM, unit * 2.5) : el.widthM} strokeDasharray={def.dashPattern?.map(n => n * unit).join(" ")} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
           {isSel && <path d={path(el.points)} fill="none" stroke="#C97455" strokeWidth={unit * 2} />}{label && <text x={el.points[0][0]} y={el.points[0][1] - el.widthM} fontSize={unit * 12} fill="#2f3b2a">{label}</text>}</g>;
         if (def.shape === "point") return <g key={el.id} {...common}><circle cx={el.x} cy={el.y} r={el.r} fill={def.fill} stroke={stroke} strokeWidth={unit * (isSel ? 3 : 1)} />{el.fenced && <circle cx={el.x} cy={el.y} r={el.r + 0.4} fill="none" stroke="#6d5a45" strokeWidth="0.15" strokeDasharray="0.8 0.5" />}
           {label && <text x={el.x} y={el.y - el.r - unit * 4} textAnchor="middle" fontSize={unit * 12} fill="#2f3b2a">{label}</text>}</g>;

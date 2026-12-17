@@ -13,7 +13,7 @@ export const SURFACES = {
 };
 export const SURFACE_IDS = Object.keys(SURFACES);
 export const PATH_TYPES = new Set(["path", "machinery_route"]);
-export const FENCE_TYPES = new Set(["fence", "flowering_fence"]);
+export const FENCE_TYPES = new Set(["fence", "flowering_fence", "wooden_post_fence", "wire_mesh_fence", "electric_fence"]);
 export const DEFAULT_SURFACE = { path: "woodchip", machinery_route: "dirt" };
 export const DEFAULT_POST_SPACING_M = 2.5;
 // Areas that are commonly fenced: the panel offers "fence around" for every area element.

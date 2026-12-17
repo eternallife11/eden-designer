@@ -128,6 +128,8 @@ export default defineStrings({
     "st.el.zone": "Zone", "st.el.swale": "Swale on contour", "st.el.infiltration_pond": "Infiltration pond", "st.el.swimming_pond": "Natural swimming pond", "st.el.drainage_corridor": "Vegetated drainage corridor",
     "st.el.irrigation_line": "Irrigation line", "st.el.water_tank": "Water storage tank", "st.el.fertility_island": "Fertility island / guild", "st.el.orchard_block": "Diverse orchard block",
     "st.el.raised_bed": "Raised vegetable bed", "st.el.market_rows": "Market-garden rows (slightly raised)", "st.el.green_manure": "Green manure or seed mix", "st.el.silvopasture": "Silvopasture",
+    "st.el.nursery": "Nursery", "st.el.wooden_post_fence": "Wooden post fence",
+    "st.el.wire_mesh_fence": "Wire mesh fence", "st.el.electric_fence": "Electric fence",
     "st.el.pergola": "Pergola with grapevines", "st.el.fence": "Fence", "st.el.flowering_fence": "Fence with flowering climbers", "st.el.compost": "Compost", "st.el.biomass_area": "Biomass and woodchip store",
     "st.el.habitat_island": "Native habitat island", "st.el.chicken_shelter": "Chicken shelter", "st.el.paddock": "Animal paddock", "st.el.path": "Path (woodchip, gravel, dirt…)", "st.el.machinery_route": "Access road or track",
     "st.el.name": "Name", "st.el.w": "Width (m)", "st.el.h": "Length (m)", "st.el.rotation": "Rotation (°)", "st.el.r": "Radius (m)", "st.el.width": "Width (m)",
@@ -198,5 +200,17 @@ export default defineStrings({
     "rp.disclaimer": "Prepared with Eden Designer. Lengths and areas are as good as their source (measured, scaled or estimated, as marked). Growth views are illustrative scenarios. Water and earthworks are concepts until assessed on site by qualified people. Legal checks cover Portugal's national invasive-species list only, by scientific name.",
     "st.label.evidence": "evidence", "st.label.practitioner": "practitioner", "st.label.emerging": "emerging", "st.label.tradition": "tradition", "st.label.portugal-law": "Portugal law",
   },
-  pt: {}, "pt-BR": {}, "pt-PT": {},
+  pt: {},
+  "pt-BR": {
+    "st.el.nursery": "Viveiro de mudas",
+    "st.el.wooden_post_fence": "Cerca com mourões de madeira",
+    "st.el.wire_mesh_fence": "Cerca de tela metálica",
+    "st.el.electric_fence": "Cerca elétrica",
+  },
+  "pt-PT": {
+    "st.el.nursery": "Viveiro de plantas",
+    "st.el.wooden_post_fence": "Vedação com postes de madeira",
+    "st.el.wire_mesh_fence": "Vedação de rede metálica",
+    "st.el.electric_fence": "Vedação elétrica",
+  },
 });
