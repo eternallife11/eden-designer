@@ -1,12 +1,24 @@
 name: Eden Designer CI
 
+# Cost: this repository is private, so every job minute counts against the monthly Actions allowance.
+# - Pushes run CI only on the release branch (the beta deploy needs that push result). Work branches are
+#   checked through their pull request, so nothing runs twice.
+# - Draft pull requests do not run CI. Test locally while drafting, then mark the PR ready: one run per block.
+# - A newer push cancels the older run on the same branch or PR.
+# - Changes that only touch docs or Markdown do not run CI.
 on:
   push:
     branches:
-      - "codex/**"
-      - "claude/**"
-      - "release/**"
+      - "claude/living-design"
+    paths-ignore: ["docs/**", "**/*.md"]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ["docs/**", "**/*.md"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -14,6 +26,7 @@ permissions:
 jobs:
   frontend:
     name: Frontend tests and build
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -39,6 +52,7 @@ jobs:
 
   backend:
     name: Backend API tests
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     services:
       mongo:
@@ -92,6 +106,7 @@ jobs:
 
   browser-smoke:
     name: Critical browser smoke (one origin)
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     # Pinned: Playwright 1.56 does not support the newer ubuntu-latest image for --with-deps.
     runs-on: ubuntu-24.04
     services:
@@ -154,6 +169,7 @@ jobs:
 
   review-container:
     name: Review container build and persistence
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
