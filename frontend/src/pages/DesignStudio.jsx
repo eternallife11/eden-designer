@@ -194,13 +194,14 @@ export default function DesignStudio() {
   const management = { ...DEFAULT_MANAGEMENT, ...(scenario.management || {}) };
   const light = selRow ? bedLight(selRow, scenario.plants || [], stageIdx, management) : null;
   const selEl = selected?.kind === "element" ? (scenario.elements || []).find(e => e.id === selected.id) : null;
-  const isLineType = (type) => ELEMENTS[type]?.shape === "line";
+  // Paths, roads and fences are drawn point by point; water lines keep single-tap placement behind the water acknowledgement.
+  const isLineType = (type) => PATH_TYPES.has(type) || FENCE_TYPES.has(type);
   function placeElement(type, pt, points) {
     const place = () => { const el = newElement(type, pt, { zoneNumber: nextZoneNumber(scenario.elements), points }); setScenario(sc => ({ ...sc, elements: [...(sc.elements || []), el] })); setSelected({ kind: "element", id: el.id }); setTool("select"); };
     if (needsWaterGate(type) && !project.state?.waterSafetyAck) { setGate({ place }); return; }
     place();
   }
-  /** Paths, roads, fences and other lines are drawn point by point, like rows. */
+  /** Paths, roads and fences are drawn point by point, like rows. */
   function finishLine() { if (draft.length < 2 || !elementType) return; placeElement(elementType, draft[0], draft); setDraft([]); }
   const patchEl = (eid, patch) => setScenario(sc => ({ ...sc, elements: sc.elements.map(e => (e.id === eid ? { ...e, ...patch } : e)) }));
   function dragElement(eid, [dx, dy], done) {
