@@ -29,6 +29,7 @@ export const ELEMENTS = {
   market_rows: { cat: "growing", shape: "area", w: 10, h: 15, fill: "rgba(157,190,126,.35)", rows: true },
   green_manure: { cat: "growing", shape: "area", w: 10, h: 10, fill: "rgba(201,217,138,.5)" },
   silvopasture: { cat: "growing", shape: "area", w: 40, h: 25, fill: "rgba(170,190,120,.2)" },
+  building: { cat: "structures", shape: "area", w: 12, h: 9, fill: "rgba(120,110,100,.55)", stroke: "#4d443b", defaultLabel: true },
   pergola: { cat: "structures", shape: "area", w: 3, h: 6, fill: "rgba(138,107,63,.25)" },
   fence: { cat: "structures", shape: "line", widthM: 0.15, fill: "#6d5a45" },
   wooden_post_fence: { cat: "structures", shape: "line", widthM: 0.15, fill: "#805132", dashPattern: [8, 3], defaultLabel: true },
