@@ -40,3 +40,18 @@ What Eden Designer adds: real Portuguese aerial maps and terrain (#25 and after)
 3. **Forest Book export**: one printable document from the studio: plan, plant list with quantities, per-10 m planting segments, first-year care calendar (from Seasons view), mulch and fence totals. Reuse `PlantingDay`, `StudioReport`. Either lane.
 4. **Climate from location**: Open-Meteo archive (already allowed) for frost and dry-month counts to filter the plant picker; labelled regional model data. Codex lane with M5.
 5. **3D growth**: Milestone E prototype.
+
+## 4 · Benjy's direction (17 Dec, 23:00): simple and powerful, our own way
+Not a copy of Syntroply. Three simple doors, a few steps each, and people already get species tips:
+- **Food forest** · **Property planning** · **Permaculture & food forest** (the modes already exist; the door is a short guided start on top of them).
+
+**Quick start, 4–5 steps per door:** where is your land (climate and frost from location) → what do you want (fruit, shade, biomass, water, animals) → draw or pick a row or area → choose main trees → get a planting list.
+
+**What people get from us that others don't:**
+1. **What to plant together:** helpers, layers and spacing filled in around each main tree (companions, plant packs, spacing table), with why each one is there; invasive species blocked.
+2. **Prepare the land before planting:** soil checks, then the edge on both sides of every tree row: the **Abundant Edge** (big wood to small with sticks and lava rock, forest IMO, charged charcoal, manure and green cuttings, straw cap), **Hügel mound**, **logs on top** (gentle start), or **mulch**. Each shown with its layer drawing and tap-for-tip layers (already in the studio: Section and Soil views, `design/edges.js`, `frontend/public/knowledge/*.svg`).
+3. **Use the wood on the land:** we don't pile and burn; wood and prunings become logs, edges and mulch; no chemicals.
+4. **Quantities:** mulch, woodchip, logs, compost, paths and fences counted from the drawing.
+5. **Watch it grow** with pruning feeding the soil, and later the painted plant sheets (GPT, in progress) for the side view.
+
+**Done when:** a first-time visitor reaches a planting list with helpers, an edge choice with its layer drawing, and material quantities in under five minutes, on a phone.
