@@ -1,3 +1,7 @@
+import { GardenArt } from "@/components/studio/GardenArt";
+import ZoneGuide from "@/components/studio/ZoneGuide";
+import MeasuredRows from "@/components/studio/MeasuredRows";
+import "./DesignStudio.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { askConfirm } from "@/lib/confirm";
 import { Link, useParams } from "react-router-dom";
@@ -68,6 +72,9 @@ export default function DesignStudio() {
   const [viewFilter, setViewFilter] = useState("all");
   const [presentation, setPresentation] = useState(false);
   const [elementType, setElementType] = useState("");
+  const [drawer, setDrawer] = useState("");
+  const [preview, setPreview] = useState([]);
+  const [expanded, setExpanded] = useState(false);
   const [gate, setGate] = useState(null);
   const [mode, setMode] = useState("codes");
   const [highlightIds, setHighlightIds] = useState(null);
@@ -85,24 +92,26 @@ export default function DesignStudio() {
 
   const persist = useCallback(async () => {
     const { project: p, design: d } = latest.current; if (!p || !d) return;
-    setStatus("saving");
+    saveTimer.current = null; setStatus("saving");
     try { const updated = await updateProject(id, { state: { ...(p.state || {}), design: d } }); setProject(updated); cacheProject(updated); setStatus("saved"); }
     catch (err) { setStatus("failed"); toast.error(t(saveFailKey(err))); }
   }, [id, t]);
   /** Every committed change goes into undo history and is saved shortly after. Drags pass commit:false until released. */
-  const change = useCallback((fn, { commit = true } = {}) => {
+  const change = useCallback((fn, { commit = true, before } = {}) => {
     setDesign(prev => {
       const raw = fn(prev);
       if (raw === prev) return prev;
       const next = assignCodes(raw);   // every species in the design always has its property code
-      if (commit) { hist.current.past.push(prev); if (hist.current.past.length > 80) hist.current.past.shift(); hist.current.future = []; }
+      if (commit) { hist.current.past.push(before || prev); if (hist.current.past.length > 80) hist.current.past.shift(); hist.current.future = []; }
       return next;
     });
     if (commit) { setStatus("saving"); clearTimeout(saveTimer.current); saveTimer.current = setTimeout(persist, 700); }
   }, [persist]);
   const undo = () => { const prev = hist.current.past.pop(); if (!prev) return; hist.current.future.push(design); setDesign(prev); clearTimeout(saveTimer.current); saveTimer.current = setTimeout(persist, 700); };
   const redo = () => { const next = hist.current.future.pop(); if (!next) return; hist.current.past.push(design); setDesign(next); clearTimeout(saveTimer.current); saveTimer.current = setTimeout(persist, 700); };
-  useEffect(() => () => clearTimeout(saveTimer.current), []);
+  useEffect(() => () => {
+    if (saveTimer.current) { clearTimeout(saveTimer.current); persist(); }
+  }, [persist]);
   useEffect(() => {
     const key = (e) => { if (!(e.metaKey || e.ctrlKey) || e.target.closest?.("input,textarea,select")) return; if (e.key === "z" && !e.shiftKey) { e.preventDefault(); undo(); } if ((e.key === "z" && e.shiftKey) || e.key === "y") { e.preventDefault(); redo(); } };
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
@@ -121,6 +130,22 @@ export default function DesignStudio() {
   const selPlant = selected?.kind === "plant" ? scenario.plants.find(p => p.id === selected.id) : null;
   const nameOf = (key) => (PLANT_MAP[key]?.common || design.species?.[key]?.customName || key);
 
+  function addBatch(lines, source) {
+    const batch = lines.map((points,i) => {
+      const id = uid("r"), name = t("st.row.title", {n:rows.length+i+1});
+      return source ? {...source, id, points, name, followContour:false} :
+        {...newRow(id, points, {name}), basemapId:plan.basemap?.id || null};
+    });
+    change(d => {
+      const custom = PRESETS[batch[0].presetId]?.customSpecies || [];
+      const next = addSpecies(d,custom.filter(c=>!d.species?.[c.key]).map(c=>({customName:c.customName,origin:"consultant",requestedQty:null,source:"pattern"})),{mode:"add"});
+      const sc=next.scenarios[sid] || emptyScenario(sid);
+      const updated=batch.reduce((acc,row)=>regenerateRow({...acc,rows:[...acc.rows,row]},row),sc);
+      return {...next,scenarios:{...next.scenarios,[sid]:updated}};
+    });
+    setViewFilter("all"); setSelected({kind:"row",id:batch[0].id});
+    setDrawer(""); setTool("select"); setDraft([]);
+  }
   function finishRow() {
     if (draft.length < 2) return;
     const rid = uid("r");
@@ -206,10 +231,10 @@ export default function DesignStudio() {
   const patchEl = (eid, patch) => setScenario(sc => ({ ...sc, elements: sc.elements.map(e => (e.id === eid ? { ...e, ...patch } : e)) }));
   function dragElement(eid, [dx, dy], done) {
     const el = (scenario.elements || []).find(e => e.id === eid); if (!el) return;
-    if (!dragOrigin.current || dragOrigin.current.id !== eid) dragOrigin.current = { id: eid, el };
+    if (!dragOrigin.current || dragOrigin.current.id !== eid) dragOrigin.current = { id: eid, el, design };
     const o = dragOrigin.current.el;
     const moved = o.points ? { points: o.points.map(p => [p[0] + dx, p[1] + dy]) } : { x: o.x + dx, y: o.y + dy };
-    setScenario(sc => ({ ...sc, elements: sc.elements.map(e => (e.id === eid ? { ...e, ...moved } : e)) }), { commit: done });
+    setScenario(sc => ({ ...sc, elements: sc.elements.map(e => (e.id === eid ? { ...e, ...moved } : e)) }), { commit: done, before: dragOrigin.current.design });
     if (done) dragOrigin.current = null;
   }
   async function acceptGate() {
@@ -224,7 +249,7 @@ export default function DesignStudio() {
   const suit = selRow ? edgeSuitability(selRow.layout.style, site) : null;
   const clientKeys = Object.values(design.species || {});
 
-  return <div className="min-h-screen botanical-page-wash"><Nav project={project} />
+  return <div className={`studio-page min-h-screen botanical-page-wash ${expanded?"expanded":""}`}><Nav project={project} />
     <main className="max-w-7xl mx-auto px-3 sm:px-5 py-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><span className="chip">{t("st.chip", { s: sid })}</span>
@@ -232,7 +257,7 @@ export default function DesignStudio() {
           <p className="mt-1 text-sm text-[color:var(--ink-soft)] max-w-3xl">{t("st.intro")}</p></div>
         <p role="status" aria-live="polite" className={`text-xs rounded-full px-3 py-1 ${status === "failed" ? "bg-[#fbe6df] text-[#7a3620]" : "bg-[#e8f1e3]"}`} data-testid="studio-status">{statusText}</p>
       </div>
-      <div className="mt-3 grid gap-2 max-w-3xl"><Tip id="ffEdge" tracks={["food_forest", "general"]} /></div>
+
       <div className={`mt-3 flex flex-wrap items-center gap-2 ${presentation ? "hidden" : ""}`} data-testid="studio-scenarios">
         <span className="text-xs font-semibold">{t("st.scenarios")}</span>
         {SCENARIO_IDS.map(x => <button key={x} type="button" aria-pressed={sid === x} onClick={() => { change(d => ({ ...d, activeScenario: x })); setSelected(null); }} data-testid={`studio-scenario-${x}`}
@@ -254,7 +279,7 @@ export default function DesignStudio() {
         {["plan", "section", "layers", "seasons", "list", "soil", "compare"].map(v => <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)} data-testid={`studio-tab-${v}`}
           className={`rounded-full px-4 py-2 min-h-[44px] text-sm border ${tab === v ? "bg-[color:var(--forest)] text-white border-[color:var(--forest)]" : "eden-btn-ghost"}`}>{t(`st.view.${v}`)}</button>)}
         <span className="w-px h-8 bg-[color:var(--stone-dark)] mx-1" />
-        {["select", "row", "element"].map(v => <button key={v} type="button" aria-pressed={tool === v} onClick={() => { setTool(v); setDraft([]); setTab("plan"); }} data-testid={`studio-tool-${v}`}
+        {["select", "row", "element"].map(v => <button key={v} type="button" aria-pressed={tool === v} onClick={() => { setDrawer(""); setPreview([]); setTool(v); setDraft([]); setTab("plan"); }} data-testid={`studio-tool-${v}`}
           className={`rounded-full px-4 py-2 min-h-[44px] text-sm border ${tool === v ? "bg-[#C97455] text-white border-[#C97455]" : "eden-btn-ghost"}`}>{t(`st.tool.${v}`)}</button>)}
         <button type="button" onClick={undo} disabled={!hist.current.past.length} className="eden-btn-ghost rounded-full px-3 py-2 min-h-[44px] text-sm disabled:opacity-40" data-testid="studio-undo">↶ {t("st.undo")}</button>
         <button type="button" onClick={redo} disabled={!hist.current.future.length} className="eden-btn-ghost rounded-full px-3 py-2 min-h-[44px] text-sm disabled:opacity-40" data-testid="studio-redo">{t("st.redo")} ↷</button>
@@ -264,6 +289,20 @@ export default function DesignStudio() {
           <button type="button" onClick={() => planRef.current?.fit()} className="eden-btn-ghost rounded-full px-3 h-11 text-sm">{t("st.fit")}</button>
         </span>
       </div>
+      {!presentation && tab==="plan" && <div className="mt-2 flex flex-wrap gap-2 studio-drawers">
+        {["layouts","measured"].map(k=><button type="button" key={k} data-testid={"open-"+k} aria-expanded={drawer===k} className="eden-btn-primary rounded-full px-4 py-2 text-sm" onClick={()=>{setPreview([]);setDrawer(drawer===k?"":k);setTool("select");setDraft([]);}}>{t("st."+k)} {drawer===k?"−":"+"}</button>)}
+        <button type="button" className="sm:hidden underline text-xs" onClick={()=>setExpanded(!expanded)}>{t("st.details")} ▾</button>
+        {drawer==="layouts" && <section className="w-full rounded-2xl p-3 bg-[#f8f3e7]">
+          <p className="text-sm mb-2">{t("st.placeArt")}</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">{Object.keys(ELEMENTS).filter(k=>ELEMENTS[k].art).map(k=><button key={k} type="button" data-testid={"layout-"+k} className="rounded-xl border bg-white/70 hover:bg-[#ecf1df] text-sm p-2 text-center" onClick={()=>{setDrawer("");setElementType(k);setViewFilter("all");setTool("element");}}>
+            <GardenArt type={k} className="mx-auto mb-2 w-24 h-24 sm:w-32 sm:h-32" style={{width:k==="raised_bed"?"34%":undefined,height:k==="raised_rectangle"?"5rem":undefined}}/>{t("st.el."+k)}
+          </button>)}</div>
+        </section>}
+        {drawer==="measured" && <div className="w-full rounded-2xl p-3 bg-[#f8f3e7] text-sm" data-testid="measured-panel">
+          <p>{plan.source==="scaled"?t("st.el.scaled"):t("st.el.estimate")}</p>
+          <MeasuredRows key={sid+(selRow?.id||"")} selectedRow={selRow} locale={t.lang} onPreview={setPreview} onAdd={addBatch}/>
+        </div>}
+      </div>}
       {tool === "element" && <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-[#fbf1e4] p-2 text-sm" data-testid="studio-element-help">
         <label className="flex items-center gap-2">{t("st.el.choose")}
           <select value={elementType} onChange={e => { setElementType(e.target.value); setDraft([]); }} data-testid="studio-element-type" className="rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[44px]">
@@ -274,19 +313,6 @@ export default function DesignStudio() {
         {isLineType(elementType) && <button type="button" disabled={draft.length < 2} onClick={finishLine} className="eden-btn-primary rounded-full px-4 py-2 min-h-[44px]" data-testid="studio-finish-line">{t("st.el.finishLine")}</button>}
         <button type="button" onClick={() => { setDraft([]); setTool("select"); }} className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px]">{t("st.cancel")}</button>
       </div>}
-      {!presentation && <div className="mt-2 rounded-2xl bg-white/60 border border-[color:var(--stone-dark)] p-2 text-xs" data-testid="studio-timeline">
-        <div className="flex flex-wrap items-center gap-1"><strong className="mr-1">{t("st.grow")}</strong>
-          {STAGES.map((st, i) => <button key={st.id} type="button" aria-pressed={stageIdx === i} onClick={() => setStageIdx(i)} data-testid={`studio-stage-${st.id}`}
-            className={`rounded-full px-3 py-1.5 min-h-[36px] border ${stageIdx === i ? "bg-[color:var(--teal-water)] text-white border-[color:var(--teal-water)]" : "eden-btn-ghost"}`}>{t(`st.stage.${st.id}`)}</button>)}
-        </div>
-        <p className="mt-1" data-testid="studio-stage-caption">{stageCaption(STAGES[stageIdx].id) || (t.has(`st.stageNote.${STAGES[stageIdx].id}`) ? t(`st.stageNote.${STAGES[stageIdx].id}`) : "")} <em className="text-[color:var(--ink-soft)]">{t("st.growth.disclaimer")}</em></p>
-        <div className="mt-1 flex flex-wrap gap-3 items-center">
-          <label className="flex items-center gap-1"><input type="checkbox" checked={management.chopAndDrop} onChange={e => setScenario(sc => ({ ...sc, management: { ...management, chopAndDrop: e.target.checked } }))} data-testid="studio-chopdrop" />{t("st.mgmt.chop")}</label>
-          <label className="flex items-center gap-1">{t("st.mgmt.support")}<select value={management.supportOutYear || 0} onChange={e => setScenario(sc => ({ ...sc, management: { ...management, supportOutYear: Number(e.target.value) } }))} className="rounded-lg border px-2 py-1 min-h-[36px]" data-testid="studio-support-out">
-            {[5, 10, 0].map(y => <option key={y} value={y}>{y ? t("st.mgmt.year", { y }) : t("st.mgmt.never")}</option>)}</select></label>
-          {selRow && light && <span data-testid="studio-bed-light">{t(`st.light.${light.crops}`, { p: Math.round(light.shaded * 100) })}</span>}
-        </div>
-      </div>}
       {tool === "row" && <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-[#fbf1e4] p-2 text-sm" data-testid="studio-draw-help">
         <span className="flex-1 min-w-[200px]">{t("st.drawHelp")}</span>
         <button type="button" disabled={draft.length < 2} onClick={finishRow} className="eden-btn-primary rounded-full px-4 py-2 min-h-[44px]" data-testid="studio-finish-row">{t("st.finish")}</button>
@@ -296,7 +322,7 @@ export default function DesignStudio() {
       <div className={`mt-3 grid gap-4 items-start ${presentation ? "" : "lg:grid-cols-[1fr_380px]"}`}>
         <section>
           <div className={tab === "plan" ? "" : "hidden"}>
-            <PlanView ref={planRef} extent={plan.extent} basemap={plan.basemap} rows={rows} plants={scenario.plants || []} selected={selected} tool={tool} draft={draft}
+            <PlanView ref={planRef} preview={drawer==="measured" && !presentation?preview:[]} extent={plan.extent} basemap={plan.basemap} rows={rows} plants={scenario.plants || []} selected={selected} tool={tool} draft={draft}
               onBackground={(pt) => { if (tool === "row") setDraft(d => [...d, pt]); else if (tool === "element" && elementType) { if (isLineType(elementType)) setDraft(d => [...d, pt]); else placeElement(elementType, pt); } else setSelected(null); }}
               elements={scenario.elements || []} elementLabel={(type) => t(`st.el.${type}`)} onSelectElement={(eid) => setSelected({ kind: "element", id: eid })} onDragElement={dragElement}
               growthFor={stageIdx > 0 ? (p) => plantAt(p, stageIdx, management) : undefined} groundShare={stageIdx > 0 ? groundCover(stageIdx) : 1}
@@ -323,9 +349,22 @@ export default function DesignStudio() {
           {tab === "soil" && <SoilView design={design} scenario={scenario} />}
           {tab === "compare" && <CompareView design={design} extent={plan.extent} onOpen={(x) => { change(d => ({ ...d, activeScenario: x })); setTab("plan"); setSelected(null); }} />}
           {tab === "layers" && <StrataView design={design} plants={scenario.plants || []} stageIdx={stageIdx} management={management} />}
-          {tab === "seasons" && <SeasonsView design={design} scenario={scenario} hemisphere={project.state?.contourRow?.answers?.place?.hemisphere === "south" ? "south" : "north"}
+          {tab === "seasons" && <SeasonsView onPlan={(rowId,key,action,value)=>setScenario(sc=>({...sc,rows:sc.rows.map(r=>r.id!==rowId?r:{...r,calendar:{...r.calendar,[key]:{...r.calendar?.[key],[action]:value}}})}))} design={design} scenario={scenario} hemisphere={project.state?.contourRow?.answers?.place?.hemisphere === "south" ? "south" : "north"}
             climateKnown={String(project.state?.contourRow?.answers?.place?.climate_type || "").startsWith("mediterranean")} />}
           {tab === "section" && selRow && <p className="text-xs mt-2 text-[color:var(--ink-soft)]">{t("st.section.illustrative")}</p>}
+      {!presentation && <div className="mt-2 rounded-2xl bg-white/60 border border-[color:var(--stone-dark)] p-2 text-xs" data-testid="studio-timeline">
+        <div className="flex flex-wrap items-center gap-1"><strong className="mr-1">{t("st.grow")}</strong>
+          {STAGES.map((st, i) => <button key={st.id} type="button" aria-pressed={stageIdx === i} onClick={() => setStageIdx(i)} data-testid={`studio-stage-${st.id}`}
+            className={`rounded-full px-3 py-1.5 min-h-[36px] border ${stageIdx === i ? "bg-[color:var(--teal-water)] text-white border-[color:var(--teal-water)]" : "eden-btn-ghost"}`}>{t(`st.stage.${st.id}`)}</button>)}
+        </div>
+        <p className="mt-1" data-testid="studio-stage-caption">{stageCaption(STAGES[stageIdx].id) || (t.has(`st.stageNote.${STAGES[stageIdx].id}`) ? t(`st.stageNote.${STAGES[stageIdx].id}`) : "")} <em className="text-[color:var(--ink-soft)]">{t("st.growth.disclaimer")}</em></p>
+        <div className="mt-1 flex flex-wrap gap-3 items-center">
+          <label className="flex items-center gap-1"><input type="checkbox" checked={management.chopAndDrop} onChange={e => setScenario(sc => ({ ...sc, management: { ...management, chopAndDrop: e.target.checked } }))} data-testid="studio-chopdrop" />{t("st.mgmt.chop")}</label>
+          <label className="flex items-center gap-1">{t("st.mgmt.support")}<select value={management.supportOutYear || 0} onChange={e => setScenario(sc => ({ ...sc, management: { ...management, supportOutYear: Number(e.target.value) } }))} className="rounded-lg border px-2 py-1 min-h-[36px]" data-testid="studio-support-out">
+            {[5, 10, 0].map(y => <option key={y} value={y}>{y ? t("st.mgmt.year", { y }) : t("st.mgmt.never")}</option>)}</select></label>
+          {selRow && light && <span data-testid="studio-bed-light">{t(`st.light.${light.crops}`, { p: Math.round(light.shaded * 100) })}</span>}
+        </div>
+      </div>}
           <div className="mt-3 grid sm:grid-cols-[auto_1fr] gap-2 items-center text-xs">
             <label className="flex items-center gap-2">{t("st.basemap")}
               <select value={scenario.basemapId || ""} onChange={e => setScenario(sc => ({ ...sc, basemapId: e.target.value || null }))} data-testid="studio-basemap"
@@ -341,18 +380,35 @@ export default function DesignStudio() {
         </section>
 
         <aside className={`grid gap-3 ${presentation ? "hidden" : ""}`} data-testid="studio-panel">
-          {!selRow && <div className="parchment-card rounded-2xl p-4 text-sm">{rows.length ? rows.map(r => <button key={r.id} type="button" onClick={() => setSelected({ kind: "row", id: r.id })} className="block w-full text-left eden-btn-ghost rounded-xl px-3 py-2 min-h-[44px] mb-1">{r.name || r.id}</button>) : t("st.rows.none")}</div>}
+          {!selRow && !selEl && <div className="parchment-card rounded-2xl p-4 text-sm">{rows.length ? rows.map(r => <button key={r.id} type="button" onClick={() => setSelected({ kind: "row", id: r.id })} className="block w-full text-left eden-btn-ghost rounded-xl px-3 py-2 min-h-[44px] mb-1">{r.name || r.id}</button>) : t("st.rows.none")}</div>}
 
           {selEl && <div className="parchment-card rounded-2xl p-4 text-sm grid gap-2" data-testid="studio-element-panel">
             <div className="flex items-start justify-between gap-2"><strong>{t(`st.el.${selEl.type}`)}{selEl.type === "zone" ? ` ${selEl.number}` : ""}</strong>
               <button type="button" className="underline text-xs min-h-[40px]" onClick={() => { setScenario(sc => ({ ...sc, elements: sc.elements.filter(e => e.id !== selEl.id) })); setSelected(null); }} data-testid="studio-el-delete">{t("cr.ui.remove")}</button></div>
             <label className="text-xs">{t("st.el.name")}<input key={selEl.id} defaultValue={selEl.name} onBlur={e => e.target.value !== selEl.name && patchEl(selEl.id, { name: e.target.value })} className="mt-1 block w-full rounded-lg border border-[color:var(--stone-dark)] px-3 py-2 min-h-[40px]" data-testid="studio-el-name" /></label>
             <div className="flex flex-wrap gap-3">
-              {selEl.w != null && <><NumberInput label={t("st.el.w")} value={Math.round(selEl.w * 100) / 100} onCommit={v => v > 0 && patchEl(selEl.id, { w: v })} testId="studio-el-w" /><NumberInput label={t("st.el.h")} value={Math.round(selEl.h * 100) / 100} onCommit={v => v > 0 && patchEl(selEl.id, { h: v })} testId="studio-el-h" />
+              {selEl.w != null && <><NumberInput label={t(selEl.type==="raised_triangle"?"st.el.base":"st.el.w")} value={Math.round(selEl.w * 100) / 100} onCommit={v => v > 0 && patchEl(selEl.id, { w: v })} testId="studio-el-w" /><NumberInput label={t(selEl.type==="raised_triangle"?"st.el.altitude":"st.el.h")} value={Math.round(selEl.h * 100) / 100} onCommit={v => v > 0 && patchEl(selEl.id, { h: v })} testId="studio-el-h" />
                 <NumberInput label={t("st.el.rotation")} value={selEl.rotation || 0} onCommit={v => patchEl(selEl.id, { rotation: v % 360 })} /></>}
               {selEl.r != null && <NumberInput label={t("st.el.r")} value={selEl.r} onCommit={v => v > 0 && patchEl(selEl.id, { r: v })} testId="studio-el-r" />}
               {selEl.widthM != null && <NumberInput label={t("st.el.width")} value={selEl.widthM} onCommit={v => v > 0 && patchEl(selEl.id, { widthM: v })} />}
             </div>
+            {ELEMENTS[selEl.type]?.raised && <>
+              <label className="text-xs">{t("st.el.bedHeight")}
+                <input className="block border p-2 rounded-lg" key={selEl.id+"-"+selEl.bedHeightCm} type="number" min="0" step="any" defaultValue={selEl.bedHeightCm??""} data-testid="bed-height"
+                  onBlur={e=>{
+                    const n=e.target.valueAsNumber;
+                    if(e.target.validity.badInput||n<0){e.target.value=selEl.bedHeightCm??"";return;}
+                    const next=n>0?n:null;
+                    if(next!==(selEl.bedHeightCm??null))patchEl(selEl.id,{bedHeightCm:next});
+                    if(!next)e.target.value="";
+                  }}/>
+              </label>
+              <p className="text-xs">{t("st.el.raisedHint")}</p></>}
+            {ELEMENTS[selEl.type]?.art && <>
+              {selEl.r && <NumberInput label={t("st.el.rotation")} value={selEl.rotation||0} onCommit={v=>patchEl(selEl.id,{rotation:v%360})}/>}
+              <button type="button" className="underline" onClick={()=>{planRef.current?.fitTo(bboxOf(selEl));document.querySelector('[data-testid="studio-plan"]')?.scrollIntoView({block:"center"});}}>{t("st.zoomArt")}</button>
+              {!["greenhouse","raised_bed"].includes(selEl.type) && <p className="text-xs">{t("st.reach")}</p>}
+            </>}
             {selEl.points && <p className="text-xs" data-testid="studio-el-length">{t("st.el.length", { m: fmtN(lineLength(selEl), { maximumFractionDigits: 1 }) })} · {plan.source === "scaled" ? t("st.el.scaled") : t("st.el.estimate")}</p>}
             {PATH_TYPES.has(selEl.type) && (() => { const q = pathQuantities(selEl); return <div className="grid gap-2 rounded-lg bg-white/60 p-2" data-testid="studio-el-path">
               <label className="text-xs">{t("st.el.surface")}<select value={surfaceOf(selEl)} onChange={e => patchEl(selEl.id, { surface: e.target.value, depthM: null })} data-testid="studio-el-surface"
@@ -371,6 +427,8 @@ export default function DesignStudio() {
             {areaOf(selEl) != null && <p className="text-xs" data-testid="studio-el-area">{t("st.el.area", { a: fmtN(areaOf(selEl), { maximumFractionDigits: 1 }) })} · {plan.source === "scaled" ? t("st.el.scaled") : t("st.el.estimate")}</p>}
             <label className="text-xs">{t("st.el.status")}<select value={selEl.status || "proposed"} onChange={e => patchEl(selEl.id, { status: e.target.value })} className="ml-2 rounded-lg border px-2 py-2 min-h-[40px]">{["existing", "proposed"].map(x => <option key={x} value={x}>{t(`st.el.status.${x}`)}</option>)}</select></label>
             <label className="text-xs">{t("st.el.notes")}<textarea key={`n${selEl.id}`} defaultValue={selEl.notes} rows={2} onBlur={e => e.target.value !== selEl.notes && patchEl(selEl.id, { notes: e.target.value })} className="mt-1 block w-full rounded-lg border border-[color:var(--stone-dark)] px-3 py-2" /></label>
+            {["bird_bath","frog_refuge","wildlife_pool"].includes(selEl.type) && <p className="rounded-xl bg-[#e8f1e3] p-3">{t("st.hab."+selEl.type)}</p>}
+            <ZoneGuide key={selEl.id} zone={selEl} site={site} projectId={id} onChange={changes=>patchEl(selEl.id,changes)}/>
             {ELEMENTS[selEl.type]?.gate === "water" && <p className="text-xs rounded-lg bg-[#e8f1f3] p-2">{t("st.el.waterNote")}</p>}
             {selEl.type === "zone" && <div className="flex flex-wrap gap-2 items-center"><button type="button" className="eden-btn-ghost rounded-full px-3 py-2 min-h-[40px] text-xs" onClick={() => { setTab("plan"); planRef.current?.fitTo(bboxOf(selEl)); }} data-testid="studio-zone-zoom">{t("st.el.zoom")}</button>
               <span className="text-xs">{t("st.el.zonePlants", { n: inZone(selEl, scenario.plants || []).length })}</span></div>}
@@ -450,6 +508,7 @@ export default function DesignStudio() {
             <p className="text-xs" data-testid="studio-row-counts">{t("st.counts", { n: rowPlants.length })}{Object.entries(rowAreas.reduce((m, a) => ({ ...m, [a.role]: (m[a.role] || 0) + a.areaM2 }), {})).map(([role, area]) => ` · ${t("st.areas", { a: fmtN(Math.round(area * 10) / 10), what: t(`st.role.${role}`).toLowerCase() })}`).join("")}</p>
             <p className="text-xs text-[color:var(--ink-soft)]">{t("st.estimate")}</p>
           </div>}
+      <div className="hidden sm:grid mt-3 gap-2 max-w-3xl"><Tip id="ffEdge" tracks={["food_forest", "general"]} /></div>
         </aside>
       </div>
       {gate && <div role="dialog" aria-modal="true" aria-labelledby="gate-title" className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" data-testid="studio-water-gate">

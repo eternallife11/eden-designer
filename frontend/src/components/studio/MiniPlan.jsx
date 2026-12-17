@@ -1,3 +1,4 @@
+import { GardenFootprint } from "./GardenArt";
 import { crossSection } from "@/design/edges";
 import { offsetPolyline } from "@/design/geometry";
 import { ELEMENTS } from "@/design/elements";
@@ -9,6 +10,7 @@ const path = (pts) => pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[
 export function MiniPlan({ scenario, extent = { w: 100, h: 60 }, stageIdx = 0, labels = false, testId, design }) {
   return <svg viewBox={`0 0 ${extent.w} ${extent.h}`} className="w-full rounded-xl border border-[color:var(--stone-dark)] bg-[#f4f1e6]" data-testid={testId} role="img">
     {(scenario.elements || []).map(el => { const d = ELEMENTS[el.type] || {};
+      if (d.art) return <GardenFootprint key={el.id} el={el}/>;
       if (d.shape === "line") return <path key={el.id} d={path(el.points)} fill="none" stroke={d.fill} strokeWidth={el.widthM} />;
       if (d.shape === "point") return <circle key={el.id} cx={el.x} cy={el.y} r={el.r} fill={d.fill} />;
       return <g key={el.id}><rect x={el.x} y={el.y} width={el.w} height={el.h} fill={d.fill} stroke={d.stroke || "none"} strokeWidth="0.3" strokeDasharray={d.dash ? "1.5 1" : undefined} />

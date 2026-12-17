@@ -3,6 +3,18 @@
 // gate "water": ponds, swales and drainage need the water and earthworks acknowledgement before they are placed.
 export const ELEMENT_CATEGORIES = ["zones", "water", "growing", "habitat", "animals", "access", "structures"];
 export const ELEMENTS = {
+  // Editable sketch footprints, including paths. No planting quantities inferred.
+  bird_bath: {cat:"habitat", art:true, shape:"point", r:0.6, fill:"#82bcb6", defaultLabel:true},
+  frog_refuge: {cat:"habitat", art:true, shape:"point", r:1, fill:"#769764", defaultLabel:true},
+  wildlife_pool: {cat:"habitat", art:true, shape:"point", r:2, fill:"#8ac5bc", gate:"water", defaultLabel:true},
+  mandala: { cat:"growing", art:true, shape:"point", r:6, fill:"#98b67d", defaultLabel:true },
+  herb_spiral: { cat:"growing", art:true, shape:"point", r:1.5, fill:"#aac881", defaultLabel:true },
+  potager: { cat:"growing", art:true, shape:"area", w:8, h:8, fill:"#99bd80", defaultLabel:true },
+  keyhole: { cat:"growing", art:true, shape:"point", r:2, fill:"#86aa75", defaultLabel:true },
+  greenhouse: { cat:"structures", art:true, shape:"area", w:6, h:4, fill:"#98ccc2", defaultLabel:true },
+  raised_mandala: { cat:"growing", art:true, raised:true, shape:"point", r:5, fill:"#a8b970", defaultLabel:true },
+  raised_rectangle: { cat:"growing", art:true, raised:true, shape:"area", w:10, h:6, fill:"#a8b970", defaultLabel:true },
+  raised_triangle: { cat:"growing", art:true, raised:true, shape:"area", w:8, h:7, fill:"#a8b970", defaultLabel:true },
   zone: { cat: "zones", shape: "area", w: 30, h: 20, fill: "rgba(201,162,107,.10)", stroke: "#8a6b3f", dash: true },
   swale: { cat: "water", shape: "line", widthM: 1.5, fill: "#3B7B7E", gate: "water" },
   infiltration_pond: { cat: "water", shape: "point", r: 4, fill: "rgba(59,123,126,.35)", gate: "water" },
@@ -13,7 +25,7 @@ export const ELEMENTS = {
   fertility_island: { cat: "growing", shape: "point", r: 3, fill: "rgba(107,143,90,.35)" },
   orchard_block: { cat: "growing", shape: "area", w: 25, h: 15, fill: "rgba(107,143,90,.18)" },
   nursery: { cat: "growing", shape: "area", w: 6, h: 4, fill: "rgba(104,153,115,.35)", stroke: "#426a52", defaultLabel: true },
-  raised_bed: { cat: "growing", shape: "area", w: 1.2, h: 6, fill: "rgba(157,190,126,.6)" },
+  raised_bed: { art:true, raised:true, cat: "growing", shape: "area", w: 1.2, h: 6, fill: "rgba(157,190,126,.6)" },
   market_rows: { cat: "growing", shape: "area", w: 10, h: 15, fill: "rgba(157,190,126,.35)", rows: true },
   green_manure: { cat: "growing", shape: "area", w: 10, h: 10, fill: "rgba(201,217,138,.5)" },
   silvopasture: { cat: "growing", shape: "area", w: 40, h: 25, fill: "rgba(170,190,120,.2)" },
@@ -51,7 +63,7 @@ export function bboxOf(el) {
   if (el.r != null) return { x: el.x - el.r, y: el.y - el.r, w: el.r * 2, h: el.r * 2 };
   return { x: el.x, y: el.y, w: el.w, h: el.h };
 }
-export const areaOf = (el) => (el.w != null ? el.w * el.h : el.r != null ? Math.PI * el.r * el.r : null);
+export const areaOf = (el) => (el.w != null ? el.w * el.h * (el.type === "raised_triangle" ? 0.5 : 1) : el.r != null ? Math.PI * el.r * el.r : null);
 export const needsWaterGate = (type) => ELEMENTS[type]?.gate === "water";
 /** Which rows and plants fall inside a zone (by the plant positions). */
 export function inZone(zone, plants = []) {

@@ -3,6 +3,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 import Landing from "@/pages/Landing";
+import DesignEntry from "@/pages/DesignEntry";
 import Welcome from "@/pages/Welcome";
 import PlaceStart from "@/pages/PlaceStart";
 import Intake from "@/pages/Intake";
@@ -42,6 +43,9 @@ function MapFallback(){
   return <div className="min-h-screen botanical-page-wash"><div className="max-w-7xl mx-auto px-5 py-10 text-sm text-[color:var(--ink-soft)]">Opening geographic Map Mode…</div></div>;
 }
 
+if (process.env.REACT_APP_DEMO === "1" && window.location.pathname === "/design") {
+  window.history.replaceState(null, "", "/#/design");
+}
 const Router = process.env.REACT_APP_DEMO === "1" ? HashRouter : BrowserRouter;
 
 function App() {
@@ -52,6 +56,7 @@ function App() {
       <ConfirmHost />
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/design" element={<DesignEntry />} />
         <Route path="/welcome" element={<Welcome />} />
         <Route path="/place" element={<PlaceStart />} />
         <Route path="/about" element={<About />} />

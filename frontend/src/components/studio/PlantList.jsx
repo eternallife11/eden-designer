@@ -30,7 +30,7 @@ export function PlantList({ design, scenario, onSpecies, onSelectPlants }) {
         <thead className="text-left text-[color:var(--ink-soft)]"><tr>{["code", "plant", "requested", "placed", "remaining", "spacing", "where", "season", "unitCost", "cost"].map(h => <th key={h} className="p-2 font-semibold">{t(`st.list.col.${h}`)}</th>)}</tr></thead>
         <tbody>{shown.map(l => <tr key={l.key} className="border-t border-[color:var(--stone-dark)]/40" data-testid={`list-${l.code || l.key}`}>
           <td className="p-2"><span className="inline-block rounded-full px-2 py-0.5 text-white" style={{ background: ORIGIN_COLOURS[l.origin] }}>{l.code || "—"}</span></td>
-          <td className="p-2"><strong>{l.name}</strong> <em className="text-[color:var(--ink-soft)]">{l.latin}</em>{l.custom && " *"}</td>
+          <td className="p-2"><strong>{l.name}</strong> <em className="text-[color:var(--ink-soft)]">{l.latin}</em>{l.custom && " *"}<small className="block">{[l.stratum,l.lifecycle,...l.functions.map(k=>FUNCTION_BADGES[k]?.label||k)].filter(Boolean).join(" · ")}</small></td>
           <td className="p-2">{qtyInput(l, "requestedQty", t("st.list.col.requested"))}</td>
           <td className="p-2" data-testid={`list-placed-${l.code}`}>{l.mode === "area" ? `${fmtN(l.areaM2)} m²` : l.placed}</td>
           <td className={`p-2 ${l.remaining < 0 ? "text-[#7a3620]" : ""}`}>{l.remaining == null ? "—" : l.remaining}</td>

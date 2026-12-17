@@ -1,3 +1,4 @@
+import { GardenFootprint } from "./GardenArt";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { crossSection, marketBeds, defaultLayout } from "@/design/edges";
 import { offsetPolyline } from "@/design/geometry";
@@ -33,7 +34,7 @@ function bandPaths(row, b, i, groundShare) {
 }
 const path = (pts) => pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(" ");
 
-export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [], plants = [], selected, tool, draft = [], onBackground, onSelectRow, onSelectPlant,
+export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [], plants = [], selected, tool, draft = [], preview = [], onBackground, onSelectRow, onSelectPlant,
   onDragPlant, onDragVertex, labelFor, fillFor, symbolFor, highlightRole, highlightIds,
   elements = [], elementLabel, onSelectElement, onDragElement, growthFor, groundShare = 1, show = { plants: true, rows: true, cats: null }, clean = false }, ref) {
   const svgRef = useRef(null);
@@ -44,10 +45,12 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
   useEffect(() => { setView({ x: 0, y: 0, w: extent.w, h: extent.h }); }, [extent.w, extent.h]);
   useEffect(() => {
     const el = svgRef.current; if (!el) return undefined;
+    const suppressTap = e => e.preventDefault();
+    el.addEventListener("touchstart", suppressTap, {passive:false});
     const update = () => setPxPerM(el.clientWidth / view.w || 8);
     update();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null; ro?.observe(el);
-    return () => ro?.disconnect();
+    return () => {ro?.disconnect();el.removeEventListener("touchstart", suppressTap);};
   }, [view.w]);
   const unit = 1 / Math.max(pxPerM, 0.01);   // metres per screen pixel, to keep handles a constant on-screen size
 
@@ -61,10 +64,13 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
     return { x: c[0] - (c[0] - v.x) * (w / v.w), y: c[1] - (c[1] - v.y) * (h / v.h), w, h };
   });
   useImperativeHandle(ref, () => ({ zoomIn: () => zoom(1.4), zoomOut: () => zoom(1 / 1.4), fit: () => setView({ x: 0, y: 0, w: extent.w, h: extent.h }),
-    fitTo: (b) => { const pad = Math.max(b.w, b.h) * 0.15 + 2; const w = Math.max(4, b.w + pad * 2), h = w * (extent.h / extent.w); setView({ x: b.x - pad, y: b.y + b.h / 2 - h / 2, w, h }); } }));
+    fitTo: (b) => { const pad = Math.max(b.w, b.h) * 0.15 + 2; const w = Math.max(4, b.w + pad * 2, (b.h + pad * 2) * extent.w / extent.h), h = w * (extent.h / extent.w); setView({ x: b.x + (b.w-w)/2, y: b.y + b.h / 2 - h / 2, w, h }); } }));
 
   function down(e, target) {
     if (e.button !== undefined && e.button !== 0) return;
+    // A touch can move the toolbar under the finger on release. Suppress the
+    // compatibility mouse click so it cannot toggle a different control.
+    if (e.pointerType==="touch") e.preventDefault();
     e.currentTarget.setPointerCapture?.(e.pointerId);
     drag.current = { target, start: [e.clientX, e.clientY], startView: view, moved: false, startM: toMetres(e) };
     e.stopPropagation();
@@ -106,6 +112,7 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
         const common = { "data-element-type": el.type, "data-testid": `studio-el-${el.id}`, onPointerDown: e => down(e, { kind: "element", id: el.id }), style: { cursor: clean ? "default" : "move" } };
         const stroke = isSel ? "#C97455" : def.stroke || "rgba(47,93,58,.5)";
         const label = el.type === "zone" ? `${el.number || ""} ${el.name || ""}`.trim() : el.name || (def.defaultLabel ? elementLabel?.(el.type) : null);
+        if (def.art) return <GardenFootprint key={el.id} el={el} unit={unit} label={label} selected={isSel} {...common}/>;
         if (def.shape === "line") return <g key={el.id} {...common}><path d={path(el.points)} fill="none" stroke={SURFACE_FILL[el.surface] || def.fill} strokeWidth={def.dashPattern ? Math.max(el.widthM, unit * 2.5) : el.widthM} strokeDasharray={def.dashPattern?.map(n => n * unit).join(" ")} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
           {isSel && <path d={path(el.points)} fill="none" stroke="#C97455" strokeWidth={unit * 2} />}{label && <text x={el.points[0][0]} y={el.points[0][1] - el.widthM} fontSize={unit * 12} fill="#2f3b2a">{label}</text>}</g>;
         if (def.shape === "point") return <g key={el.id} {...common}><circle cx={el.x} cy={el.y} r={el.r} fill={def.fill} stroke={stroke} strokeWidth={unit * (isSel ? 3 : 1)} />{el.fenced && <circle cx={el.x} cy={el.y} r={el.r + 0.4} fill="none" stroke="#6d5a45" strokeWidth="0.15" strokeDasharray="0.8 0.5" />}
@@ -143,6 +150,7 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
           <title>{ROLE_MAP[p.role]?.id}</title>
         </g>;
       })}
+      {preview.map((line,i)=><path key={i} pointerEvents="none" d={path(line)} stroke="#b34f32" strokeWidth={unit*3} strokeDasharray={unit*6} fill="none" data-testid="row-preview"/>)}
       {draft.length > 0 && <g pointerEvents="none">
         <path d={path(draft)} fill="none" stroke="#C97455" strokeWidth={unit * 2.5} />
         {draft.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={unit * 6} fill="#C97455" />)}

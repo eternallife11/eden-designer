@@ -147,6 +147,7 @@ jobs:
           nohup node serve-static.js ../frontend/build-beta 3200 > /tmp/beta-serve.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:3200/ >/dev/null && break; sleep 1; done
           node beta.js
+          node garden-preview.js
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: critical-smoke, path: e2e/out }

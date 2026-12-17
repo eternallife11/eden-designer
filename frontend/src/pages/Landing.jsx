@@ -1,3 +1,4 @@
+import { LocalText } from "@/i18n/LocalText";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -78,17 +79,18 @@ export default function Landing() {
           <p className="mt-4"><Link to="/welcome" className="underline text-[color:var(--forest)]">{t("landing.why")}</Link></p>
 
           <h2 className="sr-only">{t("landing.actions")}</h2>
+          <Link to="/design" className="eden-btn-primary rounded-full px-6 py-3 mt-5 inline-flex items-center" data-testid="open-design">{t("st.open")}</Link>
           <Tip id="start" className="mt-5 max-w-xl" />
           <div className="mt-6 grid gap-3 max-w-xl" data-testid="landing-actions">
             <div className="parchment-card rounded-2xl p-4" data-testid="landing-place">
               <div className="serif text-xl text-[color:var(--forest-dark)]">{t("place.card.title")}</div>
               <p className="text-sm mt-1 text-[color:var(--ink-soft)]" data-testid="landing-place-desc">{place ? t("place.card.current", { label: placeLabel(place) }) : t("place.card.desc")}</p>
-              <Link to="/place" data-testid="landing-place-btn" className={`${place ? "eden-btn-ghost" : "eden-btn-primary"} rounded-full px-5 py-3 min-h-[44px] text-sm mt-3 inline-flex items-center`}>{place ? t("place.card.change") : t("place.card.btn")}</Link>
+              <Link to="/place" data-testid="landing-place-btn" className={`underline rounded-full px-5 py-3 min-h-[44px] text-sm mt-3 inline-flex items-center`}>{place ? t("place.card.change") : t("place.card.btn")}</Link>
             </div>
             <div className="parchment-card rounded-2xl p-4">
               <div className="serif text-xl text-[color:var(--forest-dark)]">{t("landing.sample.title")}</div>
               <p className="text-sm mt-1 text-[color:var(--ink-soft)]">{t("landing.sample.desc")}</p>
-              <Button data-testid="landing-sample-btn" disabled={busy} onClick={openSample} className="eden-btn-primary rounded-full px-5 py-5 text-sm mt-3">{t("landing.sample.btn")}</Button>
+              <Button data-testid="landing-sample-btn" disabled={busy} onClick={openSample} className="eden-btn-ghost rounded-full px-5 py-5 text-sm mt-3">{t("landing.sample.btn")}</Button>
             </div>
             <div className="parchment-card rounded-2xl p-4" data-testid="landing-contour-row">
               <div className="serif text-xl text-[color:var(--forest-dark)]">{t("landing.start.title")}</div>
@@ -102,7 +104,7 @@ export default function Landing() {
             </div>
           </div>
           <p className="text-xs mt-4 max-w-xl text-[color:var(--ink-soft)]"><strong>{t("landing.saved")}.</strong> {t("landing.savedText")}</p>
-          <p className="hand text-[color:var(--forest)] text-xl mt-6">understand · design · regenerate · see it grow · build it.</p>
+          <p className="hand text-[color:var(--forest)] text-xl mt-6"><LocalText id="ui.7b10a630e776"/></p>
         </div>
 
         <div className="relative enter">
@@ -111,11 +113,11 @@ export default function Landing() {
               <div className="flex items-center gap-2">
                 <LotusMark size={30} />
                 <div>
-                  <span className="serif text-lg text-[color:var(--forest-dark)] block">Living Canvas</span>
-                  <span className="text-[10px] uppercase tracking-widest text-[color:var(--ink-soft)]">a field journal you can move</span>
+                  <span className="serif text-lg text-[color:var(--forest-dark)] block"><LocalText id="ui.d64e50325cb9"/></span>
+                  <span className="text-[10px] uppercase tracking-widest text-[color:var(--ink-soft)]"><LocalText id="ui.fabe418a4a83"/></span>
                 </div>
               </div>
-              <span className="chip">demo</span>
+              <span className="chip"><LocalText id="ui.89e495e7941c"/></span>
             </div>
             <svg viewBox="0 0 800 460" className="plan-svg w-full mt-4">
               <path className="contour" d="M20,90 C 200,60 420,120 780,90" />
@@ -137,9 +139,9 @@ export default function Landing() {
               <HerbSymbol cx={560} cy={355} r={10} />
             </svg>
             <div className="mt-4 grid sm:grid-cols-3 gap-2 text-xs text-[color:var(--ink-soft)]">
-              <div><span className="chip chip-water">water · concept</span></div>
-              <div><span className="chip">editable systems</span></div>
-              <div><span className="chip chip-warn">unknowns visible</span></div>
+              <div><span className="chip chip-water"><LocalText id="ui.54bb7e1aee52"/></span></div>
+              <div><span className="chip"><LocalText id="ui.f48e36ee3c68"/></span></div>
+              <div><span className="chip chip-warn"><LocalText id="ui.93c7149b1320"/></span></div>
             </div>
           </div>
         </div>
@@ -162,7 +164,7 @@ export default function Landing() {
         <p className="text-sm text-[color:var(--ink-soft)] mt-2">{t("landing.more.note")}</p>
       <div lang="en">
       <section className="max-w-6xl mx-auto px-5 pb-16" data-testid="landing-demos">
-        <div className="divider-leaf mb-6"><span className="serif text-lg">Explore a demonstration</span></div>
+        <div className="divider-leaf mb-6"><span className="serif text-lg"><LocalText id="ui.8edff5b205bc"/></span></div>
         <div className="grid md:grid-cols-[1.4fr_1fr] gap-5">
           <button disabled={busy} onClick={openEden500} data-testid="landing-open-eden500-btn"
             className="text-left parchment-card rounded-2xl overflow-hidden hover:-translate-y-0.5 transition-transform">
@@ -170,10 +172,10 @@ export default function Landing() {
               <img src={`${process.env.PUBLIC_URL}/art/06-mediterranean-food-forest-layers.webp`} alt="Painted Mediterranean food forest layers" loading="lazy" decoding="async" width="1536" height="1024" className="w-full h-48 sm:h-60 object-cover" />
             </div>
             <div className="p-5">
-              <span className="chip">500 m² · illustrative demo · concept artwork</span>
-              <div className="serif text-2xl text-[color:var(--forest-dark)] mt-3">Syntropic Eden — 500 m² Mediterranean Food Forest</div>
-              <p className="mt-2 text-sm text-[color:var(--ink-soft)]">A 25 m × 20 m garden: green windward hedge, two layered fruit rows, living cover, herb bed and a shade terrace. Edit everything.</p>
-              <div className="mt-3 text-xs text-[color:var(--forest)]">Open the 500 m² demo →</div>
+              <span className="chip"><LocalText id="ui.031cc7ca1028"/></span>
+              <div className="serif text-2xl text-[color:var(--forest-dark)] mt-3"><LocalText id="ui.a3b76269763c"/></div>
+              <p className="mt-2 text-sm text-[color:var(--ink-soft)]"><LocalText id="ui.4a55c310faed"/></p>
+              <div className="mt-3 text-xs text-[color:var(--forest)]"><LocalText id="ui.20d150a86ad2"/></div>
             </div>
           </button>
           <button disabled={busy} onClick={openDemo} data-testid="landing-open-portugal-demo-card"
@@ -187,16 +189,16 @@ export default function Landing() {
               <TreeSymbol cx={165} cy={130} r={18} kind="olive" />
               <TreeSymbol cx={225} cy={140} r={16} kind="olive" />
             </svg>
-            <span className="chip self-start">3.2 ha · Central Portugal</span>
-            <div className="serif text-2xl text-[color:var(--forest-dark)] mt-3">Quinta da Ansiã</div>
-            <p className="mt-2 text-sm text-[color:var(--ink-soft)]">A hillside quinta with cork oaks, an old olive grove and a concept water basin.</p>
-            <div className="mt-3 text-xs text-[color:var(--forest)]">Open the 3.2 ha demo →</div>
+            <span className="chip self-start"><LocalText id="ui.bf3e90f21345"/></span>
+            <div className="serif text-2xl text-[color:var(--forest-dark)] mt-3"><LocalText id="ui.0a1b45ee7b4d"/></div>
+            <p className="mt-2 text-sm text-[color:var(--ink-soft)]"><LocalText id="ui.274dbaa99c23"/></p>
+            <div className="mt-3 text-xs text-[color:var(--forest)]"><LocalText id="ui.f2dcfeabb153"/></div>
           </button>
         </div>
       </section>
 
       <section className="max-w-6xl mx-auto px-5 pb-16">
-        <div className="divider-leaf mb-6"><span className="serif text-lg">Choose your doorway</span></div>
+        <div className="divider-leaf mb-6"><span className="serif text-lg"><LocalText id="ui.70e99edf02a7"/></span></div>
         <div className="grid md:grid-cols-3 gap-5">
           {PATHWAYS.map((p) => (
             <button key={p.id} disabled={busy} onClick={() => begin(p.id)} data-testid={`landing-pathway-${p.id}-btn`}
@@ -206,7 +208,7 @@ export default function Landing() {
                 <span className="chip">{p.tag}</span>
               </div>
               <p className="mt-3 text-sm text-[color:var(--ink-soft)]">{p.desc}</p>
-              <div className="mt-4 text-xs text-[color:var(--forest)]">Open →</div>
+              <div className="mt-4 text-xs text-[color:var(--forest)]"><LocalText id="ui.6f4789b025a1"/></div>
             </button>
           ))}
         </div>
@@ -216,11 +218,11 @@ export default function Landing() {
         <Link to="/quick" data-testid="landing-quick-project-btn" className="block botanical-card rounded-2xl p-5">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <span className="serif text-2xl text-[color:var(--forest-dark)]">Quick project</span>
-              <span className="chip ml-3">about five minutes</span>
-              <p className="mt-2 text-sm text-[color:var(--ink-soft)]">Choose a project type, three goals and a start mode, then step directly into an editable living canvas and Template Studio.</p>
+              <span className="serif text-2xl text-[color:var(--forest-dark)]"><LocalText id="ui.1a7a7974653b"/></span>
+              <span className="chip ml-3"><LocalText id="ui.11c201d562e6"/></span>
+              <p className="mt-2 text-sm text-[color:var(--ink-soft)]"><LocalText id="ui.dbcbe1386ce2"/></p>
             </div>
-            <span className="text-xs text-[color:var(--forest)]">Open →</span>
+            <span className="text-xs text-[color:var(--forest)]"><LocalText id="ui.6f4789b025a1"/></span>
           </div>
         </Link>
       </section>
@@ -239,17 +241,17 @@ export default function Landing() {
       </section>
 
       <section className="max-w-6xl mx-auto px-5 pb-16">
-        <div className="divider-leaf mb-6"><span className="serif text-lg">Learn · Regenerate · Connect</span></div>
+        <div className="divider-leaf mb-6"><span className="serif text-lg"><LocalText id="ui.9139cce22f52"/></span></div>
         <div className="grid md:grid-cols-2 gap-5">
           <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" data-testid="landing-library-link" className="block botanical-card rounded-2xl p-5">
-            <div className="serif text-2xl text-[color:var(--forest-dark)]">Learn in the Living Library</div>
-            <p className="mt-2 text-sm text-[color:var(--ink-soft)]">Films, books, teachers, field examples and regenerative resources behind the principles used in your design.</p>
-            <div className="mt-3 text-xs text-[color:var(--forest)]">Open the Awakening Eden Living Library →</div>
+            <div className="serif text-2xl text-[color:var(--forest-dark)]"><LocalText id="ui.0feabdae061c"/></div>
+            <p className="mt-2 text-sm text-[color:var(--ink-soft)]"><LocalText id="ui.8fecece1745e"/></p>
+            <div className="mt-3 text-xs text-[color:var(--forest)]"><LocalText id="ui.fefe050b581d"/></div>
           </a>
           <a href={LINKS.workWithBenjy} target="_blank" rel="noreferrer" data-testid="landing-benjy-link" className="block botanical-card rounded-2xl p-5">
-            <div className="serif text-2xl text-[color:var(--forest-dark)]">Need human eyes on your land?</div>
-            <p className="mt-2 text-sm text-[color:var(--ink-soft)]">Move from a first concept toward food forests, syntropic agroforestry, orchard regeneration and practical implementation guidance.</p>
-            <div className="mt-3 text-xs text-[color:var(--forest)]">Work with Benjy →</div>
+            <div className="serif text-2xl text-[color:var(--forest-dark)]"><LocalText id="ui.64ff99590eb3"/></div>
+            <p className="mt-2 text-sm text-[color:var(--ink-soft)]"><LocalText id="ui.04c0adecc5b7"/></p>
+            <div className="mt-3 text-xs text-[color:var(--forest)]"><LocalText id="ui.dfc8de60a539"/></div>
           </a>
         </div>
       </section>
@@ -257,8 +259,7 @@ export default function Landing() {
       </div>
       </details>
       </main>
-      <footer className="border-t border-[color:var(--stone-dark)] py-6 text-center text-xs text-[color:var(--ink-soft)]">
-        Awakening Eden · Eden Designer · Grow Back Eden · <Link to="/impact" className="underline">founder impact</Link>
+      <footer className="border-t border-[color:var(--stone-dark)] py-6 text-center text-xs text-[color:var(--ink-soft)]"> <LocalText id="ui.87736cf279fa"/> <Link to="/impact" className="underline"><LocalText id="ui.a59ee601326b"/></Link>
       </footer>
     </div>
   );
