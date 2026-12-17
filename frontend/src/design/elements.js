@@ -16,6 +16,8 @@ export const ELEMENTS = {
   raised_rectangle: { cat:"growing", art:true, raised:true, shape:"area", w:10, h:6, fill:"#a8b970", defaultLabel:true },
   raised_triangle: { cat:"growing", art:true, raised:true, shape:"area", w:8, h:7, fill:"#a8b970", defaultLabel:true },
   zone: { cat: "zones", shape: "area", w: 30, h: 20, fill: "rgba(201,162,107,.10)", stroke: "#8a6b3f", dash: true },
+  // A line along a fire hazard (e.g. a neighbouring eucalyptus or pine stand); the fire layer draws the buffer from it.
+  fire_hazard_edge: { cat: "zones", shape: "line", widthM: 0.5, fill: "#b3261e", dashPattern: [6, 3] },
   swale: { cat: "water", shape: "line", widthM: 1.5, fill: "#3B7B7E", gate: "water" },
   infiltration_pond: { cat: "water", shape: "point", r: 4, fill: "rgba(59,123,126,.35)", gate: "water" },
   swimming_pond: { cat: "water", shape: "area", w: 12, h: 7, fill: "rgba(59,123,126,.45)", gate: "water" },

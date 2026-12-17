@@ -78,6 +78,7 @@ TEMPLATES.firebreak = (sid) => {
   sc = place(sc, "potager", [16, 50], { x: 6, y: 46, w: 20, h: 8, name: "Kitchen garden", notes: "Irrigated vegetables without continuous fuel (Annex II)." });
   sc = place(sc, "infiltration_pond", [16, 9], { r: 4.5, name: "Pond", notes: "Summer water and a fire-fighting point; keep the track firm so a fire engine can reach the edge." });
   sc = place(sc, "machinery_route", [94, 30], { points: [[94, 0], [94, 60]], widthM: 3.5, name: "Open firebreak", notes: "10–15 m mown or grazed strip with a track, before the neighbour's eucalyptus (Awakening Eden practice, not a legal figure)." });
+  sc = place(sc, "fire_hazard_edge", [99.5, 30], { points: [[99.5, 0], [99.5, 60]], name: "Neighbour's eucalyptus" });
   sc = place(sc, "machinery_route", [50, 58], { points: [[16, 58], [94, 58]], widthM: 3.5, name: "Access track" });
   const fruit = ["Cydonia oblonga", "Pyrus communis", "Prunus domestica", "Diospyros kaki", "Ficus carica", "Morus nigra"].map(byLatin).filter(Boolean);
   for (const [i, x] of [40, 52, 64, 76].entries()) {

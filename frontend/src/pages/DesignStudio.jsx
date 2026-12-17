@@ -17,6 +17,8 @@ import { StrataView } from "@/components/studio/StrataView";
 import { SeasonsView } from "@/components/studio/SeasonsView";
 import { CompareView } from "@/components/studio/CompareView";
 import { SoilView } from "@/components/studio/SoilView";
+import { FirePanel } from "@/components/studio/FirePanel";
+import { fireOverlay } from "@/design/fireLayer";
 import { SCENARIO_IDS, copyScenario, applyTemplate, renameScenario, TEMPLATES } from "@/design/scenarios";
 import { STAGES, plantAt, groundCover, bedLight, stageCaption, DEFAULT_MANAGEMENT } from "@/design/growth";
 import { ELEMENTS, ELEMENT_CATEGORIES, newElement, nextZoneNumber, bboxOf, areaOf, needsWaterGate, inZone } from "@/design/elements";
@@ -78,6 +80,7 @@ export default function DesignStudio() {
   const [gate, setGate] = useState(null);
   const [mode, setMode] = useState("codes");
   const [highlightIds, setHighlightIds] = useState(null);
+  const [fireOn, setFireOn] = useState(false);
   const hist = useRef({ past: [], future: [] });
   const saveTimer = useRef(null);
   const latest = useRef({ project: null, design: null });
@@ -121,6 +124,7 @@ export default function DesignStudio() {
   const scenario = design ? (design.scenarios[sid] || emptyScenario(sid)) : null;
   const setScenario = (fn, opts) => change(d => ({ ...d, scenarios: { ...d.scenarios, [sid]: fn(d.scenarios[sid] || emptyScenario(sid)) } }), opts);
   const plan = useMemo(() => (design ? planExtent(design, scenario) : null), [design, scenario]);
+  const fire = useMemo(() => (design && fireOn ? fireOverlay(design, scenario, { management: scenario.management }) : null), [design, scenario, fireOn]);
   const jurisdiction = jurisdictionOf(project?.state?.contourRow);
   const site = project?.state?.contourRow?.answers?.line || {};
 
@@ -220,7 +224,7 @@ export default function DesignStudio() {
   const light = selRow ? bedLight(selRow, scenario.plants || [], stageIdx, management) : null;
   const selEl = selected?.kind === "element" ? (scenario.elements || []).find(e => e.id === selected.id) : null;
   // Paths, roads and fences are drawn point by point; water lines keep single-tap placement behind the water acknowledgement.
-  const isLineType = (type) => PATH_TYPES.has(type) || FENCE_TYPES.has(type);
+  const isLineType = (type) => PATH_TYPES.has(type) || FENCE_TYPES.has(type) || type === "fire_hazard_edge";
   function placeElement(type, pt, points) {
     const place = () => { const el = newElement(type, pt, { zoneNumber: nextZoneNumber(scenario.elements), points }); setScenario(sc => ({ ...sc, elements: [...(sc.elements || []), el] })); setSelected({ kind: "element", id: el.id }); setTool("select"); };
     if (needsWaterGate(type) && !project.state?.waterSafetyAck) { setGate({ place }); return; }
@@ -326,7 +330,7 @@ export default function DesignStudio() {
               onBackground={(pt) => { if (tool === "row") setDraft(d => [...d, pt]); else if (tool === "element" && elementType) { if (isLineType(elementType)) setDraft(d => [...d, pt]); else placeElement(elementType, pt); } else setSelected(null); }}
               elements={scenario.elements || []} elementLabel={(type) => t(`st.el.${type}`)} onSelectElement={(eid) => setSelected({ kind: "element", id: eid })} onDragElement={dragElement}
               growthFor={stageIdx > 0 ? (p) => plantAt(p, stageIdx, management) : undefined} groundShare={stageIdx > 0 ? groundCover(stageIdx) : 1}
-              show={FILTERS[viewFilter]} clean={presentation}
+              show={FILTERS[viewFilter]} clean={presentation} fire={fireOn ? fire : null}
               onSelectRow={(rid) => setSelected({ kind: "row", id: rid })} onSelectPlant={(pid) => setSelected({ kind: "plant", id: pid })}
               onDragPlant={dragPlant} onDragVertex={dragVertex} highlightIds={highlightIds}
               labelFor={(p) => (mode === "symbols" ? null : mode === "names" ? shortName(nameOf(p.speciesKey)) : design.species?.[p.speciesKey]?.code || ROLES.find(r => r.id === p.role)?.code)}
@@ -336,6 +340,8 @@ export default function DesignStudio() {
               <label className="flex items-center gap-2">{t("st.filter")}
                 <select value={viewFilter} onChange={e => setViewFilter(e.target.value)} data-testid="studio-filter" className="rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px]">
                   {Object.keys(FILTERS).map(f => <option key={f} value={f}>{t(`st.filter.${f}`)}</option>)}</select></label>
+              <button type="button" aria-pressed={fireOn} onClick={() => setFireOn(v => !v)} data-testid="studio-fire-toggle"
+                className={`rounded-full px-3 py-2 min-h-[40px] border ${fireOn ? "bg-[#b3261e] text-white border-[#b3261e]" : "eden-btn-ghost"}`}>🔥 {t("st.fire.toggle")}{fireOn && fire.warnings.length ? ` · ${fire.warnings.filter(w => w.type !== "crown_unknown").length}` : ""}</button>
               <label className="flex items-center gap-2 min-h-[40px]"><input type="checkbox" checked={presentation} onChange={e => { setPresentation(e.target.checked); setSelected(null); setTool("select"); }} data-testid="studio-presentation" />{t("st.presentation")}</label>
               <label className="flex items-center gap-2">{t("st.display")}
                 <select value={mode} onChange={e => setMode(e.target.value)} data-testid="studio-display" className="rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px]">
@@ -380,6 +386,7 @@ export default function DesignStudio() {
         </section>
 
         <aside className={`grid gap-3 ${presentation ? "hidden" : ""}`} data-testid="studio-panel">
+          {fireOn && fire && <FirePanel overlay={fire} NumberInput={NumberInput} onConfig={(cfg) => setScenario(sc => ({ ...sc, fire: cfg }))} onFocus={(ids) => setHighlightIds(ids)} />}
           {!selRow && !selEl && <div className="parchment-card rounded-2xl p-4 text-sm">{rows.length ? rows.map(r => <button key={r.id} type="button" onClick={() => setSelected({ kind: "row", id: r.id })} className="block w-full text-left eden-btn-ghost rounded-xl px-3 py-2 min-h-[44px] mb-1">{r.name || r.id}</button>) : t("st.rows.none")}</div>}
 
           {selEl && <div className="parchment-card rounded-2xl p-4 text-sm grid gap-2" data-testid="studio-element-panel">
