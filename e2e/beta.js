@@ -83,6 +83,39 @@ async function axe(page, R, NT, name) {
   await page.waitForTimeout(1500);
   R(await page.locator('[data-testid="maplibre-map"]').count() === 1, "the map page opens");
 
+  await page.goto(H(`/project/${id}/workspace`));
+  const designMode = page.getByTestId("design-modes");
+  await designMode.getByRole("radio", { name: /Permaculture & Syntropic Food Forest/ }).check();
+  await designMode.getByRole("link", { name: "Draw gardens, rows, paths and fences" }).click();
+  const studio = (name) => page.getByTestId(`studio-${name}`);
+  const plan = studio("plan");
+  const types = ["nursery", "wooden_post_fence", "wire_mesh_fence", "electric_fence"];
+  const styleSignatures = [];
+  for (const [index, type] of types.entries()) {
+    await studio("tool-element").click();
+    await studio("element-type").selectOption(type);
+    const box = await plan.boundingBox();
+    const tap = (x, y) => plan.click({ position: { x: box.width * x, y: box.height * y } });
+    await tap(0.4, 0.3 + index * 0.12);
+    if (type !== "nursery") {
+      await tap(0.6, 0.32 + index * 0.12);
+      await studio("finish-line").click();
+      const line = plan.locator(`[data-element-type="${type}"] path`).first();
+      styleSignatures.push(await line.getAttribute("stroke-dasharray"));
+      R(/posts/.test(await studio("el-fence-q").innerText()), `${type} reports its post estimate`);
+    } else {
+      R(await studio("el-w").isVisible() && await studio("el-h").isVisible(), "nursery has editable dimensions");
+    }
+  }
+  R(styleSignatures.every(Boolean) && new Set(styleSignatures).size === 3, "each new fence has a different line pattern");
+  await page.getByText("Saved", { exact: true }).and(studio("status")).waitFor();
+  await page.reload();
+  for (const type of types) {
+    const element = plan.locator(`[data-element-type="${type}"]`);
+    await element.waitFor({ state: "attached" });
+    R(await element.count() === 1, `${type} survives reload`);
+  }
+
   await page.goto(H("/guides"));
   await page.waitForSelector('[data-testid="fg-card-roads"]');
   R(await page.locator('[data-testid^="fg-card-"]').count() === 3, "three field guides are listed");

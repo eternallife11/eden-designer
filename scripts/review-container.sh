@@ -19,21 +19,9 @@ case "$ACTION" in
       echo "Mode TESTERS: a separate server for invited friends (volume 'eden_testers_db'). Never upload client maps here."
       echo "To let invited friends in through Cloudflare Access, run: scripts/review-friends.sh   (see docs/36_FRIEND_TESTING_ACCESS.md)"
     elif [[ "$MODE" == "review" ]]; then
-      echo "Mode REVIEW: projects are kept in the Docker volume 'eden_review_db'. They survive stop and restart. Nothing is reset automatically."
+      echo "Mode REVIEW: projects are kept in the Docker volume 'eden_review_db'. They survive stop and restart. Keep this server on this Mac; never connect it to a tunnel."
     else
       echo "Mode SAMPLE: everything is ERASED when the container stops. Every page shows a warning."
     fi
-    cat <<MSG
-
-To let ONE remote reviewer try it (this is NOT started for you):
-    cloudflared tunnel --url http://127.0.0.1:$PORT
-That prints a temporary https://<random>.trycloudflare.com address. What that means:
-  - Anyone who has that address can open the app and create projects; share it only with the reviewer.
-  - It works only while this computer is on, awake and online and this container and the tunnel command keep running.
-    Close the terminal and the address stops working. It is not a permanent hosted app.
-  - The address changes every time you start the tunnel.
-  - Data persistence follows the mode above, not the tunnel.
-  - Each person who clicks "Try a sample project" gets an independent project. A private link gives edit access to its holder.
-MSG
     ;;
 esac

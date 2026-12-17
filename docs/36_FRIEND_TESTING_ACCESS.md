@@ -1,6 +1,16 @@
 # Inviting friends to test Eden Designer (private, from Benjy's Mac)
 
-Friends open a normal web address, type their email, receive a one-time code and are in. Only emails you list can
+For a quick sample test on a Mac or phone, open [the public Eden Designer beta](https://designer.awakeningeden.org/).
+You can send friends that same link and ask them to choose **Open a sample**. Each browser keeps its own projects.
+Use the private testers setup below when you need an invited group or need to test the server-backed build.
+Keep client maps, photos and names in the local review server.
+
+For the latest beta source, update `claude/living-design` with `git pull --ff-only`. To check which version you are testing,
+compare **Help & about** with `git rev-parse --short HEAD` for a local build. Use the draft PR's exact commit only when
+reproducing that specific snapshot. Nothing needs to be sent to GPT. If you want a second opinion, use an illustrative sample
+report or the project documentation.
+
+For private testing, friends open a normal web address, type their email, receive a one-time code and are in. Only emails you list can
 enter. They install nothing. It works only while the Mac, the testers server and the tunnel are running; it is not public
 hosting and not a permanent app.
 
