@@ -5,19 +5,22 @@
 //
 // Language is a device preference. It is never read by season, climate, jurisdiction or legal logic.
 
+import { translatedDefault } from "./translatedDefault";
 export const LANGS = [
   { code: "en", label: "English", htmlLang: "en" },
   { code: "pt-BR", label: "Português (Brasil)", htmlLang: "pt-BR" },
   { code: "pt-PT", label: "Português (Portugal)", htmlLang: "pt-PT" },
+  { code:"de",label:"Deutsch",htmlLang:"de" }, { code:"es",label:"Español",htmlLang:"es" },
 ];
 export const DEFAULT_LANG = "en";
 export const LANG_KEY = "eden.lang";
 const LEGACY_WELCOME_KEY = "eden.welcome.language";
 
-const CHAIN = { "en": ["en"], "pt-BR": ["pt-BR", "pt", "en"], "pt-PT": ["pt-PT", "pt", "en"] };
+const CHAIN = {de:["de","en"],es:["es","en"], "en": ["en"], "pt-BR": ["pt-BR", "pt", "en"], "pt-PT": ["pt-PT", "pt", "en"] };
 
 export function normalizeLang(value) {
   const s = String(value || "").trim();
+  if (/^(de|es)(-|$)/i.test(s)) return s.slice(0,2).toLowerCase();
   if (CHAIN[s]) return s;
   if (/^pt-br$/i.test(s)) return "pt-BR";
   if (/^pt(-pt)?$/i.test(s)) return "pt-PT";
@@ -43,12 +46,12 @@ export function storeLang(lang, storage = browserStorage()) {
   try { storage.setItem(LANG_KEY, lang); return true; } catch { return false; }
 }
 
-let DICT = { en: {}, pt: {}, "pt-BR": {}, "pt-PT": {} };
+let DICT = { de:{}, es:{}, en: {}, pt: {}, "pt-BR": {}, "pt-PT": {} };
 
 /** Each area file calls defineStrings({en, pt, "pt-BR", "pt-PT"}); the index merges them. */
 export function defineStrings(def) { return def; }
 export function installStrings(areas) {
-  const next = { en: {}, pt: {}, "pt-BR": {}, "pt-PT": {} };
+  const next = { de:{}, es:{}, en: {}, pt: {}, "pt-BR": {}, "pt-PT": {} };
   for (const area of areas) for (const code of Object.keys(next)) Object.assign(next[code], area[code] || {});
   DICT = next;
   return DICT;
@@ -88,7 +91,7 @@ localCopy("projects.removeConfirm","Remove access to {name} here? Export a copy 
 localCopy("projects.linkModal.title","Only opens in the original browser","Só abre no navegador original");
 export function makeT(lang = DEFAULT_LANG, dict = DICT) {
   const t = (key, params) => {
-    const found = (process.env.REACT_APP_DEMO === "1" && browserCopy[key]?.[lang==="en"?0:1]) || lookup(lang, key, dict);
+    const found = (process.env.REACT_APP_DEMO === "1" && browserCopy[key] && translatedDefault(browserCopy[key][lang.startsWith("pt")?1:0],lang)) || lookup(lang, key, dict);
     return found === null ? key : format(found, params);
   };
   t.lang = lang;
@@ -100,7 +103,7 @@ export function makeT(lang = DEFAULT_LANG, dict = DICT) {
 export const enT = (key, params) => makeT("en")(key, params);
 
 // ---- numbers and dates (display only; stored numbers are always plain JS numbers) ----
-const intlTag = (lang) => (lang === "pt-BR" ? "pt-BR" : lang === "pt-PT" ? "pt-PT" : "en-GB");
+const intlTag = (lang) => (["es","de"].includes(lang)?lang:lang === "pt-BR" ? "pt-BR" : lang === "pt-PT" ? "pt-PT" : "en-GB");
 export function fmtNumber(value, lang = DEFAULT_LANG, opts = {}) {
   const n = Number(value);
   if (!Number.isFinite(n)) return "";

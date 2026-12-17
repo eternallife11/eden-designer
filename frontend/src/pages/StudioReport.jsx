@@ -1,3 +1,4 @@
+import { LocalText } from "@/i18n/LocalText";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -64,7 +65,7 @@ export default function StudioReport() {
       </div>
 
       <div className="border-b-2 border-[color:var(--forest)] pb-3" data-testid="report-cover">
-        <div className="text-xs uppercase tracking-widest text-[color:var(--moss)]">Awakening Eden · Eden Designer</div>
+        <div className="text-xs uppercase tracking-widest text-[color:var(--moss)]"><LocalText id="ui.38754660882b"/></div>
         <h1 className="serif text-4xl text-[color:var(--forest-dark)] mt-1">{project.name}</h1>
         <p className="mt-1">{t("st.scenario", { s: sid })}{sc.name ? ` · ${sc.name}` : ""}</p>
         <p className="text-xs text-[color:var(--ink-soft)] mt-1">{t("rp.generated", { date: fmtD(new Date()) })}{version ? ` · ${version.version} (${version.commit})` : ""} · <strong>{t("rp.concept")}</strong></p>
@@ -152,7 +153,7 @@ export default function StudioReport() {
 
       <H n={13}>{t("rp.s13")}</H>
       <p className="mt-2 text-xs">{t("rp.disclaimer")}</p>
-      <p className="mt-6 text-xs text-[color:var(--ink-soft)]">Awakening Eden · regenerativeeden@gmail.com</p>
+      <p className="mt-6 text-xs text-[color:var(--ink-soft)]"><LocalText id="ui.669bfac2c8b2"/></p>
     </main>
   </div>;
 }

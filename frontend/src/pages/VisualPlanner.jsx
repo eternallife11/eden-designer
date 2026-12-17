@@ -1,3 +1,4 @@
+import { LocalText } from "@/i18n/LocalText";
 import { useT } from "@/i18n";
 import { askConfirm } from "@/lib/confirm";
 import { BaseMapHelp } from "@/components/BaseMapHelp";
@@ -259,7 +260,7 @@ export default function VisualPlanner() {
           {underlay && <label className="flex items-center gap-2">{t("planner.image_opacity")} <input type="range" min="0.15" max="1" step="0.05" value={underlay.opacity ?? .72} onChange={e => setUnderlay(v => ({...v,opacity:Number(e.target.value)}))}/></label>}
         </div>
 
-        {LAND_ELEMENTS[elementTool]?.guidance && <p className="mt-2 text-sm">{LAND_ELEMENTS[elementTool].guidance} Sketch symbols represent locations and layouts only.</p>}
+        {LAND_ELEMENTS[elementTool]?.guidance && <p className="mt-2 text-sm">{LAND_ELEMENTS[elementTool].guidance} <LocalText id="ui.66b4490b09c2"/></p>}
         <div className="mt-3 rounded-2xl overflow-hidden border border-[color:var(--stone-dark)] bg-[color:var(--parchment)] shadow-inner">
           <svg ref={svgRef} viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} className="w-full min-h-[360px] sm:min-h-[520px]" style={{ touchAction:"none", cursor:elementTool?"crosshair":"crosshair" }}
             onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} data-testid="visual-sketch-canvas">

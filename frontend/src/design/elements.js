@@ -4,6 +4,9 @@
 export const ELEMENT_CATEGORIES = ["zones", "water", "growing", "habitat", "animals", "access", "structures"];
 export const ELEMENTS = {
   // Editable sketch footprints, including paths. No planting quantities inferred.
+  bird_bath: {cat:"habitat", art:true, shape:"point", r:0.6, fill:"#82bcb6", defaultLabel:true},
+  frog_refuge: {cat:"habitat", art:true, shape:"point", r:1, fill:"#769764", defaultLabel:true},
+  wildlife_pool: {cat:"habitat", art:true, shape:"point", r:2, fill:"#8ac5bc", gate:"water", defaultLabel:true},
   mandala: { cat:"growing", art:true, shape:"point", r:6, fill:"#98b67d", defaultLabel:true },
   herb_spiral: { cat:"growing", art:true, shape:"point", r:1.5, fill:"#aac881", defaultLabel:true },
   potager: { cat:"growing", art:true, shape:"area", w:8, h:8, fill:"#99bd80", defaultLabel:true },
