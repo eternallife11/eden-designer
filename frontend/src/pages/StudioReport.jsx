@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Nav } from "@/components/Nav";
+import { zoneGuideContent } from "@/design/zoneGuide";
 import { MiniPlan } from "@/components/studio/MiniPlan";
 import { SectionView } from "@/components/studio/SectionView";
 import { SoilView } from "@/components/studio/SoilView";
@@ -26,7 +27,7 @@ function H({ n, children }) { return <h2 className="serif text-2xl text-[color:v
 export default function StudioReport() {
   const { id } = useParams();
   const [params] = useSearchParams();
-  const { t, fmtN, fmtD } = useI18n();
+  const { t, fmtN, fmtD, lang } = useI18n();
   const [project, setProject] = useState(null);
   const [version, setVersion] = useState(null);
   useEffect(() => { (async () => {
@@ -95,6 +96,8 @@ export default function StudioReport() {
       {zones.length ? <table className="w-full text-xs mt-2" data-testid="report-zones"><thead><tr className="text-left"><th>#</th><th>{t("st.el.name")}</th><th>{t("rp.area")}</th><th>{t("st.el.status")}</th><th>{t("st.el.notes")}</th></tr></thead>
         <tbody>{zones.map(z => <tr key={z.id} className="border-t"><td className="py-1 font-bold">{z.number}</td><td>{z.name || "—"}</td><td>{fmtN(Math.round(areaOf(z)))} m²</td><td>{t(`st.el.status.${z.status || "proposed"}`)}</td><td>{z.notes}</td></tr>)}</tbody></table>
         : <p className="mt-2">{t("rp.noZones")}</p>}
+
+      {[...zones,...others].map(z => { const { w, g, fields, checklist } = zoneGuideContent(z, lang); return g && <section key={z.id} className="mt-3 print-avoid-break" data-testid={`report-zone-guide-${z.id}`}><h3 className="font-semibold">{z.number ? z.number+". " : ""}{z.name || t("st.el."+z.type)} {areaOf(z)!=null && fmtN(areaOf(z))+" m²"} · {w[0]}</h3>{fields.map((value, i) => <p key={i}><strong>{w[i + 2]}:</strong> {value}</p>)}<p><strong>{w[7]}:</strong></p><ul>{checklist.map((item, i) => <li key={i}>{item.done ? "☑" : "☐"} {item.text}</li>)}</ul></section>; })}
 
       <H n={4}>{t("rp.s4")}</H>
       {(sc.rows || []).map(r => { const m = rowMeasurement(r, plan.basemap); const seq = (sc.plants || []).filter(p => p.rowId === r.id && ["main", "support", "nfix", "companion"].includes(p.role)).sort((a, b) => a.s - b.s);

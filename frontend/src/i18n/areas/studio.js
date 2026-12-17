@@ -4,6 +4,11 @@ import { defineStrings } from "../core";
 export default defineStrings({
   meta: { englishFirst: true },
   en: {
+    "st.el.mandala":"Mandala garden", "st.el.herb_spiral":"Herb spiral", "st.el.potager":"Kitchen garden", "st.el.keyhole":"Keyhole garden", "st.el.greenhouse":"Greenhouse / tunnel",
+    "st.layouts":"Garden layouts", "st.measured":"Measured rows", "st.reach":"Footprint includes paths. Check reach and access after resizing. Symbols are illustrative.",
+    "st.placeArt":"Choose a layout, then tap the plan. Drag to move. Edit dimensions below the plan or in the side panel.",
+    "st.open":"Open the designer", "st.retry":"Try again", "st.opening":"Opening the designer…", "st.openError":"Could not confirm your projects. Try again or open Projects.",
+    "st.compact":"Beta · Save a file backup", "st.untitled":"Untitled land", "st.details":"Scenarios & growth", "st.zoomArt":"See detail",
     "st.nav": "Design studio", "st.chip": "Design studio · scenario {s}", "st.h1": "Design the living structure",
     "st.intro": "Draw tree rows on your base map, choose the plants for each role and see the arrangement Eden proposes. Everything stays editable.",
     "st.loading": "Loading…", "st.saved": "Saved", "st.saving": "Saving…", "st.failed": "Not saved",
@@ -200,8 +205,18 @@ export default defineStrings({
     "rp.disclaimer": "Prepared with Eden Designer. Lengths and areas are as good as their source (measured, scaled or estimated, as marked). Growth views are illustrative scenarios. Water and earthworks are concepts until assessed on site by qualified people. Legal checks cover Portugal's national invasive-species list only, by scientific name.",
     "st.label.evidence": "evidence", "st.label.practitioner": "practitioner", "st.label.emerging": "emerging", "st.label.tradition": "tradition", "st.label.portugal-law": "Portugal law",
   },
-  pt: {},
+  pt: {
+    "st.el.mandala":"Horta mandala", "st.el.herb_spiral":"Espiral de aromáticas", "st.el.potager":"Horta doméstica", "st.el.keyhole":"Horta em fechadura", "st.el.greenhouse":"Estufa / túnel",
+    "st.layouts":"Modelos de horta", "st.measured":"Linhas medidas", "st.reach":"A área inclui caminhos. Confirme o alcance e o acesso após redimensionar. Símbolos ilustrativos.",
+    "st.placeArt":"Escolha um modelo e toque na planta. Arraste para mover. Ajuste as medidas abaixo ou no painel lateral.",
+    "st.open":"Abrir o designer", "st.retry":"Tentar novamente", "st.opening":"A abrir o designer…", "st.openError":"Não foi possível confirmar os projetos. Tente novamente ou abra Projetos.",
+    "st.compact":"Beta · Guarde uma cópia", "st.untitled":"Terreno sem nome", "st.details":"Cenários e crescimento", "st.zoomArt":"Ver detalhe",
+    "st.saved":"Guardado", "st.saving":"A guardar…", "st.failed":"Falha ao guardar", "st.el.choose":"Elemento", "st.el.help":"Escolha um elemento e toque na planta. Depois ajuste o tamanho e o nome.", "st.el.area":"Cerca de {a} m²", "st.el.estimate":"estimativa sem escala", "st.el.scaled":"medida aproximada na planta à escala", "st.cancel":"Cancelar",
+    "st.view.plan":"Planta", "st.view.section":"Perfil", "st.view.layers":"Camadas", "st.view.seasons":"Estações", "st.view.list":"Plantas", "st.view.soil":"Solo", "st.view.compare":"Comparar", "st.fit":"Enquadrar",
+    "st.el.w":"Largura (m)", "st.el.h":"Comprimento (m)", "st.el.rotation":"Rotação (°)", "st.el.r":"Raio (m)", "st.tool.element":"Adicionar elemento", "st.tool.row":"Desenhar linha", "st.tool.select":"Selecionar", "st.undo":"Desfazer", "st.redo":"Refazer", "st.report":"Relatório", "st.h1":"Desenhar o terreno", "st.el.name":"Nome", "st.el.notes":"Notas",
+  },
   "pt-BR": {
+    "st.saved":"Salvo", "st.saving":"Salvando…", "st.failed":"Falha ao salvar", "st.opening":"Abrindo o designer…", "st.compact":"Beta · Salve uma cópia",
     "st.el.nursery": "Viveiro de mudas",
     "st.el.wooden_post_fence": "Cerca com mourões de madeira",
     "st.el.wire_mesh_fence": "Cerca de tela metálica",

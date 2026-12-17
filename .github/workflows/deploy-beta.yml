@@ -2,11 +2,11 @@ name: Deploy Eden Designer beta
 
 on:
   push:
-    branches: [claude/living-design]
-  workflow_dispatch:
+    tags: ["beta-release-*"]
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: eden-designer-beta-production
@@ -14,10 +14,20 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/claude/living-design'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require the current reviewed production head and successful CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          test "$sha" = "$(git rev-parse refs/remotes/origin/claude/living-design)"
+          result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$sha&event=push" --jq '[.workflow_runs[] | select(.head_branch == "claude/living-design")][0].conclusion')
+          test "$result" = success || { echo "Wait for the working branch CI to pass before tagging."; exit 1; }
       - uses: actions/setup-node@v4
         with:
           node-version: 20

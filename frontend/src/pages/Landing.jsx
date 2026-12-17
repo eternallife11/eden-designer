@@ -78,17 +78,18 @@ export default function Landing() {
           <p className="mt-4"><Link to="/welcome" className="underline text-[color:var(--forest)]">{t("landing.why")}</Link></p>
 
           <h2 className="sr-only">{t("landing.actions")}</h2>
+          <Link to="/design" className="eden-btn-primary rounded-full px-6 py-3 mt-5 inline-flex items-center" data-testid="open-design">{t("st.open")}</Link>
           <Tip id="start" className="mt-5 max-w-xl" />
           <div className="mt-6 grid gap-3 max-w-xl" data-testid="landing-actions">
             <div className="parchment-card rounded-2xl p-4" data-testid="landing-place">
               <div className="serif text-xl text-[color:var(--forest-dark)]">{t("place.card.title")}</div>
               <p className="text-sm mt-1 text-[color:var(--ink-soft)]" data-testid="landing-place-desc">{place ? t("place.card.current", { label: placeLabel(place) }) : t("place.card.desc")}</p>
-              <Link to="/place" data-testid="landing-place-btn" className={`${place ? "eden-btn-ghost" : "eden-btn-primary"} rounded-full px-5 py-3 min-h-[44px] text-sm mt-3 inline-flex items-center`}>{place ? t("place.card.change") : t("place.card.btn")}</Link>
+              <Link to="/place" data-testid="landing-place-btn" className={`underline rounded-full px-5 py-3 min-h-[44px] text-sm mt-3 inline-flex items-center`}>{place ? t("place.card.change") : t("place.card.btn")}</Link>
             </div>
             <div className="parchment-card rounded-2xl p-4">
               <div className="serif text-xl text-[color:var(--forest-dark)]">{t("landing.sample.title")}</div>
               <p className="text-sm mt-1 text-[color:var(--ink-soft)]">{t("landing.sample.desc")}</p>
-              <Button data-testid="landing-sample-btn" disabled={busy} onClick={openSample} className="eden-btn-primary rounded-full px-5 py-5 text-sm mt-3">{t("landing.sample.btn")}</Button>
+              <Button data-testid="landing-sample-btn" disabled={busy} onClick={openSample} className="eden-btn-ghost rounded-full px-5 py-5 text-sm mt-3">{t("landing.sample.btn")}</Button>
             </div>
             <div className="parchment-card rounded-2xl p-4" data-testid="landing-contour-row">
               <div className="serif text-xl text-[color:var(--forest-dark)]">{t("landing.start.title")}</div>

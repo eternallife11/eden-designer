@@ -3,6 +3,12 @@
 // gate "water": ponds, swales and drainage need the water and earthworks acknowledgement before they are placed.
 export const ELEMENT_CATEGORIES = ["zones", "water", "growing", "habitat", "animals", "access", "structures"];
 export const ELEMENTS = {
+  // Editable sketch footprints, including paths. No planting quantities inferred.
+  mandala: { cat:"growing", art:true, shape:"point", r:6, fill:"#98b67d", defaultLabel:true },
+  herb_spiral: { cat:"growing", art:true, shape:"point", r:1.5, fill:"#aac881", defaultLabel:true },
+  potager: { cat:"growing", art:true, shape:"area", w:8, h:8, fill:"#99bd80", defaultLabel:true },
+  keyhole: { cat:"growing", art:true, shape:"point", r:2, fill:"#86aa75", defaultLabel:true },
+  greenhouse: { cat:"structures", art:true, shape:"area", w:6, h:4, fill:"#98ccc2", defaultLabel:true },
   zone: { cat: "zones", shape: "area", w: 30, h: 20, fill: "rgba(201,162,107,.10)", stroke: "#8a6b3f", dash: true },
   swale: { cat: "water", shape: "line", widthM: 1.5, fill: "#3B7B7E", gate: "water" },
   infiltration_pond: { cat: "water", shape: "point", r: 4, fill: "rgba(59,123,126,.35)", gate: "water" },

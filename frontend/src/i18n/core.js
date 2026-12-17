@@ -69,9 +69,26 @@ export function format(template, params) {
   return template.replace(/\{(\w+)\}/g, (m, name) => (params[name] === undefined || params[name] === null ? m : String(params[name])));
 }
 
+const browserCopy = {};
+function localCopy(keys,en,pt) {
+  for (const key of keys.split(" ")) browserCopy[key]=[en,pt];
+}
+localCopy("landing.savedText about.offline projects.intro explain.server.body tip.saving.body", "Projects are saved in this browser on this device. Export a file before switching devices or clearing browser data.", "Os projetos ficam neste navegador e neste dispositivo. Exporte uma cópia antes de mudar de dispositivo ou limpar os dados.");
+localCopy("about.link explain.file.body explain.offline projects.empty.hint landing.continue.descNone", "Export a project file to keep a backup or share it. Import the file to work on a copy.", "Exporte o projeto para guardar ou partilhar uma cópia. Importe o ficheiro para trabalhar na cópia.");
+localCopy("landing.continue.descHas","Open your projects ({n}) or import a file.","Abra os seus projetos ({n}) ou importe uma cópia.");
+localCopy("save.saved explain.server.title", "Saved in this browser", "Guardado neste navegador");
+localCopy("save.failed.device save.failed.memory save.failed.invalid draft.error.stillCannot", "Save failed. Download your changes before closing this page.", "Falha ao guardar. Descarregue as alterações antes de fechar a página.");
+localCopy("save.cacheCopy export.fromDevice", "Using the local copy.", "A usar a cópia local.");
+localCopy("draft.device.body","Unsaved edits to {sections} from {when}.","Alterações por guardar em {sections} de {when}.");
+localCopy("export.choice.saved", "Saved copy only", "Só a cópia guardada");
+localCopy("export.dialog.body","Choose the saved copy or include your latest edits.","Escolha a cópia guardada ou inclua as últimas alterações.");
+localCopy("common.copyLink projects.copyLink","Copy link for this browser","Copiar ligação para este navegador");
+localCopy("projects.clearConfirm","Clear project access and drafts in this browser? Export your projects first or you may lose them.","Remover acesso aos projetos e rascunhos neste navegador? Exporte os projetos antes para evitar perdas.");
+localCopy("projects.removeConfirm","Remove access to {name} here? Export a copy first.","Remover o acesso a {name}? Exporte uma cópia primeiro.");
+localCopy("projects.linkModal.title","Only opens in the original browser","Só abre no navegador original");
 export function makeT(lang = DEFAULT_LANG, dict = DICT) {
   const t = (key, params) => {
-    const found = lookup(lang, key, dict);
+    const found = (process.env.REACT_APP_DEMO === "1" && browserCopy[key]?.[lang==="en"?0:1]) || lookup(lang, key, dict);
     return found === null ? key : format(found, params);
   };
   t.lang = lang;

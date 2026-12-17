@@ -60,6 +60,12 @@ export function Nav({ project, right }) {
           <details className="relative sm:hidden" data-testid="nav-more">
             <summary className="eden-nav-pill cursor-pointer list-none">{t("nav.more")} ▾</summary>
             <div className="absolute left-0 z-50 mt-2 w-64 max-h-[70vh] overflow-y-auto rounded-2xl border border-[color:var(--stone-dark)] bg-[color:var(--parchment-soft)] p-2 shadow-lg grid gap-1">
+              {pathname.endsWith("/studio") && project && <>
+                <Link to={`/project/${project.id}/journey`}>{t("journey.nav")}</Link>
+                <Link to={`/project/${project.id}/contour-row`}>{t("nav.contourRow")}</Link>
+                <Link to={`/project/${project.id}/map`}>{t("nav.map")}</Link>
+                <Link to="/projects">{t("nav.projects")}</Link><Link to="/about">{t("nav.about")}</Link>
+              </>}
               {secondary.map(l => <Link key={l.id} to={`/project/${project.id}/${l.path}`} className="eden-nav-pill justify-start" data-testid={`more-${l.id}`}>{label(l)}</Link>)}
               <Link to="/guides" className="eden-nav-pill justify-start" data-testid="more-guides-link">{t("fg.nav")}</Link>
               <Link to="/welcome" className="eden-nav-pill justify-start">{t("nav.learn")}</Link>
