@@ -1,4 +1,4 @@
-# 46 — Fire, water and irrigation rules (calculators for the designer)
+# 48 — Fire, water and irrigation rules (calculators for the designer)
 
 Pure JavaScript calculators with Jest tests. No UI yet: the designer elements (drawing tools, panels, warnings) are
 built on top of these and must import them, not re-implement the maths.
