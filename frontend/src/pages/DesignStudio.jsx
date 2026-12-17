@@ -30,6 +30,7 @@ import { newRow, regenerateRow, generateRow, candidatesForRole, rowMeasurement, 
 import { defaultLayout, EDGE_STYLES, ALLEYS, edgeSuitability, totalWidth, footprint, marketBeds, SUGGESTED } from "@/design/edges";
 import { offsetPoint, locateOn, polylineLength } from "@/design/geometry";
 import { planExtent, BLANK } from "@/design/extent";
+import { SURFACE_IDS, SURFACES, PATH_TYPES, FENCE_TYPES, DEFAULT_POST_SPACING_M, surfaceOf, depthOf, pathQuantities, fenceQuantities, lineLength, perimeterOf } from "@/design/access";
 
 const uid = (p) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 // What the plan shows: everything, only water and access (with zones), only the planting, or only zones and structures.
@@ -193,11 +194,15 @@ export default function DesignStudio() {
   const management = { ...DEFAULT_MANAGEMENT, ...(scenario.management || {}) };
   const light = selRow ? bedLight(selRow, scenario.plants || [], stageIdx, management) : null;
   const selEl = selected?.kind === "element" ? (scenario.elements || []).find(e => e.id === selected.id) : null;
-  function placeElement(type, pt) {
-    const place = () => { const el = newElement(type, pt, { zoneNumber: nextZoneNumber(scenario.elements) }); setScenario(sc => ({ ...sc, elements: [...(sc.elements || []), el] })); setSelected({ kind: "element", id: el.id }); setTool("select"); };
+  // Paths, roads and fences are drawn point by point; water lines keep single-tap placement behind the water acknowledgement.
+  const isLineType = (type) => PATH_TYPES.has(type) || FENCE_TYPES.has(type);
+  function placeElement(type, pt, points) {
+    const place = () => { const el = newElement(type, pt, { zoneNumber: nextZoneNumber(scenario.elements), points }); setScenario(sc => ({ ...sc, elements: [...(sc.elements || []), el] })); setSelected({ kind: "element", id: el.id }); setTool("select"); };
     if (needsWaterGate(type) && !project.state?.waterSafetyAck) { setGate({ place }); return; }
     place();
   }
+  /** Paths, roads and fences are drawn point by point, like rows. */
+  function finishLine() { if (draft.length < 2 || !elementType) return; placeElement(elementType, draft[0], draft); setDraft([]); }
   const patchEl = (eid, patch) => setScenario(sc => ({ ...sc, elements: sc.elements.map(e => (e.id === eid ? { ...e, ...patch } : e)) }));
   function dragElement(eid, [dx, dy], done) {
     const el = (scenario.elements || []).find(e => e.id === eid); if (!el) return;
@@ -261,12 +266,13 @@ export default function DesignStudio() {
       </div>
       {tool === "element" && <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-[#fbf1e4] p-2 text-sm" data-testid="studio-element-help">
         <label className="flex items-center gap-2">{t("st.el.choose")}
-          <select value={elementType} onChange={e => setElementType(e.target.value)} data-testid="studio-element-type" className="rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[44px]">
+          <select value={elementType} onChange={e => { setElementType(e.target.value); setDraft([]); }} data-testid="studio-element-type" className="rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[44px]">
             <option value="">—</option>
             {ELEMENT_CATEGORIES.map(c => <optgroup key={c} label={t(`st.elcat.${c}`)}>{Object.entries(ELEMENTS).filter(([, d]) => d.cat === c).map(([k]) => <option key={k} value={k}>{t(`st.el.${k}`)}</option>)}</optgroup>)}
           </select></label>
-        <span className="flex-1 min-w-[200px]">{t("st.el.help")}</span>
-        <button type="button" onClick={() => setTool("select")} className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px]">{t("st.cancel")}</button>
+        <span className="flex-1 min-w-[200px]">{isLineType(elementType) ? t("st.el.lineHelp") : t("st.el.help")}</span>
+        {isLineType(elementType) && <button type="button" disabled={draft.length < 2} onClick={finishLine} className="eden-btn-primary rounded-full px-4 py-2 min-h-[44px]" data-testid="studio-finish-line">{t("st.el.finishLine")}</button>}
+        <button type="button" onClick={() => { setDraft([]); setTool("select"); }} className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px]">{t("st.cancel")}</button>
       </div>}
       {!presentation && <div className="mt-2 rounded-2xl bg-white/60 border border-[color:var(--stone-dark)] p-2 text-xs" data-testid="studio-timeline">
         <div className="flex flex-wrap items-center gap-1"><strong className="mr-1">{t("st.grow")}</strong>
@@ -291,7 +297,7 @@ export default function DesignStudio() {
         <section>
           <div className={tab === "plan" ? "" : "hidden"}>
             <PlanView ref={planRef} extent={plan.extent} basemap={plan.basemap} rows={rows} plants={scenario.plants || []} selected={selected} tool={tool} draft={draft}
-              onBackground={(pt) => { if (tool === "row") setDraft(d => [...d, pt]); else if (tool === "element" && elementType) placeElement(elementType, pt); else setSelected(null); }}
+              onBackground={(pt) => { if (tool === "row") setDraft(d => [...d, pt]); else if (tool === "element" && elementType) { if (isLineType(elementType)) setDraft(d => [...d, pt]); else placeElement(elementType, pt); } else setSelected(null); }}
               elements={scenario.elements || []} onSelectElement={(eid) => setSelected({ kind: "element", id: eid })} onDragElement={dragElement}
               growthFor={stageIdx > 0 ? (p) => plantAt(p, stageIdx, management) : undefined} groundShare={stageIdx > 0 ? groundCover(stageIdx) : 1}
               show={FILTERS[viewFilter]} clean={presentation}
@@ -347,6 +353,21 @@ export default function DesignStudio() {
               {selEl.r != null && <NumberInput label={t("st.el.r")} value={selEl.r} onCommit={v => v > 0 && patchEl(selEl.id, { r: v })} testId="studio-el-r" />}
               {selEl.widthM != null && <NumberInput label={t("st.el.width")} value={selEl.widthM} onCommit={v => v > 0 && patchEl(selEl.id, { widthM: v })} />}
             </div>
+            {selEl.points && <p className="text-xs" data-testid="studio-el-length">{t("st.el.length", { m: fmtN(lineLength(selEl), { maximumFractionDigits: 1 }) })} · {plan.source === "scaled" ? t("st.el.scaled") : t("st.el.estimate")}</p>}
+            {PATH_TYPES.has(selEl.type) && (() => { const q = pathQuantities(selEl); return <div className="grid gap-2 rounded-lg bg-white/60 p-2" data-testid="studio-el-path">
+              <label className="text-xs">{t("st.el.surface")}<select value={surfaceOf(selEl)} onChange={e => patchEl(selEl.id, { surface: e.target.value, depthM: null })} data-testid="studio-el-surface"
+                className="ml-2 rounded-lg border px-2 py-2 min-h-[40px]">{SURFACE_IDS.map(x => <option key={x} value={x}>{t(`st.surface.${x}`)}</option>)}</select></label>
+              {SURFACES[q.surface]?.material && <NumberInput label={t("st.el.depth")} value={Math.round(depthOf(selEl) * 100)} onCommit={v => v >= 0 && patchEl(selEl.id, { depthM: v / 100 })} testId="studio-el-depth" />}
+              <p className="text-xs" data-testid="studio-el-path-q">{t("st.el.pathArea", { a: fmtN(q.areaM2) })}{SURFACES[q.surface]?.material ? ` · ${t(`st.el.pathNeeds.${q.surface}`, { v: fmtN(q.volumeM3) })}` : ""}</p>
+              <p className="text-[11px] text-[color:var(--ink-soft)]">{t(`st.surfaceNote.${q.surface}`)}</p></div>; })()}
+            {FENCE_TYPES.has(selEl.type) && <div className="grid gap-2 rounded-lg bg-white/60 p-2" data-testid="studio-el-fence">
+              <NumberInput label={t("st.el.postSpacing")} value={selEl.postSpacingM || DEFAULT_POST_SPACING_M} onCommit={v => v >= 0.5 && patchEl(selEl.id, { postSpacingM: v })} testId="studio-el-posts" />
+              <p className="text-xs" data-testid="studio-el-fence-q">{t("st.el.fenceQ", { m: fmtN(fenceQuantities(selEl).lengthM), n: fenceQuantities(selEl).posts })}</p></div>}
+            {!selEl.points && selEl.type !== "zone" && <div className="grid gap-2 rounded-lg bg-white/60 p-2" data-testid="studio-el-fenced">
+              <p className="text-xs">{t("st.el.perimeter", { m: fmtN(perimeterOf(selEl), { maximumFractionDigits: 1 }) })}</p>
+              <label className="flex items-center gap-2 text-xs min-h-[40px]"><input type="checkbox" checked={!!selEl.fenced} onChange={e => patchEl(selEl.id, { fenced: e.target.checked })} data-testid="studio-el-fence-around" />{t("st.el.fenceAround")}</label>
+              {selEl.fenced && <><NumberInput label={t("st.el.postSpacing")} value={selEl.postSpacingM || DEFAULT_POST_SPACING_M} onCommit={v => v >= 0.5 && patchEl(selEl.id, { postSpacingM: v })} />
+                <p className="text-xs">{t("st.el.fenceQ", { m: fmtN(fenceQuantities(selEl).lengthM), n: fenceQuantities(selEl).posts })}</p></>}</div>}
             {areaOf(selEl) != null && <p className="text-xs" data-testid="studio-el-area">{t("st.el.area", { a: fmtN(areaOf(selEl), { maximumFractionDigits: 1 }) })} · {plan.source === "scaled" ? t("st.el.scaled") : t("st.el.estimate")}</p>}
             <label className="text-xs">{t("st.el.status")}<select value={selEl.status || "proposed"} onChange={e => patchEl(selEl.id, { status: e.target.value })} className="ml-2 rounded-lg border px-2 py-2 min-h-[40px]">{["existing", "proposed"].map(x => <option key={x} value={x}>{t(`st.el.status.${x}`)}</option>)}</select></label>
             <label className="text-xs">{t("st.el.notes")}<textarea key={`n${selEl.id}`} defaultValue={selEl.notes} rows={2} onBlur={e => e.target.value !== selEl.notes && patchEl(selEl.id, { notes: e.target.value })} className="mt-1 block w-full rounded-lg border border-[color:var(--stone-dark)] px-3 py-2" /></label>
