@@ -169,7 +169,7 @@ export default defineStrings({
     "st.view.compare": "Compare", "st.scenarios": "Scenario", "st.scenario": "Scenario {s}", "st.scenarioName": "Name of this scenario", "st.scenarioActions": "Scenario…",
     "st.copyTo": "Copy this scenario to {s}", "st.copyConfirm": "Copy scenario {from} over scenario {to}? Scenario {to} is replaced; {from} is not changed.",
     "st.tplConfirm": "Replace scenario {s} with a demo layout? Use undo to get it back.", "st.tpl.hybrid": "Demo layout: hybrid orchard, four raised beds, market-garden rows",
-    "st.tpl.syntropic": "Demo layout: syntropic orchard with vegetables between rows, two raised beds", "st.tpl.guilds": "Demo layout: guild mosaic with fertility islands, compact kitchen garden",
+    "st.tpl.firebreak": "Demo layout: abundant firebreak, food and deciduous trees in the fire-safe zones around a house", "st.el.building": "Building", "st.tpl.syntropic": "Demo layout: syntropic orchard with vegetables between rows, two raised beds", "st.tpl.guilds": "Demo layout: guild mosaic with fertility islands, compact kitchen garden",
     "st.report": "Report and export",
     "st.cmp.empty": "Nothing to compare yet. Design scenario A, then copy it to B or start B and C from a demo layout.",
     "st.cmp.species": "species", "st.cmp.unpriced": "{n} species without a price", "st.cmp.noPrices": "no prices entered", "st.cmp.hours": "about {a}–{b} h per year",
@@ -228,6 +228,8 @@ export default defineStrings({
     "st.el.w":"Largura (m)", "st.el.h":"Comprimento (m)", "st.el.rotation":"Rotação (°)", "st.el.r":"Raio (m)", "st.tool.element":"Adicionar elemento", "st.tool.row":"Desenhar linha", "st.tool.select":"Selecionar", "st.undo":"Desfazer", "st.redo":"Refazer", "st.report":"Relatório", "st.h1":"Desenhar o terreno", "st.el.name":"Nome", "st.el.notes":"Notas",
   },
   "pt-BR": {
+    "st.tpl.firebreak": "Exemplo: aceiro abundante, alimento e árvores caducifólias nas faixas de proteção ao redor da casa",
+    "st.el.building": "Edificação",
     "st.saved":"Salvo", "st.saving":"Salvando…", "st.failed":"Falha ao salvar", "st.opening":"Abrindo o designer…", "st.compact":"Beta · Salve uma cópia",
     "st.el.nursery": "Viveiro de mudas",
     "st.el.wooden_post_fence": "Cerca com mourões de madeira",
@@ -236,6 +238,8 @@ export default defineStrings({
   },
   "pt-PT": {
     "st.el.nursery": "Viveiro de plantas",
+    "st.tpl.firebreak": "Exemplo: faixa de gestão abundante, alimento e árvores caducas nas faixas à volta da casa",
+    "st.el.building": "Edifício",
     "st.el.wooden_post_fence": "Vedação com postes de madeira",
     "st.el.wire_mesh_fence": "Vedação de rede metálica",
     "st.el.electric_fence": "Vedação elétrica",

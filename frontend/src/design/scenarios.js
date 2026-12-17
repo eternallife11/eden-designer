@@ -1,7 +1,7 @@
 // Several independent design scenarios on one property, and their comparison.
 // A scenario is a deep copy: editing one never changes another.
 import { emptyScenario } from "./model";
-import { newRow, regenerateRow, ROLES } from "./rowBuilder";
+import { newRow, regenerateRow, ROLES, FREIXO } from "./rowBuilder";
 import { newElement, areaOf } from "./elements";
 import { polylineLength } from "./geometry";
 import { plantAt, bedLight } from "./growth";
@@ -64,6 +64,33 @@ export const TEMPLATES = {
     return sc;
   },
 };
+// Abundant firebreak: the zones of Despacho 675/2026 art. 14.º around a house, filled with food and deciduous trees.
+// Sketch: house on the west, a neighbour's eucalyptus stand along the east edge (x = 100). Rows run north–south.
+const rowLine = (sc, id, x, y0, y1, opts) => { const row = { ...newRow(id, [[x, y0], [x, y1]], opts) }; return regenerateRow({ ...sc, rows: [...sc.rows, row] }, row); };
+TEMPLATES.firebreak = (sid) => {
+  let sc = { ...emptyScenario(sid), name: "Abundant firebreak: food and deciduous trees in the fire-safe zones around a house" };
+  sc = place(sc, "zone", [50, 30], { x: 0, y: 0, w: 100, h: 60, number: 3, name: "10–50 m abundant zone", notes: "Trees pruned up (half their height until 8 m, then at least 4 m), shrubs low and broken up, grazed or irrigated food. Despacho 675/2026 art. 14.º d, e and Annex II." });
+  sc = place(sc, "zone", [16, 30], { x: 0, y: 16, w: 32, h: 29, number: 2, name: "2–10 m near zone", notes: "Irrigated vegetables; only single trees and shrubs, crowns more than 4 m apart and at least 5 m from the house. Despacho 675/2026 art. 14.º c, f." });
+  sc = place(sc, "zone", [16, 30], { x: 8, y: 24, w: 16, h: 13, number: 1, name: "0–2 m inert strip", notes: "Gravel or paving, no plants, leaf litter or firewood. Despacho 675/2026 art. 14.º a." });
+  sc = place(sc, "building", [16, 30.5], { x: 10, y: 26, w: 12, h: 9, name: "House" });
+  sc = place(sc, "water_tank", [16, 41.5], { r: 1.5, name: "Metal tank", notes: "Fire reserve beside the house: metal does not melt." });
+  sc = place(sc, "keyhole", [29.5, 30.5], { r: 2, name: "Keyhole garden", notes: "Irrigated, 5.5 m from the wall." });
+  sc = place(sc, "potager", [16, 50], { x: 6, y: 46, w: 20, h: 8, name: "Kitchen garden", notes: "Irrigated vegetables without continuous fuel (Annex II)." });
+  sc = place(sc, "infiltration_pond", [16, 9], { r: 4.5, name: "Pond", notes: "Summer water and a fire-fighting point; keep the track firm so a fire engine can reach the edge." });
+  sc = place(sc, "machinery_route", [94, 30], { points: [[94, 0], [94, 60]], widthM: 3.5, name: "Open firebreak", notes: "10–15 m mown or grazed strip with a track, before the neighbour's eucalyptus (Awakening Eden practice, not a legal figure)." });
+  sc = place(sc, "machinery_route", [50, 58], { points: [[16, 58], [94, 58]], widthM: 3.5, name: "Access track" });
+  const fruit = ["Cydonia oblonga", "Pyrus communis", "Prunus domestica", "Diospyros kaki", "Ficus carica", "Morus nigra"].map(byLatin).filter(Boolean);
+  for (const [i, x] of [40, 52, 64, 76].entries()) {
+    sc = rowLine(sc, `r${i + 1}`, x, 4, 54, { presetId: "silvopasture", name: `Fruit row ${i + 1}` });
+    sc = { ...sc, rows: sc.rows.map(r => (r.id === `r${i + 1}` ? { ...r, layout: { ...r.layout, bedWidthM: 5 }, roles: { main: { species: fruit, everyM: 8, firstAtM: 2 }, pasture: r.roles.pasture } } : r)) };
+    sc = regenerateRow(sc, sc.rows.find(r => r.id === `r${i + 1}`));
+  }
+  sc = rowLine(sc, "g1", 84, 4, 54, { presetId: "silvopasture", name: "Green firebreak" });
+  sc = { ...sc, rows: sc.rows.map(r => (r.id === "g1" ? { ...r, layout: { ...r.layout, bedWidthM: 4 }, roles: { main: { species: [byLatin("Quercus suber"), byLatin("Ceratonia siliqua"), FREIXO.key].filter(Boolean), everyM: 10, firstAtM: 3 }, pasture: r.roles.pasture } } : r)) };
+  sc = regenerateRow(sc, sc.rows.find(r => r.id === "g1"));
+  return sc;
+};
+
 export function applyTemplate(design, sid, templateId) {
   return { ...design, scenarios: { ...design.scenarios, [sid]: TEMPLATES[templateId](sid) } };
 }

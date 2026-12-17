@@ -13,7 +13,7 @@ test("the three demo directions build complete, different scenarios", () => {
   expect(b.areaPlantingM2).toBeGreaterThan(a.areaPlantingM2);
   expect(c).toMatchObject({ islands: 8, raisedBeds: 2 });
   for (const m of [a, b, c]) { expect(m.careHours[0]).toBeLessThan(m.careHours[1]); expect(m.plants).toBeGreaterThan(0); }
-  expect(Object.keys(TEMPLATES)).toEqual(["hybrid", "syntropic", "guilds"]);
+  expect(Object.keys(TEMPLATES)).toEqual(["hybrid", "syntropic", "guilds", "firebreak"]);
 });
 
 test("scenarios are independent: editing a copy never changes the original", () => {
