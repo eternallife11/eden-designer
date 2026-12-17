@@ -41,6 +41,9 @@ export function GardenArt({type,...props}) {
       </> :
       type==="greenhouse" || type==="potager" ? <rect x="1" y="1" width="98" height="98" rx="3" fill={type==="potager"?"#f6deb3":"#d2ebe2"} stroke="#447164" strokeWidth="2"/> :
       <circle cx="50" cy="50" r="49" fill="#f5e1bc" stroke="#8d693e" strokeWidth="1.5"/>}
+    {type==="bird_bath" && <><circle cx="50" cy="50" r="42" fill="#bd8970" stroke="#73583e" strokeWidth="3"/><circle cx="50" cy="50" r="35" fill="#99d0c9" stroke="#558b83"/><path d="M25 55Q41 66 58 59M45 39Q60 47 73 38" stroke="#ddf4de" strokeWidth="3" fill="none"/><ellipse cx="71" cy="66" rx="10" ry="6" fill="#b2a18a"/>{rosette(19,24,8,0)}</>}
+    {type==="frog_refuge" && <><circle cx="50" cy="50" r="46" fill="#a5b989"/>{[0,1,2].map(i=><g key={i} transform={`rotate(-28 50 50) translate(0 ${i*14})`}><rect x="20" y="24" width={55-i*5} height="13" rx="6" fill="#98724e" stroke="#6a503d"/><ellipse cx="23" cy="30" rx="4" ry="6" fill="#d6b382"/><path d="M33 28l26 2" stroke="#c09769"/></g>)}{rosette(73,64,12,0)}{rosette(28,74,10,2)}</>}
+    {type==="wildlife_pool" && <><path d="M12 47Q17 12 54 17T90 51Q88 75 66 80T28 77Q7 70 12 47Z" fill="#86bfb3" stroke="#66825e" strokeWidth="3"/><path d="M22 46Q37 28 53 32M42 60Q56 67 72 53" stroke="#badfd0" fill="none" strokeWidth="2"/>{[0,1,2,3,4].map(i=><ellipse key={i} cx={22+i*10} cy={71+i*2} rx="6" ry="4" fill="#c4b392" stroke="#968772"/>)}{rosette(74,29,11,0)}{rosette(83,39,9,2)}</>}
     {(type==="mandala"||type==="raised_mandala") && <>
       {repeat(8,i=><g key={i} transform={turn(i)}>
         <path d="M50 37 Q29 14 50 4 Q71 14 50 37Z" fill={i%2?"#b2c680":"#83ad87"} stroke={type==="mandala"?"#446446":"#8c5231"} strokeWidth={type==="mandala"?1:2.4}/>

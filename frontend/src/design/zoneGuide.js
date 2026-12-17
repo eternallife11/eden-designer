@@ -19,9 +19,9 @@ const words = {
  "pt-PT": ["Guia de implementação", "Escolha uma finalidade", "Finalidade", "Verificações do local", "Primeiros passos", "Dependências", "Indicador observável", "Lista de tarefas", "Adicionar tarefa", "Adicionar", "Guia de campo relacionado", "Água, acesso, materiais e tempo", "Observar o local", "Rever dependências", "Começar em pequena escala"],
  "pt-BR": ["Guia de implementação", "Escolha uma finalidade", "Finalidade", "Verificações do local", "Primeiros passos", "Dependências", "Indicador observável", "Lista de tarefas", "Adicionar tarefa", "Adicionar", "Guia de campo relacionado", "Água, acesso, materiais e tempo", "Observar o local", "Rever dependências", "Começar em pequena escala"],
 };
-export const purposes = {mandala:"mandala",herb_spiral:"spiral",keyhole:"keyhole",potager:"potager",greenhouse:"greenhouse",nursery:"nursery",compost:"compost",orchard_block:"orchard",market_rows:"market",raised_bed:"raised",raised_rectangle:"raised",raised_triangle:"raised",raised_mandala:"raised",path:"access",machinery_route:"access",habitat_island:"habitat"};
+export const purposes = {bird_bath:"habitat",frog_refuge:"habitat",wildlife_pool:"water",mandala:"mandala",herb_spiral:"spiral",keyhole:"keyhole",potager:"potager",greenhouse:"greenhouse",nursery:"nursery",compost:"compost",orchard_block:"orchard",market_rows:"market",raised_bed:"raised",raised_rectangle:"raised",raised_triangle:"raised",raised_mandala:"raised",path:"access",machinery_route:"access",habitat_island:"habitat"};
 export function zoneGuideContent(zone, lang) {
- const w = words[lang] || words.en, pt = lang !== "en", g = types[zone.guide?.type ?? purposes[zone.type]];
+ const w = words[lang] || words.en, pt = lang.startsWith("pt"), g = types[zone.guide?.type ?? purposes[zone.type]];
  if (!g) return { w, g: null };
  const saved = zone.guide || {};
  return { w, g, fields: [saved.purpose ?? g[pt ? 1 : 0], saved.checks ?? g[pt ? 3 : 2], saved.steps ?? g[pt ? 5 : 4], saved.dependencies ?? w[11], saved.indicator ?? g[pt ? 7 : 6]], checklist: saved.checklist ?? [w[12], w[13], w[14]].map(text => ({ text, done: false })) };

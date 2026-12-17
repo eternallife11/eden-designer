@@ -7,8 +7,8 @@ const placeholders = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map(m => m[1])
 const ENGLISH_FIRST = new Set(ALL_AREAS.filter(a => a.meta?.englishFirst).flatMap(a => Object.keys(a.en)));
 const enKeys = Object.keys(dict.en).filter(k => !ENGLISH_FIRST.has(k));
 
-test("the three languages are the ones promised", () => {
-  expect(LANGS.map(l => l.code)).toEqual(["en", "pt-BR", "pt-PT"]);
+test("language selector exposes the supported locales", () => {
+  expect(LANGS.map(l => l.code)).toEqual(["en", "pt-BR", "pt-PT","de","es"]);
 });
 
 test("every English key has a Portuguese string for BOTH variants (shared 'pt', or both overrides)", () => {

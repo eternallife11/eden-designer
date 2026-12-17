@@ -34,7 +34,7 @@ const INLINE = { undefined: "hidden sm:inline-flex", lg: "hidden lg:inline-flex"
 export function Nav({ project, right }) {
   const { t, lang } = useI18n();
   const { pathname } = useLocation();
-  const untranslated = lang !== "en" && !TRANSLATED.some(r => r.test(pathname));
+  const untranslated = lang.startsWith("pt") && !TRANSLATED.some(r => r.test(pathname));
   const badge = <span className="ml-1 rounded bg-white/70 px-1 text-[9px] align-middle" title={t("nav.enBadgeTitle")}>{t("nav.enBadge")}</span>;
   const label = (l) => <>{l.key ? t(l.key) : l.label}{l.en && lang !== "en" && badge}</>;
   const secondary = project ? SECONDARY : [];

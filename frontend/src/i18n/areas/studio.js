@@ -4,6 +4,10 @@ import { defineStrings } from "../core";
 export default defineStrings({
   meta: { englishFirst: true },
   en: {
+    "st.el.bird_bath":"Stone bird bath","st.el.frog_refuge":"Shaded log refuge","st.el.wildlife_pool":"Pebble-edge wildlife pool",
+    "st.hab.bird_bath":"Choose a shallow, rough-sided bowl with a clear view around it. Rinse and refill daily.",
+    "st.hab.frog_refuge":"Nestle logs and leaf litter in damp shade. Leave gaps at ground level and let wildlife arrive on its own.",
+    "st.hab.wildlife_pool":"Sketch a gentle exit to dry land and cover nearby. Observe water availability through summer before choosing the site.",
     "st.el.raised_mandala":"Round raised mandala", "st.el.raised_rectangle":"Rectangular raised mandala", "st.el.raised_triangle":"Triangular raised mandala",
     "st.el.bedHeight":"Bed height (cm, optional)", "st.el.base":"Base (m)", "st.el.altitude":"Depth to apex (m)", "st.el.raisedHint":"Bed height is a planning note. Check access, drainage and edge stability on site.",
     "st.el.mandala":"Mandala garden", "st.el.herb_spiral":"Herb spiral", "st.el.potager":"Kitchen garden", "st.el.keyhole":"Keyhole garden", "st.el.greenhouse":"Greenhouse / tunnel",
@@ -208,6 +212,10 @@ export default defineStrings({
     "st.label.evidence": "evidence", "st.label.practitioner": "practitioner", "st.label.emerging": "emerging", "st.label.tradition": "tradition", "st.label.portugal-law": "Portugal law",
   },
   pt: {
+    "st.el.bird_bath":"Bebedouro para aves","st.el.frog_refuge":"Abrigo de troncos à sombra","st.el.wildlife_pool":"Charco com margem de seixos",
+    "st.hab.bird_bath":"Escolha uma taça rasa e rugosa, com boa visibilidade em redor. Lave e renove a água diariamente.",
+    "st.hab.frog_refuge":"Disponha troncos e folhas em sombra húmida. Deixe entradas ao nível do solo.",
+    "st.hab.wildlife_pool":"Desenhe uma saída suave até terra firme e vegetação próxima. Observe a disponibilidade de água durante o verão.",
     "st.el.raised_mandala":"Mandala elevada circular", "st.el.raised_rectangle":"Mandala elevada retangular", "st.el.raised_triangle":"Mandala elevada triangular", "st.el.raised_bed":"Canteiro elevado",
     "st.el.bedHeight":"Altura do canteiro (cm, opcional)", "st.el.base":"Base (m)", "st.el.altitude":"Distância ao vértice (m)", "st.el.raisedHint":"A altura é uma nota de planeamento. Verifique o acesso, a drenagem e a estabilidade das bordas no local.",
     "st.el.mandala":"Horta mandala", "st.el.herb_spiral":"Espiral de aromáticas", "st.el.potager":"Horta doméstica", "st.el.keyhole":"Horta em fechadura", "st.el.greenhouse":"Estufa / túnel",

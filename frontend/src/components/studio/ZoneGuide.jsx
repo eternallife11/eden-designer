@@ -3,7 +3,7 @@ import { useI18n } from "@/i18n";
 
 import { types, purposes, zoneGuideContent } from "@/design/zoneGuide";
 export default function ZoneGuide({ zone, site, projectId, onChange }) {
- const { lang } = useI18n(); const { w, g, fields, checklist } = zoneGuideContent(zone, lang);
+ const {lang:locale}=useI18n(); const lang=locale.startsWith("pt")?locale:"en"; const { w, g, fields, checklist } = zoneGuideContent(zone, lang);
  const patch = changes => onChange({ guide: { ...(zone.guide || {}), ...changes } });
  return <section className="grid gap-2 border-t pt-3" data-testid="zone-guide"><strong>{w[0]}</strong>
  <select aria-label={w[1]} value={zone.guide?.type ?? purposes[zone.type] ?? ""} onChange={e => {
