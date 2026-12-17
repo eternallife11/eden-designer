@@ -19,6 +19,8 @@ import { CompareView } from "@/components/studio/CompareView";
 import { SoilView } from "@/components/studio/SoilView";
 import { FirePanel } from "@/components/studio/FirePanel";
 import { fireOverlay } from "@/design/fireLayer";
+import { SectorPanel } from "@/components/studio/SectorPanel";
+import { sectorConfig, sectorWedges, windbreakShelters } from "@/design/sectors";
 import { SCENARIO_IDS, copyScenario, applyTemplate, renameScenario, TEMPLATES } from "@/design/scenarios";
 import { STAGES, plantAt, groundCover, bedLight, stageCaption, DEFAULT_MANAGEMENT } from "@/design/growth";
 import { ELEMENTS, ELEMENT_CATEGORIES, newElement, nextZoneNumber, bboxOf, areaOf, needsWaterGate, inZone } from "@/design/elements";
@@ -81,6 +83,7 @@ export default function DesignStudio() {
   const [mode, setMode] = useState("codes");
   const [highlightIds, setHighlightIds] = useState(null);
   const [fireOn, setFireOn] = useState(false);
+  const [sectorsOn, setSectorsOn] = useState(false);
   const hist = useRef({ past: [], future: [] });
   const saveTimer = useRef(null);
   const latest = useRef({ project: null, design: null });
@@ -124,6 +127,8 @@ export default function DesignStudio() {
   const scenario = design ? (design.scenarios[sid] || emptyScenario(sid)) : null;
   const setScenario = (fn, opts) => change(d => ({ ...d, scenarios: { ...d.scenarios, [sid]: fn(d.scenarios[sid] || emptyScenario(sid)) } }), opts);
   const plan = useMemo(() => (design ? planExtent(design, scenario) : null), [design, scenario]);
+  const sectorCfg = useMemo(() => (design && sectorsOn ? sectorConfig(scenario, project?.state?.contourRow?.answers?.place?.latitude) : null), [design, scenario, sectorsOn, project]);
+  const sectors = useMemo(() => (sectorCfg ? { wedges: sectorWedges(sectorCfg), shelters: windbreakShelters(scenario.elements, sectorCfg), label: (k) => t(`st.sec.k.${k}`) } : null), [sectorCfg, scenario, t]);
   const fire = useMemo(() => (design && fireOn ? fireOverlay(design, scenario, { management: scenario.management }) : null), [design, scenario, fireOn]);
   const jurisdiction = jurisdictionOf(project?.state?.contourRow);
   const site = project?.state?.contourRow?.answers?.line || {};
@@ -224,7 +229,7 @@ export default function DesignStudio() {
   const light = selRow ? bedLight(selRow, scenario.plants || [], stageIdx, management) : null;
   const selEl = selected?.kind === "element" ? (scenario.elements || []).find(e => e.id === selected.id) : null;
   // Paths, roads and fences are drawn point by point; water lines keep single-tap placement behind the water acknowledgement.
-  const isLineType = (type) => PATH_TYPES.has(type) || FENCE_TYPES.has(type) || type === "fire_hazard_edge";
+  const isLineType = (type) => PATH_TYPES.has(type) || FENCE_TYPES.has(type) || type === "fire_hazard_edge" || type === "windbreak";
   function placeElement(type, pt, points) {
     const place = () => { const el = newElement(type, pt, { zoneNumber: nextZoneNumber(scenario.elements), points }); setScenario(sc => ({ ...sc, elements: [...(sc.elements || []), el] })); setSelected({ kind: "element", id: el.id }); setTool("select"); };
     if (needsWaterGate(type) && !project.state?.waterSafetyAck) { setGate({ place }); return; }
@@ -330,7 +335,7 @@ export default function DesignStudio() {
               onBackground={(pt) => { if (tool === "row") setDraft(d => [...d, pt]); else if (tool === "element" && elementType) { if (isLineType(elementType)) setDraft(d => [...d, pt]); else placeElement(elementType, pt); } else setSelected(null); }}
               elements={scenario.elements || []} elementLabel={(type) => t(`st.el.${type}`)} onSelectElement={(eid) => setSelected({ kind: "element", id: eid })} onDragElement={dragElement}
               growthFor={stageIdx > 0 ? (p) => plantAt(p, stageIdx, management) : undefined} groundShare={stageIdx > 0 ? groundCover(stageIdx) : 1}
-              show={FILTERS[viewFilter]} clean={presentation} fire={fireOn ? fire : null}
+              show={FILTERS[viewFilter]} clean={presentation} fire={fireOn ? fire : null} sectors={sectors}
               onSelectRow={(rid) => setSelected({ kind: "row", id: rid })} onSelectPlant={(pid) => setSelected({ kind: "plant", id: pid })}
               onDragPlant={dragPlant} onDragVertex={dragVertex} highlightIds={highlightIds}
               labelFor={(p) => (mode === "symbols" ? null : mode === "names" ? shortName(nameOf(p.speciesKey)) : design.species?.[p.speciesKey]?.code || ROLES.find(r => r.id === p.role)?.code)}
@@ -342,6 +347,8 @@ export default function DesignStudio() {
                   {Object.keys(FILTERS).map(f => <option key={f} value={f}>{t(`st.filter.${f}`)}</option>)}</select></label>
               <button type="button" aria-pressed={fireOn} onClick={() => setFireOn(v => !v)} data-testid="studio-fire-toggle"
                 className={`rounded-full px-3 py-2 min-h-[40px] border ${fireOn ? "bg-[#b3261e] text-white border-[#b3261e]" : "eden-btn-ghost"}`}>🔥 {t("st.fire.toggle")}{fireOn && fire.warnings.length ? ` · ${fire.warnings.filter(w => w.type !== "crown_unknown").length}` : ""}</button>
+              <button type="button" aria-pressed={sectorsOn} onClick={() => setSectorsOn(v => !v)} data-testid="studio-sectors-toggle"
+                className={`rounded-full px-3 py-2 min-h-[40px] border ${sectorsOn ? "bg-[#3f5f86] text-white border-[#3f5f86]" : "eden-btn-ghost"}`}>🧭 {t("st.sec.toggle")}</button>
               <label className="flex items-center gap-2 min-h-[40px]"><input type="checkbox" checked={presentation} onChange={e => { setPresentation(e.target.checked); setSelected(null); setTool("select"); }} data-testid="studio-presentation" />{t("st.presentation")}</label>
               <label className="flex items-center gap-2">{t("st.display")}
                 <select value={mode} onChange={e => setMode(e.target.value)} data-testid="studio-display" className="rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px]">
@@ -386,6 +393,7 @@ export default function DesignStudio() {
         </section>
 
         <aside className={`grid gap-3 ${presentation ? "hidden" : ""}`} data-testid="studio-panel">
+          {sectorsOn && sectorCfg && <SectorPanel cfg={sectorCfg} shelters={sectors.shelters} NumberInput={NumberInput} onChange={(sec) => setScenario(sc => ({ ...sc, sectors: sec }))} />}
           {fireOn && fire && <FirePanel overlay={fire} NumberInput={NumberInput} onConfig={(cfg) => setScenario(sc => ({ ...sc, fire: cfg }))} onFocus={(ids) => setHighlightIds(ids)} />}
           {!selRow && !selEl && <div className="parchment-card rounded-2xl p-4 text-sm">{rows.length ? rows.map(r => <button key={r.id} type="button" onClick={() => setSelected({ kind: "row", id: r.id })} className="block w-full text-left eden-btn-ghost rounded-xl px-3 py-2 min-h-[44px] mb-1">{r.name || r.id}</button>) : t("st.rows.none")}</div>}
 
@@ -398,6 +406,8 @@ export default function DesignStudio() {
                 <NumberInput label={t("st.el.rotation")} value={selEl.rotation || 0} onCommit={v => patchEl(selEl.id, { rotation: v % 360 })} /></>}
               {selEl.r != null && <NumberInput label={t("st.el.r")} value={selEl.r} onCommit={v => v > 0 && patchEl(selEl.id, { r: v })} testId="studio-el-r" />}
               {selEl.widthM != null && <NumberInput label={t("st.el.width")} value={selEl.widthM} onCommit={v => v > 0 && patchEl(selEl.id, { widthM: v })} />}
+              {selEl.type === "windbreak" && <><NumberInput label={t("st.sec.height")} value={selEl.heightM ?? 8} onCommit={v => v > 0 && patchEl(selEl.id, { heightM: v })} testId="studio-el-wb-height" />
+                <NumberInput label={t("st.sec.density")} value={selEl.densityPct ?? 50} onCommit={v => v >= 0 && v <= 100 && patchEl(selEl.id, { densityPct: v })} testId="studio-el-wb-density" /></>}
             </div>
             {ELEMENTS[selEl.type]?.raised && <>
               <label className="text-xs">{t("st.el.bedHeight")}
