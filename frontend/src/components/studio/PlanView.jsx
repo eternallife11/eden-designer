@@ -34,9 +34,27 @@ function bandPaths(row, b, i, groundShare) {
 }
 const path = (pts) => pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(" ");
 
+// Fire layer, drawn under the design: rings around buildings (a rectangle grown by d metres is a rounded rectangle with
+// corner radius d) and the bands along each hazard edge (open strip on top of the green strip).
+const RING_STYLE = { immediate: { fill: "#8f8576", opacity: 0.35 }, near: { fill: "#e3a76a", opacity: 0.2 }, zone: { fill: "#f1d9ae", opacity: 0.22 } };
+const BAND_STYLE = { open: { stroke: "#e8d6a8", opacity: 0.75 }, green: { stroke: "#9cc68a", opacity: 0.45 } };
+function FireUnder({ fire, unit }) {
+  return <g pointerEvents="none" data-testid="fire-layer">
+    {fire.buffers.map(b => <g key={b.id} data-testid={`fire-buffer-${b.id}`}>
+      {[...b.bands].filter(x => x.toM).reverse().map(x => <path key={x.band} d={path(b.points)} fill="none" stroke={BAND_STYLE[x.band].stroke} strokeOpacity={BAND_STYLE[x.band].opacity} strokeWidth={2 * x.toM} strokeLinecap="round" strokeLinejoin="round" data-band={x.band} />)}
+    </g>)}
+    {fire.rings.map(({ id, el, radii }) => <g key={id} data-testid={`fire-rings-${id}`} transform={el.rotation ? `rotate(${el.rotation} ${el.x + el.w / 2} ${el.y + el.h / 2})` : undefined}>
+      {[...radii].reverse().map(({ key, m }) => <g key={key}>
+        <rect x={el.x - m} y={el.y - m} width={el.w + 2 * m} height={el.h + 2 * m} rx={m} fill={RING_STYLE[key].fill} fillOpacity={RING_STYLE[key].opacity} stroke="#a0522d" strokeOpacity="0.6" strokeWidth={unit * 1.2} strokeDasharray={`${unit * 6} ${unit * 4}`} data-ring={key} />
+        <text x={el.x + el.w / 2} y={el.y - m + unit * 12} textAnchor="middle" fontSize={unit * 11} fill="#7a3b1e" stroke="#f4f1e6" strokeWidth={unit * 3} paintOrder="stroke">{`${m} m`}</text>
+      </g>)}
+    </g>)}
+  </g>;
+}
+
 export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [], plants = [], selected, tool, draft = [], preview = [], onBackground, onSelectRow, onSelectPlant,
   onDragPlant, onDragVertex, labelFor, fillFor, symbolFor, highlightRole, highlightIds,
-  elements = [], elementLabel, onSelectElement, onDragElement, growthFor, groundShare = 1, show = { plants: true, rows: true, cats: null }, clean = false }, ref) {
+  elements = [], elementLabel, onSelectElement, onDragElement, growthFor, groundShare = 1, show = { plants: true, rows: true, cats: null }, clean = false, fire = null }, ref) {
   const svgRef = useRef(null);
   const [view, setView] = useState({ x: 0, y: 0, w: extent.w, h: extent.h });
   const [pxPerM, setPxPerM] = useState(8);
@@ -107,6 +125,7 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
       {basemap && <image href={basemap.dataUrl} x="0" y="0" width={extent.w} height={extent.h} preserveAspectRatio="none" opacity="0.85" />}
       {!basemap && <g opacity="0.35">{Array.from({ length: Math.ceil(extent.w / 10) + 1 }, (_, i) => <line key={`v${i}`} x1={i * 10} y1="0" x2={i * 10} y2={extent.h} stroke="#b9b29a" strokeWidth={unit} />)}
         {Array.from({ length: Math.ceil(extent.h / 10) + 1 }, (_, i) => <line key={`h${i}`} x1="0" y1={i * 10} x2={extent.w} y2={i * 10} stroke="#b9b29a" strokeWidth={unit} />)}</g>}
+      {fire && <FireUnder fire={fire} unit={unit} />}
       {elements.filter(el => !show.cats || show.cats.includes(ELEMENTS[el.type]?.cat)).map(el => {
         const def = ELEMENTS[el.type] || {}; const isSel = selected?.kind === "element" && selected.id === el.id;
         const common = { "data-element-type": el.type, "data-testid": `studio-el-${el.id}`, onPointerDown: e => down(e, { kind: "element", id: el.id }), style: { cursor: clean ? "default" : "move" } };
@@ -150,6 +169,9 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
           <title>{ROLE_MAP[p.role]?.id}</title>
         </g>;
       })}
+      {fire && show.plants !== false && <g pointerEvents="none" data-testid="fire-warnings">{plants.filter(p => fire.byPlant[p.id]).map(p => {
+        const g = growthFor?.(p); const r = Math.max(g?.r || 0, (ROLE_STYLE[p.role] || ROLE_STYLE.companion).r, unit * 6) + unit * 2;
+        return <circle key={p.id} cx={p.x} cy={p.y} r={r} fill="none" stroke="#b3261e" strokeWidth={unit * 2.5} strokeDasharray={`${unit * 5} ${unit * 3}`} data-testid={`fire-warn-${p.id}`} />; })}</g>}
       {preview.map((line,i)=><path key={i} pointerEvents="none" d={path(line)} stroke="#b34f32" strokeWidth={unit*3} strokeDasharray={unit*6} fill="none" data-testid="row-preview"/>)}
       {draft.length > 0 && <g pointerEvents="none">
         <path d={path(draft)} fill="none" stroke="#C97455" strokeWidth={unit * 2.5} />

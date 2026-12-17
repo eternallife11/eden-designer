@@ -117,8 +117,8 @@ export function checkFireBuffer({ edge = [], plants = [], settings = {} }) {
     let d = Infinity;
     for (let i = 0; i + 1 < edge.length; i++) d = Math.min(d, segDist([p.x, p.y], edge[i], edge[i + 1]));
     const level = flammabilityOf(p.latin).level;
-    if (d < open.toM) warnings.push({ type: "in_open_firebreak", plantIds: [p.id], distanceM: round(d), limitM: open.toM });
-    else if (d < green.toM && level !== "low") warnings.push({ type: level === "unknown" ? "unrated_in_green_firebreak" : "flammable_in_green_firebreak", plantIds: [p.id], distanceM: round(d), limitM: green.toM });
+    if (d < open.toM) warnings.push({ type: "in_open_firebreak", plantIds: [p.id], distanceM: round(d), limitM: open.toM, ruleKey: "openFirebreakM" });
+    else if (d < green.toM && level !== "low") warnings.push({ type: level === "unknown" ? "unrated_in_green_firebreak" : "flammable_in_green_firebreak", plantIds: [p.id], distanceM: round(d), limitM: green.toM, ruleKey: "greenFirebreakM" });
   }
   return { warnings, note: CHECK_NOTE };
 }

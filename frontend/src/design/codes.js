@@ -2,7 +2,9 @@
 // A code is given once and never renumbered (removing a plant leaves a gap rather than renaming others).
 // Individual plants keep their own ids; the code identifies the SPECIES.
 import { PLANT_MAP } from "@/data/plants";
-import { ROLE_MAP } from "./rowBuilder";
+import { ROLE_MAP, GIESTA, FREIXO } from "./rowBuilder";
+// Named plants used by presets and demo layouts: show their real names even before the project registers them.
+const BUILT_IN_NAMES = Object.fromEntries([GIESTA, FREIXO].map(c => [c.key, c.customName]));
 
 export const PREFIXES = {
   F: "Fruit and nut trees", S: "Support shrubs and trees", N: "Nitrogen fixers", B: "Biomass plants", C: "Companion shrubs and climbers",
@@ -49,7 +51,7 @@ export function assignCodes(design) {
     const pre = prefixFor(key, role);
     nextNumber[pre] = (nextNumber[pre] || 0) + 1;
     const code = `${pre}${String(nextNumber[pre]).padStart(2, "0")}`;
-    species[key] = { key, plantId: PLANT_MAP[key] ? key : null, customName: PLANT_MAP[key] ? null : (species[key]?.customName || key.replace(/^custom:/, "")),
+    species[key] = { key, plantId: PLANT_MAP[key] ? key : null, customName: PLANT_MAP[key] ? null : (species[key]?.customName || BUILT_IN_NAMES[key] || key.replace(/^custom:/, "")),
       origin: species[key]?.origin || "consultant", requestedQty: species[key]?.requestedQty ?? null, clientText: species[key]?.clientText || [], ...species[key], code };
     changed = true;
   }
