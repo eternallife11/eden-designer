@@ -4,6 +4,7 @@ import { crossSection, marketBeds, defaultLayout } from "@/design/edges";
 import { offsetPolyline } from "@/design/geometry";
 import { ROLE_MAP } from "@/design/rowBuilder";
 import { ELEMENTS } from "@/design/elements";
+import { SECTOR_COLOUR, wedgePath, atBearing } from "@/design/sectors";
 // Path and road colours by surface: woodchip brown, gravel grey, dirt sand, grass green, paved stone.
 const SURFACE_FILL = { woodchip: "#b98a5a", gravel: "#b9b3a6", dirt: "#d2bd8f", grass: "#a9c98a", paved: "#8f8c86" };
 
@@ -52,9 +53,29 @@ function FireUnder({ fire, unit }) {
   </g>;
 }
 
+// Sectors: faint wedges from the plan centre (sun arcs, and the directions wind, fire and cold air come from, with an
+// arrow pointing in), plus the shelter bands behind each windbreak for each wind that is set.
+function SectorsUnder({ sectors, extent, unit }) {
+  const c = [extent.w / 2, extent.h / 2], R = Math.min(extent.w, extent.h) * 0.48;
+  return <g pointerEvents="none" data-testid="sectors-layer">
+    {sectors.shelters.map((s, i) => <g key={`${s.id}-${s.wind}`} data-testid={`shelter-${s.id}-${s.wind}`}>
+      {s.bands.filter(b => b.band === "useful").map(b => <path key="u" d={path(offsetPolyline(s.points, (b.fromM + b.toM) / 2))} fill="none" stroke={SECTOR_COLOUR[s.wind]} strokeOpacity="0.12" strokeWidth={Math.abs(b.toM - b.fromM)} strokeLinecap="butt" data-band="useful" />)}
+      {s.bands.filter(b => b.band === "strongest").map(b => <path key="s" d={path(offsetPolyline(s.points, (b.fromM + b.toM) / 2))} fill="none" stroke={SECTOR_COLOUR[s.wind]} strokeOpacity="0.18" strokeWidth={Math.abs(b.toM - b.fromM)} strokeLinecap="butt" data-band="strongest" />)}
+    </g>)}
+    {sectors.wedges.map(w => { const col = SECTOR_COLOUR[w.kind]; const mid = w.centreDeg ?? (w.fromDeg + w.toDeg) / 2;
+      const tip = atBearing(c, mid, R * 0.55), tail = atBearing(c, mid, R * 0.95), lab = w.sun ? atBearing(c, w.fromDeg + 12, R * 0.82) : atBearing(c, mid, R * 0.98);
+      return <g key={w.kind} data-testid={`sector-${w.kind}`}>
+        <path d={wedgePath(c, R, w.fromDeg, w.toDeg)} fill={col} fillOpacity={w.sun ? 0.08 : 0.12} stroke={col} strokeOpacity="0.5" strokeWidth={unit * 1.2} />
+        {!w.sun && <path d={`M${tail[0]},${tail[1]} L${tip[0]},${tip[1]}`} stroke={col} strokeWidth={unit * 3} />}
+        {!w.sun && <circle cx={tip[0]} cy={tip[1]} r={unit * 5} fill={col} />}
+        <text x={lab[0]} y={lab[1]} textAnchor="middle" fontSize={unit * 11} fill={col} stroke="#f4f1e6" strokeWidth={unit * 3} paintOrder="stroke">{sectors.label(w.kind)}</text>
+      </g>; })}
+  </g>;
+}
+
 export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [], plants = [], selected, tool, draft = [], preview = [], onBackground, onSelectRow, onSelectPlant,
   onDragPlant, onDragVertex, labelFor, fillFor, symbolFor, highlightRole, highlightIds,
-  elements = [], elementLabel, onSelectElement, onDragElement, growthFor, groundShare = 1, show = { plants: true, rows: true, cats: null }, clean = false, fire = null }, ref) {
+  elements = [], elementLabel, onSelectElement, onDragElement, growthFor, groundShare = 1, show = { plants: true, rows: true, cats: null }, clean = false, fire = null, sectors = null }, ref) {
   const svgRef = useRef(null);
   const [view, setView] = useState({ x: 0, y: 0, w: extent.w, h: extent.h });
   const [pxPerM, setPxPerM] = useState(8);
@@ -126,6 +147,7 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
       {!basemap && <g opacity="0.35">{Array.from({ length: Math.ceil(extent.w / 10) + 1 }, (_, i) => <line key={`v${i}`} x1={i * 10} y1="0" x2={i * 10} y2={extent.h} stroke="#b9b29a" strokeWidth={unit} />)}
         {Array.from({ length: Math.ceil(extent.h / 10) + 1 }, (_, i) => <line key={`h${i}`} x1="0" y1={i * 10} x2={extent.w} y2={i * 10} stroke="#b9b29a" strokeWidth={unit} />)}</g>}
       {fire && <FireUnder fire={fire} unit={unit} />}
+      {sectors && <SectorsUnder sectors={sectors} extent={extent} unit={unit} />}
       {elements.filter(el => !show.cats || show.cats.includes(ELEMENTS[el.type]?.cat)).map(el => {
         const def = ELEMENTS[el.type] || {}; const isSel = selected?.kind === "element" && selected.id === el.id;
         const common = { "data-element-type": el.type, "data-testid": `studio-el-${el.id}`, onPointerDown: e => down(e, { kind: "element", id: el.id }), style: { cursor: clean ? "default" : "move" } };

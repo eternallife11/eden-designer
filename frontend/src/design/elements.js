@@ -30,6 +30,8 @@ export const ELEMENTS = {
   raised_bed: { art:true, raised:true, cat: "growing", shape: "area", w: 1.2, h: 6, fill: "rgba(157,190,126,.6)" },
   market_rows: { cat: "growing", shape: "area", w: 10, h: 15, fill: "rgba(157,190,126,.35)", rows: true },
   green_manure: { cat: "growing", shape: "area", w: 10, h: 10, fill: "rgba(201,217,138,.5)" },
+  // A planted windbreak line; height and density drive the shelter drawn with the Sectors view.
+  windbreak: { cat: "growing", shape: "line", widthM: 3, fill: "#4f7a45", dashPattern: [2, 1.5] },
   silvopasture: { cat: "growing", shape: "area", w: 40, h: 25, fill: "rgba(170,190,120,.2)" },
   building: { cat: "structures", shape: "area", w: 12, h: 9, fill: "rgba(120,110,100,.55)", stroke: "#4d443b", defaultLabel: true },
   pergola: { cat: "structures", shape: "area", w: 3, h: 6, fill: "rgba(138,107,63,.25)" },
@@ -55,7 +57,7 @@ export function newElement(type, at, { id, zoneNumber, points } = {}) {
   const base = { id: eid, type, name: "", notes: "", status: "proposed" };
   if (def.shape === "area") return { ...base, x: at[0] - def.w / 2, y: at[1] - def.h / 2, w: def.w, h: def.h, rotation: 0, ...(type === "zone" ? { number: zoneNumber || 1 } : {}) };
   if (def.shape === "line") return { ...base, points: points?.length >= 2 ? points : [[at[0] - 5, at[1]], [at[0] + 5, at[1]]], widthM: def.widthM,
-    ...(type === "path" ? { surface: "woodchip" } : type === "machinery_route" ? { surface: "dirt" } : {}) };
+    ...(type === "path" ? { surface: "woodchip" } : type === "machinery_route" ? { surface: "dirt" } : type === "windbreak" ? { heightM: 8, densityPct: 50 } : {}) };
   return { ...base, x: at[0], y: at[1], r: def.r };
 }
 export const nextZoneNumber = (elements = []) => Math.max(0, ...elements.filter(e => e.type === "zone").map(e => e.number || 0)) + 1;
