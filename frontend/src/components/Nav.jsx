@@ -1,3 +1,4 @@
+import { LocalText } from "@/i18n/LocalText";
 import { Link, useLocation } from "react-router-dom";
 import { useI18n } from "@/i18n";
 import { TranslationNotice } from "./TranslationNotice";
@@ -43,7 +44,7 @@ export function Nav({ project, right }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <Link to="/" className="flex items-center gap-2" data-testid="nav-home-link">
           <LotusMark size={40} />
-          <div className="flex flex-col leading-tight"><span className="serif text-lg text-[color:var(--forest-dark)]">Eden Designer</span><span className="text-[10px] uppercase tracking-[0.18em] text-[color:var(--ink-soft)]">Awakening Eden</span></div>
+          <div className="flex flex-col leading-tight"><span className="serif text-lg text-[color:var(--forest-dark)]"><LocalText id="ui.fb15283b131e"/></span><span className="text-[10px] uppercase tracking-[0.18em] text-[color:var(--ink-soft)]"><LocalText id="ui.cf243c6d5105"/></span></div>
         </Link>
         <div className="flex flex-wrap items-center justify-end gap-2 text-sm">
           {project && <>
@@ -53,7 +54,7 @@ export function Nav({ project, right }) {
             <Link to={`/project/${project.id}/map`} className="eden-nav-pill" data-testid="nav-map-link">{t("nav.map")}</Link>
           </>}
           {secondary.map(l => <Link key={l.id} to={`/project/${project.id}/${l.path}`} className={`eden-nav-pill ${INLINE[l.wide]}`} data-testid={l.id}>{label(l)}</Link>)}
-          <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" className="eden-nav-pill hidden 2xl:inline-flex" data-testid="nav-library-link">Living Library</a>
+          <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" className="eden-nav-pill hidden 2xl:inline-flex" data-testid="nav-library-link"><LocalText id="ui.b0c7b36d7425"/></a>
           <Link to="/welcome" className="eden-nav-pill hidden sm:inline-flex" data-testid="nav-learn-link">{t("nav.learn")}</Link>
           <Link to="/guides" className="eden-nav-pill hidden sm:inline-flex" data-testid="nav-guides-link">{t("fg.nav")}</Link>
           <Link to="/about" className="eden-nav-pill" data-testid="nav-about-link">{t("nav.about")}</Link>
@@ -69,7 +70,7 @@ export function Nav({ project, right }) {
               {secondary.map(l => <Link key={l.id} to={`/project/${project.id}/${l.path}`} className="eden-nav-pill justify-start" data-testid={`more-${l.id}`}>{label(l)}</Link>)}
               <Link to="/guides" className="eden-nav-pill justify-start" data-testid="more-guides-link">{t("fg.nav")}</Link>
               <Link to="/welcome" className="eden-nav-pill justify-start">{t("nav.learn")}</Link>
-              <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" className="eden-nav-pill justify-start">Living Library</a>
+              <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" className="eden-nav-pill justify-start"><LocalText id="ui.b0c7b36d7425"/></a>
             </div>
           </details>
           <Link to="/projects" className="eden-nav-pill" data-testid="nav-projects-link">{t("nav.projects")}</Link>

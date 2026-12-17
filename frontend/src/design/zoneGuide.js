@@ -1,3 +1,4 @@
+import {translatedDefault} from "@/i18n/translatedDefault";
 export const types = {
   raised: ["Raised garden","Horta elevada","Observe water flow, drainage, reach and summer drying","Observe o escoamento, a drenagem, o alcance e a secagem no verão","Mark beds and paths. Test reach with a hose or string. Trial one bed before building the rest.","Marque canteiros e caminhos. Teste o alcance com uma mangueira ou um fio. Experimente um canteiro antes de construir os restantes.","All beds reachable from paths, with covered soil and no pooling after rain","Todos os canteiros acessíveis, solo coberto e sem água acumulada após a chuva","rain"],
   access: ["Access", "Acesso", "Observe wet-season routes and safe turning", "Observe percursos na época húmida e manobras seguras", "Mark a walking route", "Marque um percurso pedonal", "Safe passage after rain", "Passagem segura após chuva", "roads"],
@@ -21,8 +22,8 @@ const words = {
 };
 export const purposes = {bird_bath:"habitat",frog_refuge:"habitat",wildlife_pool:"water",mandala:"mandala",herb_spiral:"spiral",keyhole:"keyhole",potager:"potager",greenhouse:"greenhouse",nursery:"nursery",compost:"compost",orchard_block:"orchard",market_rows:"market",raised_bed:"raised",raised_rectangle:"raised",raised_triangle:"raised",raised_mandala:"raised",path:"access",machinery_route:"access",habitat_island:"habitat"};
 export function zoneGuideContent(zone, lang) {
- const w = words[lang] || words.en, pt = lang.startsWith("pt"), g = types[zone.guide?.type ?? purposes[zone.type]];
+ const w = words[lang] || words.en.map(s=>translatedDefault(s,lang)), pt = lang.startsWith("pt"), g = types[zone.guide?.type ?? purposes[zone.type]];
  if (!g) return { w, g: null };
  const saved = zone.guide || {};
- return { w, g, fields: [saved.purpose ?? g[pt ? 1 : 0], saved.checks ?? g[pt ? 3 : 2], saved.steps ?? g[pt ? 5 : 4], saved.dependencies ?? w[11], saved.indicator ?? g[pt ? 7 : 6]], checklist: saved.checklist ?? [w[12], w[13], w[14]].map(text => ({ text, done: false })) };
+ return { w, g, fields: [saved.purpose ?? translatedDefault(g[pt ? 1 : 0],lang), saved.checks ?? translatedDefault(g[pt ? 3 : 2],lang), saved.steps ?? translatedDefault(g[pt ? 5 : 4],lang), saved.dependencies ?? w[11], saved.indicator ?? translatedDefault(g[pt ? 7 : 6],lang)], checklist: saved.checklist ?? [w[12], w[13], w[14]].map(text => ({ text, done: false })) };
 }

@@ -1,3 +1,4 @@
+import {translatedDefault} from "@/i18n/translatedDefault";
 import { useState } from "react";
 import { marketBeds, footprint } from "@/design/edges";
 
@@ -21,7 +22,7 @@ const strings = {
 };
 /** onPreview(lines) shows transient geometry; onAdd(lines, sourceRow) commits all in one history step. */
 export default function MeasuredRows({ selectedRow, locale = "en", onPreview = () => {}, onAdd }) {
-  const s = strings[locale] || strings.en;
+  const s = strings[locale] || strings.en.map(s=>translatedDefault(s,locale));
   const [v, setV] = useState({ x: 10, y: 6, length: 40, bearing: 90, count: 5, spacing: 12, distance: 12, bed: 0.75, path: 0.45 });
   const [mode, setMode] = useState(false);
   const field = (key, label, min, step = "any") => <label className="block text-sm">{label}<input className="block w-full rounded border p-1" type="number" value={v[key]} min={min} step={step} onChange={e => {onPreview([]);setV({ ...v, [key]: e.target.value });}} /></label>;

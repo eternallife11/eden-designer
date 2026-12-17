@@ -5,6 +5,7 @@
 //
 // Language is a device preference. It is never read by season, climate, jurisdiction or legal logic.
 
+import { translatedDefault } from "./translatedDefault";
 export const LANGS = [
   { code: "en", label: "English", htmlLang: "en" },
   { code: "pt-BR", label: "Português (Brasil)", htmlLang: "pt-BR" },
@@ -90,7 +91,7 @@ localCopy("projects.removeConfirm","Remove access to {name} here? Export a copy 
 localCopy("projects.linkModal.title","Only opens in the original browser","Só abre no navegador original");
 export function makeT(lang = DEFAULT_LANG, dict = DICT) {
   const t = (key, params) => {
-    const found = (process.env.REACT_APP_DEMO === "1" && browserCopy[key]?.[lang.startsWith("pt")?1:0]) || lookup(lang, key, dict);
+    const found = (process.env.REACT_APP_DEMO === "1" && browserCopy[key] && translatedDefault(browserCopy[key][lang.startsWith("pt")?1:0],lang)) || lookup(lang, key, dict);
     return found === null ? key : format(found, params);
   };
   t.lang = lang;
