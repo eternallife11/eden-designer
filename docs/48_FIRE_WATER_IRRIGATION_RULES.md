@@ -10,6 +10,7 @@ built on top of these and must import them, not re-implement the maths.
 | `frontend/src/data/irrigationRefs.js` | Rain Bird, Hunter, Netafim and public engineering links; pipe sizes; 1.5 m/s limit |
 | `frontend/src/rules/irrigation.js` | Pipe size, speed, friction, ring vs branch main, dripline maximum run, zones, runtime, pressure vessel |
 | `frontend/src/rules/water.js` | Tank, cistern, pond and roof-harvest volumes; tank types; dry days covered; fire-access note |
+| `frontend/src/rules/wind.js` | Windbreak shelter bands (2–5H strongest, 10H useful, 30H measurable) and density notes (USDA NAC, UNL EC1763) |
 | `frontend/src/rules/fireWaterIrrigation.test.js` | 24 tests |
 
 ## Honesty rules the UI must keep

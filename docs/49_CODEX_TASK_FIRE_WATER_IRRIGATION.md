@@ -79,8 +79,10 @@ formulas or the source labels yourself.
      depending on the soil and pot size, so mark this as an estimate.
    - Keep the mandala garden, keyhole garden and nursery elements that are already being added. Do not duplicate them.
 5. **Wind and microclimate**
-   - A windbreak row element: show its height and the sheltered zone downwind as about 10× its height (the common
-     rule of thumb, labelled as one).
+   - A windbreak row element: height and density (% solid) in the season that matters. Draw the shelter bands from
+     `windShelter({heightM, densityPct})` in `@/rules/wind`: strongest 2–5H, useful to 10H, measurable to 30H.
+     Label them "estimate; sources differ" and show `WIND_SOURCES`. Warn when density is below 20% or above 60%.
+     Deciduous rows are open in winter.
    - Sector arrows for wind, summer sun, winter sun, fire and cold air flowing downhill.
 
 ## Rules
