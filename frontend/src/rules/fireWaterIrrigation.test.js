@@ -1,5 +1,6 @@
 import { flammabilityOf, distanceToPolygon, checkFireZone, fireBufferBands, checkFireBuffer, fireSettings } from "./fire";
 import { FIRE_RULES_PT, FIRE_SOURCES } from "@/data/fireRules.pt";
+import { pruneHeightM, shrubMaxHeightM } from "./fire";
 import {
   pipeInnerDiameter, velocity, maxFlowLpm, suggestPipe, headLossHW, mainLineLoss, christiansenF,
   maxLateralLength, zoneFlowLpm, checkZone, groupZones, runtimeMinutes, pressureVessel,
@@ -10,14 +11,24 @@ import { roundTankLitres, rectTankLitres, roofHarvestLitres, pondVolume, dryDays
 const house = [[0, 0], [10, 0], [10, 8], [0, 8]];
 
 describe("fire rules data", () => {
-  test("every rule names a known source and a kind; unchecked values stay null, never a guess", () => {
-    for (const [k, r] of Object.entries(FIRE_RULES_PT)) {
+  test("every rule names a known source and a kind; law values carry the article", () => {
+    for (const r of Object.values(FIRE_RULES_PT)) {
       expect(FIRE_SOURCES[r.source]).toBeTruthy();
-      expect(r.kind).toBeTruthy();
+      expect(["law", "law_summary", "municipal_guidance", "practitioner", "not_checked"]).toContain(r.kind);
       if (r.kind === "not_checked") expect(r.value).toBeNull();
       else expect(typeof r.value).toBe("number");
-      expect(k).toBeTruthy();
+      if (r.kind === "law") expect(r.ref).toMatch(/art\./);
     }
+    expect(FIRE_RULES_PT.immediateZoneM.value).toBe(2);
+    expect(FIRE_RULES_PT.crownSpacingNearM.value).toBe(4);
+  });
+  test("pruning and shrub limits (Despacho 675/2026)", () => {
+    expect(pruneHeightM(6)).toBe(3);
+    expect(pruneHeightM(12)).toBe(4);
+    expect(pruneHeightM(0)).toBeNull();
+    expect(shrubMaxHeightM(15)).toBe(1.25);
+    expect(shrubMaxHeightM(45)).toBe(0.45);
+    expect(shrubMaxHeightM(95)).toBe(0.25);
   });
   test("project settings override defaults", () => {
     expect(fireSettings({ openFirebreakM: 15 }).openFirebreakM).toBe(15);
@@ -41,13 +52,25 @@ describe("fire zone around buildings", () => {
     expect(distanceToPolygon([13, 4], house)).toBeCloseTo(3);
     expect(distanceToPolygon([13, 12], house)).toBeCloseTo(5);
   });
-  test("a crown reaching within 5 m of the house is flagged; one beyond is not", () => {
+  test("inert 2 m strip, 5 m crown distance and 4 m crown gaps near the house", () => {
     const plants = [
-      { id: "a", x: 17, y: 4, latin: "Quercus suber", crownM: 6 }, // edge at 7 − 3 = 4 m
-      { id: "b", x: 20, y: 4, latin: "Quercus suber", crownM: 6 }, // edge at 7 m
+      { id: "in", x: 11, y: 4, latin: "Lavandula stoechas", crownM: 1 },   // edge 0.5 m
+      { id: "a", x: 17, y: 4, latin: "Quercus suber", crownM: 6 },          // edge 4 m
+      { id: "b", x: 10, y: 20, latin: "Quercus suber", crownM: 6 },         // edge 9 m, alone
+      { id: "c", x: 26, y: 4, latin: "Quercus suber", crownM: 4 },          // edge 14 m, outside the 10 m zone
+      { id: "d", x: 30, y: 4, latin: "Quercus suber", crownM: 4 },
     ];
     const { warnings } = checkFireZone({ buildings: [house], plants });
-    expect(warnings.filter(w => w.type === "crown_near_building").map(w => w.plantIds[0])).toEqual(["a"]);
+    const by = t => warnings.filter(w => w.type === t).map(w => w.plantIds.join("+"));
+    expect(by("in_immediate_zone")).toEqual(["in"]);
+    expect(by("crown_near_building")).toEqual(["a"]);
+    expect(by("crowns_too_close")).toEqual(["in+a"]);
+    expect(by("crowns_too_close")).not.toContain("c+d");
+  });
+  test("agricultural territory uses the 10 m strip", () => {
+    const plants = [{ id: "e", x: 30, y: 4, latin: "Eucalyptus globulus", crownM: 6 }];
+    expect(checkFireZone({ buildings: [house], plants }).warnings.some(w => w.type === "high_flammability")).toBe(true);
+    expect(checkFireZone({ buildings: [house], plants, zoneKind: "agricultural" }).warnings).toEqual([]);
   });
   test("eucalyptus in the zone is flagged and crowns closer than 10 m apart are flagged", () => {
     const plants = [
@@ -57,7 +80,7 @@ describe("fire zone around buildings", () => {
     ];
     const { warnings } = checkFireZone({ buildings: [house], plants });
     expect(warnings.filter(w => w.type === "high_flammability").length).toBe(2);
-    const close = warnings.find(w => w.type === "crowns_too_close");
+    const close = warnings.find(w => w.type === "eucalyptus_pine_spacing");
     expect(close.plantIds).toEqual(["e1", "e2"]);
     expect(close.distanceM).toBe(2);
     expect(warnings.some(w => w.plantIds.includes("far"))).toBe(false);

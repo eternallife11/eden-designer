@@ -14,10 +14,22 @@ built on top of these and must import them, not re-implement the maths.
 
 ## Honesty rules the UI must keep
 
-- **Fire numbers are editable defaults, not law.** Show each value's `kind` (law summary, municipal guidance,
-  practitioner, not checked) and `CHECK_NOTE`. `crownSpacingOtherM` is `null` (not checked): show "not checked",
-  never a number. The annex of the regulation in force (Despacho 675/2026, revising Despacho 4223/2025) has not been
-  read line by line yet.
+- **Fire numbers are editable defaults.** Show each value's `kind` (law with its article, law summary, municipal
+  guidance, practitioner) and `CHECK_NOTE` ("confirm with the câmara"). A `null` value means "not checked": show that,
+  never a number or "permitted".
+- **What the official text says (Despacho 675/2026, read on diariodarepublica.pt on 17 Dec 2026; it revokes
+  Despacho 4223/2025).** Regulation art. 14.º n.º 1, strips around buildings:
+  - a) a 2 m inert strip from the walls with no vegetation
+  - c) up to 10 m: isolated trees only, crowns more than 4 m apart, pruned to half their height until 8 m tall and then
+    at least 4 m
+  - d) pruning applies out to the edge of the strip
+  - f) crowns at least 5 m from the building and never over the roof
+  - h) avoid hedges; broken hedges only beyond 5 m
+  - j) favour deciduous trees and shrubs
+  - Annex I: shrub cover and height limits.
+  - Annex II: compatible uses (irrigated crops, orchards and vines without continuous fuel, grazed pasture under 0.3 m).
+- **Not found in that text:** the 10 m gap between eucalyptus or pine crowns. Câmaras still cite it, so it stays as
+  `municipal_guidance`.
 - **Flammability ratings are `to_verify`.** Label them "first guide, to be checked". Unrated species are "unknown"
   and get their own warning in the green firebreak.
 - **The 10–15 m open firebreak next to eucalyptus or pine is Awakening Eden field practice** (`kind: "practitioner"`),

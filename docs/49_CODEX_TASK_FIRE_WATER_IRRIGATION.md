@@ -11,12 +11,13 @@ sample data only: no real client maps, photos or names.
 Read `docs/48_FIRE_WATER_IRRIGATION_RULES.md` first, then import from:
 
 - `@/rules/fire`:
-  - `checkFireZone({buildings, plants, settings})`
+  - `checkFireZone({buildings, plants, settings, zoneKind})`, `pruneHeightM`, `shrubMaxHeightM`
   - `fireBufferBands(settings)`
   - `checkFireBuffer({edge, plants, settings})`
   - `flammabilityOf(latin)`
   - `fireSettings(overrides)`
-- `@/data/fireRules.pt`: `FIRE_RULES_PT` (value, unit, kind, source, note), `FIRE_SOURCES`, `CHECK_NOTE`
+- `@/data/fireRules.pt`: `FIRE_RULES_PT` (value, unit, kind, source, ref, note), `FIRE_SOURCES`, `CHECK_NOTE`,
+  `SHRUB_LIMITS`, `FIRE_FRIENDLY_USES`, `DECIDUOUS_NOTE`
 - `@/rules/irrigation`:
   - `suggestPipe`, `pipeInnerDiameter`, `velocity`, `maxFlowLpm`, `headLossHW`
   - `mainLineLoss({layout:"ring"|"branch"})`
@@ -35,12 +36,16 @@ formulas or the source labels yourself.
 ## Build these designer elements, in this order (one commit per numbered item)
 
 1. **Fire layer**
-   - Mark a building outline as "building", then show the 50 m fuel-management zone as a ring around it.
+   - Mark a building outline as "building", then show the rings around it: 2 m inert strip, 10 m near zone, and the
+     50 m strip (10 m in agricultural territory: `zoneKind: "agricultural"`).
+   - The plant panel shows the pruning height from `pruneHeightM(height)`. A shrub area shows its limit from
+     `shrubMaxHeightM(cover%)`. The fire layer shows `DECIDUOUS_NOTE` and `FIRE_FRIENDLY_USES` as positive design
+     ideas: orchards, irrigated beds and grazing are part of the firebreak.
    - Draw a "fire hazard edge" (a line along eucalyptus or pine). The designer draws three bands from it: open
      firebreak (default 12 m, editable 10–15 m), green firebreak (low-flammability trees only), then normal planting.
    - Warnings come from `checkFireZone` and `checkFireBuffer` and appear on the plants. Each warning shows its
-     distance, its limit and the source kind (law summary / municipal guidance / Awakening Eden practice /
-     not checked), plus `CHECK_NOTE`.
+     distance, its limit and the source kind (law with its article / law summary / municipal guidance /
+     Awakening Eden practice / not checked), plus `CHECK_NOTE`.
    - Flammability shows "first guide, to be checked". Unknown stays unknown.
    - Optional fire-sector arrow: the prevailing summer wind direction. In Central Portugal it is often from the
      north to north-west, but the person sets it.

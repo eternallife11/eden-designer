@@ -1,6 +1,6 @@
 // Fire-safe design checks. Pure functions: the plan passes in buildings, plants and settings; the app draws the result.
 // Coordinates are metres on the plan. Buildings are polygons [[x,y],...]; plants are {id, x, y, latin, crownM}.
-import { FIRE_RULES_PT, FLAMMABILITY, CHECK_NOTE } from "@/data/fireRules.pt";
+import { FIRE_RULES_PT, FLAMMABILITY, CHECK_NOTE, PRUNE_RULE, SHRUB_LIMITS } from "@/data/fireRules.pt";
 
 /** Current defaults, overridden by the project's own settings ({ruleKey: number}). */
 export function fireSettings(overrides = {}) {
@@ -40,35 +40,54 @@ export function distanceToPolygon(p, poly) {
   return d;
 }
 
+/** Height (m) up to which a tree must be pruned (desramação): half its height until 8 m tall, then at least 4 m. */
+export function pruneHeightM(treeHeightM) {
+  if (!(treeHeightM > 0)) return null;
+  return treeHeightM < PRUNE_RULE.untilHeightM ? treeHeightM * PRUNE_RULE.share : PRUNE_RULE.minM;
+}
+
+/** Annex I: highest average shrub height allowed for a ground cover percentage. */
+export function shrubMaxHeightM(coverPct) {
+  if (!(coverPct >= 0)) return null;
+  return (SHRUB_LIMITS.find(r => coverPct <= r.maxCoverPct) || SHRUB_LIMITS[SHRUB_LIMITS.length - 1]).maxHeightM;
+}
+
 /**
- * Checks plants against the fire-safe zone around buildings. Returns warnings
- * {type, plantIds, distanceM, limitM, ruleKey} with types:
- *   crown_near_building  — crown edge closer to a building than crownToBuildingM
+ * Checks plants against the zones around buildings. Returns warnings {type, plantIds, distanceM, limitM, ruleKey}:
+ *   in_immediate_zone    — any plant whose crown reaches the inert strip (2 m from the walls)
+ *   crown_near_building  — crown edge closer to a building than crownToBuildingM (5 m)
+ *   crowns_too_close     — two crowns within the near zone (10 m) closer than crownSpacingNearM (4 m)
  *   high_flammability    — high-flammability species inside the building zone
- *   crowns_too_close     — two eucalyptus/pine crowns inside the zone closer than crownSpacingHighM
- * A missing crown size is treated as 0 (point), and reported once as "crown_unknown" so the gap stays visible.
+ *   eucalyptus_pine_spacing — two eucalyptus/pine crowns in the zone closer than crownSpacingHighM (guidance)
+ *   crown_unknown        — plants in the zone with no crown size: treated as a point, listed so the gap stays visible
+ * Pass zoneKind: "agricultural" to use the 10 m strip instead of 50 m.
  */
-export function checkFireZone({ buildings = [], plants = [], settings = {} }) {
+export function checkFireZone({ buildings = [], plants = [], settings = {}, zoneKind = "forest" }) {
   const s = fireSettings(settings);
+  const zone = zoneKind === "agricultural" ? s.agriculturalZoneM : s.buildingZoneM;
   const warnings = [];
   const inZone = [];
   const unknownCrown = [];
   for (const p of plants) {
     const d = Math.min(...buildings.map(b => distanceToPolygon([p.x, p.y], b)), Infinity);
-    if (!(d <= s.buildingZoneM)) continue;
+    if (!(d <= zone)) continue;
     const r = p.crownM > 0 ? p.crownM / 2 : 0;
     if (!(p.crownM > 0)) unknownCrown.push(p.id);
     inZone.push({ ...p, r, d });
     const edge = Math.max(0, d - r);
-    if (edge < s.crownToBuildingM) warnings.push({ type: "crown_near_building", plantIds: [p.id], distanceM: round(edge), limitM: s.crownToBuildingM, ruleKey: "crownToBuildingM" });
-    if (flammabilityOf(p.latin).level === "high") warnings.push({ type: "high_flammability", plantIds: [p.id], distanceM: round(d), limitM: s.buildingZoneM, ruleKey: "buildingZoneM" });
+    if (edge < s.immediateZoneM) warnings.push({ type: "in_immediate_zone", plantIds: [p.id], distanceM: round(edge), limitM: s.immediateZoneM, ruleKey: "immediateZoneM" });
+    else if (edge < s.crownToBuildingM) warnings.push({ type: "crown_near_building", plantIds: [p.id], distanceM: round(edge), limitM: s.crownToBuildingM, ruleKey: "crownToBuildingM" });
+    if (flammabilityOf(p.latin).level === "high") warnings.push({ type: "high_flammability", plantIds: [p.id], distanceM: round(d), limitM: zone, ruleKey: "buildingZoneM" });
   }
-  const high = inZone.filter(p => flammabilityOf(p.latin).level === "high" && /^(eucalyptus|pinus pinaster)/i.test(String(p.latin).trim()));
-  for (let i = 0; i < high.length; i++) for (let j = i + 1; j < high.length; j++) {
-    const a = high[i], b = high[j];
-    const gap = Math.hypot(a.x - b.x, a.y - b.y) - a.r - b.r;
-    if (gap < s.crownSpacingHighM) warnings.push({ type: "crowns_too_close", plantIds: [a.id, b.id], distanceM: round(Math.max(0, gap)), limitM: s.crownSpacingHighM, ruleKey: "crownSpacingHighM" });
-  }
+  const pairs = (list, limit, type, ruleKey) => {
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j];
+      const gap = Math.hypot(a.x - b.x, a.y - b.y) - a.r - b.r;
+      if (gap < limit) warnings.push({ type, plantIds: [a.id, b.id], distanceM: round(Math.max(0, gap)), limitM: limit, ruleKey });
+    }
+  };
+  pairs(inZone.filter(p => p.d <= s.nearZoneM), s.crownSpacingNearM, "crowns_too_close", "crownSpacingNearM");
+  pairs(inZone.filter(p => /^(eucalyptus|pinus pinaster)/i.test(String(p.latin).trim())), s.crownSpacingHighM, "eucalyptus_pine_spacing", "crownSpacingHighM");
   if (unknownCrown.length) warnings.push({ type: "crown_unknown", plantIds: unknownCrown, distanceM: null, limitM: null, ruleKey: null });
   return { warnings, note: CHECK_NOTE };
 }
