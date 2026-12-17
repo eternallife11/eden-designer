@@ -69,6 +69,14 @@ export default function DesignStudio() {
   const [selected, setSelected] = useState(null);
   const [tab, setTab] = useState("plan");
   const [stageIdx, setStageIdx] = useState(0);
+  // Watch your Eden grow: steps through the growth stages of THIS design (plan, section and layers all follow).
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!playing) return undefined;
+    const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const id = setInterval(() => setStageIdx(i => { if (i >= STAGES.length - 1) { setPlaying(false); return i; } return i + 1; }), reduce ? 2600 : 1500);
+    return () => clearInterval(id);
+  }, [playing]);
   const [viewFilter, setViewFilter] = useState("all");
   const [presentation, setPresentation] = useState(false);
   const [elementType, setElementType] = useState("");
@@ -354,7 +362,9 @@ export default function DesignStudio() {
           {tab === "section" && selRow && <p className="text-xs mt-2 text-[color:var(--ink-soft)]">{t("st.section.illustrative")}</p>}
       {!presentation && <div className="mt-2 rounded-2xl bg-white/60 border border-[color:var(--stone-dark)] p-2 text-xs" data-testid="studio-timeline">
         <div className="flex flex-wrap items-center gap-1"><strong className="mr-1">{t("st.grow")}</strong>
-          {STAGES.map((st, i) => <button key={st.id} type="button" aria-pressed={stageIdx === i} onClick={() => setStageIdx(i)} data-testid={`studio-stage-${st.id}`}
+          <button type="button" onClick={() => { if (!playing && stageIdx >= STAGES.length - 1) setStageIdx(0); setPlaying(v => !v); }} aria-pressed={playing}
+            className="eden-btn-primary rounded-full px-3 py-1.5 min-h-[36px]" data-testid="studio-play">{playing ? t("st.play.pause") : t("st.play.play")}</button>
+          {STAGES.map((st, i) => <button key={st.id} type="button" aria-pressed={stageIdx === i} onClick={() => { setPlaying(false); setStageIdx(i); }} data-testid={`studio-stage-${st.id}`}
             className={`rounded-full px-3 py-1.5 min-h-[36px] border ${stageIdx === i ? "bg-[color:var(--teal-water)] text-white border-[color:var(--teal-water)]" : "eden-btn-ghost"}`}>{t(`st.stage.${st.id}`)}</button>)}
         </div>
         <p className="mt-1" data-testid="studio-stage-caption">{stageCaption(STAGES[stageIdx].id) || (t.has(`st.stageNote.${STAGES[stageIdx].id}`) ? t(`st.stageNote.${STAGES[stageIdx].id}`) : "")} <em className="text-[color:var(--ink-soft)]">{t("st.growth.disclaimer")}</em></p>
