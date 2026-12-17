@@ -1,14 +1,14 @@
 export const DESIGN_MODES = [
   {
     id: "syntropic",
-    label: "Syntropic Food Forest",
-    description: "Plan productive rows and islands with layers of food, support plants and living cover.",
+    label: "Permaculture & Syntropic Food Forest",
+    description: "Gardens, market garden beds, tree rows with support species, orchards, paths and fences on one plan, with lengths, plants and mulch counted.",
     groups: ["systems", "plants", "observe", "water", "soil", "animals", "land"],
-    links: [["contour-row", "Design a contour row"], ["syntropic", "Size planting rows"]],
+    links: [["studio", "Draw gardens, rows, paths and fences"], ["syntropic", "Size planting rows"], ["contour-row", "Design a contour row"]],
   },
   {
     id: "water",
-    label: "Permaculture & Water Retention",
+    label: "Water Retention Landscape",
     description: "Read how water moves, then explore ways to protect soil, slow runoff and store rain.",
     groups: ["observe", "water", "soil", "land", "plants", "systems", "animals"],
     links: [["map", "Read the land in Map Mode"], ["visual-plan", "Sketch water movement"]],
@@ -18,7 +18,7 @@ export const DESIGN_MODES = [
     label: "General Eden Designer",
     description: "Bring gardens, access, shelter, animals and habitat together on one plan.",
     groups: ["land", "plants", "animals", "soil", "water", "observe", "systems"],
-    links: [["map", "Open property map"], ["visual-plan", "Sketch on a photo"]],
+    links: [["map", "Open property map"], ["visual-plan", "Sketch on a photo"], ["studio", "Open the design studio"]],
   },
 ];
 

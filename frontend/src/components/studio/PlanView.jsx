@@ -3,6 +3,8 @@ import { crossSection, marketBeds, defaultLayout } from "@/design/edges";
 import { offsetPolyline } from "@/design/geometry";
 import { ROLE_MAP } from "@/design/rowBuilder";
 import { ELEMENTS } from "@/design/elements";
+// Path and road colours by surface: woodchip brown, gravel grey, dirt sand, grass green, paved stone.
+const SURFACE_FILL = { woodchip: "#b98a5a", gravel: "#b9b3a6", dirt: "#d2bd8f", grass: "#a9c98a", paved: "#8f8c86" };
 
 // Top-down plan in metres. The SVG viewBox is in metres, so widths drawn here are true to the design's scale.
 export const ROLE_STYLE = {
@@ -104,12 +106,13 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
         const common = { "data-testid": `studio-el-${el.id}`, onPointerDown: e => down(e, { kind: "element", id: el.id }), style: { cursor: clean ? "default" : "move" } };
         const stroke = isSel ? "#C97455" : def.stroke || "rgba(47,93,58,.5)";
         const label = el.type === "zone" ? `${el.number || ""} ${el.name || ""}`.trim() : el.name;
-        if (def.shape === "line") return <g key={el.id} {...common}><path d={path(el.points)} fill="none" stroke={def.fill} strokeWidth={el.widthM} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
+        if (def.shape === "line") return <g key={el.id} {...common}><path d={path(el.points)} fill="none" stroke={SURFACE_FILL[el.surface] || def.fill} strokeWidth={el.widthM} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
           {isSel && <path d={path(el.points)} fill="none" stroke="#C97455" strokeWidth={unit * 2} />}{label && <text x={el.points[0][0]} y={el.points[0][1] - el.widthM} fontSize={unit * 12} fill="#2f3b2a">{label}</text>}</g>;
-        if (def.shape === "point") return <g key={el.id} {...common}><circle cx={el.x} cy={el.y} r={el.r} fill={def.fill} stroke={stroke} strokeWidth={unit * (isSel ? 3 : 1)} />
+        if (def.shape === "point") return <g key={el.id} {...common}><circle cx={el.x} cy={el.y} r={el.r} fill={def.fill} stroke={stroke} strokeWidth={unit * (isSel ? 3 : 1)} />{el.fenced && <circle cx={el.x} cy={el.y} r={el.r + 0.4} fill="none" stroke="#6d5a45" strokeWidth="0.15" strokeDasharray="0.8 0.5" />}
           {label && <text x={el.x} y={el.y - el.r - unit * 4} textAnchor="middle" fontSize={unit * 12} fill="#2f3b2a">{label}</text>}</g>;
         return <g key={el.id} {...common} transform={el.rotation ? `rotate(${el.rotation} ${el.x + el.w / 2} ${el.y + el.h / 2})` : undefined}>
           <rect x={el.x} y={el.y} width={el.w} height={el.h} fill={def.fill} stroke={stroke} strokeWidth={unit * (isSel ? 3 : 1.5)} strokeDasharray={def.dash ? `${unit * 8} ${unit * 5}` : undefined} rx={el.type === "zone" ? unit * 6 : 0} />
+          {el.fenced && <rect x={el.x - 0.4} y={el.y - 0.4} width={el.w + 0.8} height={el.h + 0.8} fill="none" stroke="#6d5a45" strokeWidth="0.15" strokeDasharray="0.8 0.5" data-testid="studio-el-fenceline" />}
           {def.rows && Array.from({ length: Math.max(0, Math.floor(el.w / 1.2)) }, (_, i) => <line key={i} x1={el.x + 0.6 + i * 1.2} y1={el.y + 0.3} x2={el.x + 0.6 + i * 1.2} y2={el.y + el.h - 0.3} stroke="#6b8f5a" strokeWidth="0.25" />)}
           {label && <text x={el.x + unit * 6} y={el.y + unit * 16} fontSize={unit * (el.type === "zone" ? 15 : 12)} fill={el.type === "zone" ? "#6d4c35" : "#2f3b2a"} fontWeight={el.type === "zone" ? 700 : 400}>{label}</text>}
         </g>;

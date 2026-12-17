@@ -24,18 +24,19 @@ export const ELEMENTS = {
   habitat_island: { cat: "habitat", shape: "point", r: 5, fill: "rgba(63,111,58,.3)" },
   chicken_shelter: { cat: "animals", shape: "area", w: 3, h: 2, fill: "rgba(201,162,107,.6)" },
   paddock: { cat: "animals", shape: "area", w: 20, h: 15, fill: "rgba(201,162,107,.15)" },
-  path: { cat: "access", shape: "line", widthM: 1.2, fill: "#d9c9a3" },
+  path: { cat: "access", shape: "line", widthM: 0.8, fill: "#b98a5a" },
   machinery_route: { cat: "access", shape: "line", widthM: 3.5, fill: "#cdb88a" },
 };
 
 let counter = 0;
-export function newElement(type, at, { id, zoneNumber } = {}) {
+export function newElement(type, at, { id, zoneNumber, points } = {}) {
   const def = ELEMENTS[type];
   if (!def) throw new Error(`unknown element ${type}`);
   const eid = id || `e${Date.now().toString(36)}${(counter++).toString(36)}`;
   const base = { id: eid, type, name: "", notes: "", status: "proposed" };
   if (def.shape === "area") return { ...base, x: at[0] - def.w / 2, y: at[1] - def.h / 2, w: def.w, h: def.h, rotation: 0, ...(type === "zone" ? { number: zoneNumber || 1 } : {}) };
-  if (def.shape === "line") return { ...base, points: [[at[0] - 5, at[1]], [at[0] + 5, at[1]]], widthM: def.widthM };
+  if (def.shape === "line") return { ...base, points: points?.length >= 2 ? points : [[at[0] - 5, at[1]], [at[0] + 5, at[1]]], widthM: def.widthM,
+    ...(type === "path" ? { surface: "woodchip" } : type === "machinery_route" ? { surface: "dirt" } : {}) };
   return { ...base, x: at[0], y: at[1], r: def.r };
 }
 export const nextZoneNumber = (elements = []) => Math.max(0, ...elements.filter(e => e.type === "zone").map(e => e.number || 0)) + 1;

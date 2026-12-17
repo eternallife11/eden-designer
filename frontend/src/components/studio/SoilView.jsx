@@ -2,6 +2,7 @@ import { useI18n } from "@/i18n";
 import { PLANT_MAP } from "@/data/plants";
 import { seedNeeds, biomassBalance } from "@/design/biomass";
 import { cropPlan, familyOf } from "@/design/marketGarden";
+import { accessTotals, SURFACE_IDS, SURFACES } from "@/design/access";
 
 const rng = (fmtN, r, unit) => (r ? `${fmtN(r[0])}–${fmtN(r[1])} ${unit}` : "—");
 
@@ -14,6 +15,7 @@ export function SoilView({ design, scenario, compact = false }) {
   const bal = biomassBalance(scenario);
   const market = (scenario.rows || []).filter(r => r.layout?.alley === "market");
   const n = bal.needs;
+  const acc = accessTotals(scenario);
   return <div className="grid gap-4 text-sm" data-testid="studio-soil">
     {!compact && <p className="text-xs text-[color:var(--ink-soft)] max-w-3xl">{t("st.soil.intro")}</p>}
     <section className="parchment-card rounded-2xl p-4" data-testid="soil-seed">
@@ -47,6 +49,17 @@ export function SoilView({ design, scenario, compact = false }) {
           </ul></div>
       </div>
       <p className="text-[11px] mt-2 text-[color:var(--ink-soft)]">{t("st.soil.balanceNote")}</p>
+    </section>
+
+    <section className="parchment-card rounded-2xl p-4" data-testid="soil-access">
+      <h3 className="serif text-xl">{t("st.access.h")}</h3>
+      {acc.empty && !bal.pasture.rows ? <p className="text-xs mt-1">{t("st.access.none")}</p> : <>
+        {Object.keys(acc.bySurface).length > 0 && <table className="w-full text-xs mt-2"><thead><tr className="text-left"><th>{t("st.el.surface")}</th><th>{t("st.access.length")}</th><th>{t("st.access.area")}</th><th>{t("st.access.material")}</th></tr></thead>
+          <tbody>{SURFACE_IDS.filter(x => acc.bySurface[x]).map(x => { const s = acc.bySurface[x]; return <tr key={x} className="border-t" data-testid={`soil-access-${x}`}><td className="py-1">{t(`st.surface.${x}`)}</td>
+            <td>{fmtN(s.lengthM)} m</td><td>{fmtN(s.areaM2)} m²</td><td><strong>{SURFACES[x].material ? `${fmtN(s.volumeM3)} m³` : "—"}</strong></td></tr>; })}</tbody></table>}
+        {(acc.fence.lengthM > 0 || bal.pasture.rows > 0) && <p className="text-xs mt-2" data-testid="soil-access-fence">{t("st.access.fence", { m: fmtN(Math.round(acc.fence.lengthM + (bal.pasture.fenceM || 0))), n: acc.fence.posts })}{bal.pasture.rows > 0 ? ` ${t("st.access.fencePasture", { m: fmtN(bal.pasture.fenceM) })}` : ""}</p>}
+      </>}
+      <p className="text-[11px] mt-2 text-[color:var(--ink-soft)]">{t("st.access.note")}</p>
     </section>
 
     {market.map(row => { const plan = cropPlan(row); return <section key={row.id} className="parchment-card rounded-2xl p-4" data-testid={`soil-market-${row.id}`}>
