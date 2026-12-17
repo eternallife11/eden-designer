@@ -2,6 +2,8 @@
 
 Continues docs/46 (Living Maps & Terrain). Inventory first, so nothing is drawn twice.
 
+**Coordination:** Claude, Codex and Benjy & Sofia coordinate in issue #27 (Team board). Read it before starting; comment when you start, at each checkpoint and when you stop.
+
 ## Asset inventory
 
 | Asset | Where | Status | Reuse |
