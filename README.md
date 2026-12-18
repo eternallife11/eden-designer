@@ -1,5 +1,7 @@
 # Eden Designer 🌱
 
+**Free, open and made in a gift spirit.** Try it at [designer.awakeningeden.org](https://designer.awakeningeden.org). Ways to give back: [SUPPORT.md](SUPPORT.md).
+
 **Awakening Eden · Grow Back Eden**
 
 Eden Designer is the regenerative land-design companion of Awakening Eden. It helps people understand their land, create context-sensitive regenerative systems, learn while designing, turn plans into phased action, and optionally invite human expert review.
