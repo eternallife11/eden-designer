@@ -1,3 +1,4 @@
+import { wickingReservoirLitres, daysOfWater, ollasForArea, OLLA_REACH_M, WICKING_DEFAULTS } from "@/rules/gardenWater";
 import { GardenArt } from "@/components/studio/GardenArt";
 import ZoneGuide from "@/components/studio/ZoneGuide";
 import MeasuredRows from "@/components/studio/MeasuredRows";
@@ -49,6 +50,8 @@ const FILTERS = { all: { plants: true, rows: true, cats: null }, water: { plants
 function relocate(scenario, row) {
   return { ...scenario, plants: scenario.plants.map(p => { if (p.rowId !== row.id) return p; const q = offsetPoint(row.points, p.s, p.offset || 0); return { ...p, x: q.x, y: q.y }; }) };
 }
+
+const OLLA_BEDS = ["raised_bed"]; // narrow beds where ollas are used; larger footprints include paths
 
 function NumberInput({ label, value, onCommit, testId, allowNegative = false }) {
   const { t, fmtN } = useI18n();
@@ -409,6 +412,19 @@ export default function DesignStudio() {
               {selEl.type === "windbreak" && <><NumberInput label={t("st.sec.height")} value={selEl.heightM ?? 8} onCommit={v => v > 0 && patchEl(selEl.id, { heightM: v })} testId="studio-el-wb-height" />
                 <NumberInput label={t("st.sec.density")} value={selEl.densityPct ?? 50} onCommit={v => v >= 0 && v <= 100 && patchEl(selEl.id, { densityPct: v })} testId="studio-el-wb-density" /></>}
             </div>
+            {selEl.type === "wicking_bed" && (() => { const litres = wickingReservoirLitres(selEl), days = daysOfWater(litres, selEl.w * selEl.h, selEl.useMmPerDay);
+              return <div className="grid gap-2" data-testid="studio-wicking">
+                <p className="text-xs">{t("st.wick.what")}</p>
+                <div className="flex flex-wrap gap-3">
+                  <NumberInput label={t("st.wick.depth")} value={selEl.reservoirDepthCm ?? WICKING_DEFAULTS.reservoirDepthCm} onCommit={v => v > 0 && patchEl(selEl.id, { reservoirDepthCm: v })} testId="studio-wick-depth" />
+                  <NumberInput label={t("st.wick.void")} value={selEl.voidPct ?? WICKING_DEFAULTS.voidPct} onCommit={v => v > 0 && v <= 100 && patchEl(selEl.id, { voidPct: v })} testId="studio-wick-void" />
+                  <NumberInput label={t("st.wick.use")} value={selEl.useMmPerDay ?? null} onCommit={v => v > 0 && patchEl(selEl.id, { useMmPerDay: v })} testId="studio-wick-use" />
+                </div>
+                <p className="text-xs" data-testid="studio-wick-result">{litres ? t("st.wick.litres", { l: fmtN(litres, { maximumFractionDigits: 0 }) }) : ""}{" "}
+                  {days != null ? t("st.wick.days", { d: fmtN(days, { maximumFractionDigits: 0 }), mm: fmtN(selEl.useMmPerDay, { maximumFractionDigits: 1 }) }) : t("st.wick.daysUnknown")}</p>
+              </div>; })()}
+            {selEl.type === "olla" && <p className="text-xs" data-testid="studio-olla">{t("st.olla.what", { min: OLLA_REACH_M[0] * 100, max: OLLA_REACH_M[1] * 100 })}</p>}
+            {OLLA_BEDS.includes(selEl.type) && (() => { const o = ollasForArea(areaOf(selEl)); return o && <p className="text-xs" data-testid="studio-olla-count">{t("st.olla.count", { min: o.min, max: o.max })}</p>; })()}
             {ELEMENTS[selEl.type]?.raised && <>
               <label className="text-xs">{t("st.el.bedHeight")}
                 <input className="block border p-2 rounded-lg" key={selEl.id+"-"+selEl.bedHeightCm} type="number" min="0" step="any" defaultValue={selEl.bedHeightCm??""} data-testid="bed-height"
