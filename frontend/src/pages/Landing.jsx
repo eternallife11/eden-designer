@@ -14,6 +14,9 @@ import { LINKS } from "@/data/links";
 import { TreeSymbol, ShrubSymbol, PondConcept, HerbSymbol, ContourLine } from "@/components/Botanical";
 import { toast } from "sonner";
 import { readPlace, placeLabel, withSavedPlace } from "@/lib/place";
+import { compressImage } from "@/lib/basemaps";
+import { emptyDesign } from "@/design/model";
+import { applyTemplate } from "@/design/scenarios";
 
 const PATHWAYS = [
   { id: "guided", title: "Design + guidance", tag: "Recommended", desc: "Tell Eden about the place, then move from context to templates, plants, design and practical next actions." },
@@ -46,6 +49,30 @@ export default function Landing() {
     } catch { toast.error(t("landing.error")); setBusy(false); }
   }
 
+  /** Import my land: the chosen image becomes the base map of a new design, then the studio asks for its scale. */
+  async function importLand(file) {
+    if (!file) return;
+    setBusy(true);
+    try {
+      const img = await compressImage(file);
+      const mapId = `map-${Date.now().toString(36)}`;
+      const map = { id: mapId, name: (file.name || "").replace(/\.[^.]+$/, "") || t("qs.mapName"), kind: "plan", area: "whole", areaName: "", ...img, scale: null, addedAt: new Date().toISOString() };
+      const design = emptyDesign(); design.basemaps = [map]; design.scenarios.A = { ...design.scenarios.A, basemapId: mapId };
+      const p = await createProject({ name: map.name, pathway: "canvas", state: withSavedPlace({ design }) });
+      nav(`/project/${p.id}/studio?scale=1&qs=1`);
+    } catch { toast.error(t("fd.error")); setBusy(false); }
+  }
+
+  /** Try a demo: a ready-made studio layout (hybrid orchard, beds and market-garden rows) as the visitor's own copy. */
+  async function openStudioDemo() {
+    setBusy(true);
+    try {
+      const design = { ...applyTemplate(emptyDesign(), "A", "hybrid"), focus: "permaculture" };
+      const p = await createProject({ name: t("fd.demo.name"), pathway: "canvas", state: withSavedPlace({ design }) });
+      nav(`/project/${p.id}/studio?qs=1`);
+    } catch { toast.error(t("landing.error")); setBusy(false); }
+  }
+
   async function openDemo() {
     setBusy(true);
     try {
@@ -75,11 +102,39 @@ export default function Landing() {
           <h1 className="serif text-4xl sm:text-6xl lg:text-7xl leading-[0.98] text-[color:var(--forest-dark)]">
             {t("landing.title1")}<span className="ink-underline">{t("landing.title2")}</span>
           </h1>
-          <p className="mt-6 text-base sm:text-lg text-[color:var(--ink-soft)] max-w-xl">{t("landing.lead")}</p>
-          <p className="mt-4"><Link to="/welcome" className="underline text-[color:var(--forest)]">{t("landing.why")}</Link></p>
 
           <h2 className="sr-only">{t("landing.actions")}</h2>
-          <Link to="/design" className="eden-btn-primary rounded-full px-6 py-3 mt-5 inline-flex items-center" data-testid="open-design">{t("st.open")}</Link>
+          <section className="mt-4 max-w-xl" aria-labelledby="fd-title" data-testid="front-door">
+            <p id="fd-title" className="serif text-2xl text-[color:var(--forest-dark)]">{t("fd.title")} <span className="text-sm text-[color:var(--ink-soft)] font-sans">{t("fd.by")}</span></p>
+            <div className="mt-3 grid gap-3">
+              <div className="parchment-card rounded-2xl p-4" data-testid="fd-new">
+                <h3 className="serif text-xl text-[color:var(--forest-dark)]">{t("fd.new.t")}</h3>
+                <p className="text-sm mt-1 text-[color:var(--ink-soft)]">{t("fd.new.b")}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Link to="/design?new=1&focus=permaculture" className="eden-btn-primary rounded-full px-5 py-3 min-h-[44px] text-sm inline-flex items-center" data-testid="fd-new-permaculture">{t("fd.new.pf")}</Link>
+                  <Link to="/design?new=1&focus=water" className="eden-btn-ghost rounded-full px-5 py-3 min-h-[44px] text-sm inline-flex items-center" data-testid="fd-new-water">{t("fd.new.water")}</Link>
+                </div>
+                <Link to="/design" className="underline text-sm mt-3 inline-flex items-center min-h-[44px]" data-testid="open-design">{t("fd.new.last")}</Link>
+              </div>
+              <div className="parchment-card rounded-2xl p-4" data-testid="fd-import">
+                <h3 className="serif text-xl text-[color:var(--forest-dark)]">{t("fd.import.t")}</h3>
+                <p className="text-sm mt-1 text-[color:var(--ink-soft)]">{t("fd.import.b")}</p>
+                <label className={`eden-btn-primary rounded-full px-5 py-3 min-h-[44px] text-sm mt-3 inline-flex items-center cursor-pointer ${busy ? "opacity-60 pointer-events-none" : ""}`} data-testid="fd-import-btn">
+                  {busy ? t("fd.busy") : t("fd.import.btn")}
+                  <input type="file" accept="image/*" className="sr-only" disabled={busy} data-testid="fd-import-input" onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; importLand(f); }} />
+                </label>
+                <p className="text-xs mt-2 text-[color:var(--ink-soft)]">{t("qs.pdfHint")}</p>
+              </div>
+              <div className="parchment-card rounded-2xl p-4" data-testid="fd-demo">
+                <h3 className="serif text-xl text-[color:var(--forest-dark)]">{t("fd.demo.t")}</h3>
+                <p className="text-sm mt-1 text-[color:var(--ink-soft)]">{t("fd.demo.b")}</p>
+                <Button data-testid="fd-demo-btn" disabled={busy} onClick={openStudioDemo} className="eden-btn-ghost rounded-full px-5 py-5 text-sm mt-3">{t("fd.demo.btn")}</Button>
+              </div>
+            </div>
+            <p className="mt-3 text-sm"><a href={LINKS.community} target="_blank" rel="noopener noreferrer" className="underline text-[color:var(--forest)]" data-testid="fd-more">{t("fd.more")}</a></p>
+          </section>
+          <p className="mt-6 text-base sm:text-lg text-[color:var(--ink-soft)] max-w-xl">{t("landing.lead")}</p>
+          <p className="mt-4"><Link to="/welcome" className="underline text-[color:var(--forest)]">{t("landing.why")}</Link></p>
           <Tip id="start" className="mt-5 max-w-xl" />
           <div className="mt-6 grid gap-3 max-w-xl" data-testid="landing-actions">
             <div className="parchment-card rounded-2xl p-4" data-testid="landing-place">

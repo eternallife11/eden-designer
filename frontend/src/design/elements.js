@@ -1,8 +1,12 @@
 // Regenerative design elements placed on the plan, in metres. Every dimension is editable.
 // shape: area (rectangle x,y,w,h, rotation) · line (points, width) · point (x,y, r)
 // gate "water": ponds, swales and drainage need the water and earthworks acknowledgement before they are placed.
-export const ELEMENT_CATEGORIES = ["zones", "water", "growing", "habitat", "animals", "access", "structures"];
+export const ELEMENT_CATEGORIES = ["sketch", "zones", "water", "growing", "habitat", "animals", "access", "structures"];
 export const ELEMENTS = {
+  // Reading the land and sketching ideas: observations, never earthworks (no water gate, no levels inferred).
+  contour_line: { cat: "sketch", shape: "line", widthM: 0.3, fill: "#3B7B7E", dashPattern: [5, 3], sketch: true },
+  keyline: { cat: "sketch", shape: "line", widthM: 0.4, fill: "#1f5f8a", sketch: true },
+  sketch_line: { cat: "sketch", shape: "line", widthM: 0.3, fill: "#8a5a3a", sketch: true },
   // Editable sketch footprints, including paths. No planting quantities inferred.
   bird_bath: {cat:"habitat", art:true, shape:"point", r:0.6, fill:"#82bcb6", defaultLabel:true},
   frog_refuge: {cat:"habitat", art:true, shape:"point", r:1, fill:"#769764", defaultLabel:true},

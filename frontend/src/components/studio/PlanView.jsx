@@ -2,6 +2,7 @@ import { GardenFootprint } from "./GardenArt";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { crossSection, marketBeds, defaultLayout } from "@/design/edges";
 import { offsetPolyline } from "@/design/geometry";
+import { linePath } from "@/design/sketch";
 import { ROLE_MAP } from "@/design/rowBuilder";
 import { ELEMENTS } from "@/design/elements";
 import { SECTOR_COLOUR, wedgePath, atBearing } from "@/design/sectors";
@@ -75,11 +76,12 @@ function SectorsUnder({ sectors, extent, unit }) {
 
 export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [], plants = [], selected, tool, draft = [], preview = [], onBackground, onSelectRow, onSelectPlant,
   onDragPlant, onDragVertex, labelFor, fillFor, symbolFor, highlightRole, highlightIds,
-  elements = [], elementLabel, onSelectElement, onDragElement, growthFor, groundShare = 1, show = { plants: true, rows: true, cats: null }, clean = false, fire = null, sectors = null }, ref) {
+  elements = [], elementLabel, onSelectElement, onDragElement, onDragElementVertex, freehand = false, onFreehand, growthFor, groundShare = 1, show = { plants: true, rows: true, cats: null }, clean = false, fire = null, sectors = null }, ref) {
   const svgRef = useRef(null);
   const [view, setView] = useState({ x: 0, y: 0, w: extent.w, h: extent.h });
   const [pxPerM, setPxPerM] = useState(8);
   const drag = useRef(null);
+  const [stroke, setStroke] = useState(null);
 
   useEffect(() => { setView({ x: 0, y: 0, w: extent.w, h: extent.h }); }, [extent.w, extent.h]);
   useEffect(() => {
@@ -112,20 +114,25 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
     if (e.pointerType==="touch") e.preventDefault();
     e.currentTarget.setPointerCapture?.(e.pointerId);
     drag.current = { target, start: [e.clientX, e.clientY], startView: view, moved: false, startM: toMetres(e) };
+    if (freehand && target.kind !== "elvertex") { drag.current.stroke = [toMetres(e)]; setStroke(drag.current.stroke); }
     e.stopPropagation();
   }
   function move(e) {
     const d = drag.current; if (!d) return;
+    if (d.stroke) { d.stroke = [...d.stroke, toMetres(e)]; setStroke(d.stroke); return; }
     const dx = e.clientX - d.start[0], dy = e.clientY - d.start[1];
     if (!d.moved && Math.hypot(dx, dy) < 4) return;
     d.moved = true;
     if (d.target.kind === "background" && tool !== "row") setView({ ...d.startView, x: d.startView.x - dx * unit, y: d.startView.y - dy * unit });
     else if (d.target.kind === "plant") onDragPlant?.(d.target.id, toMetres(e), false);
     else if (d.target.kind === "vertex") onDragVertex?.(d.target.rowId, d.target.index, toMetres(e), false);
+    else if (d.target.kind === "elvertex") onDragElementVertex?.(d.target.id, d.target.index, toMetres(e), false);
     else if (d.target.kind === "element") { const m = toMetres(e); onDragElement?.(d.target.id, [m[0] - d.startM[0], m[1] - d.startM[1]], false); }
   }
   function up(e) {
     const d = drag.current; drag.current = null; if (!d) return;
+    if (d.stroke) { setStroke(null); if (d.stroke.length >= 2) onFreehand?.(d.stroke); return; }
+    if (d.target.kind === "elvertex") { if (d.moved) onDragElementVertex?.(d.target.id, d.target.index, toMetres(e), true); return; }
     if (!d.moved) {
       if (d.target.kind === "background") onBackground?.(toMetres(e));
       else if (d.target.kind === "plant") onSelectPlant?.(d.target.id);
@@ -141,7 +148,7 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
 
   return (
     <svg ref={svgRef} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} preserveAspectRatio="xMidYMid meet" data-testid="studio-plan"
-      className={`w-full h-[60vh] min-h-[360px] rounded-2xl border border-[color:var(--stone-dark)] bg-[#f4f1e6] touch-none select-none ${tool === "row" ? "cursor-crosshair" : "cursor-grab"}`}
+      className={`w-full h-[60vh] min-h-[360px] rounded-2xl border border-[color:var(--stone-dark)] bg-[#f4f1e6] touch-none select-none ${tool === "row" || freehand ? "cursor-crosshair" : "cursor-grab"}`}
       onPointerDown={e => down(e, { kind: "background" })} onPointerMove={move} onPointerUp={up} onWheel={wheel} role="application" aria-label="Design plan">
       {basemap && <image href={basemap.dataUrl} x="0" y="0" width={extent.w} height={extent.h} preserveAspectRatio="none" opacity="0.85" />}
       {!basemap && <g opacity="0.35">{Array.from({ length: Math.ceil(extent.w / 10) + 1 }, (_, i) => <line key={`v${i}`} x1={i * 10} y1="0" x2={i * 10} y2={extent.h} stroke="#b9b29a" strokeWidth={unit} />)}
@@ -154,8 +161,10 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
         const stroke = isSel ? "#C97455" : def.stroke || "rgba(47,93,58,.5)";
         const label = el.type === "zone" ? `${el.number || ""} ${el.name || ""}`.trim() : el.name || (def.defaultLabel ? elementLabel?.(el.type) : null);
         if (def.art) return <GardenFootprint key={el.id} el={el} unit={unit} label={label} selected={isSel} {...common}/>;
-        if (def.shape === "line") return <g key={el.id} {...common}><path d={path(el.points)} fill="none" stroke={SURFACE_FILL[el.surface] || def.fill} strokeWidth={def.dashPattern ? Math.max(el.widthM, unit * 2.5) : el.widthM} strokeDasharray={def.dashPattern?.map(n => n * unit).join(" ")} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
-          {isSel && <path d={path(el.points)} fill="none" stroke="#C97455" strokeWidth={unit * 2} />}{label && <text x={el.points[0][0]} y={el.points[0][1] - el.widthM} fontSize={unit * 12} fill="#2f3b2a">{label}</text>}</g>;
+        if (def.shape === "line") return <g key={el.id} {...common}><path d={linePath(el.points, el.smooth)} fill="none" stroke={SURFACE_FILL[el.surface] || def.fill} strokeWidth={def.dashPattern ? Math.max(el.widthM, unit * 2.5) : el.widthM} strokeDasharray={def.dashPattern?.map(n => n * unit).join(" ")} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
+          {isSel && <path d={linePath(el.points, el.smooth)} fill="none" stroke="#C97455" strokeWidth={unit * 2} />}{label && <text x={el.points[0][0]} y={el.points[0][1] - el.widthM} fontSize={unit * 12} fill="#2f3b2a">{label}</text>}
+          {isSel && !clean && tool === "select" && el.points.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={unit * 9} fill="#fff" stroke="#C97455" strokeWidth={unit * 2} data-testid={`studio-el-vertex-${i}`}
+            onPointerDown={e => down(e, { kind: "elvertex", id: el.id, index: i })} style={{ cursor: "move" }} />)}</g>;
         if (def.shape === "point") return <g key={el.id} {...common}><circle cx={el.x} cy={el.y} r={el.r} fill={def.fill} stroke={stroke} strokeWidth={unit * (isSel ? 3 : 1)} />{el.fenced && <circle cx={el.x} cy={el.y} r={el.r + 0.4} fill="none" stroke="#6d5a45" strokeWidth="0.15" strokeDasharray="0.8 0.5" />}
           {label && <text x={el.x} y={el.y - el.r - unit * 4} textAnchor="middle" fontSize={unit * 12} fill="#2f3b2a">{label}</text>}</g>;
         return <g key={el.id} {...common} transform={el.rotation ? `rotate(${el.rotation} ${el.x + el.w / 2} ${el.y + el.h / 2})` : undefined}>
@@ -195,6 +204,7 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
         const g = growthFor?.(p); const r = Math.max(g?.r || 0, (ROLE_STYLE[p.role] || ROLE_STYLE.companion).r, unit * 6) + unit * 2;
         return <circle key={p.id} cx={p.x} cy={p.y} r={r} fill="none" stroke="#b3261e" strokeWidth={unit * 2.5} strokeDasharray={`${unit * 5} ${unit * 3}`} data-testid={`fire-warn-${p.id}`} />; })}</g>}
       {preview.map((line,i)=><path key={i} pointerEvents="none" d={path(line)} stroke="#b34f32" strokeWidth={unit*3} strokeDasharray={unit*6} fill="none" data-testid="row-preview"/>)}
+      {stroke && stroke.length > 1 && <path pointerEvents="none" d={linePath(stroke)} fill="none" stroke="#C97455" strokeWidth={unit * 2.5} strokeLinecap="round" strokeLinejoin="round" data-testid="studio-freehand-stroke" />}
       {draft.length > 0 && <g pointerEvents="none">
         <path d={path(draft)} fill="none" stroke="#C97455" strokeWidth={unit * 2.5} />
         {draft.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={unit * 6} fill="#C97455" />)}
