@@ -17,7 +17,7 @@ while IFS= read -r s; do
   HASHES="$HASHES 'sha256-$(printf '%s' "$s" | openssl dgst -sha256 -binary | base64)'"
 done < <(grep -o '<script>[^<]*</script>' "$OUT/index.html" | sed 's/^<script>//;s/<\/script>$//')
 
-CSP="default-src 'self'; script-src 'self'$HASHES; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://fonts.googleapis.com https://geocoding-api.open-meteo.com https://archive-api.open-meteo.com https://tiles.openfreemap.org; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+CSP="default-src 'self'; script-src 'self'$HASHES; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tiles.openfreemap.org https://geo.dgterritorio.gov.pt; connect-src 'self' https://fonts.googleapis.com https://geocoding-api.open-meteo.com https://archive-api.open-meteo.com https://tiles.openfreemap.org https://geo.dgterritorio.gov.pt; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
 
 cat > "$OUT/_headers" <<HDR
 /*
