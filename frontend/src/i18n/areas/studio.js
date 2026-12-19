@@ -210,6 +210,7 @@ export default defineStrings({
     "st.access.length": "Length", "st.access.area": "Area", "st.access.material": "Material",
     "st.access.fence": "Fencing: about {m} m and {n} posts.", "st.access.fencePasture": "This includes about {m} m around the grazed tree strips (posts for those not counted).",
     "st.access.note": "Planning figures from the lines you drew. Walk them on site before ordering; add a little for gates, corners and settling.",
+    "st.play.play": "▶ Watch it grow", "st.play.pause": "❚❚ Pause",
     "st.el.choose": "Element", "st.el.help": "Choose an element, then tap the plan where it goes. Change its size and name after.",
     "st.elcat.zones": "Zones", "st.elcat.water": "Water", "st.elcat.growing": "Growing", "st.elcat.habitat": "Habitat", "st.elcat.animals": "Animals", "st.elcat.access": "Access", "st.elcat.structures": "Structures",
     "st.el.zone": "Zone", "st.el.swale": "Swale on contour", "st.el.infiltration_pond": "Infiltration pond", "st.el.swimming_pond": "Natural swimming pond", "st.el.drainage_corridor": "Vegetated drainage corridor",
