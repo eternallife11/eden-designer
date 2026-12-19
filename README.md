@@ -2,6 +2,11 @@
 
 **Free, open and made in a gift spirit.** Try it at [designer.awakeningeden.org](https://designer.awakeningeden.org). Ways to give back: [SUPPORT.md](SUPPORT.md).
 
+**For everyone who wants to regenerate life and land,** and to learn about regeneration, syntropy, oneness and interbeing, and how each of us can have a positive impact in the world.
+
+- **Eden Designer** is a tool for designing landscapes, food forests, gardens and regenerative projects.
+- **[awakeningeden.org](https://awakeningeden.org)** is all of that, plus a growing library for positive impact and change: platforms, inspiring films, books, movements and much more.
+
 **Awakening Eden · Grow Back Eden**
 
 Eden Designer is the regenerative land-design companion of Awakening Eden. It helps people understand their land, create context-sensitive regenerative systems, learn while designing, turn plans into phased action, and optionally invite human expert review.
