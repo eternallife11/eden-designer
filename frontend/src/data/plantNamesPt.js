@@ -1,0 +1,33 @@
+// Common Portuguese names (pt-PT and pt-BR usage) that map to plants in the catalogue, by scientific name.
+// Used ONLY to recognise names in a client's wishlist. They are not shown as official Portuguese names.
+// Add names only when the match is unambiguous. Ambiguous names (e.g. "trevo" for several clovers) are left out on purpose.
+export const PT_NAMES = {
+  "Olea europaea": ["oliveira", "azeitona"], "Ficus carica": ["figueira", "figo"], "Ceratonia siliqua": ["alfarrobeira", "alfarroba"],
+  "Quercus suber": ["sobreiro"], "Arbutus unedo": ["medronheiro", "medronho"], "Punica granatum": ["romazeira", "romanzeira", "roma"],
+  "Morus nigra": ["amoreira negra", "amoreira-negra"], "Vitis vinifera": ["videira", "uva", "parreira"], "Rosmarinus officinalis": ["alecrim"],
+  "Lavandula stoechas": ["rosmaninho"], "Cistus ladanifer": ["esteva"], "Medicago sativa": ["luzerna", "alfafa"],
+  "Prunus dulcis": ["amendoeira", "amendoa"], "Sambucus nigra": ["sabugueiro"], "Malus domestica": ["macieira", "maca"],
+  "Pyrus communis": ["pereira", "pera"], "Cydonia oblonga": ["marmeleiro", "marmelo"], "Eriobotrya japonica": ["nespereira", "nespera", "ameixa-amarela"],
+  "Diospyros kaki": ["diospireiro", "dioespireiro", "diospiro", "caqui", "caquizeiro"], "Prunus persica": ["pessegueiro", "pessego"],
+  "Prunus armeniaca": ["damasqueiro", "alperceiro", "damasco", "alperce"], "Prunus domestica": ["ameixeira", "ameixa"],
+  "Prunus avium": ["cerejeira", "cereja"], "Mespilus germanica": ["nespereira-europeia", "magnolio"], "Ziziphus jujuba": ["jujubeira", "anafega", "macanica"],
+  "Acca sellowiana": ["feijoa", "goiabeira-serrana"], "Citrus limon": ["limoeiro", "limao siciliano"], "Citrus sinensis": ["laranjeira", "laranja"],
+  "Citrus reticulata": ["tangerineira", "tangerina", "mexerica", "bergamota"], "Persea americana": ["abacateiro", "abacate"],
+  "Annona cherimola": ["anoneira", "anona", "cherimoia"], "Juglans regia": ["nogueira", "noz"], "Corylus avellana": ["aveleira", "avela"],
+  "Castanea sativa": ["castanheiro", "castanha"], "Pistacia vera": ["pistacheira", "pistacho", "pistache"], "Pinus pinea": ["pinheiro-manso", "pinheiro manso"],
+  "Actinidia deliciosa": ["kiwi", "quivi"], "Passiflora edulis": ["maracujazeiro", "maracuja"], "Rubus idaeus": ["framboeseira", "framboesa"],
+  "Ribes rubrum": ["groselheira", "groselha"], "Vaccinium corymbosum": ["mirtilo", "mirtileiro"], "Myrtus communis": ["murta"],
+  "Symphytum officinale": ["confrei", "consolda"], "Achillea millefolium": ["milefolio", "mil-folhas", "mil folhas"], "Cichorium intybus": ["chicoria"],
+  "Vicia faba": ["fava"], "Cajanus cajan": ["feijao-guandu", "guandu", "andu"], "Helianthus annuus": ["girassol"], "Sorghum bicolor": ["sorgo"],
+  "Cynara cardunculus var. scolymus": ["alcachofra"], "Asparagus officinalis": ["espargo", "aspargo"], "Rumex acetosa": ["azeda", "azedinha"],
+  "Helianthus tuberosus": ["tupinambo", "topinambo", "girassol-batateiro"], "Ipomoea batatas": ["batata-doce", "batata doce"], "Sechium edule": ["chuchu", "pimpinela"],
+  "Solanum lycopersicum": ["tomateiro", "tomate"], "Solanum melongena": ["beringela", "berinjela"], "Cucurbita pepo": ["curgete", "abobrinha"],
+  "Cucumis sativus": ["pepino"], "Lactuca sativa": ["alface"], "Eruca vesicaria": ["rucula", "rúcula"], "Daucus carota subsp. sativus": ["cenoura"],
+  "Allium sativum": ["alho"], "Allium cepa": ["cebola"], "Solanum tuberosum": ["batata"], "Zea mays": ["milho"], "Pisum sativum": ["ervilha"],
+  "Cicer arietinum": ["grao-de-bico", "grao de bico"], "Lens culinaris": ["lentilha"], "Origanum vulgare": ["oregaos", "oregano"],
+  "Thymus vulgaris": ["tomilho"], "Salvia officinalis": ["salva", "salvia"], "Melissa officinalis": ["erva-cidreira", "melissa"],
+  "Mentha spicata": ["hortela"], "Calendula officinalis": ["calendula", "maravilha"], "Tropaeolum majus": ["capuchinha", "chagas"],
+  "Borago officinalis": ["borragem"], "Ocimum basilicum": ["manjericao"], "Foeniculum vulgare": ["funcho", "erva-doce"], "Avena sativa": ["aveia"],
+  "Secale cereale": ["centeio"], "Lupinus albus": ["tremoco", "tremoceiro"], "Opuntia ficus-indica": ["figueira-da-india", "figo-da-india", "palma"],
+  "Atriplex halimus": ["salgadeira", "erva-salgada"], "Cytisus proliferus": ["tagasaste"], "Moringa oleifera": ["moringa"],
+};

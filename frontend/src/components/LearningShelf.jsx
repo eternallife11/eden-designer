@@ -1,3 +1,4 @@
+import { LocalText } from "@/i18n/LocalText";
 import { LINKS } from "@/data/links";
 import { resourcesFor } from "@/data/learningResources";
 
@@ -21,13 +22,11 @@ export function LearningShelf({ topics = [], limit = 5, title = "Learn while you
     <section className="mt-10 parchment-card rounded-3xl p-5 sm:p-6" data-testid="learning-shelf">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-2xl">
-          <span className="chip">Awakening Eden Living Library</span>
+          <span className="chip"><LocalText id="ui.54c4d39def91"/></span>
           <h2 className="serif text-3xl text-[color:var(--forest-dark)] mt-2">{title}</h2>
           <p className="text-sm text-[color:var(--ink-soft)] mt-2">{intro}</p>
         </div>
-        <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" className="eden-btn-ghost rounded-full px-4 py-2 text-xs">
-          Explore full Living Library →
-        </a>
+        <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" className="eden-btn-ghost rounded-full px-4 py-2 text-xs"> <LocalText id="ui.1db7e2f2f7c8"/> </a>
       </div>
 
       <div className="mt-5 grid md:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -40,12 +39,12 @@ export function LearningShelf({ topics = [], limit = 5, title = "Learn while you
               <div className="text-[10px] uppercase tracking-widest" style={{ color: tone }}>{resource.kind}</div>
               <div className="serif text-xl text-[color:var(--forest-dark)] mt-1">{resource.title}</div>
               <p className="text-xs text-[color:var(--ink-soft)] mt-2">{resource.description}</p>
-              <div className="text-xs text-[color:var(--forest)] mt-3">Continue learning ↗</div>
+              <div className="text-xs text-[color:var(--forest)] mt-3"><LocalText id="ui.9f6d1f588798"/></div>
             </a>
           );
         })}
       </div>
-      <p className="text-[11px] text-[color:var(--ink-soft)] mt-4">External teachers and projects are learning references, not endorsements of every claim or practice. Eden keeps site decisions accountable to your actual land, evidence and field observation.</p>
+      <p className="text-[11px] text-[color:var(--ink-soft)] mt-4"><LocalText id="ui.bbdea237ed47"/></p>
     </section>
   );
 }

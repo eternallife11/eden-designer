@@ -1,0 +1,78 @@
+{
+  "status": "draft-for-benjy-review",
+  "source": "Eden Designer prototype \"Grow your land\", 10 Dec 2026",
+  "language": "en",
+  "name": "Mediterranean fruit row (DRAFT, to be replaced by Benjy)",
+  "note": "A placeholder used by the prototype. Spacings are planning figures, not prescriptions; final spacing comes from canopy range, cultivar, rootstock and pruning. Plants are confirmed only after soil checks and a site visit.",
+  "layout_across_row": [
+    "garden bed (alley)",
+    "Abundant Edge",
+    "tree row: a gentle nest, slightly sunken, wood chip under straw, hay or cut grass",
+    "Abundant Edge",
+    "garden bed (alley)"
+  ],
+  "repeating_module_m": 5,
+  "along_row": [
+    {
+      "role": "main crop (fruit tree)",
+      "every_m": 5,
+      "first_at_m": 1,
+      "examples": [
+        "Persimmon (Diospyros kaki)",
+        "Quince (Cydonia oblonga)",
+        "Pear (Pyrus communis)",
+        "Apricot (Prunus armeniaca)",
+        "European plum (Prunus domestica)",
+        "Jujube (Ziziphus jujuba)"
+      ]
+    },
+    {
+      "role": "support (native giesta, Cytisus striatus; tagasaste only where suitable)",
+      "every_m": 5,
+      "first_at_m": 3.5
+    },
+    {
+      "role": "shrub layer (elder, Sambucus nigra)",
+      "every_m": 5,
+      "first_at_m": 2.25
+    },
+    {
+      "role": "herbs",
+      "every_m": 5,
+      "first_at_m": 4.75,
+      "examples": [
+        "Thyme",
+        "Oregano",
+        "Calendula",
+        "Yarrow"
+      ]
+    },
+    {
+      "role": "biomass line (comfrey plus seasonal green manure)",
+      "every_m": 1,
+      "first_at_m": 0.5
+    },
+    {
+      "role": "living ground cover (crimson and white clover)",
+      "continuous": true
+    }
+  ],
+  "growth_steps": [
+    "Now",
+    "3 months",
+    "6 months",
+    "1 year",
+    "3 years",
+    "5 years",
+    "Mature"
+  ],
+  "step_captions": {
+    "Now": "Just planted. The Abundant Edge is built, the bed is topped with manure and compost soil, and everything is mulched.",
+    "3 months": "Clover and biomass plants start covering the soil. Trees are still small; support plants race ahead.",
+    "6 months": "Support plants and comfrey give the first cuttings. The gardens between rows are fully productive.",
+    "1 year": "First big cut and drop: support plants are pruned and laid on the row as mulch.",
+    "3 years": "Fruit trees fill out and some may begin to fruit. Biomass is cut each season; gardens move toward the sun.",
+    "5 years": "The canopy closes over the rows. Support trees are thinned; their wood goes back into the edge.",
+    "Mature": "A layered food forest. The pioneers have done their work; gardens live at the sunny edges."
+  }
+}

@@ -1,0 +1,262 @@
+{
+  "status": "draft-for-benjy-review",
+  "updated": "2026-12-10",
+  "about": "Awakening Eden's guiding library, from the Regenerative Source of Truth v1.1. Bibliographic references only: no book text is stored here. Tier 1 = foundational teachers and primary works, 2 = long-term field practitioners, 3 = research, 4 = networks, 5 = conventional sources.",
+  "truth_rule": "Priority sources, not infallible authorities. Cross-check factual claims; label evidence, practitioner observation, emerging hypothesis, tradition and worldview.",
+  "entries": [
+    {
+      "creator": "Ernst Götsch",
+      "title": "Own writings, talks and farm examples (start here for syntropy)",
+      "tags": [
+        "Syntropic Agroforestry"
+      ],
+      "tier": 1,
+      "use_in_designer": "Succession, stratification, density with management, pruning as a tool, biomass as the engine. Drives See it grow and the row pattern."
+    },
+    {
+      "creator": "Agenda Götsch / Felipe Pasini / Namastê Messerschmidt",
+      "title": "Practitioner teaching and interpretation of syntropic farming",
+      "tags": [
+        "Syntropic Agroforestry"
+      ],
+      "tier": 2,
+      "use_in_designer": "How rows, support species and pruning cycles are managed in practice."
+    },
+    {
+      "creator": "Bill Mollison",
+      "title": "Permaculture: A Designer's Manual",
+      "tags": [
+        "Permaculture"
+      ],
+      "tier": 1,
+      "use_in_designer": "Design framework: zones, sectors, observation before action. Shapes the step order Land → Prepare → Design."
+    },
+    {
+      "creator": "David Holmgren",
+      "title": "Permaculture: Principles & Pathways Beyond Sustainability",
+      "tags": [
+        "Permaculture",
+        "Systems Thinking"
+      ],
+      "tier": 1,
+      "use_in_designer": "Principles used as design prompts (observe and interact, catch and store energy, use edges)."
+    },
+    {
+      "creator": "Rosemary Morrow",
+      "title": "Earth User's Guide to Permaculture / The Earth Restorer's Guide to Permaculture",
+      "tags": [
+        "Permaculture",
+        "Rewilding & Restoration"
+      ],
+      "tier": 1,
+      "use_in_designer": "Accessible teaching tone for tips; restoration of damaged land."
+    },
+    {
+      "creator": "Martin Crawford",
+      "title": "Creating a Forest Garden",
+      "tags": [
+        "Food Forests"
+      ],
+      "tier": 1,
+      "use_in_designer": "Layering and spacing logic for perennial systems (temperate; adapt to Mediterranean)."
+    },
+    {
+      "creator": "Dave Jacke & Eric Toensmeier",
+      "title": "Edible Forest Gardens Vol. I & II",
+      "tags": [
+        "Food Forests"
+      ],
+      "tier": 1,
+      "use_in_designer": "Guild and patch design vocabulary; succession in forest gardens."
+    },
+    {
+      "creator": "Eric Toensmeier",
+      "title": "The Carbon Farming Solution; Perennial Vegetables",
+      "tags": [
+        "Agroforestry",
+        "Food Forests"
+      ],
+      "tier": 1,
+      "use_in_designer": "Perennial crop options and agroforestry system types."
+    },
+    {
+      "creator": "Mark Shepard",
+      "title": "Restoration Agriculture",
+      "tags": [
+        "Agroforestry",
+        "Water"
+      ],
+      "tier": 1,
+      "use_in_designer": "Tree rows on contour; mixed perennial rows at farm scale."
+    },
+    {
+      "creator": "Richard Perkins",
+      "title": "Regenerative Agriculture",
+      "tags": [
+        "Regenerative Agriculture"
+      ],
+      "tier": 2,
+      "use_in_designer": "Small-farm planning, sequencing and realistic workloads."
+    },
+    {
+      "creator": "Gabe Brown",
+      "title": "Dirt to Soil",
+      "tags": [
+        "Regenerative Agriculture",
+        "Soil Biology"
+      ],
+      "tier": 1,
+      "use_in_designer": "Soil-health principles behind the six soil checks (cover, living roots, diversity)."
+    },
+    {
+      "creator": "Nicole Masters",
+      "title": "For the Love of Soil",
+      "tags": [
+        "Soil Biology",
+        "Regenerative Agriculture"
+      ],
+      "tier": 1,
+      "use_in_designer": "Field soil observation: smell, structure, infiltration, roots."
+    },
+    {
+      "creator": "Christine Jones",
+      "title": "Soil carbon and rhizosphere work (papers and talks)",
+      "tags": [
+        "Soil Biology"
+      ],
+      "tier": 1,
+      "use_in_designer": "Living roots and the liquid carbon pathway; why ground stays covered."
+    },
+    {
+      "creator": "Walter Jehne",
+      "title": "Soil-water-climate talks and papers",
+      "tags": [
+        "Water",
+        "Soil Biology"
+      ],
+      "tier": 1,
+      "use_in_designer": "Landscape hydration: why the edge works as a sponge."
+    },
+    {
+      "creator": "Elaine Ingham / Soil Food Web",
+      "title": "Soil Food Web teaching",
+      "tags": [
+        "Soil Biology",
+        "Compost"
+      ],
+      "tier": 1,
+      "use_in_designer": "Soil life and compost quality. Ratios and compost-tea claims stay labelled emerging where evidence is mixed."
+    },
+    {
+      "creator": "David C. Johnson & Su Johnson",
+      "title": "Johnson-Su composting / BEAM",
+      "tags": [
+        "Compost"
+      ],
+      "tier": 2,
+      "use_in_designer": "Low-input fungal compost option for bed preparation."
+    },
+    {
+      "creator": "Masanobu Fukuoka",
+      "title": "The One-Straw Revolution; The Natural Way of Farming",
+      "tags": [
+        "Natural Farming"
+      ],
+      "tier": 1,
+      "use_in_designer": "Least intervention; observe before acting."
+    },
+    {
+      "creator": "Cho Han-Kyu / Youngsang Cho",
+      "title": "Korean Natural Farming / JADAM",
+      "tags": [
+        "Natural Farming"
+      ],
+      "tier": 2,
+      "use_in_designer": "Indigenous microorganisms (IMO) used in the Abundant Edge layers."
+    },
+    {
+      "creator": "P. A. Yeomans",
+      "title": "Water for Every Farm (Keyline)",
+      "tags": [
+        "Water"
+      ],
+      "tier": 1,
+      "use_in_designer": "Keyline and contour thinking for row layout. Earthworks stay conceptual until surveyed."
+    },
+    {
+      "creator": "Brad Lancaster",
+      "title": "Rainwater Harvesting for Drylands and Beyond",
+      "tags": [
+        "Water",
+        "Mediterranean Regeneration"
+      ],
+      "tier": 1,
+      "use_in_designer": "Slow, spread, sink; dryland water capture at small scale."
+    },
+    {
+      "creator": "Darren J. Doherty / Regrarians",
+      "title": "Regrarians platform",
+      "tags": [
+        "Water",
+        "Regenerative Agriculture"
+      ],
+      "tier": 1,
+      "use_in_designer": "Order of design decisions (climate, geography, water, access, forestry...)."
+    },
+    {
+      "creator": "Zach Weiss / Water Stories",
+      "title": "Water retention landscapes",
+      "tags": [
+        "Water"
+      ],
+      "tier": 2,
+      "use_in_designer": "Water-retention landscape examples; site-specific, never a universal prescription."
+    },
+    {
+      "creator": "Sepp Holzer",
+      "title": "Practical landscape water systems and hügel beds",
+      "tags": [
+        "Permaculture",
+        "Water"
+      ],
+      "tier": 2,
+      "use_in_designer": "Hügel mound edge style and practical water examples."
+    },
+    {
+      "creator": "Eliot Coleman / Jean-Martin Fortier / Charles Dowding",
+      "title": "The New Organic Grower; The Market Gardener; no-dig trials",
+      "tags": [
+        "Organic Gardening"
+      ],
+      "tier": 2,
+      "use_in_designer": "Garden-bed (alley) practice: bed prep, succession sowing, no-dig."
+    },
+    {
+      "creator": "Donella Meadows",
+      "title": "Thinking in Systems",
+      "tags": [
+        "Systems Thinking"
+      ],
+      "tier": 1,
+      "use_in_designer": "Feedback loops and delays: why growth steps are shown over time."
+    },
+    {
+      "creator": "Janine Benyus",
+      "title": "Biomimicry",
+      "tags": [
+        "Biomimicry"
+      ],
+      "tier": 1,
+      "use_in_designer": "Design by asking what nature would do here."
+    },
+    {
+      "creator": "John D. Liu / Commonland",
+      "title": "Landscape restoration and the 4 Returns",
+      "tags": [
+        "Rewilding & Restoration"
+      ],
+      "tier": 2,
+      "use_in_designer": "Framing outcomes as inspiration, social, natural and financial returns."
+    }
+  ]
+}

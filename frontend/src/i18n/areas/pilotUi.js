@@ -4,7 +4,7 @@ import { defineStrings } from "../core";
 
 export default defineStrings({
   en: {
-    "nav.contourRow": "Planting row", "nav.map": "Map", "nav.learn": "Learn", "nav.projects": "Projects", "nav.about": "Help & about",
+    "nav.contourRow": "Planting row", "nav.map": "Map", "nav.learn": "Learn", "nav.projects": "Projects", "nav.about": "Help & about", "nav.more": "More",
     "nav.enBadge": "EN", "nav.enBadgeTitle": "This page is still in English",
     "nav.untranslated": "This page is not translated yet and is still in English. The planting-row pilot, the map, the report and the project pages are translated.",
     "nav.review.text": "The Portuguese translation is waiting for review by native speakers. If something sounds wrong, tell us (Help & about → Copy feedback).",
@@ -110,7 +110,7 @@ export default defineStrings({
   },
 
   pt: {
-    "nav.contourRow": "Linha de plantação", "nav.map": "Mapa", "nav.learn": "Aprender", "nav.projects": "Projetos", "nav.about": "Ajuda e sobre",
+    "nav.contourRow": "Linha de plantação", "nav.map": "Mapa", "nav.learn": "Aprender", "nav.projects": "Projetos", "nav.about": "Ajuda e sobre", "nav.more": "Mais",
     "nav.enBadge": "EN", "nav.enBadgeTitle": "Esta página ainda está em inglês",
     "nav.untranslated": "Esta página ainda não está traduzida e continua em inglês. O piloto da linha de plantação, o mapa, o relatório e as páginas de projetos estão traduzidos.",
     "nav.review.text": "A tradução para português aguarda revisão por falantes nativos. Se alguma coisa soar mal, diga-nos (Ajuda e sobre → Copiar comentários).",

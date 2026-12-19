@@ -1,0 +1,44 @@
+{
+  "status": "draft-for-benjy-review",
+  "source": "Eden Designer prototype \"Grow your land\", 10 Dec 2026",
+  "language": "en",
+  "intro": "Observe first, shop later. Six simple checks before any design is built.",
+  "checks": [
+    {
+      "n": 1,
+      "name": "Look, smell and life",
+      "how": "Dig one spadeful. A sweet earthy smell, worms, roots and white fungal threads mean living soil. Sour or no smell means start with cover and biomass.",
+      "label": "practitioner"
+    },
+    {
+      "n": 2,
+      "name": "Squeeze and ribbon",
+      "how": "Squeeze a moist handful. Gritty is sand, silky is silt, a sticky ribbon is clay.",
+      "label": "evidence"
+    },
+    {
+      "n": 3,
+      "name": "Jar test",
+      "how": "Shake soil and water in a jar and let it settle for a day: sand at the bottom, then silt, then clay.",
+      "label": "evidence"
+    },
+    {
+      "n": 4,
+      "name": "Water test",
+      "how": "After rain, see where water runs and pools. Pour a bucket into a small hole and watch how fast it sinks.",
+      "label": "evidence"
+    },
+    {
+      "n": 5,
+      "name": "Compaction",
+      "how": "Push a spade or a steel rod in. Note where it stops: that hard layer guides the edge and the deep-rooted biomass plants.",
+      "label": "practitioner"
+    },
+    {
+      "n": 6,
+      "name": "Lab test before buying",
+      "how": "Test pH and nutrients before buying minerals or amendments. Observe first, shop later.",
+      "label": "evidence"
+    }
+  ]
+}

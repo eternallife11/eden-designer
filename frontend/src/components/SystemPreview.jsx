@@ -1,3 +1,4 @@
+import { LocalText } from "@/i18n/LocalText";
 import { PLANT_MAP } from "@/data/plants";
 
 function boundsFor(spec = {}) {
@@ -30,6 +31,6 @@ export function SystemPreview({system,className=""}){
       {(spec.ground||[]).map((g,i)=><g key={`ground-${i}`}><rect x={g.dx} y={g.dy} width={g.w} height={g.h} rx="10" fill="#9DBE7E" opacity="0.32" stroke="#6B8F5A" strokeWidth="1" strokeDasharray="3 4"/>{Array.from({length:5}).map((_,j)=><circle key={j} cx={g.dx+12+((j*37)%Math.max(18,g.w-20))} cy={g.dy+10+((j*17)%Math.max(12,g.h-16))} r="2" fill="#4F7345" opacity="0.45"/>)}</g>)}
       {(spec.plants||[]).map((item,i)=><PlantGlyph key={`${item.plantId}-${i}`} item={item} index={i}/>) }
     </svg>
-    <div className="absolute left-3 bottom-3 flex gap-1.5 pointer-events-none"><span className="chip bg-[color:var(--parchment-soft)]/90 text-[10px]">{plantCount} plant roles</span><span className="chip bg-[color:var(--parchment-soft)]/90 text-[10px]">editable</span></div>
+    <div className="absolute left-3 bottom-3 flex gap-1.5 pointer-events-none"><span className="chip bg-[color:var(--parchment-soft)]/90 text-[10px]">{plantCount} <LocalText id="ui.67c95fa3a266"/></span><span className="chip bg-[color:var(--parchment-soft)]/90 text-[10px]"><LocalText id="ui.50c2168cb434"/></span></div>
   </div>;
 }

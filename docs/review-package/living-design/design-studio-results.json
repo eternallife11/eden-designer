@@ -1,0 +1,252 @@
+[
+ {
+  "status": "PASS",
+  "check": "desktop: with no base map the plan says it is a blank sketch of estimates",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: a curved row is drawn and its length is labelled an estimate",
+  "evidence": "Length: 60.5 m (estimate: the map has no scale)Runs E–W (bearing 90°)"
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: the draft fruit row proposes plants and an area of ground cover",
+  "evidence": "108 plants in this row · 90.7 m² of ground cover"
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: the sample's recorded slope, drainage and soil allow the double Abundant Edge",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: edge width 1,4 m is accepted and the total width updates",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: surface woody biomass needs no digging and is suitable",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: the side section shows the layered Abundant Edge on both sides",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: the section shows the main tree layer",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: a plant moved by hand is kept (locked) after the row is regenerated",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: the row and its edge width are saved",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: undo restores the previous edge style and saves it",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: the design is there after reload",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "desktop: the planting-row pilot data is untouched",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "selecting a plant shows its layer, height, spacing, season, care, cautions, legal status and sources",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the plant shows its property code",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "a replaced plant is saved as edited by hand",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the new species gets its own property code",
+  "evidence": "F07"
+ },
+ {
+  "status": "PASS",
+  "check": "duplicate adds a second fig",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "replace all in the row changes every plant of that species and the row recipe",
+  "evidence": "a08"
+ },
+ {
+  "status": "PASS",
+  "check": "the legend lists the species on the plan with their codes",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the plant list shows wanted, placed, still to place and areas in m²",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "a duplicated plant too close to another is noted, not blocked",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the list can be filtered",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "tree canopies on the plan grow with the timeline",
+  "evidence": "0.88 → 2.8"
+ },
+ {
+  "status": "PASS",
+  "check": "growth is labelled an illustrative scenario",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "with support thinned by year 10, support plants show as removed at 10 years",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "changing the management assumption changes the picture",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "light left in the garden beds is shown for the selected row",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the side section grows with the same timeline (top and side views stay in step)",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the layers view lists each layer with heights at the chosen stage",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the seasons view shows tasks and planting months of the chosen plants",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "placing a swale first asks for the water and earthworks acknowledgement",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "a zone's size is editable (40,5 × 20 m ≈ 810 m²)",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "elements and the acknowledgement are saved",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the water and access view hides the planting",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "clean presentation hides the editing tools",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: with no base map the plan says it is a blank sketch of estimates",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: a curved row is drawn and its length is labelled an estimate",
+  "evidence": "Length: 61.9 m (estimate: the map has no scale)Runs E–W (bearing 90°)"
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the draft fruit row proposes plants and an area of ground cover",
+  "evidence": "111 plants in this row · 92.9 m² of ground cover"
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the sample's recorded slope, drainage and soil allow the double Abundant Edge",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: edge width 1,4 m is accepted and the total width updates",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: surface woody biomass needs no digging and is suitable",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the side section shows the layered Abundant Edge on both sides",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the section shows the main tree layer",
+  "evidence": ""
+ },
+ {
+  "status": "NOT TESTED",
+  "check": "phone: dragging a plant with a finger",
+  "evidence": "Playwright cannot drag with touch; checked with the mouse on desktop"
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the row and its edge width are saved",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: undo restores the previous edge style and saves it",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the design is there after reload",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "phone: the planting-row pilot data is untouched",
+  "evidence": ""
+ },
+ {
+  "status": "NOT TESTED",
+  "check": "drawing on a real scaled site plan",
+  "evidence": "sample projects only in automated checks; try with your own plan"
+ }
+]

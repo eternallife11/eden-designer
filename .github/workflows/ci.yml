@@ -26,6 +26,8 @@ jobs:
           node-version: 20
       - name: Install locked dependencies
         run: yarn install --non-interactive --ignore-engines --frozen-lockfile
+      - name: Knowledge Garden files are valid
+        run: node ../knowledge/garden/validate.mjs && node ../scripts/sync-knowledge.mjs --check
       - name: All frontend test suites
         env: { CI: "true" }
         run: yarn test --watchAll=false --runInBand
@@ -60,7 +62,7 @@ jobs:
       - name: Install API test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install fastapi==0.110.1 uvicorn==0.25.0 'python-dotenv>=1.0.1' pymongo==4.6.3 motor==3.3.1 \
+          pip install fastapi==0.110.1 uvicorn==0.25.0 'python-dotenv>=1.0.1' pymongo==4.20.3 motor==3.7.1 \
             'pydantic>=2.6.4' 'requests>=2.31.0' 'pytest>=8.0.0' 'pytest-xdist>=3.6.0' 'mongomock-motor>=0.0.29' 'httpx>=0.27'
       - name: In-process API unit tests (in-memory database)
         run: pytest backend/tests/test_trust.py -q
@@ -116,7 +118,7 @@ jobs:
         working-directory: backend
         env: { EDEN_SERVE_STATIC: "${{ github.workspace }}/frontend/build", EDEN_MODE: sample }
         run: |
-          pip install fastapi==0.110.1 uvicorn==0.25.0 'python-dotenv>=1.0.1' pymongo==4.6.3 motor==3.3.1 'pydantic>=2.6.4' 'requests>=2.31.0'
+          pip install fastapi==0.110.1 uvicorn==0.25.0 'python-dotenv>=1.0.1' pymongo==4.20.3 motor==3.7.1 'pydantic>=2.6.4' 'requests>=2.31.0'
           nohup uvicorn server:app --host 127.0.0.1 --port 8000 > /tmp/eden-api.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/api/version && break; sleep 1; done
       - name: Script smoke (page, API, version, independent samples, 401/403, Portuguese Mentor, export)
@@ -125,9 +127,27 @@ jobs:
         working-directory: e2e
         env: { APP: "http://127.0.0.1:8000", API: "http://127.0.0.1:8000/api", OUT: out }
         run: |
-          npm install --no-save playwright@1.56.1
+          sudo apt-get install -y poppler-utils >/dev/null
+          npm install --no-save playwright@1.56.1 axe-core@4.10.3
           npx playwright install --with-deps chromium
           node critical-smoke.js
+          node living-canvas.js
+          node onboarding-journey.js
+          node design-studio.js
+          node scenarios-report.js
+          node presets-soil.js
+          node storage.js
+          node pilot-pt.js
+      - name: Build the public beta (browser-only, no server, with its security headers)
+        run: scripts/build-beta.sh
+      - name: Beta checks (Companion guides, field guides, feedback, phone, accessibility, security policy)
+        working-directory: e2e
+        env: { APP: "http://127.0.0.1:3200", OUT: out }
+        run: |
+          nohup node serve-static.js ../frontend/build-beta 3200 > /tmp/beta-serve.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:3200/ >/dev/null && break; sleep 1; done
+          node beta.js
+          node garden-preview.js
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: critical-smoke, path: e2e/out }

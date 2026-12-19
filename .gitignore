@@ -87,3 +87,6 @@ credentials.json
 *.key
 .credentials
 /test_reports/
+
+/beta-worker/
+/frontend/build-beta/

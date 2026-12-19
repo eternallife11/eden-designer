@@ -1,3 +1,4 @@
+import { LocalText } from "@/i18n/LocalText";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Nav } from "@/components/Nav";
@@ -100,7 +101,7 @@ export default function FieldMode() {
     finally { setBusy(false); }
   }
 
-  if (!project || !state) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm">Loading…</div></div>;
+  if (!project || !state) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm"><LocalText id="ui.33ce417454bf"/></div></div>;
 
   return (
     <div className="min-h-screen botanical-page-wash">
@@ -108,15 +109,15 @@ export default function FieldMode() {
       <main className="max-w-4xl mx-auto px-4 sm:px-5 py-6 sm:py-8">
         <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <span className="chip">Field mode · phone first</span>
-            <h1 className="serif text-4xl text-[color:var(--forest-dark)] mt-2">Read the land while you walk it</h1>
-            <p className="text-sm text-[color:var(--ink-soft)] mt-2 max-w-2xl">Capture what you actually see: trees, soil, water, problems, opportunities and ideas. Photos and notes are observations, never automatic measurements or professional conclusions.</p>
+            <span className="chip"><LocalText id="ui.40577989af02"/></span>
+            <h1 className="serif text-4xl text-[color:var(--forest-dark)] mt-2"><LocalText id="ui.b04b4e1581a3"/></h1>
+            <p className="text-sm text-[color:var(--ink-soft)] mt-2 max-w-2xl"><LocalText id="ui.5610324dc50f"/></p>
           </div>
-          <Link to={`/project/${id}/workspace`} className="eden-btn-ghost rounded-full px-4 py-2 text-sm self-start">Open canvas →</Link>
+          <Link to={`/project/${id}/workspace`} className="eden-btn-ghost rounded-full px-4 py-2 text-sm self-start"><LocalText id="ui.85b4056296d6"/></Link>
         </section>
 
         <section className="mt-6 botanical-card rounded-3xl p-4 sm:p-5">
-          <div className="serif text-2xl text-[color:var(--forest-dark)]">New field note</div>
+          <div className="serif text-2xl text-[color:var(--forest-dark)]"><LocalText id="ui.7ffba6f61418"/></div>
           <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2">
             {QUICK_TYPES.map(key => {
               const meta = OBS_TYPE_MAP[key];
@@ -131,37 +132,37 @@ export default function FieldMode() {
           </div>
 
           <div className="mt-4 flex gap-2">
-            <button onClick={() => setStatus("seen")} className={`text-xs px-4 py-2 rounded-full border ${status === "seen" ? "bg-[color:var(--teal-water)] text-white border-[color:var(--teal-water)]" : "eden-btn-ghost"}`}>Seen on site</button>
-            <button onClick={() => setStatus("needs_checking")} className={`text-xs px-4 py-2 rounded-full border ${status === "needs_checking" ? "bg-[color:var(--honey)] text-[color:var(--ink)] border-[color:var(--honey)]" : "eden-btn-ghost"}`}>Needs checking</button>
+            <button onClick={() => setStatus("seen")} className={`text-xs px-4 py-2 rounded-full border ${status === "seen" ? "bg-[color:var(--teal-water)] text-white border-[color:var(--teal-water)]" : "eden-btn-ghost"}`}><LocalText id="ui.165650f5c347"/></button>
+            <button onClick={() => setStatus("needs_checking")} className={`text-xs px-4 py-2 rounded-full border ${status === "needs_checking" ? "bg-[color:var(--honey)] text-[color:var(--ink)] border-[color:var(--honey)]" : "eden-btn-ghost"}`}><LocalText id="ui.3a2ec98b4abc"/></button>
           </div>
 
           <div className="mt-4">
-            <Label htmlFor="field-note">What did you notice?</Label>
+            <Label htmlFor="field-note"><LocalText id="ui.393a5d1ec981"/></Label>
             <Textarea id="field-note" rows={3} value={note} onChange={e => setNote(e.target.value)} className="mt-1 bg-white/60" placeholder="e.g. old olive with healthy new shoots; runoff line appears after heavy rain; pile of prunings available for biomass…" />
           </div>
 
           <div className="mt-4 rounded-2xl border border-dashed border-[color:var(--stone-dark)] p-4 bg-white/35">
-            <Label htmlFor="field-photo">Add a photo <span className="text-[color:var(--ink-soft)]">(optional)</span></Label>
+            <Label htmlFor="field-photo"><LocalText id="ui.67b2f988c992"/> <span className="text-[color:var(--ink-soft)]"><LocalText id="ui.b16c7ac6faff"/></span></Label>
             <input id="field-photo" type="file" accept="image/png,image/jpeg,image/webp" capture="environment" onChange={onPhoto} className="block w-full mt-2 text-xs" />
-            <p className="text-[11px] text-[color:var(--ink-soft)] mt-2">Compressed in your browser and stored with this project. Avoid sensitive personal information in field photos.</p>
+            <p className="text-[11px] text-[color:var(--ink-soft)] mt-2"><LocalText id="ui.4c6057cc4371"/></p>
             {photoDataUrl && (
               <div className="mt-3 flex items-center gap-3">
                 <img src={photoDataUrl} alt="Field observation preview" className="w-24 h-20 object-cover rounded-xl border border-[color:var(--stone-dark)]" />
-                <button onClick={() => { setPhotoDataUrl(null); setPhotoName(""); }} className="text-xs underline text-[color:var(--terracotta)]">Remove photo</button>
+                <button onClick={() => { setPhotoDataUrl(null); setPhotoName(""); }} className="text-xs underline text-[color:var(--terracotta)]"><LocalText id="ui.c8f5eda8ace9"/></button>
               </div>
             )}
           </div>
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[11px] text-[color:var(--ink-soft)] max-w-lg">The marker gets a rough canvas position so it is visible immediately. Move it to the exact place on the Living Canvas later.</p>
+            <p className="text-[11px] text-[color:var(--ink-soft)] max-w-lg"><LocalText id="ui.ff63f7a938f7"/></p>
             <Button disabled={busy} onClick={saveObservation} className="eden-btn-primary rounded-full px-5">{busy ? "Saving…" : "Save field note"}</Button>
           </div>
         </section>
 
         <section className="mt-8">
-          <div className="divider-leaf mb-4"><span className="serif text-xl">Recent field notes</span></div>
+          <div className="divider-leaf mb-4"><span className="serif text-xl"><LocalText id="ui.ec17ea76647d"/></span></div>
           {observations.length === 0 ? (
-            <div className="parchment-card rounded-2xl p-5 text-sm text-[color:var(--ink-soft)] italic">No observations yet. Start with one thing that is already alive.</div>
+            <div className="parchment-card rounded-2xl p-5 text-sm text-[color:var(--ink-soft)] italic"><LocalText id="ui.286c9b2c3c01"/></div>
           ) : (
             <div className="grid sm:grid-cols-2 gap-4">
               {observations.slice(0, 12).map(o => (
