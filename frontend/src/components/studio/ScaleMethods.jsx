@@ -2,7 +2,7 @@ import { useI18n } from "@/i18n";
 
 // How the scale was found, from most to least precise. "aerial" needs the official aerial maps (not in this build yet).
 export const SCALE_METHODS = [
-  { id: "aerial", quality: "best", available: false },
+  { id: "aerial", quality: "best", available: true },
   { id: "plan", quality: "veryGood", available: true },
   { id: "land", quality: "veryGood", available: true },
   { id: "online", quality: "planning", available: true },

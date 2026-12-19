@@ -77,7 +77,7 @@ export default function StudioReport() {
       <H n={1}>{t("rp.s1")}</H>
       <div className="grid sm:grid-cols-2 gap-4 mt-3" data-testid="report-separation">
         <div className="rounded-xl border p-3"><strong>{t("rp.observed")}</strong><ul className="list-disc ml-5 mt-1 text-xs">{prov.facts.map(x => <li key={x}>{x}</li>)}
-          {(design.basemaps || []).map(m => <li key={m.id}>{m.name}: {m.scale?.mPerPx ? t("rp.mapScaled", { d: fmtN(m.scale.distanceM) }) : t("rp.mapUnscaled")}</li>)}
+          {(design.basemaps || []).map(m => <li key={m.id}>{m.name} {m.geo?.credit} · {m.scale?.mPerPx ? t("rp.mapScaled", { d: fmtN(m.scale.distanceM) }) : t("rp.mapUnscaled")}</li>)}
           {!prov.facts.length && !(design.basemaps || []).length && <li>{t("rp.none")}</li>}</ul></div>
         <div className="rounded-xl border p-3" style={{ borderLeft: `6px solid ${ORIGIN_COLOURS.client}` }}><strong>{t("rp.wishes")}</strong><ul className="list-disc ml-5 mt-1 text-xs">{wishes.length ? wishes.map(w => <li key={w.key}>{w.code} {name(w.key)}{w.requestedQty != null ? ` × ${w.requestedQty}` : ""}{w.clientText?.length ? ` — “${w.clientText.join(" | ")}”` : ""}</li>) : <li>{t("rp.none")}</li>}</ul></div>
         <div className="rounded-xl border p-3"><strong>{t("rp.proposed")}</strong><ul className="list-disc ml-5 mt-1 text-xs">

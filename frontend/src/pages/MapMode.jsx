@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { askConfirm } from "@/lib/confirm";
 import { Link, useParams } from "react-router-dom";
-import { Map as MapLibreMap, NavigationControl, setWorkerUrl } from "maplibre-gl";
+import { Map as MapLibreMap, NavigationControl, ScaleControl, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
   TerraDraw,
@@ -21,6 +21,7 @@ import { parseDecimal } from "@/i18n/core";
 import { Tip } from "@/components/onboarding/Tip";
 import { saveFailKey } from "@/lib/saveErrors";
 import { drawnFeatures } from "@/lib/mapFeatures";
+import { AerialLayerControls } from "@/components/AerialLayerControls";
 import { toast } from "sonner";
 
 const DEFAULT_CENTER=[-8.0,39.5];
@@ -55,6 +56,7 @@ export default function MapMode(){
     if(!project||!mapEl.current||mapRef.current)return;
     const map=new MapLibreMap({container:mapEl.current,style:MAP_STYLE,center:[Number(lng),Number(lat)],zoom:Number(zoom),attributionControl:true});
     map.addControl(new NavigationControl({showCompass:true,showZoom:true}),"top-right");
+    map.addControl(new ScaleControl({maxWidth:100,unit:"metric"}),"bottom-left");
     mapRef.current=map;
     map.on("error", event => console.error("MapLibre error", event.error));
     map.once("load",()=>{
@@ -97,6 +99,12 @@ export default function MapMode(){
   function useDevicePosition(){if(!navigator.geolocation)return toast.error(tr("map.noGeo"));navigator.geolocation.getCurrentPosition(pos=>{const x=pos.coords.longitude,y=pos.coords.latitude;setCoordText(null);setLng(x);setLat(y);mapRef.current?.flyTo({center:[x,y],zoom:17});},()=>toast.error(tr("map.geoDenied")),{enableHighAccuracy:true,timeout:12000});}
   function markSelected(status){const d=drawRef.current;if(!d)return;const sel=d.getSnapshot().find(f=>f.properties?.selected&&!f.properties?.coordinatePoint);if(!sel)return toast.message(tr("map.chooseSelect"));d.updateFeatureProperties(sel.id,{edenStatus:status});setFeatures(cleanFeatures(d.getSnapshot()));toast.success(tr("map.marked",{status:tr(status==="existing"?"map.existing":"map.proposed")}));}
   function clearMap(){askConfirm(tr("map.clearConfirm")).then(ok=>{if(!ok)return;drawRef.current?.clear();setFeatures([]);});}
+  function exportGeometry(){
+    const snapshot=drawnFeatures(drawRef.current?.getSnapshot?.()||features);
+    const collection={type:"FeatureCollection",features:snapshot.filter(f=>["Point","LineString","Polygon"].includes(f.geometry?.type)).map(f=>({type:"Feature",geometry:f.geometry,properties:{edenStatus:f.properties?.edenStatus||"unmarked",provenance:"user-drawn geographic geometry; not survey"}}))};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(collection,null,2)],{type:"application/geo+json"}));
+    const a=document.createElement("a");a.href=url;a.download="eden-map.geojson";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
   async function save(){if(!state||restoreFailed)return;const snapshot=cleanFeatures(drawRef.current?.getSnapshot?.()||features);const c=mapRef.current?.getCenter();const mapPlan={features:snapshot,center:c?[c.lng,c.lat]:[Number(lng),Number(lat)],zoom:mapRef.current?.getZoom?.()||zoom,style:MAP_STYLE,updatedAt:new Date().toISOString(),truthStatus:"user-drawn geographic geometry"};const next={...state,mapPlan};setBusy(true);try{const p=await updateProject(id,{state:next});setProject(p);setState(next);setFeatures(snapshot);cacheProject(p);toast.success(tr("map.saved"));}catch(err){toast.error(tr(saveFailKey(err)));}finally{setBusy(false);}}
 
   if(!project||!state)return <div className="min-h-screen"><Nav/><div className="p-6 text-sm" role="status">{tr("cr.ui.loading")}</div></div>;
@@ -106,7 +114,7 @@ export default function MapMode(){
     <section className="mt-6 parchment-card rounded-3xl p-4"><div className="grid sm:grid-cols-[1fr_1fr_auto_auto] gap-2 items-end"><label className="text-xs">{tr("map.lng")}<Input inputMode="decimal" autoComplete="off" value={coordText?coordText.lng:fmtN(lng,{maximumFractionDigits:6})} onChange={e=>setCoordText({lng:e.target.value,lat:coordText?coordText.lat:fmtN(lat,{maximumFractionDigits:6})})} className="mt-1 bg-white/70" data-testid="map-lng"/></label><label className="text-xs">{tr("map.lat")}<Input inputMode="decimal" autoComplete="off" value={coordText?coordText.lat:fmtN(lat,{maximumFractionDigits:6})} onChange={e=>setCoordText({lat:e.target.value,lng:coordText?coordText.lng:fmtN(lng,{maximumFractionDigits:6})})} className="mt-1 bg-white/70" data-testid="map-lat"/></label><Button variant="outline" className="eden-btn-ghost rounded-full min-h-[44px]" onClick={goToCoordinates} data-testid="map-go">{tr("map.go")}</Button><Button variant="outline" className="eden-btn-ghost rounded-full min-h-[44px]" onClick={useDevicePosition}>{tr("map.device")}</Button></div></section>
 
     <div className="mt-4 grid gap-2 max-w-3xl"><Tip id="mapDraw" /><Tip id="wMap" tracks={["water"]} /></div>
-    <section className="mt-4 parchment-card rounded-3xl p-3 sm:p-4"><div className="flex flex-wrap gap-2 items-center pb-3"><span className="text-[10px] uppercase tracking-widest text-[color:var(--ink-soft)]">{tr("map.draw")}</span>{[["linestring","map.m.line"],["polygon","map.m.area"],["point","map.m.point"],["freehand-linestring","map.m.free"],["select","map.m.select"]].map(([id,label])=><button key={id} type="button" onClick={()=>setMode(id)} aria-pressed={mode===id} className={`rounded-full px-3 py-2 min-h-[40px] text-xs border ${mode===id?"bg-[color:var(--forest)] text-white border-[color:var(--forest)]":"eden-btn-ghost"}`}>{tr(label)}</button>)}{mode==="select"&&<><button onClick={()=>markSelected("existing")} className="eden-btn-ghost rounded-full px-3 py-1.5 text-xs min-h-[40px]" data-testid="map-mark-existing">{tr("map.markExisting")}</button><button onClick={()=>markSelected("proposed")} className="eden-btn-ghost rounded-full px-3 py-1.5 text-xs min-h-[40px]" data-testid="map-mark-proposed">{tr("map.markProposed")}</button></>}<button onClick={clearMap} className="eden-btn-ghost rounded-full px-3 py-1.5 min-h-[40px] text-xs">{tr("map.clear")}</button></div><div ref={mapEl} className="w-full h-[62vh] min-h-[440px] rounded-2xl overflow-hidden border border-[color:var(--stone-dark)]" data-testid="maplibre-map"/></section>
+    <section className="mt-4 parchment-card rounded-3xl p-3 sm:p-4"><AerialLayerControls key={id} mapRef={mapRef} ready={ready} onExport={exportGeometry}/><div className="flex flex-wrap gap-2 items-center pb-3"><span className="text-[10px] uppercase tracking-widest text-[color:var(--ink-soft)]">{tr("map.draw")}</span>{[["linestring","map.m.line"],["polygon","map.m.area"],["point","map.m.point"],["freehand-linestring","map.m.free"],["select","map.m.select"]].map(([id,label])=><button key={id} type="button" onClick={()=>setMode(id)} aria-pressed={mode===id} className={`rounded-full px-3 py-2 min-h-[40px] text-xs border ${mode===id?"bg-[color:var(--forest)] text-white border-[color:var(--forest)]":"eden-btn-ghost"}`}>{tr(label)}</button>)}{mode==="select"&&<><button onClick={()=>markSelected("existing")} className="eden-btn-ghost rounded-full px-3 py-1.5 text-xs min-h-[40px]" data-testid="map-mark-existing">{tr("map.markExisting")}</button><button onClick={()=>markSelected("proposed")} className="eden-btn-ghost rounded-full px-3 py-1.5 text-xs min-h-[40px]" data-testid="map-mark-proposed">{tr("map.markProposed")}</button></>}<button onClick={clearMap} className="eden-btn-ghost rounded-full px-3 py-1.5 min-h-[40px] text-xs">{tr("map.clear")}</button></div><div ref={mapEl} className="w-full h-[62vh] min-h-[440px] rounded-2xl overflow-hidden border border-[color:var(--stone-dark)]" data-testid="maplibre-map"/></section>
 
     <section className="mt-5 grid md:grid-cols-3 gap-3"><div className="botanical-card rounded-2xl p-4"><div className="text-[10px] uppercase tracking-widest text-[color:var(--moss)]">{tr("map.lines")}</div><div className="serif text-3xl">{metrics.lines}</div><div className="text-xs text-[color:var(--ink-soft)]">≈ {fmtN(metrics.meters,{maximumFractionDigits:1})} m {tr("map.total")}</div></div><div className="botanical-card rounded-2xl p-4"><div className="text-[10px] uppercase tracking-widest text-[color:var(--moss)]">{tr("map.areas")}</div><div className="serif text-3xl">{metrics.polygons}</div><div className="text-xs text-[color:var(--ink-soft)]">{tr("map.areasHint")}</div></div><div className="botanical-card rounded-2xl p-4"><div className="text-[10px] uppercase tracking-widest text-[color:var(--moss)]">{tr("map.points")}</div><div className="serif text-3xl" data-testid="map-points-count">{metrics.points}</div><div className="text-xs text-[color:var(--ink-soft)]">{tr("map.pointsHint")}</div></div></section>
 

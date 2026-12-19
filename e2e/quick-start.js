@@ -37,7 +37,7 @@ const H = (p) => `${APP}/#${p}`;
     await page.screenshot({ path: `${OUT}/qs-scale-phone.png`, fullPage: false });
 
     // Set the scale: the 400 px line is 40 m.
-    R(await t("scale-methods").isVisible() && await t("scale-method-aerial").locator("input").isDisabled(), "Set the scale offers four ways, aerial marked as coming");
+    R(await t("scale-methods").isVisible() && await t("scale-method-aerial").locator("input").isEnabled(), "Set the scale offers four ways, aerial available");
     await t("scale-method-land").locator("input").check();
     const img = t("calibrate-image"); await img.scrollIntoViewIfNeeded(); const b = await img.boundingBox();
     await page.mouse.click(b.x + b.width * 0.25, b.y + b.height * 0.5); await page.mouse.click(b.x + b.width * 0.75, b.y + b.height * 0.5);
