@@ -11,6 +11,7 @@ import { Tip } from "@/components/onboarding/Tip";
 import { useTips } from "@/components/onboarding/TipsContext";
 import { QuickStartGuide } from "@/components/studio/QuickStartGuide";
 import { Calibrate } from "@/components/studio/ScaleMap";
+import { ScaleMethods, QualityBadge, methodQuality } from "@/components/studio/ScaleMethods";
 import { quickStartStatus } from "@/design/quickStart";
 import { useWide } from "@/hooks/useWide";
 import { SKETCH_TYPES, fromFreehand, straighten, addBendPoint } from "@/design/sketch";
@@ -95,6 +96,7 @@ export default function DesignStudio() {
   const [search, setSearch] = useSearchParams();
   const [showQs, setShowQs] = useState(() => search.get("qs") === "1" || (tips.enabled && !tips.isSeen("studio-quickstart")));
   const [scalingId, setScalingId] = useState(null);
+  const [scaleMethod, setScaleMethod] = useState("land");
   const [freehand, setFreehand] = useState(false);
   const fileRef = useRef(null);
   const scaleRef = useRef(null);
@@ -334,8 +336,9 @@ export default function DesignStudio() {
       </div>
       {!presentation && scalingMap && <div ref={scaleRef} className="mt-3 rounded-2xl bg-white/70 p-3 scroll-mt-4" data-testid="studio-scale-panel">
         <h2 className="serif text-lg text-[color:var(--forest-dark)]">{t("qs.scale.title", { name: scalingMap.name })}</h2>
+        <ScaleMethods value={scaleMethod} onChange={setScaleMethod} />
         <Calibrate map={scalingMap} onCancel={() => setScalingId(null)}
-          onSave={(scale) => { change(d => ({ ...d, basemaps: (d.basemaps || []).map(m => (m.id === scalingMap.id ? { ...m, scale } : m)) })); setScalingId(null); toast.success(t("qs.scaleSaved")); }} />
+          onSave={(scale) => { change(d => ({ ...d, basemaps: (d.basemaps || []).map(m => (m.id === scalingMap.id ? { ...m, scale: { ...scale, method: scaleMethod } } : m)) })); setScalingId(null); toast.success(t("qs.scaleSaved")); }} />
       </div>}
       {!presentation && showQs && !scalingMap && !wide && quickStartEl}
 
@@ -467,7 +470,7 @@ export default function DesignStudio() {
               </select></label>
             <p data-testid="studio-scale-note">{plan.source === "scaled" ? t("st.basemap.scaled", { mpp: fmtN(plan.mpp, { maximumFractionDigits: 3 }) })
               : plan.source === "unscaled" ? t("st.basemap.unscaled", { w: fmtN(plan.extent.w, { maximumFractionDigits: 0 }) })
-              : t("st.blank", { w: BLANK.w, h: BLANK.h })} <Link className="underline" to={`/project/${id}/maps`}>{t("st.basemap.add")}</Link></p>
+              : t("st.blank", { w: BLANK.w, h: BLANK.h })}{plan.source === "scaled" && methodQuality(activeMap?.scale?.method) && <span data-testid="studio-scale-quality"> · {t(`sc.m.${activeMap.scale.method}`)} <QualityBadge quality={methodQuality(activeMap.scale.method)} /></span>} <Link className="underline" to={`/project/${id}/maps`}>{t("st.basemap.add")}</Link></p>
             {plan.source === "unscaled" && <NumberInput label={t("st.basemap.assumed")} value={scenario.assumedWidthM || 100} onCommit={v => v > 0 && setScenario(sc => ({ ...sc, assumedWidthM: v }))} />}
           </div>
         </section>

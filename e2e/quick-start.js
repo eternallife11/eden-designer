@@ -37,11 +37,14 @@ const H = (p) => `${APP}/#${p}`;
     await page.screenshot({ path: `${OUT}/qs-scale-phone.png`, fullPage: false });
 
     // Set the scale: the 400 px line is 40 m.
+    R(await t("scale-methods").isVisible() && await t("scale-method-aerial").locator("input").isDisabled(), "Set the scale offers four ways, aerial marked as coming");
+    await t("scale-method-land").locator("input").check();
     const img = t("calibrate-image"); await img.scrollIntoViewIfNeeded(); const b = await img.boundingBox();
     await page.mouse.click(b.x + b.width * 0.25, b.y + b.height * 0.5); await page.mouse.click(b.x + b.width * 0.75, b.y + b.height * 0.5);
     await t("calibrate-distance").fill("40"); await t("calibrate-save").click();
     await t("studio-scale-panel").waitFor({ state: "detached" });
     R(/scaled|Scaled/i.test(await t("studio-scale-note").innerText()), "after the scale is set, lengths are measured from the map");
+    R(/Measured on the land/.test(await t("studio-scale-quality").innerText()), "the plan says how the scale was found, with its quality label", await t("studio-scale-quality").innerText());
     R(await t("quick-start").isVisible(), "the quick start is open on the first visit (after the scale)");
     R(await t("qs-step-land").getAttribute("data-done") === "1" && await t("qs-step-scale").getAttribute("data-done") === "1", "steps 1 and 2 tick themselves");
 
