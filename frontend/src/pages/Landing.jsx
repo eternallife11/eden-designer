@@ -110,9 +110,11 @@ export default function Landing() {
               <div className="parchment-card rounded-2xl p-4" data-testid="fd-new">
                 <h3 className="serif text-xl text-[color:var(--forest-dark)]">{t("fd.new.t")}</h3>
                 <p className="text-sm mt-1 text-[color:var(--ink-soft)]">{t("fd.new.b")}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <Link to="/design?new=1&focus=permaculture" className="eden-btn-primary rounded-full px-5 py-3 min-h-[44px] text-sm inline-flex items-center" data-testid="fd-new-permaculture">{t("fd.new.pf")}</Link>
-                  <Link to="/design?new=1&focus=water" className="eden-btn-ghost rounded-full px-5 py-3 min-h-[44px] text-sm inline-flex items-center" data-testid="fd-new-water">{t("fd.new.water")}</Link>
+                <div className="mt-3 grid gap-2">
+                  <Link to="/design?new=1&focus=permaculture" className="eden-btn-primary rounded-2xl px-5 py-3 min-h-[44px] text-sm block" data-testid="fd-new-permaculture">
+                    <span className="block font-semibold">{t("fd.new.pf")}</span><span className="block text-xs opacity-90 mt-0.5">{t("fd.new.pfHint")}</span></Link>
+                  <Link to="/design?new=1&focus=water" className="eden-btn-ghost rounded-2xl px-5 py-3 min-h-[44px] text-sm block" data-testid="fd-new-water">
+                    <span className="block font-semibold">{t("fd.new.water")}</span><span className="block text-xs mt-0.5 text-[color:var(--ink-soft)]">{t("fd.new.waterHint")}</span></Link>
                 </div>
                 <Link to="/design" className="underline text-sm mt-3 inline-flex items-center min-h-[44px]" data-testid="open-design">{t("fd.new.last")}</Link>
               </div>
