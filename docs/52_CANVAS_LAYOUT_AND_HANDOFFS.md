@@ -52,6 +52,8 @@ QGIS is free and open, and it is what serious permaculture designers already use
 | **Whole project** | **Open in QGIS** button: a GeoPackage (one file with every layer: boundary, zones, rows, plants, paths, fences, water, contours, sectors) plus a `.qgs` project with the DGT aerial already added and Eden's colours as layer styles | Import a GeoPackage, GeoJSON, KML or KMZ (boundaries, surveys, existing features) |
 | **Coordinates** | Everything stored in ETRS89 / PT-TM06 (EPSG:3763), shown in WGS84 when needed | The same in QGIS, so layers line up with no reprojection fuss |
 
+Clipboard note: QGIS pastes GeoJSON from the clipboard and copies features as GeoJSON (set *Settings → Options → Data Sources → Copy features as: GeoJSON*), but it handles mixed geometry types badly, so copy **one geometry type per layer** (lines, polygons or points).
+
 Rules: open formats only (GeoPackage, GeoJSON, GeoTIFF, KML). No paid plugins. Derived terrain is never labelled as a survey. A QGIS plugin is optional and later: the files above make one unnecessary for most people.
 
 ---
