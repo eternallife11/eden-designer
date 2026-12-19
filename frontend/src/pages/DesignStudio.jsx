@@ -4,10 +4,18 @@ import MeasuredRows from "@/components/studio/MeasuredRows";
 import "./DesignStudio.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { askConfirm } from "@/lib/confirm";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Nav } from "@/components/Nav";
 import { Tip } from "@/components/onboarding/Tip";
+import { useTips } from "@/components/onboarding/TipsContext";
+import { QuickStartGuide } from "@/components/studio/QuickStartGuide";
+import { Calibrate } from "@/components/studio/ScaleMap";
+import { ScaleMethods, QualityBadge, methodQuality } from "@/components/studio/ScaleMethods";
+import { quickStartStatus } from "@/design/quickStart";
+import { useWide } from "@/hooks/useWide";
+import { SKETCH_TYPES, fromFreehand, straighten, addBendPoint } from "@/design/sketch";
+import { MAX_BASEMAPS, MAX_TOTAL_BYTES, compressImage, dataUrlBytes, totalBytes } from "@/lib/basemaps";
 import { PlanView } from "@/components/studio/PlanView";
 import { SectionView } from "@/components/studio/SectionView";
 import { PlantPanel } from "@/components/studio/PlantPanel";
@@ -42,8 +50,8 @@ import { SURFACE_IDS, SURFACES, PATH_TYPES, FENCE_TYPES, DEFAULT_POST_SPACING_M,
 
 const uid = (p) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 // What the plan shows: everything, only water and access (with zones), only the planting, or only zones and structures.
-const FILTERS = { all: { plants: true, rows: true, cats: null }, water: { plants: false, rows: false, cats: ["water", "access", "zones"] },
-  planting: { plants: true, rows: true, cats: ["growing", "zones"] }, zones: { plants: false, rows: true, cats: ["zones", "structures", "animals", "habitat"] } };
+const FILTERS = { all: { plants: true, rows: true, cats: null }, water: { plants: false, rows: false, cats: ["water", "access", "zones", "sketch"] },
+  planting: { plants: true, rows: true, cats: ["growing", "zones"] }, zones: { plants: false, rows: true, cats: ["zones", "structures", "animals", "habitat", "sketch"] } };
 
 /** Locked plants follow their row when its line changes (they keep their distance along it and their side offset). */
 function relocate(scenario, row) {
@@ -84,6 +92,16 @@ export default function DesignStudio() {
   const [highlightIds, setHighlightIds] = useState(null);
   const [fireOn, setFireOn] = useState(false);
   const [sectorsOn, setSectorsOn] = useState(false);
+  const tips = useTips();
+  const [search, setSearch] = useSearchParams();
+  const [showQs, setShowQs] = useState(() => search.get("qs") === "1" || (tips.enabled && !tips.isSeen("studio-quickstart")));
+  const [scalingId, setScalingId] = useState(null);
+  const [scaleMethod, setScaleMethod] = useState("land");
+  const [freehand, setFreehand] = useState(false);
+  const fileRef = useRef(null);
+  const scaleRef = useRef(null);
+  const wide = useWide(1024);
+  useEffect(() => { if (scalingId) scaleRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }); }, [scalingId]);
   const hist = useRef({ past: [], future: [] });
   const saveTimer = useRef(null);
   const latest = useRef({ project: null, design: null });
@@ -95,6 +113,14 @@ export default function DesignStudio() {
     catch { const c = readCache(id); if (c) { setProject(c); setDesign(assignCodes(ensureDesign(c.state))); setStatus("failed"); } else toast.error(t("cr.ui.loadFail")); }
   })(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   latest.current = { project, design };
+  // ?scale=1 (just imported) opens the scale tool; ?qs=1 opened the quick start. Both are read once, then cleared,
+  // so a reload respects "Don't show this again".
+  useEffect(() => {
+    if (!design || (!search.has("scale") && !search.has("qs"))) return;
+    const sc = design.scenarios[design.activeScenario || "A"];
+    if (search.get("scale") === "1" && sc?.basemapId) setScalingId(sc.basemapId);
+    const next = new URLSearchParams(search); next.delete("scale"); next.delete("qs"); setSearch(next, { replace: true });
+  }, [design]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const persist = useCallback(async () => {
     const { project: p, design: d } = latest.current; if (!p || !d) return;
@@ -229,9 +255,9 @@ export default function DesignStudio() {
   const light = selRow ? bedLight(selRow, scenario.plants || [], stageIdx, management) : null;
   const selEl = selected?.kind === "element" ? (scenario.elements || []).find(e => e.id === selected.id) : null;
   // Paths, roads and fences are drawn point by point; water lines keep single-tap placement behind the water acknowledgement.
-  const isLineType = (type) => PATH_TYPES.has(type) || FENCE_TYPES.has(type) || type === "fire_hazard_edge" || type === "windbreak";
-  function placeElement(type, pt, points) {
-    const place = () => { const el = newElement(type, pt, { zoneNumber: nextZoneNumber(scenario.elements), points }); setScenario(sc => ({ ...sc, elements: [...(sc.elements || []), el] })); setSelected({ kind: "element", id: el.id }); setTool("select"); };
+  const isLineType = (type) => PATH_TYPES.has(type) || FENCE_TYPES.has(type) || SKETCH_TYPES.has(type) || type === "fire_hazard_edge" || type === "windbreak";
+  function placeElement(type, pt, points, extra) {
+    const place = () => { const el = { ...newElement(type, pt, { zoneNumber: nextZoneNumber(scenario.elements), points }), ...(extra || {}) }; setScenario(sc => ({ ...sc, elements: [...(sc.elements || []), el] })); setSelected({ kind: "element", id: el.id }); setTool("select"); };
     if (needsWaterGate(type) && !project.state?.waterSafetyAck) { setGate({ place }); return; }
     place();
   }
@@ -246,11 +272,46 @@ export default function DesignStudio() {
     setScenario(sc => ({ ...sc, elements: sc.elements.map(e => (e.id === eid ? { ...e, ...moved } : e)) }), { commit: done, before: dragOrigin.current.design });
     if (done) dragOrigin.current = null;
   }
+  /** Move one point of a line element (paths, fences, sketch lines). */
+  function dragElementVertex(eid, index, pt, done) {
+    const el = (scenario.elements || []).find(e => e.id === eid); if (!el?.points) return;
+    if (!dragOrigin.current || dragOrigin.current.id !== `${eid}:${index}`) dragOrigin.current = { id: `${eid}:${index}`, design };
+    setScenario(sc => ({ ...sc, elements: sc.elements.map(e => (e.id === eid ? { ...e, points: e.points.map((p, i) => (i === index ? pt : p)) } : e)) }), { commit: done, before: dragOrigin.current.design });
+    if (done) dragOrigin.current = null;
+  }
+  /** A freehand stroke becomes an editable sketch line. */
+  function finishFreehand(raw) {
+    const pts = fromFreehand(raw, plan.extent.w); if (!pts || !elementType) return;
+    placeElement(elementType, pts[0], pts, SKETCH_TYPES.has(elementType) ? { smooth: true } : undefined); setDraft([]);
+  }
+  /** Import a map, aerial, drone image, plan or a photo of a hand drawing straight onto the plan, then set its scale. */
+  async function importImage(file) {
+    if (!file) return;
+    const maps = design.basemaps || [];
+    if (maps.length >= MAX_BASEMAPS) { toast.error(t("mw.maps.full")); return; }
+    let img; try { img = await compressImage(file); } catch { toast.error(t("fd.error")); return; }
+    if (totalBytes(maps) + dataUrlBytes(img.dataUrl) > MAX_TOTAL_BYTES) { toast.error(t("mw.maps.tooBig")); return; }
+    const m = { id: uid("map-"), name: (file.name || "").replace(/\.[^.]+$/, "") || t("qs.mapName"), kind: /photo|img_|dsc/i.test(file.name || "") ? "photo" : "plan", area: "whole", areaName: "", ...img, scale: null, addedAt: new Date().toISOString() };
+    change(d => ({ ...d, basemaps: [...(d.basemaps || []), m], scenarios: { ...d.scenarios, [sid]: { ...(d.scenarios[sid] || emptyScenario(sid)), basemapId: m.id } } }));
+    setTool("select"); setTab("plan"); setScalingId(m.id); toast.success(t("qs.imported"));
+  }
+  const startTool = (v, type = "") => { setDrawer(""); setPreview([]); setDraft([]); setTab("plan"); setTool(v); if (v === "element") { setElementType(type); setFreehand(type === "sketch_line"); }
+    setTimeout(() => document.querySelector('[data-testid="studio-plan"]')?.scrollIntoView({ block: "center", behavior: "smooth" }), 50); };
+  const chooseFocus = (f) => { change(d => ({ ...d, focus: f })); tips.setTrack(f === "water" ? "water" : "food_forest"); };
+  const hideQs = () => { tips.dismiss("studio-quickstart"); setShowQs(false); };
   async function acceptGate() {
     try { const updated = await updateProject(id, { state: { ...(project.state || {}), waterSafetyAck: true } }); setProject(updated); cacheProject(updated); gate.place(); }
     catch (err) { toast.error(t(saveFailKey(err))); }
     setGate(null);
   }
+  const activeMap = (design.basemaps || []).find(m => m.id === scenario.basemapId) || null;
+  const scalingMap = scalingId ? (design.basemaps || []).find(m => m.id === scalingId) : null;
+  const qs = quickStartStatus({ design, scenario, planSource: plan.source, stageIdx });
+  const isFreehand = tool === "element" && freehand && SKETCH_TYPES.has(elementType);
+  const quickStartEl = <QuickStartGuide status={qs} focus={design.focus} hasMap={!!activeMap} onClose={() => setShowQs(false)} onHide={hideQs}
+        actions={{ importMap: () => fileRef.current?.click(), setScale: () => activeMap && setScalingId(activeMap.id), chooseFocus,
+          drawRow: () => startTool("row"), sketch: () => startTool("element", "sketch_line"), contour: () => startTool("element", "contour_line"), addElement: () => startTool("element", ""),
+          grow: () => { setTab("plan"); setStageIdx(Math.max(0, STAGES.findIndex(x => x.id === "y3"))); document.querySelector('[data-testid="studio-timeline"]')?.scrollIntoView({ block: "center" }); } }} />;
   const statusText = status === "saving" ? t("st.saving") : status === "failed" ? t("st.failed") : t("st.saved");
   const meas = selRow ? rowMeasurement(selRow, plan.basemap) : null;
   const rowPlants = selRow ? scenario.plants.filter(p => p.rowId === selRow.id) : [];
@@ -266,6 +327,20 @@ export default function DesignStudio() {
           <p className="mt-1 text-sm text-[color:var(--ink-soft)] max-w-3xl">{t("st.intro")}</p></div>
         <p role="status" aria-live="polite" className={`text-xs rounded-full px-3 py-1 ${status === "failed" ? "bg-[#fbe6df] text-[#7a3620]" : "bg-[#e8f1e3]"}`} data-testid="studio-status">{statusText}</p>
       </div>
+
+      <div className={`mt-3 flex flex-wrap items-center gap-2 ${presentation ? "hidden" : ""}`} data-testid="studio-primary">
+        <button type="button" onClick={() => fileRef.current?.click()} className="eden-btn-primary rounded-full px-5 py-2 min-h-[44px] text-sm font-semibold" data-testid="studio-import">{t("qs.import")}</button>
+        <button type="button" aria-expanded={showQs} onClick={() => setShowQs(v => !v)} className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px] text-sm" data-testid="studio-quickstart-btn">{t("qs.open")}</button>
+        <input ref={fileRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-label={t("qs.import")} data-testid="studio-import-input"
+          onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; importImage(f); }} />
+      </div>
+      {!presentation && scalingMap && <div ref={scaleRef} className="mt-3 rounded-2xl bg-white/70 p-3 scroll-mt-4" data-testid="studio-scale-panel">
+        <h2 className="serif text-lg text-[color:var(--forest-dark)]">{t("qs.scale.title", { name: scalingMap.name })}</h2>
+        <ScaleMethods value={scaleMethod} onChange={setScaleMethod} />
+        <Calibrate map={scalingMap} onCancel={() => setScalingId(null)}
+          onSave={(scale) => { change(d => ({ ...d, basemaps: (d.basemaps || []).map(m => (m.id === scalingMap.id ? { ...m, scale: { ...scale, method: scaleMethod } } : m)) })); setScalingId(null); toast.success(t("qs.scaleSaved")); }} />
+      </div>}
+      {!presentation && showQs && !scalingMap && !wide && quickStartEl}
 
       <div className={`mt-3 flex flex-wrap items-center gap-2 ${presentation ? "hidden" : ""}`} data-testid="studio-scenarios">
         <span className="text-xs font-semibold">{t("st.scenarios")}</span>
@@ -285,11 +360,16 @@ export default function DesignStudio() {
       </div>
 
       <div className={`mt-3 flex flex-wrap items-center gap-2 ${presentation ? "hidden" : ""}`} role="toolbar" aria-label="Studio tools">
+        {/* Views: one row that scrolls sideways on a phone, so the canvas stays near the top. */}
+        <span className="flex gap-2 w-full sm:w-auto overflow-x-auto sm:overflow-visible sm:flex-wrap pb-1 sm:pb-0" data-testid="studio-views">
         {["plan", "section", "layers", "seasons", "list", "soil", "compare"].map(v => <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)} data-testid={`studio-tab-${v}`}
-          className={`rounded-full px-4 py-2 min-h-[44px] text-sm border ${tab === v ? "bg-[color:var(--forest)] text-white border-[color:var(--forest)]" : "eden-btn-ghost"}`}>{t(`st.view.${v}`)}</button>)}
-        <span className="w-px h-8 bg-[color:var(--stone-dark)] mx-1" />
+          className={`shrink-0 rounded-full px-4 py-2 min-h-[44px] text-sm border ${tab === v ? "bg-[color:var(--forest)] text-white border-[color:var(--forest)]" : "eden-btn-ghost"}`}>{t(`st.view.${v}`)}</button>)}
+        </span>
+        <span data-divider="" className="hidden sm:inline-block w-px h-8 bg-[color:var(--stone-dark)] mx-1" />
         {["select", "row", "element"].map(v => <button key={v} type="button" aria-pressed={tool === v} onClick={() => { setDrawer(""); setPreview([]); setTool(v); setDraft([]); setTab("plan"); }} data-testid={`studio-tool-${v}`}
           className={`rounded-full px-4 py-2 min-h-[44px] text-sm border ${tool === v ? "bg-[#C97455] text-white border-[#C97455]" : "eden-btn-ghost"}`}>{t(`st.tool.${v}`)}</button>)}
+        <button type="button" aria-pressed={tool === "element" && SKETCH_TYPES.has(elementType)} onClick={() => startTool("element", "sketch_line")} data-testid="studio-tool-sketch"
+          className={`rounded-full px-4 py-2 min-h-[44px] text-sm border ${tool === "element" && SKETCH_TYPES.has(elementType) ? "bg-[#C97455] text-white border-[#C97455]" : "eden-btn-ghost"}`}>✏️ {t("st.tool.sketch")}</button>
         <button type="button" onClick={undo} disabled={!hist.current.past.length} className="eden-btn-ghost rounded-full px-3 py-2 min-h-[44px] text-sm disabled:opacity-40" data-testid="studio-undo">↶ {t("st.undo")}</button>
         <button type="button" onClick={redo} disabled={!hist.current.future.length} className="eden-btn-ghost rounded-full px-3 py-2 min-h-[44px] text-sm disabled:opacity-40" data-testid="studio-redo">{t("st.redo")} ↷</button>
         <span className="ml-auto flex gap-1">
@@ -314,12 +394,15 @@ export default function DesignStudio() {
       </div>}
       {tool === "element" && <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-[#fbf1e4] p-2 text-sm" data-testid="studio-element-help">
         <label className="flex items-center gap-2">{t("st.el.choose")}
-          <select value={elementType} onChange={e => { setElementType(e.target.value); setDraft([]); }} data-testid="studio-element-type" className="rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[44px]">
+          <select value={elementType} onChange={e => { setElementType(e.target.value); setDraft([]); setFreehand(e.target.value === "sketch_line"); }} data-testid="studio-element-type" className="rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[44px]">
             <option value="">—</option>
             {ELEMENT_CATEGORIES.map(c => <optgroup key={c} label={t(`st.elcat.${c}`)}>{Object.entries(ELEMENTS).filter(([, d]) => d.cat === c).map(([k]) => <option key={k} value={k}>{t(`st.el.${k}`)}</option>)}</optgroup>)}
           </select></label>
-        <span className="flex-1 min-w-[200px]">{isLineType(elementType) ? t("st.el.lineHelp") : t("st.el.help")}</span>
-        {isLineType(elementType) && <button type="button" disabled={draft.length < 2} onClick={finishLine} className="eden-btn-primary rounded-full px-4 py-2 min-h-[44px]" data-testid="studio-finish-line">{t("st.el.finishLine")}</button>}
+        {SKETCH_TYPES.has(elementType) && <span className="flex gap-1" role="group" aria-label={t("st.el.freehand")}>
+          <button type="button" aria-pressed={!freehand} onClick={() => { setFreehand(false); setDraft([]); }} className={`rounded-full px-3 py-2 min-h-[44px] border ${!freehand ? "bg-[#C97455] text-white border-[#C97455]" : "eden-btn-ghost"}`} data-testid="studio-tap-points">{t("st.el.tapPoints")}</button>
+          <button type="button" aria-pressed={freehand} onClick={() => { setFreehand(true); setDraft([]); }} className={`rounded-full px-3 py-2 min-h-[44px] border ${freehand ? "bg-[#C97455] text-white border-[#C97455]" : "eden-btn-ghost"}`} data-testid="studio-freehand">✏️ {t("st.el.freehand")}</button></span>}
+        <span className="flex-1 min-w-[200px]">{isFreehand ? t("st.el.freehandHelp") : isLineType(elementType) ? t("st.el.lineHelp") : t("st.el.help")}</span>
+        {isLineType(elementType) && !isFreehand && <button type="button" disabled={draft.length < 2} onClick={finishLine} className="eden-btn-primary rounded-full px-4 py-2 min-h-[44px]" data-testid="studio-finish-line">{t("st.el.finishLine")}</button>}
         <button type="button" onClick={() => { setDraft([]); setTool("select"); }} className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px]">{t("st.cancel")}</button>
       </div>}
       {tool === "row" && <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-[#fbf1e4] p-2 text-sm" data-testid="studio-draw-help">
@@ -337,7 +420,7 @@ export default function DesignStudio() {
               growthFor={stageIdx > 0 ? (p) => plantAt(p, stageIdx, management) : undefined} groundShare={stageIdx > 0 ? groundCover(stageIdx) : 1}
               show={FILTERS[viewFilter]} clean={presentation} fire={fireOn ? fire : null} sectors={sectors}
               onSelectRow={(rid) => setSelected({ kind: "row", id: rid })} onSelectPlant={(pid) => setSelected({ kind: "plant", id: pid })}
-              onDragPlant={dragPlant} onDragVertex={dragVertex} highlightIds={highlightIds}
+              onDragPlant={dragPlant} onDragVertex={dragVertex} highlightIds={highlightIds} freehand={isFreehand} onFreehand={finishFreehand} onDragElementVertex={dragElementVertex}
               labelFor={(p) => (mode === "symbols" ? null : mode === "names" ? shortName(nameOf(p.speciesKey)) : design.species?.[p.speciesKey]?.code || ROLES.find(r => r.id === p.role)?.code)}
               fillFor={(p) => appearance(mode, p).fill}
               symbolFor={mode === "symbols" ? (p, r) => { const pl = PLANT_MAP[p.speciesKey]; const S = { tree: TreeSymbol, shrub: ShrubSymbol, herb: HerbSymbol, climber: ClimberSymbol }[pl?.symbol] || ShrubSymbol; return <S cx={p.x} cy={p.y} r={r * (pl?.symbol === "tree" ? 1.3 : 1)} kind={pl?.treeKind} />; } : undefined} />
@@ -387,12 +470,13 @@ export default function DesignStudio() {
               </select></label>
             <p data-testid="studio-scale-note">{plan.source === "scaled" ? t("st.basemap.scaled", { mpp: fmtN(plan.mpp, { maximumFractionDigits: 3 }) })
               : plan.source === "unscaled" ? t("st.basemap.unscaled", { w: fmtN(plan.extent.w, { maximumFractionDigits: 0 }) })
-              : t("st.blank", { w: BLANK.w, h: BLANK.h })} <Link className="underline" to={`/project/${id}/maps`}>{t("st.basemap.add")}</Link></p>
+              : t("st.blank", { w: BLANK.w, h: BLANK.h })}{plan.source === "scaled" && methodQuality(activeMap?.scale?.method) && <span data-testid="studio-scale-quality"> · {t(`sc.m.${activeMap.scale.method}`)} <QualityBadge quality={methodQuality(activeMap.scale.method)} /></span>} <Link className="underline" to={`/project/${id}/maps`}>{t("st.basemap.add")}</Link></p>
             {plan.source === "unscaled" && <NumberInput label={t("st.basemap.assumed")} value={scenario.assumedWidthM || 100} onCommit={v => v > 0 && setScenario(sc => ({ ...sc, assumedWidthM: v }))} />}
           </div>
         </section>
 
         <aside className={`grid gap-3 ${presentation ? "hidden" : ""}`} data-testid="studio-panel">
+          {showQs && !scalingMap && wide && quickStartEl}
           {sectorsOn && sectorCfg && <SectorPanel cfg={sectorCfg} shelters={sectors.shelters} NumberInput={NumberInput} onChange={(sec) => setScenario(sc => ({ ...sc, sectors: sec }))} />}
           {fireOn && fire && <FirePanel overlay={fire} NumberInput={NumberInput} onConfig={(cfg) => setScenario(sc => ({ ...sc, fire: cfg }))} onFocus={(ids) => setHighlightIds(ids)} />}
           {!selRow && !selEl && <div className="parchment-card rounded-2xl p-4 text-sm">{rows.length ? rows.map(r => <button key={r.id} type="button" onClick={() => setSelected({ kind: "row", id: r.id })} className="block w-full text-left eden-btn-ghost rounded-xl px-3 py-2 min-h-[44px] mb-1">{r.name || r.id}</button>) : t("st.rows.none")}</div>}
@@ -426,6 +510,12 @@ export default function DesignStudio() {
               <button type="button" className="underline" onClick={()=>{planRef.current?.fitTo(bboxOf(selEl));document.querySelector('[data-testid="studio-plan"]')?.scrollIntoView({block:"center"});}}>{t("st.zoomArt")}</button>
               {!["greenhouse","raised_bed"].includes(selEl.type) && <p className="text-xs">{t("st.reach")}</p>}
             </>}
+            {selEl.points && <div className="flex flex-wrap items-center gap-2" data-testid="studio-el-shape">
+              <label className="flex items-center gap-2 text-xs min-h-[40px]"><input type="checkbox" checked={!!selEl.smooth} onChange={e => patchEl(selEl.id, { smooth: e.target.checked })} data-testid="studio-el-smooth" />{t("st.el.smooth")}</label>
+              <button type="button" onClick={() => patchEl(selEl.id, { points: straighten(selEl.points) })} className="eden-btn-ghost rounded-full px-3 py-2 min-h-[40px] text-xs" data-testid="studio-el-straighten">{t("st.el.straighten")}</button>
+              <button type="button" onClick={() => patchEl(selEl.id, { points: addBendPoint(selEl.points) })} className="eden-btn-ghost rounded-full px-3 py-2 min-h-[40px] text-xs" data-testid="studio-el-bend">{t("st.el.bend")}</button>
+              <span className="w-full text-[11px] text-[color:var(--ink-soft)]">{t("st.el.dragPoints")}</span></div>}
+            {ELEMENTS[selEl.type]?.sketch && <p className="text-[11px] text-[color:var(--ink-soft)]" data-testid="studio-el-sketchnote">{t("st.el.sketchNote")}</p>}
             {selEl.points && <p className="text-xs" data-testid="studio-el-length">{t("st.el.length", { m: fmtN(lineLength(selEl), { maximumFractionDigits: 1 }) })} · {plan.source === "scaled" ? t("st.el.scaled") : t("st.el.estimate")}</p>}
             {PATH_TYPES.has(selEl.type) && (() => { const q = pathQuantities(selEl); return <div className="grid gap-2 rounded-lg bg-white/60 p-2" data-testid="studio-el-path">
               <label className="text-xs">{t("st.el.surface")}<select value={surfaceOf(selEl)} onChange={e => patchEl(selEl.id, { surface: e.target.value, depthM: null })} data-testid="studio-el-surface"

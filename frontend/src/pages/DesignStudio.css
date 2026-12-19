@@ -8,7 +8,7 @@
  .studio-page main h1{font-size:20px;line-height:1.2;margin:0}
  .studio-page [role=toolbar]{gap:4px;margin-top:6px}
  .studio-page [role=toolbar] button,.studio-page .studio-drawers button{font-size:12px;padding:6px 9px;min-height:38px}
- .studio-page [role=toolbar]>span:first-of-type{display:none}
+ .studio-page [role=toolbar]>[data-divider]{display:none}
  .studio-page [data-testid=studio-plan]{min-height:240px;height:36vh}
  .studio-page [data-testid=studio-element-help] label{width:100%}
  .studio-page [data-testid=studio-element-help] select{flex:1}
