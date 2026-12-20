@@ -11,7 +11,10 @@ Download mainland MDT-2m GeoTIFF via the DGT CDD portal using the displayed site
 - PASS: live DGT WMS capabilities advertise EPSG:3763. Live RGB GetMap loaded on desktop and 390 px touch-emulated Chromium with public Coimbra coordinates.
 - PASS: 368 Jest tests, including all contour intervals, coordinate orientation, the world-file half pixel and WGS84 export.
 - PASS: browser tests with a synthetic projected GeoTIFF exercise three contour intervals, shading and flow overlays, reference formats, both GeoJSON downloads and a zipped georeferenced PNG. No client raster was used.
-- NOT TESTED: unaided first-time human interaction on a physical phone, physical iOS/Safari, opening output in desktop QGIS, terrain from an authenticated real CDD LiDAR tile.
+- PASS: public DGT tile MDT-2m-194279-06-2024 (500 × 500, 2 m, EPSG:3763, NoData -999) imported on desktop and 390 px emulated phone. Three contour intervals, overlays and reload passed.
+- PASS: QGIS 4.4 API loaded the exported EPSG:3763 aerial and vectors and WGS84 vectors, wrote a WGS84 copy with 148 features, and Studio accepted it. QGIS headless shutdown raised a mutex error after the successful checks.
+- On a 250 m sample of the real tile, the 2 m contours had 2,260 matched segment endpoints versus GDAL contours. Mean nearest distance was 0.172 m and maximum 0.998 m after bilinear resampling. This is an algorithm comparison, not a survey-accuracy claim. Nearest-neighbour sampling previously shifted contours by up to 1.414 m for half-cell-aligned sites and was replaced with bilinear interpolation.
+- NOT TESTED: unaided first-time use on a physical phone, physical iOS/Safari, visual inspection in the QGIS desktop application.
 - No anonymous CDD tile discovery endpoint was verified. The fallback is portal download and browser import. The optional QGS project is omitted.
 
 Sources: [official DGT LiDAR download](https://www.dgterritorio.gov.pt/descarregamento-de-dados-lidar-de-portugal-continental), [DGT CDD](https://cdd.dgterritorio.gov.pt/), [QGIS Portugal CDD downloader and account requirements](https://github.com/qgispt/dgtcd_downer), [DGT aerial capabilities](https://geo.dgterritorio.gov.pt/wms/ortos2025?service=WMS&request=GetCapabilities&version=1.3.0).
