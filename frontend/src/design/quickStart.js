@@ -1,6 +1,6 @@
 // The five quick start steps in the studio, ticked from what is really on the plan (nothing is guessed).
 export const QS_STEPS = ["land", "scale", "mode", "draw", "grow"];
-export const FOCUSES = ["permaculture", "water"];
+export const FOCUSES = ["permaculture", "syntropic", "water"];
 
 /** Which steps are done. focus: "permaculture" | "water" | null (stored on the design). */
 export function quickStartStatus({ design, scenario, planSource, stageIdx = 0 }) {

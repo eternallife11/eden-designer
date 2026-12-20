@@ -1,3 +1,4 @@
+import { useI18n } from "@/i18n";
 import { LocalText } from "@/i18n/LocalText";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -51,6 +52,7 @@ function preferredGroupIds(state) {
 
 export default function PlantPalette() {
   const { id } = useParams();
+  const { t } = useI18n();
   const [project, setProject] = useState(null);
   const [state, setState] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -114,6 +116,7 @@ export default function PlantPalette() {
     <div className="min-h-screen botanical-page-wash">
       <Nav project={project} />
       <main className="max-w-6xl mx-auto px-4 sm:px-5 py-7">
+        <Link to={`/project/${id}/studio`} className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px] inline-flex items-center mb-4">← {t("st.nav")}</Link>
         <section className="grid lg:grid-cols-[1fr_320px] gap-5 items-start">
           <div>
             <span className="chip"><LocalText id="ui.8f5ef6bbec2f"/></span>

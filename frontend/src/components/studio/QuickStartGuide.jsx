@@ -21,8 +21,8 @@ export function QuickStartGuide({ status, focus, hasMap, actions, onClose, onHid
       <div className="mt-2 flex flex-wrap items-center gap-2"><button type="button" className={`eden-btn-primary ${btn}`} disabled={!hasMap} onClick={actions.setScale} data-testid="qs-scale">{t("qs.s.scale.btn")}</button>
         {!hasMap && <span className="text-xs">{t("qs.s.scale.need")}</span>}</div></>,
     mode: <><p>{t("qs.s.mode.b")}</p>
-      <div className="mt-2 flex flex-wrap gap-2">{["permaculture", "water"].map(f => <button key={f} type="button" aria-pressed={focus === f} onClick={() => actions.chooseFocus(f)} data-testid={`qs-focus-${f}`}
-        className={`${btn} border ${focus === f ? "bg-[color:var(--forest)] text-white border-[color:var(--forest)]" : "eden-btn-ghost"}`}>{t(f === "water" ? "qs.s.mode.water" : "qs.s.mode.pf")}</button>)}</div></>,
+      <div className="mt-2 flex flex-wrap gap-2">{["permaculture", "syntropic", "water"].map(f => <button key={f} type="button" aria-pressed={focus === f} onClick={() => actions.chooseFocus(f)} data-testid={`qs-focus-${f}`}
+        className={`${btn} border ${focus === f ? "bg-[color:var(--forest)] text-white border-[color:var(--forest)]" : "eden-btn-ghost"}`}>{t(f === "water" ? "qs.s.mode.water" : f === "syntropic" ? "clear.syntropic" : "clear.permaculture")}</button>)}</div></>,
     draw: <><p>{t("qs.s.draw.b")}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {focus === "water" && <button type="button" className={`eden-btn-primary ${btn}`} onClick={actions.contour} data-testid="qs-contour">{t("qs.s.draw.contour")}</button>}
@@ -47,7 +47,7 @@ export function QuickStartGuide({ status, focus, hasMap, actions, onClose, onHid
               <span aria-hidden="true" className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] ${done ? "bg-[color:var(--forest)] text-white" : "bg-[#e7e1cf]"}`}>{done ? "✓" : n(s)}</span>
             </button></li>; })}
       </ol>
-      <button type="button" onClick={onClose} aria-label={t("qs.close")} className="text-xl leading-none px-1 min-h-[40px] min-w-[36px]" data-testid="qs-close">×</button>
+      <button type="button" onClick={onClose} aria-label={t("qs.close")} className="eden-btn-ghost rounded-full text-xl leading-none px-1 min-h-[44px] min-w-[44px]" data-testid="qs-close">×</button>
     </div>
     {all ? <div className="mt-2 grid gap-2" data-testid="qs-all">
       {QS_STEPS.map(s => <div key={s} className="rounded-xl bg-white/60 p-3"><strong>{n(s)} · {t(`qs.s.${s}.t`)}{status.done[s] ? " ✓" : ""}</strong><div className="mt-1">{body[s]}</div></div>)}
@@ -55,8 +55,8 @@ export function QuickStartGuide({ status, focus, hasMap, actions, onClose, onHid
       <strong>{n(current)} · {t(`qs.s.${current}.t`)}{status.done[current] ? " ✓" : ""}</strong><div className="mt-1 text-[13px] sm:text-sm">{body[current]}</div>
     </div> : <p className="mt-2" data-testid="qs-alldone">{t("qs.allDone")}</p>}
     <div className="mt-1 flex flex-wrap items-center gap-x-4">
-      <button type="button" onClick={() => setAll(v => !v)} aria-expanded={all} className="underline text-xs min-h-[40px]" data-testid="qs-toggle-all">{all ? t("qs.lessSteps") : t("qs.allSteps")}</button>
-      <button type="button" onClick={onHide} className="underline text-xs min-h-[40px]" data-testid="qs-hide">{t("qs.hide")}</button>
+      <button type="button" onClick={() => setAll(v => !v)} aria-expanded={all} className="eden-btn-ghost rounded-full px-3 text-xs min-h-[44px]" data-testid="qs-toggle-all">{all ? t("qs.lessSteps") : t("qs.allSteps")}</button>
+      <button type="button" onClick={onHide} className="eden-btn-ghost rounded-full px-3 text-xs min-h-[44px]" data-testid="qs-hide">{t("qs.hide")}</button>
     </div>
   </section>;
 }

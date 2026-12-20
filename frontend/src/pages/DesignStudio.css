@@ -45,3 +45,23 @@
 .studio-page .site-actions input[type=file]{display:block;max-width:100%;padding:8px 0}
 .studio-page .site-actions input[type=file]::file-selector-button{border:1px solid #66816a;border-radius:999px;background:#fffdf5;color:#244b35;padding:10px 14px;cursor:pointer}
 .studio-page .site-actions p{margin:8px 0}
+
+/* Compact, clear controls for touch without covering the plan. */
+.studio-mobile-guide summary {display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border:1px solid #66816a;border-radius:999px;color:#244b35;cursor:pointer}
+.studio-page [data-testid=quick-start] button:focus-visible {outline:3px solid #ba6543;outline-offset:2px}
+@media(max-width:639px){
+ .studio-page [data-testid=studio-undo],.studio-page [data-testid=studio-redo]{position:static;box-shadow:none;min-width:0}
+ .studio-page [role=toolbar] button,.studio-page .studio-drawers button{min-height:44px}
+ .studio-page [data-testid=studio-views]{overflow:visible}
+ .studio-page [data-testid=studio-plan]{height:36vh}
+}
+@media screen and (max-width:639px){
+ [data-testid=studio-report] {min-width:0;overflow-wrap:anywhere}
+ [data-testid=studio-report] table {display:block;max-width:100%;overflow-x:auto}
+}
+
+@media(max-width:639px){.studio-page [data-testid=studio-quickstart-btn][aria-expanded=true]{display:none}}
+
+.studio-next {border:1px solid #adbea2;border-radius:16px;background:#f3f7ec}
+.studio-next summary {width:100%;font-weight:600}
+.studio-next a,.studio-next button {text-decoration:none}

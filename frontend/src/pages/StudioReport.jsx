@@ -1,3 +1,4 @@
+import "./DesignStudio.css";
 import { LocalText } from "@/i18n/LocalText";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
