@@ -1,7 +1,7 @@
 import {unzipSync,zipSync,strToU8,strFromU8} from "fflate";
 import {CRS,projected,worldFile,credit} from "./siteGrid";
 const prj='PROJCS["ETRS89 / Portugal TM06",GEOGCS["ETRS89",DATUM["European_Terrestrial_Reference_System_1989",SPHEROID["GRS 1980",6378137,298.257222101]],PRIMEM["Greenwich",0],UNIT["degree",0.0174532925199433]],PROJECTION["Transverse_Mercator"],PARAMETER["latitude_of_origin",39.66825833333333],PARAMETER["central_meridian",-8.133108333333333],PARAMETER["scale_factor",1],PARAMETER["false_easting",0],PARAMETER["false_northing",0],UNIT["metre",1],AUTHORITY["EPSG","3763"]]';
-export async function rasterZip(map){const img=new Image();img.src=map.dataUrl;await img.decode();const c=document.createElement("canvas");c.width=map.w;c.height=map.h;c.getContext("2d").drawImage(img,0,0);const blob=await new Promise(r=>c.toBlob(r,"image/png"));return zipSync({"site.png":new Uint8Array(await blob.arrayBuffer()),"site.pgw":strToU8(worldFile(map)),"site.prj":strToU8(prj),"attribution.txt":strToU8(credit)});}
+export async function rasterZip(map){const img=new Image();img.src=map.dataUrl;await img.decode();const c=document.createElement("canvas");c.width=map.w;c.height=map.h;c.getContext("2d").drawImage(img,0,0);const blob=await new Promise(r=>c.toBlob(r,"image/png"));return zipSync({"site.png":new Uint8Array(await blob.arrayBuffer()),"site.pgw":strToU8(worldFile(map)),"site.prj":strToU8(prj),"site.png.aux.xml":strToU8("<PAMDataset><SRS>"+prj.replaceAll("&","&amp;").replaceAll("<","&lt;")+"</SRS></PAMDataset>"),"attribution.txt":strToU8(credit)});}
 export async function readReference(file,map){
  if(file.size>8e6)throw Error("Reference files must be under 8 MB.");
  let raw;
