@@ -72,9 +72,31 @@ function NumberInput({ label, value, onCommit, testId, allowNegative = false }) 
     {err && <span role="alert" className="block text-red-800 mt-1">{err}</span>}</label>;
 }
 
+
+const NEXT_WORDS = {
+ en: ["Your next steps", "Read the land first, then shape your design. You can return to any step.", "1 · Add your land", "Use the aerial image or import a photo above.", "2 · Place your design", "Draw a row", "Add a zone or element", "3 · Choose plants", "Species wish list", "Explore the plant library", "4 · Refine and grow", "Row and path sizes", "See it grow", "Choose an element on the plan for its implementation guidance. Plant suggestions depend on the information recorded for your land.", "Start with a planting row, then choose its species, roles and spacing.", "Start with zones, access and water, then add gardens and planting rows."],
+ pt: ["Próximos passos", "Observe o terreno primeiro e depois crie o seu desenho. Pode voltar a qualquer passo.", "1 · Adicione o terreno", "Use a imagem aérea ou importe uma fotografia acima.", "2 · Desenhe no plano", "Desenhar uma linha", "Adicionar zona ou elemento", "3 · Escolha plantas", "Lista de plantas desejadas", "Explorar a biblioteca de plantas", "4 · Ajustar e crescer", "Medidas de linhas e caminhos", "Ver crescer", "Selecione um elemento no plano para ver orientações de implementação. As sugestões dependem das informações registadas sobre o terreno.", "Comece por uma linha de plantação e escolha espécies, funções e espaçamentos.", "Comece por zonas, acesso e água e depois adicione hortas e linhas de plantação."],
+ de: ["Ihre nächsten Schritte", "Beobachten Sie zuerst das Gelände und gestalten Sie dann Ihren Plan. Jeder Schritt bleibt zugänglich.", "1 · Gelände hinzufügen", "Nutzen Sie das Luftbild oder laden Sie oben ein Foto hoch.", "2 · Plan gestalten", "Pflanzreihe zeichnen", "Zone oder Element hinzufügen", "3 · Pflanzen auswählen", "Pflanzenwunschliste", "Pflanzenbibliothek erkunden", "4 · Verfeinern und wachsen", "Reihen- und Wegmaße", "Wachstum ansehen", "Wählen Sie ein Element im Plan für Umsetzungshinweise. Pflanzenvorschläge hängen von den Angaben zum Gelände ab.", "Beginnen Sie mit einer Pflanzreihe und wählen Sie Arten, Funktionen und Abstände.", "Beginnen Sie mit Zonen, Zugang und Wasser und ergänzen Sie Gärten und Pflanzreihen."],
+ es: ["Próximos pasos", "Observe primero el terreno y después diseñe. Puede volver a cualquier paso.", "1 · Añada su terreno", "Use la imagen aérea o importe una foto arriba.", "2 · Dibuje su diseño", "Dibujar una línea", "Añadir zona o elemento", "3 · Elija plantas", "Lista de plantas deseadas", "Explorar la biblioteca de plantas", "4 · Ajustar y crecer", "Medidas de líneas y caminos", "Ver crecer", "Seleccione un elemento del plano para ver orientación de implementación. Las sugerencias dependen de los datos registrados del terreno.", "Empiece con una línea de plantación y elija especies, funciones y distancias.", "Empiece por zonas, acceso y agua y después añada huertos y líneas de plantación."]
+};
+function DesignNextSteps({lang, focus, id, onDraw, onElement, onMeasured, onGrow}) {
+ const w = NEXT_WORDS[lang] || (lang?.startsWith("pt") ? NEXT_WORDS.pt : NEXT_WORDS.en);
+ const action = "eden-btn-ghost rounded-full px-4 py-2 min-h-[44px] text-sm inline-flex items-center";
+ return <details className="studio-next mt-3" data-testid="studio-next">
+  <summary>{w[0]}</summary><div className="p-3 grid gap-3">
+   <p className="text-sm">{w[1]}</p><p className="text-sm">{focus === "syntropic" ? w[14] : w[15]}</p>
+   <div><strong>{w[2]}</strong><p className="text-sm">{w[3]}</p></div>
+   <div><strong>{w[4]}</strong><div className="flex flex-wrap gap-2 mt-1"><button className={action} type="button" onClick={onDraw}>{w[5]}</button><button className={action} type="button" onClick={onElement}>{w[6]}</button></div></div>
+   <div><strong>{w[7]}</strong><div className="flex flex-wrap gap-2 mt-1"><Link className={action} to={`/project/${id}/maps`}>{w[8]}</Link><Link className={action} to={`/project/${id}/palette`}>{w[9]}</Link></div></div>
+   <div><strong>{w[10]}</strong><div className="flex flex-wrap gap-2 mt-1"><button className={action} type="button" onClick={onMeasured}>{w[11]}</button><button className={action} type="button" onClick={onGrow}>{w[12]}</button></div></div>
+   <p className="text-sm">{w[13]}</p>
+  </div>
+ </details>;
+}
+
 export default function DesignStudio() {
   const { id } = useParams();
-  const { t, fmtN } = useI18n();
+  const { t, fmtN, lang } = useI18n();
   const [project, setProject] = useState(null);
   const [design, setDesign] = useState(null);
   const [status, setStatus] = useState("saved");
@@ -96,6 +118,7 @@ export default function DesignStudio() {
   const [sectorsOn, setSectorsOn] = useState(false);
   const tips = useTips();
   const [search, setSearch] = useSearchParams();
+  const [mobileQsOpen, setMobileQsOpen] = useState(false);
   const [showQs, setShowQs] = useState(() => search.get("qs") === "1" || (tips.enabled && !tips.isSeen("studio-quickstart")));
   const [scalingId, setScalingId] = useState(null);
   const [aerialOpen,setAerialOpen]=useState(false);
@@ -314,7 +337,7 @@ export default function DesignStudio() {
   const quickStartEl = <QuickStartGuide status={qs} focus={design.focus} hasMap={!!activeMap} onClose={() => setShowQs(false)} onHide={hideQs}
         actions={{ importMap: () => fileRef.current?.click(), setScale: () => activeMap && setScalingId(activeMap.id), chooseFocus,
           drawRow: () => startTool("row"), sketch: () => startTool("element", "sketch_line"), contour: () => startTool("element", "contour_line"), addElement: () => startTool("element", ""),
-          grow: () => { setTab("plan"); setStageIdx(Math.max(0, STAGES.findIndex(x => x.id === "y3"))); document.querySelector('[data-testid="studio-timeline"]')?.scrollIntoView({ block: "center" }); } }} />;
+          grow: () => { setExpanded(true); setTab("plan"); setStageIdx(Math.max(0, STAGES.findIndex(x => x.id === "y3"))); setTimeout(() => document.querySelector('[data-testid="studio-timeline"]')?.scrollIntoView({ block: "center" }), 50); } }} />;
   const statusText = status === "saving" ? t("st.saving") : status === "failed" ? t("st.failed") : t("st.saved");
   const meas = selRow ? rowMeasurement(selRow, plan.basemap) : null;
   const rowPlants = selRow ? scenario.plants.filter(p => p.rowId === selRow.id) : [];
@@ -333,7 +356,7 @@ export default function DesignStudio() {
 
       <div className={`mt-3 flex flex-wrap items-center gap-2 ${presentation ? "hidden" : ""}`} data-testid="studio-primary">
         <button type="button" onClick={() => fileRef.current?.click()} className="eden-btn-primary rounded-full px-5 py-2 min-h-[44px] text-sm font-semibold" data-testid="studio-import">{t("qs.import")}</button>
-        <button type="button" aria-expanded={showQs} onClick={() => setShowQs(v => !v)} className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px] text-sm" data-testid="studio-quickstart-btn">{t("qs.open")}</button>
+        <button type="button" aria-expanded={showQs} onClick={() => { setMobileQsOpen(true); setShowQs(v => !v); }} className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px] text-sm" data-testid="studio-quickstart-btn">{t("qs.open")}</button>
         <button className="eden-btn-ghost rounded-full px-4 py-2" data-testid="get-aerial" onClick={()=>setAerialOpen(!aerialOpen)}>Get the aerial image of my land</button>
         <input ref={fileRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-label={t("qs.import")} data-testid="studio-import-input"
           onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; importImage(f); }} />
@@ -352,7 +375,7 @@ export default function DesignStudio() {
         {!scalingMap.geo && <Calibrate map={scalingMap} onCancel={() => setScalingId(null)}
           onSave={(scale) => { change(d => ({ ...d, basemaps: (d.basemaps || []).map(m => (m.id === scalingMap.id ? { ...m, scale: { ...scale, method: scaleMethod } } : m)) })); setScalingId(null); toast.success(t("qs.scaleSaved")); }} />}
       </div>}
-      {!presentation && showQs && !scalingMap && !wide && quickStartEl}
+      {!presentation && showQs && !scalingMap && !wide && <details className="studio-mobile-guide" open={mobileQsOpen} onToggle={e => setMobileQsOpen(e.currentTarget.open)}><summary>{t("qs.open")}</summary>{quickStartEl}</details>}
 
       <div className={`mt-3 flex flex-wrap items-center gap-2 ${presentation ? "hidden" : ""}`} data-testid="studio-scenarios">
         <span className="text-xs font-semibold">{t("st.scenarios")}</span>
@@ -373,7 +396,7 @@ export default function DesignStudio() {
 
       <div className={`mt-3 flex flex-wrap items-center gap-2 ${presentation ? "hidden" : ""}`} role="toolbar" aria-label="Studio tools">
         {/* Views: one row that scrolls sideways on a phone, so the canvas stays near the top. */}
-        <span className="flex gap-2 w-full sm:w-auto overflow-x-auto sm:overflow-visible sm:flex-wrap pb-1 sm:pb-0" data-testid="studio-views">
+        <span className="flex gap-2 w-full sm:w-auto flex-wrap pb-1 sm:pb-0" data-testid="studio-views">
         {["plan", "section", "layers", "seasons", "list", "soil", "compare"].map(v => <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)} data-testid={`studio-tab-${v}`}
           className={`shrink-0 rounded-full px-4 py-2 min-h-[44px] text-sm border ${tab === v ? "bg-[color:var(--forest)] text-white border-[color:var(--forest)]" : "eden-btn-ghost"}`}>{t(`st.view.${v}`)}</button>)}
         </span>
@@ -392,7 +415,7 @@ export default function DesignStudio() {
       </div>
       {!presentation && tab==="plan" && <div className="mt-2 flex flex-wrap gap-2 studio-drawers">
         {["layouts","measured"].map(k=><button type="button" key={k} data-testid={"open-"+k} aria-expanded={drawer===k} className="eden-btn-primary rounded-full px-4 py-2 text-sm" onClick={()=>{setPreview([]);setDrawer(drawer===k?"":k);setTool("select");setDraft([]);}}>{t("st."+k)} {drawer===k?"−":"+"}</button>)}
-        <button type="button" className="sm:hidden underline text-xs" onClick={()=>setExpanded(!expanded)}>{t("st.details")} ▾</button>
+        <button type="button" className="sm:hidden eden-btn-ghost rounded-full px-4 py-2 min-h-[44px] text-xs" onClick={()=>setExpanded(!expanded)}>{t("st.details")} ▾</button>
         {drawer==="layouts" && <section className="w-full rounded-2xl p-3 bg-[#f8f3e7]">
           <p className="text-sm mb-2">{t("st.placeArt")}</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">{Object.keys(ELEMENTS).filter(k=>ELEMENTS[k].art).map(k=><button key={k} type="button" data-testid={"layout-"+k} className="rounded-xl border bg-white/70 hover:bg-[#ecf1df] text-sm p-2 text-center" onClick={()=>{setDrawer("");setElementType(k);setViewFilter("all");setTool("element");}}>
@@ -436,6 +459,10 @@ export default function DesignStudio() {
               labelFor={(p) => (mode === "symbols" ? null : mode === "names" ? shortName(nameOf(p.speciesKey)) : design.species?.[p.speciesKey]?.code || ROLES.find(r => r.id === p.role)?.code)}
               fillFor={(p) => appearance(mode, p).fill}
               symbolFor={mode === "symbols" ? (p, r) => { const pl = PLANT_MAP[p.speciesKey]; const S = { tree: TreeSymbol, shrub: ShrubSymbol, herb: HerbSymbol, climber: ClimberSymbol }[pl?.symbol] || ShrubSymbol; return <S cx={p.x} cy={p.y} r={r * (pl?.symbol === "tree" ? 1.3 : 1)} kind={pl?.treeKind} />; } : undefined} />
+            {!presentation && <DesignNextSteps lang={lang} focus={design.focus} id={id}
+              onDraw={() => startTool("row")} onElement={() => startTool("element", "")}
+              onMeasured={() => { setDrawer("measured"); setTool("select"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+              onGrow={() => { setExpanded(true); setStageIdx(4); setTimeout(() => document.querySelector('[data-testid="studio-timeline"]')?.scrollIntoView({block:"center", behavior:"smooth"}), 50); }} />}
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
               <label className="flex items-center gap-2">{t("st.filter")}
                 <select value={viewFilter} onChange={e => setViewFilter(e.target.value)} data-testid="studio-filter" className="rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px]">

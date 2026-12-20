@@ -113,10 +113,11 @@ export default function Landing() {
                 <div className="mt-3 grid gap-2">
                   <Link to="/design?new=1&focus=permaculture" className="eden-btn-primary rounded-2xl px-5 py-3 min-h-[44px] text-sm block" data-testid="fd-new-permaculture">
                     <span className="block font-semibold">{t("fd.new.pf")}</span><span className="block text-xs opacity-90 mt-0.5">{t("fd.new.pfHint")}</span></Link>
+                  <Link to="/design?new=1&focus=syntropic" className="eden-btn-ghost rounded-2xl px-5 py-3 min-h-[44px] text-sm block" data-testid="fd-new-syntropic"><span className="block font-semibold">{t("clear.syntropic")}</span><span className="block text-xs mt-0.5">{t("clear.syntropicHint")}</span></Link>
                   <Link to="/design?new=1&focus=water" className="eden-btn-ghost rounded-2xl px-5 py-3 min-h-[44px] text-sm block" data-testid="fd-new-water">
                     <span className="block font-semibold">{t("fd.new.water")}</span><span className="block text-xs mt-0.5 text-[color:var(--ink-soft)]">{t("fd.new.waterHint")}</span></Link>
                 </div>
-                <Link to="/design" className="underline text-sm mt-3 inline-flex items-center min-h-[44px]" data-testid="open-design">{t("fd.new.last")}</Link>
+                <Link to="/design" className="eden-btn-ghost rounded-full px-4 py-2 text-sm mt-3 inline-flex items-center min-h-[44px]" data-testid="open-design">{t("fd.new.last")}</Link>
               </div>
               <div className="parchment-card rounded-2xl p-4" data-testid="fd-import">
                 <h3 className="serif text-xl text-[color:var(--forest-dark)]">{t("fd.import.t")}</h3>
