@@ -1,6 +1,8 @@
 // Regenerative design elements placed on the plan, in metres. Every dimension is editable.
 // shape: area (rectangle x,y,w,h, rotation) · line (points, width) · point (x,y, r)
 // gate "water": ponds, swales and drainage need the water and earthworks acknowledgement before they are placed.
+import { WICKING_DEFAULTS } from "@/rules/gardenWater";
+
 export const ELEMENT_CATEGORIES = ["sketch", "zones", "water", "growing", "habitat", "animals", "access", "structures"];
 export const ELEMENTS = {
   // Reading the land and sketching ideas: observations, never earthworks (no water gate, no levels inferred).
@@ -28,6 +30,9 @@ export const ELEMENTS = {
   drainage_corridor: { cat: "water", shape: "line", widthM: 3, fill: "rgba(59,123,126,.25)", gate: "water" },
   irrigation_line: { cat: "water", shape: "line", widthM: 0.2, fill: "#2f6f9a" },
   water_tank: { cat: "water", shape: "point", r: 1.5, fill: "#9cc3d4" },
+  // A bed watered from below by a lined reservoir; an unglazed clay pot buried to its neck (r = middle of its reach).
+  wicking_bed: { cat: "growing", shape: "area", w: 1.2, h: 2.4, fill: "rgba(95,150,170,.45)", stroke: "#3d6f80", defaultLabel: true },
+  olla: { cat: "water", shape: "point", r: 0.4, fill: "rgba(184,116,74,.45)", stroke: "#8a4f2c", defaultLabel: true },
   fertility_island: { cat: "growing", shape: "point", r: 3, fill: "rgba(107,143,90,.35)" },
   orchard_block: { cat: "growing", shape: "area", w: 25, h: 15, fill: "rgba(107,143,90,.18)" },
   nursery: { cat: "growing", shape: "area", w: 6, h: 4, fill: "rgba(104,153,115,.35)", stroke: "#426a52", defaultLabel: true },
@@ -59,7 +64,8 @@ export function newElement(type, at, { id, zoneNumber, points } = {}) {
   if (!def) throw new Error(`unknown element ${type}`);
   const eid = id || `e${Date.now().toString(36)}${(counter++).toString(36)}`;
   const base = { id: eid, type, name: "", notes: "", status: "proposed" };
-  if (def.shape === "area") return { ...base, x: at[0] - def.w / 2, y: at[1] - def.h / 2, w: def.w, h: def.h, rotation: 0, ...(type === "zone" ? { number: zoneNumber || 1 } : {}) };
+  if (def.shape === "area") return { ...base, x: at[0] - def.w / 2, y: at[1] - def.h / 2, w: def.w, h: def.h, rotation: 0,
+    ...(type === "zone" ? { number: zoneNumber || 1 } : type === "wicking_bed" ? { ...WICKING_DEFAULTS } : {}) };
   if (def.shape === "line") return { ...base, points: points?.length >= 2 ? points : [[at[0] - 5, at[1]], [at[0] + 5, at[1]]], widthM: def.widthM,
     ...(type === "path" ? { surface: "woodchip" } : type === "machinery_route" ? { surface: "dirt" } : type === "windbreak" ? { heightM: 8, densityPct: 50 } : {}) };
   return { ...base, x: at[0], y: at[1], r: def.r };
