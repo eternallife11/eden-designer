@@ -151,6 +151,8 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
       className={`w-full h-[60vh] min-h-[360px] rounded-2xl border border-[color:var(--stone-dark)] bg-[#f4f1e6] touch-none select-none ${tool === "row" || freehand ? "cursor-crosshair" : "cursor-grab"}`}
       onPointerDown={e => down(e, { kind: "background" })} onPointerMove={move} onPointerUp={up} onWheel={wheel} role="application" aria-label="Design plan">
       {basemap && <image href={basemap.dataUrl} x="0" y="0" width={extent.w} height={extent.h} preserveAspectRatio="none" opacity="0.85" />}
+      {basemap?.terrain && ["shade","contours","flow"].map(k=><image key={k} href={basemap.terrain[k]} width={extent.w} height={extent.h} pointerEvents="none" preserveAspectRatio="none"/>)}
+      {basemap?.reference?.map((line,i)=>line.length===1?<circle key={i} cx={line[0][0]} cy={line[0][1]} r={unit*4} fill="#74499c" pointerEvents="none"/>:<polyline key={i} points={line.map(p=>p.join(",")).join(" ")} fill="none" stroke="#74499c" strokeWidth={unit*2} pointerEvents="none"/>)}
       {!basemap && <g opacity="0.35">{Array.from({ length: Math.ceil(extent.w / 10) + 1 }, (_, i) => <line key={`v${i}`} x1={i * 10} y1="0" x2={i * 10} y2={extent.h} stroke="#b9b29a" strokeWidth={unit} />)}
         {Array.from({ length: Math.ceil(extent.h / 10) + 1 }, (_, i) => <line key={`h${i}`} x1="0" y1={i * 10} x2={extent.w} y2={i * 10} stroke="#b9b29a" strokeWidth={unit} />)}</g>}
       {fire && <FireUnder fire={fire} unit={unit} />}

@@ -12,6 +12,8 @@ import { Tip } from "@/components/onboarding/Tip";
 import { useTips } from "@/components/onboarding/TipsContext";
 import { QuickStartGuide } from "@/components/studio/QuickStartGuide";
 import { Calibrate } from "@/components/studio/ScaleMap";
+import { SiteLayers } from "@/components/studio/SiteLayers";
+import { SiteAerial } from "@/components/studio/SiteAerial";
 import { ScaleMethods, QualityBadge, methodQuality } from "@/components/studio/ScaleMethods";
 import { quickStartStatus } from "@/design/quickStart";
 import { useWide } from "@/hooks/useWide";
@@ -107,6 +109,7 @@ export default function DesignStudio() {
   const [search, setSearch] = useSearchParams();
   const [showQs, setShowQs] = useState(() => search.get("qs") === "1" || (tips.enabled && !tips.isSeen("studio-quickstart")));
   const [scalingId, setScalingId] = useState(null);
+  const [aerialOpen,setAerialOpen]=useState(false);
   const [scaleMethod, setScaleMethod] = useState("land");
   const [freehand, setFreehand] = useState(false);
   const fileRef = useRef(null);
@@ -342,14 +345,23 @@ export default function DesignStudio() {
       <div className={`mt-3 flex flex-wrap items-center gap-2 ${presentation ? "hidden" : ""}`} data-testid="studio-primary">
         <button type="button" onClick={() => fileRef.current?.click()} className="eden-btn-primary rounded-full px-5 py-2 min-h-[44px] text-sm font-semibold" data-testid="studio-import">{t("qs.import")}</button>
         <button type="button" aria-expanded={showQs} onClick={() => setShowQs(v => !v)} className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px] text-sm" data-testid="studio-quickstart-btn">{t("qs.open")}</button>
+        <button className="eden-btn-ghost rounded-full px-4 py-2" data-testid="get-aerial" onClick={()=>setAerialOpen(!aerialOpen)}>Get the aerial image of my land</button>
         <input ref={fileRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-label={t("qs.import")} data-testid="studio-import-input"
           onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; importImage(f); }} />
       </div>
+      {!presentation && aerialOpen && <SiteAerial onAdd={image=>{
+        if(design.basemaps.length>=MAX_BASEMAPS||totalBytes(design.basemaps)+dataUrlBytes(image.dataUrl)>MAX_TOTAL_BYTES)throw Error(t("mw.maps.full"));
+        const m={...image,id:uid("map-"),area:"whole",areaName:"",addedAt:new Date().toISOString()};
+        change(d=>({...d,basemaps:[...d.basemaps,m],scenarios:{...d.scenarios,[sid]:{...d.scenarios[sid],basemapId:m.id}}}));
+        setScalingId(null);setAerialOpen(false);setTab("plan");setTool("select");
+      }}/>}
+      {activeMap?.geo && <SiteLayers key={activeMap.id} map={activeMap} scenario={scenario} patch={patch=>change(d=>({...d,basemaps:d.basemaps.map(m=>m.id===activeMap.id?{...m,...patch}:m)}))}/>}
+      {activeMap?.geo && <p className="text-xs">↑ Grid north · {activeMap.geo.crs} · {activeMap.scale.mPerPx.toFixed(3)} m/px · {activeMap.geo.credit}</p>}
       {!presentation && scalingMap && <div ref={scaleRef} className="mt-3 rounded-2xl bg-white/70 p-3 scroll-mt-4" data-testid="studio-scale-panel">
         <h2 className="serif text-lg text-[color:var(--forest-dark)]">{t("qs.scale.title", { name: scalingMap.name })}</h2>
-        <ScaleMethods value={scaleMethod} onChange={setScaleMethod} />
-        <Calibrate map={scalingMap} onCancel={() => setScalingId(null)}
-          onSave={(scale) => { change(d => ({ ...d, basemaps: (d.basemaps || []).map(m => (m.id === scalingMap.id ? { ...m, scale: { ...scale, method: scaleMethod } } : m)) })); setScalingId(null); toast.success(t("qs.scaleSaved")); }} />
+        <ScaleMethods value={scaleMethod} onChange={v=>{if(v==="aerial"){setAerialOpen(true);setScalingId(null);}else setScaleMethod(v);}} />
+        {!scalingMap.geo && <Calibrate map={scalingMap} onCancel={() => setScalingId(null)}
+          onSave={(scale) => { change(d => ({ ...d, basemaps: (d.basemaps || []).map(m => (m.id === scalingMap.id ? { ...m, scale: { ...scale, method: scaleMethod } } : m)) })); setScalingId(null); toast.success(t("qs.scaleSaved")); }} />}
       </div>}
       {!presentation && showQs && !scalingMap && !wide && quickStartEl}
 
