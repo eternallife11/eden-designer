@@ -417,3 +417,18 @@ def test_static_serving_is_off_unless_configured_and_never_swallows_api_paths(tm
     finally:
         monkeypatch.delenv("EDEN_SERVE_STATIC")
         importlib.reload(server)
+
+
+# ---------- Living Design: design section ----------
+
+def test_design_section_round_trips_and_bad_shapes_are_refused():
+    design = {"version": 1, "units": "m", "basemaps": [{"id": "m1", "name": "plan", "dataUrl": "data:image/jpeg;base64,AAAA", "w": 10, "h": 10, "scale": {"mPerPx": 0.5}}],
+              "species": {"p02": {"key": "p02", "plantId": "p02", "origin": "client", "requestedQty": 3, "clientText": ["Figueira · 3"]}},
+              "scenarios": {"A": {"id": "A", "zones": [], "elements": [], "rows": [], "plants": [], "seedAreas": []}}, "activeScenario": "A"}
+    pid, token, _ = create({"design": design, "journey": {"marks": {"s8": "done"}}})
+    got = client.get(f"/api/projects/{pid}", headers=auth(token)).json()["state"]
+    assert got["design"] == design and got["journey"]["marks"]["s8"] == "done"
+    bad = client.post("/api/projects", json={"name": "x", "state": {"design": {"basemaps": {}}}})
+    assert bad.status_code == 422 and "basemaps" in bad.text
+    bad2 = client.post("/api/projects", json={"name": "x", "state": {"design": {"scenarios": {"A": {"rows": "nope"}}}}})
+    assert bad2.status_code == 422

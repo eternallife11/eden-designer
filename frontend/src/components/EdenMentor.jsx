@@ -3,11 +3,13 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { askMentor, mentorStatus } from "@/lib/api";
 import { useI18n } from "@/i18n";
+import { FieldGuide } from "@/components/FieldGuide";
 
 // Starter buttons send an intent (so they never depend on keywords) plus the sentence in the current language.
 export const DEFAULT_STARTERS = [
   { intent: "rows", key: "mentor.s.rows" }, { intent: "chickens", key: "mentor.s.chickens" },
   { intent: "next", key: "mentor.s.next" }, { intent: "unknown", key: "mentor.s.unknown" },
+  { intent: "winterGuide", key: "mentor.s.winterGuide" }, { intent: "rain", key: "mentor.s.rain" }, { intent: "roads", key: "mentor.s.roads" },
 ];
 
 export function EdenMentor({ projectId, page = "designer", compact = false, starters = DEFAULT_STARTERS }) {
@@ -70,6 +72,7 @@ export function EdenMentor({ projectId, page = "designer", compact = false, star
       {answer && <div className="mt-4 rounded-2xl border border-[color:var(--moss)]/40 bg-white/45 p-4" data-testid="mentor-answer" aria-live="polite">
         <div className="text-[10px] uppercase tracking-widest text-[color:var(--moss)]" data-testid="mentor-answer-mode">{modeLabel}</div>
         <p className="text-sm whitespace-pre-wrap mt-2 leading-relaxed">{answer}</p>
+        {result?.guide && <div className="mt-3 rounded-2xl border border-[color:var(--stone-dark)] bg-white/40 p-3" data-testid="mentor-guide"><FieldGuide id={result.guide} compact headingLevel={3} /></div>}
         {missing.length > 0 && <div className="mt-3 text-xs" data-testid="mentor-missing"><strong>{t("mentor.missing")}</strong><ul className="list-disc ml-5 mt-1">{missing.map(m => <li key={m}>{m}</li>)}</ul></div>}
         {truth && <p className="text-[10px] text-[color:var(--ink-soft)] mt-3 pt-3 border-t border-[color:var(--stone-dark)]">{truth}</p>}
       </div>}

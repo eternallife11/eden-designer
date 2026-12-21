@@ -4,7 +4,7 @@ import { defineStrings } from "../core";
 export default defineStrings({
   en: {
     "common.cancel": "Cancel",
-    "common.close": "Close",
+    "common.close": "Close", "common.confirm": "Continue",
     "common.retry": "Try again",
     "common.loading": "Loading…",
     "common.save": "Save",
@@ -140,7 +140,7 @@ export default defineStrings({
 
   pt: {
     "common.cancel": "Cancelar",
-    "common.close": "Fechar",
+    "common.close": "Fechar", "common.confirm": "Continuar",
     "common.retry": "Tentar novamente",
     "common.back": "Voltar",
     "common.unknown": "Ainda não sei",

@@ -396,6 +396,7 @@ async def load_authorized(project_id: str, token: Optional[str]) -> Dict[str, An
 
 async def insert_new_project(name: str, pathway: str, state: Dict[str, Any]) -> Dict[str, Any]:
     ensure_state_size(state)
+    validate_known_sections(state)
     token = new_token()
     p = Project(name=name, pathway=pathway, state=state)
     doc = p.model_dump()
@@ -496,6 +497,7 @@ async def update_project(project_id: str, payload: ProjectUpdate, x_eden_project
         changes["pathway"] = payload.pathway
     if payload.state is not None:
         ensure_state_size(payload.state)
+        validate_known_sections(payload.state)
         changes["state"] = payload.state
         changes["state_meta"] = {k: revision + 1 for k in payload.state.keys()}
     result = await db.projects.update_one({"id": project_id, "revision": doc.get("revision")}, {"$set": changes})
@@ -510,6 +512,7 @@ async def patch_project_state(project_id: str, payload: StatePatch, x_eden_proje
     """Scoped save: only the named top-level sections change. Edits to other sections made elsewhere are kept.
     A 409 is returned only when another save changed one of the same sections after base_revision."""
     touched = set(payload.set.keys()) | set(payload.unset)
+    validate_known_sections(payload.set)
     bad = [k for k in touched if not valid_state_key(k)]
     if bad:
         raise HTTPException(status_code=422, detail=f"Invalid state section name: {bad[0]}")
@@ -597,6 +600,16 @@ def validate_known_sections(state: Dict[str, Any]) -> None:
     intake = state.get("intake")
     if intake is not None:
         need(isinstance(intake, dict), "intake", "expected an object")
+    design = state.get("design")
+    if design is not None:
+        need(isinstance(design, dict), "design", "expected an object")
+        need(isinstance(design.get("basemaps", []), list), "design", "basemaps must be a list")
+        need(isinstance(design.get("species", {}), dict), "design", "species must be an object")
+        need(isinstance(design.get("scenarios", {}), dict), "design", "scenarios must be an object")
+        for sid, sc in (design.get("scenarios") or {}).items():
+            need(isinstance(sc, dict), "design", f"scenario {sid} must be an object")
+            for part in ("zones", "elements", "rows", "plants", "seedAreas"):
+                need(isinstance(sc.get(part, []), list), "design", f"scenario {sid}: {part} must be a list")
 
 
 @api.get("/version")

@@ -1,0 +1,82 @@
+[
+ {
+  "status": "PASS",
+  "check": "the three demo directions are built as scenarios A, B and C",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "editing scenario B never changes scenario A",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the chosen scenario is remembered",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "scenario A appears in the comparison",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "scenario B appears in the comparison",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "scenario C appears in the comparison",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the comparison shows quantities, care ranges, costs and growth",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the report has the overview and a planting plan per row",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the numbered zoning plan lists the zones",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "biomass and materials are estimated from the edges and rows",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the plant list downloads as CSV with codes",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the printed report contains every section",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the report keeps observed facts, client wishes, proposals and unknowns apart",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the report says it is a concept and growth is illustrative",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "no private client names appear in the sample report",
+  "evidence": ""
+ },
+ {
+  "status": "NOT TESTED",
+  "check": "printing on a real printer",
+  "evidence": "human check"
+ }
+]

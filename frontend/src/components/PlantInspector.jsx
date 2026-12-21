@@ -1,3 +1,4 @@
+import { LocalText } from "@/i18n/LocalText";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { functionsFor, whatLater, alternativesFor } from "@/data/plants";
@@ -45,7 +46,7 @@ export function PlantInspector({ plant, open, onOpenChange, inShortlist, onToggl
 
         <div className="flex flex-wrap gap-1.5" data-testid="inspector-badges">
           {badges.map(b => <span key={b.key} className="text-[10px] uppercase tracking-wide px-2 py-1 rounded-full" style={{ background: `${b.tone}22`, color: b.tone, border: `1px solid ${b.tone}66` }}>{b.label}</span>)}
-          {plant.protected && <span className="chip chip-warn">protected</span>}
+          {plant.protected && <span className="chip chip-warn"><LocalText id="ui.964cab4bb4a5"/></span>}
         </div>
 
         <div className="mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-3">
@@ -61,12 +62,12 @@ export function PlantInspector({ plant, open, onOpenChange, inShortlist, onToggl
         </div>
 
         <div className="mt-3 rounded-xl border border-[color:var(--moss)]/40 bg-[color:var(--moss)]/10 p-3">
-          <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">Spacing truth note</div>
+          <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]"><LocalText id="ui.4fddedb09aef"/></div>
           <p className="text-xs text-[color:var(--ink-soft)] mt-1">{spacingTruth(plant)}</p>
         </div>
 
         <div className="mt-3 rounded-xl border border-[color:var(--honey)]/50 bg-[color:var(--honey)]/10 p-3">
-          <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">Temperature truth note</div>
+          <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]"><LocalText id="ui.8a05731d7bbe"/></div>
           <p className="text-xs text-[color:var(--ink-soft)] mt-1">{plant.temperatureNote || "Temperature is an approximate design filter. Cultivar/rootstock, plant age, cold duration, wind, wet soil, acclimation and microclimate can change real survival."}</p>
         </div>
 
@@ -77,15 +78,15 @@ export function PlantInspector({ plant, open, onOpenChange, inShortlist, onToggl
           <Row label="Management / pruning">{plant.management}</Row>
           <Row label="What happens later">{whatLater(plant)}</Row>
           {plant.notes && <Row label="Field note">{plant.notes}</Row>}
-          {cautions.length > 0 && <div className="rounded-xl p-3" style={{ background: "rgba(201,116,85,0.1)", border: "1px solid rgba(201,116,85,0.4)" }}><div className="uppercase tracking-widest text-[10px]" style={{ color: "#7a3620" }}>Cautions</div><ul className="mt-1 text-sm list-disc list-inside" style={{ color: "#7a3620" }}>{Array.from(new Set(cautions)).map((c, i) => <li key={i}>{c}</li>)}</ul></div>}
+          {cautions.length > 0 && <div className="rounded-xl p-3" style={{ background: "rgba(201,116,85,0.1)", border: "1px solid rgba(201,116,85,0.4)" }}><div className="uppercase tracking-widest text-[10px]" style={{ color: "#7a3620" }}><LocalText id="ui.7e23b5bfe1d7"/></div><ul className="mt-1 text-sm list-disc list-inside" style={{ color: "#7a3620" }}>{Array.from(new Set(cautions)).map((c, i) => <li key={i}>{c}</li>)}</ul></div>}
         </div>
 
-        {alts.length > 0 && <div className="mt-4"><div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">Alternatives in a similar role</div><div className="mt-2 flex flex-wrap gap-2">{alts.map(a => <button key={a.id} onClick={() => onSelectAlternative?.(a)} data-testid={`inspector-alt-${a.id}`} className="text-xs px-3 py-1.5 rounded-full eden-btn-ghost">{a.common}</button>)}</div></div>}
+        {alts.length > 0 && <div className="mt-4"><div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]"><LocalText id="ui.b42109143773"/></div><div className="mt-2 flex flex-wrap gap-2">{alts.map(a => <button key={a.id} onClick={() => onSelectAlternative?.(a)} data-testid={`inspector-alt-${a.id}`} className="text-xs px-3 py-1.5 rounded-full eden-btn-ghost">{a.common}</button>)}</div></div>}
 
         <div className="mt-4 rounded-xl border border-[color:var(--stone-dark)] bg-white/45 p-3">
           <div className="flex flex-wrap items-center gap-2"><EvidenceBadge value={plant.evidence} /><span className="text-xs text-[color:var(--ink-soft)]">{ev.description}</span></div>
-          <p className="text-[11px] text-[color:var(--ink-soft)] mt-2">Plant suitability still depends on actual soil, water, microclimate, cultivar/rootstock, fire context and management.</p>
-          {sources.length > 0 && <div className="mt-3 space-y-2">{sources.map((s, i) => <div key={`${s.label}-${i}`} className="text-[11px] text-[color:var(--ink-soft)]"><strong>{s.label}:</strong> {s.note} {s.url && <a href={s.url} target="_blank" rel="noreferrer" className="underline">Source</a>}</div>)}</div>}
+          <p className="text-[11px] text-[color:var(--ink-soft)] mt-2"><LocalText id="ui.aa5b1049be13"/></p>
+          {sources.length > 0 && <div className="mt-3 space-y-2">{sources.map((s, i) => <div key={`${s.label}-${i}`} className="text-[11px] text-[color:var(--ink-soft)]"><strong>{s.label}:</strong> {s.note} {s.url && <a href={s.url} target="_blank" rel="noreferrer" className="underline"><LocalText id="ui.6da13addb000"/></a>}</div>)}</div>}
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-end gap-3">

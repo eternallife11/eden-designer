@@ -103,6 +103,7 @@ export default defineStrings({
     "planner.element.trellis": "Trellis / climber frame",
     "planner.element.chicken_coop": "Chicken coop",
     "planner.element.chicken_tractor": "Mobile chicken tractor",
+    "planner.element.well": "Well", "planner.element.borehole": "Borehole", "planner.element.raised_coop": "Raised chicken coop with run",
     "planner.element.duck_shelter": "Duck shelter / night house",
     "planner.element.paddock": "Managed paddock",
     "planner.element.beehives": "Beehives / pollinator station",
@@ -277,6 +278,7 @@ export default defineStrings({
     "planner.element.trellis": "Treliça",
     "planner.element.chicken_coop": "Galinheiro",
     "planner.element.chicken_tractor": "Galinheiro móvel",
+    "planner.element.well": "Poço", "planner.element.borehole": "Furo", "planner.element.raised_coop": "Galinheiro elevado com parque",
     "planner.element.duck_shelter": "Abrigo para patos",
     "planner.element.paddock": "Parcela de pastoreio",
     "planner.element.beehives": "Colmeias",
@@ -352,6 +354,7 @@ export default defineStrings({
     "baseMap.note": "Uma imagem é uma referência. Uma distância conhecida pode ser medida, mas uma imagem calibrada não estabelece um levantamento dos limites ou do terreno."
   },
   "pt-BR": {
+    "planner.element.borehole": "Poço artesiano",
     "baseMap.title": "Onde obter o mapa de base",
     "baseMap.draw": "Desenhe: caminhe e esboce os limites, fotografe o desenho, envie a imagem e informe uma distância conhecida.",
     "baseMap.atlas": "IPR Atlas da Terracrua Design: explore relevo, água, solos, risco de incêndio e restrições em Portugal. Confirme disponibilidade e preços com o fornecedor.",

@@ -1,5 +1,7 @@
 # Review environment for Eden Designer. Two clearly separate modes (choose one with --profile):
 #   review  - projects are KEPT in the named volume "eden_review_db" (survives stop/restart; deleted only by `docker volume rm`)
+#   testers - for invited friends over Cloudflare Access: its OWN kept volume "eden_testers_db" and port 8090, so client
+#             projects in "review" are never on the server that friends can reach
 #   sample  - disposable: database lives in memory (tmpfs) and is ERASED when the container stops; every page shows a warning
 # Nothing here opens a public tunnel; see scripts/review-container.sh.
 services:
@@ -25,5 +27,17 @@ services:
     depends_on: { mongo-sample: { condition: service_healthy } }
     environment: { MONGO_URL: "mongodb://mongo-sample:27017", DB_NAME: eden_sample, EDEN_MODE: sample, CORS_ORIGINS: "" }
     ports: ["127.0.0.1:${EDEN_PORT:-8080}:8000"]
+  mongo-testers:
+    image: mongo:7
+    profiles: ["testers"]
+    volumes: ["eden_testers_db:/data/db"]
+    healthcheck: { test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ping:1})"], interval: 5s, timeout: 5s, retries: 12 }
+  app-testers:
+    build: { context: ., dockerfile: review/Dockerfile, args: { EDEN_COMMIT: "${EDEN_COMMIT:-unknown}", EDEN_BUILT_AT: "${EDEN_BUILT_AT:-unknown}" } }
+    profiles: ["testers"]
+    depends_on: { mongo-testers: { condition: service_healthy } }
+    environment: { MONGO_URL: "mongodb://mongo-testers:27017", DB_NAME: eden_testers, EDEN_MODE: testers, CORS_ORIGINS: "" }
+    ports: ["127.0.0.1:${EDEN_TESTERS_PORT:-8090}:8000"]
 volumes:
   eden_review_db: {}
+  eden_testers_db: {}

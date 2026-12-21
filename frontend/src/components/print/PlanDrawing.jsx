@@ -1,3 +1,4 @@
+import { LandmarkSymbol } from "@/components/LandmarkSymbol";
 import {
   TreeSymbol, ShrubSymbol, HerbSymbol, ClimberSymbol, GroundcoverArea,
   PondConcept, ContourLine, PathLine, BuildingSymbol, CompostSymbol, TankSymbol,
@@ -51,6 +52,7 @@ export function PlanDrawing({ features, site, codes }) {
     if (f.type === "path") return <g key={f.id}><PathLine x1={f.x1} y1={f.y1} x2={f.x2} y2={f.y2} /><Badge x={(f.x1+f.x2)/2} y={(f.y1+f.y2)/2+10} code={c} /></g>;
     if (f.type === "building") return <g key={f.id}><BuildingSymbol x={f.x} y={f.y} w={f.w} h={f.h} /><Badge x={f.x + f.w} y={f.y} code={c} fill="#C97455" /></g>;
     if (f.type === "compost") return <g key={f.id}><CompostSymbol cx={f.cx} cy={f.cy} /><Badge x={f.cx + 12} y={f.cy - 12} code={c} fill="#C97455" /></g>;
+    if (f.type === "landmark" && c) return <g key={f.id}><LandmarkSymbol elementId={f.elementId} x={f.cx} y={f.cy} /><Badge x={f.cx + 17} y={f.cy - 15} code={c} /></g>;
     if (f.type === "tank") return <g key={f.id}><TankSymbol cx={f.cx} cy={f.cy} /><Badge x={f.cx + 12} y={f.cy - 12} code={c} fill="#C97455" /></g>;
     if (f.type === "plant" || f.type === "tree") return <PlantFeature key={f.id} f={f} code={c} />;
     if (f.type === "observation" && OBS_TYPE_MAP[f.obsType]) {

@@ -3,19 +3,23 @@ import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Nav } from "@/components/Nav";
 import { EdenMentor } from "@/components/EdenMentor";
+import { Tip } from "@/components/onboarding/Tip";
 import { getProject, updateProject, cacheProject, readCache } from "@/lib/api";
 import { useI18n } from "@/i18n";
 import { parseDecimal } from "@/i18n/core";
 import { saveFailKey } from "@/lib/saveErrors";
 import { mapLines } from "@/lib/mapFeatures";
 import { PLANT_MAP } from "@/data/plants";
+import { RowDrawing } from "@/components/RowDrawing";
+import { rowLayout } from "@/rules/rowLayout";
 import {
   QUESTION_GROUPS, LAYERS, SAMPLE_ANSWERS, emptyContourRow, rowLength, candidatesFor, quantityFor, layerTotals, layerRole, arrangementOf,
   arrangementExplanation, legalNotice, suggestionsFor, acceptSuggestion, undoLast, establishmentPlan, nextVisitChecklist, provenanceSummary,
   localizeGroups, optionLabel, layerTitle, layerWhy, cautionText,
 } from "@/rules/contourRow";
 
-const MENTOR_STARTERS = ["observe", "diversity", "water", "winter", "assumptions", "next"].map(intent => ({ intent, key: `cr.ui.starter.${intent}` }));
+const MENTOR_STARTERS = ["observe", "diversity", "water", "winter", "assumptions", "next"].map(intent => ({ intent, key: `cr.ui.starter.${intent}` }))
+  .concat([{ intent: "rain", key: "mentor.s.rain" }, { intent: "roads", key: "mentor.s.roads" }]);
 const CONTROL = "mt-1 w-full rounded-xl border border-[color:var(--stone-dark)] bg-white/70 px-3 py-3 text-base";
 
 /** Decimal text input: accepts one decimal comma or point, rejects ambiguous text (for example 1.234) instead of guessing. */
@@ -149,6 +153,7 @@ export default function ContourRow() {
       </section>
 
       {/* Where am I, is it saved, what is unknown, what next */}
+      <div className="mt-4 grid gap-2 max-w-3xl"><Tip id="saving" /><Tip id="unknown" /></div>
       <section className="mt-5 parchment-card rounded-2xl p-3 sm:p-4" aria-label={t("cr.ui.step", { n: step + 1, total: STEPS.length })} data-testid="cr-summary-strip">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div className="text-sm"><strong data-testid="cr-progress-text">{t("cr.ui.step", { n: step + 1, total: STEPS.length })}</strong> · <span className="text-[color:var(--ink-soft)]">{t("cr.ui.workingOn")}: {current.title}</span></div>
@@ -172,6 +177,7 @@ export default function ContourRow() {
           {group && <>
             <h2 ref={headingRef} tabIndex={-1} className="serif text-2xl text-[color:var(--forest-dark)] outline-none">{group.title}</h2>
             <p className="mt-2 text-sm rounded-xl bg-white/55 p-3" data-testid="cr-why"><strong>{t("cr.ui.whyMatters")}</strong>{group.why}</p>
+            {group.id === "line" && <Tip id="wContour" tracks={["water", "food_forest"]} className="mt-4" />}
             {group.id === "line" && <div className="mt-4 rounded-2xl border border-[color:var(--stone-dark)] p-3 text-sm" data-testid="cr-map-lines">
               <strong>{t("cr.ui.mapLines")}</strong>
               {lines.length ? <ul className="mt-2 space-y-2">{lines.map(l => <li key={l.id} className="flex flex-wrap items-center gap-2">
@@ -190,6 +196,7 @@ export default function ContourRow() {
           </>}
 
           {current.id === "plants" && <>
+            <div className="mb-3 grid gap-2"><Tip id="ffLayers" tracks={["food_forest", "general"]} /><Tip id="ffSupport" tracks={["food_forest"]} /><Tip id="ffSpacing" tracks={["food_forest"]} /></div>
             <h2 ref={headingRef} tabIndex={-1} className="serif text-2xl text-[color:var(--forest-dark)] outline-none">{t("cr.ui.plants.h")}</h2>
             <p className="mt-2 text-sm rounded-xl bg-white/55 p-3"><strong>{t("cr.ui.plants.why.label")}</strong>{t("cr.ui.plants.why")}</p>
             <div className="mt-3 text-xs rounded-xl bg-white/55 p-3" data-testid="cr-legal-notice"><strong>{t("cr.ui.legalHeading")}: </strong>{legalNotice(row, t)}</div>
@@ -237,6 +244,11 @@ export default function ContourRow() {
                 : t("cr.ui.plan.totalsRow", { layer: layerTitle(t, l.layer), plants: l.plants, min: l.min, max: l.max })}</li>)}</ul>
             </>}
             <p className="mt-2 text-xs text-[color:var(--ink-soft)]">{t("cr.qty.note")}</p>
+            {row.members.length > 0 && <div className="mt-4 rounded-2xl border border-[color:var(--stone-dark)] bg-white/40 p-3" data-testid="cr-row-drawing">
+              <h3 className="serif text-xl">{t("rp.drawing.h")}</h3>
+              <RowDrawing layout={rowLayout(row, t)} />
+              <Link to={`/project/${id}/planting-day`} className="mt-3 inline-flex eden-btn-primary rounded-full px-5 py-3 min-h-[44px]" data-testid="cr-to-planting-day">{t("rp.open")}</Link>
+            </div>}
             {plan.phases.map(ph => <div key={ph.id} className="mt-4"><h3 className="serif text-xl">{ph.title}</h3><ul className="list-disc ml-5 mt-1 text-sm space-y-1">{ph.tasks.map(x => <li key={x}>{x}</li>)}</ul></div>)}
             <h3 className="serif text-xl mt-4">{t("cr.ui.plan.materials")}</h3><ul className="list-disc ml-5 mt-1 text-sm">{plan.materials.map(x => <li key={x}>{x}</li>)}</ul>
             <h3 className="serif text-xl mt-4">{t("cr.ui.plan.visit")}</h3><ul className="list-disc ml-5 mt-1 text-sm" data-testid="cr-next-visit">{nextVisitChecklist(row, t).map(x => <li key={x}>{x}</li>)}</ul>

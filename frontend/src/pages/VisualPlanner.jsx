@@ -1,5 +1,9 @@
+import { LocalText } from "@/i18n/LocalText";
 import { useT } from "@/i18n";
+import { askConfirm } from "@/lib/confirm";
 import { BaseMapHelp } from "@/components/BaseMapHelp";
+import { LandmarkSymbol } from "@/components/LandmarkSymbol";
+import { LAND_ELEMENTS } from "@/data/landElements";
 import { saveVisualScenario } from "@/data/visualScenarioSave";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -50,21 +54,27 @@ function pointsToPath(points = []) {
   return points.map((p, i) => `${i ? "L" : "M"}${p[0]},${p[1]}`).join(" ");
 }
 
+// New shared markers (well, borehole, coops) may not have a translation yet: fall back to their English label, never a key.
+function elementLabel(t, type, fallback) { const k = `planner.element.${type}`; return t.has?.(k) ? t(k) : (fallback || type); }
+
 function uid(prefix) { return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 100000)}`; }
 
 function Symbol({ item, x, y, selected }) {
   const t = useT();
   const stroke = selected ? "#C97455" : "#2F5D3A";
   const fill = selected ? "rgba(201,116,85,.12)" : "rgba(245,239,221,.88)";
-  const label = item?.label === findElement(item?.type)?.label && item?.type ? t(`planner.element.${item.type}`) : item?.label || item?.type || "Element";
+  const label = item?.label === findElement(item?.type)?.label && item?.type ? elementLabel(t, item.type, item.label) : item?.label || item?.type || "Element";
   const s = item?.symbol || item?.type;
 
   if (s === "pond") return <g><ellipse cx={x} cy={y} rx="54" ry="34" fill="rgba(59,123,126,.26)" stroke="#3B7B7E" strokeWidth={selected ? 4 : 2}/><text x={x} y={y+4} textAnchor="middle" fontSize="14" fill="#23545a">{t("planner.pond_concept")}</text></g>;
   if (s === "halfmoon") return <g><path d={`M${x-55},${y+15} Q${x},${y-55} ${x+55},${y+15}`} fill="none" stroke="#3B7B7E" strokeWidth={selected ? 6 : 4}/><circle cx={x} cy={y-2} r="9" fill="#6B8F5A"/><text x={x} y={y+34} textAnchor="middle" fontSize="12">{t("planner.halfmoon")}</text></g>;
   if (s === "island" || s === "tree_guild") return <g><circle cx={x} cy={y} r="54" fill="rgba(107,143,90,.17)" stroke={stroke} strokeWidth={selected ? 4 : 2} strokeDasharray="7 5"/><circle cx={x} cy={y} r="17" fill="#5C8A55"/><circle cx={x-28} cy={y+18} r="9" fill="#9DBE7E"/><circle cx={x+30} cy={y+15} r="8" fill="#8AA277"/><text x={x} y={y+78} textAnchor="middle" fontSize="13">{t("planner.tree_guild_island")}</text></g>;
   if (s === "bed" || s === "raised_bed") return <g><rect x={x-58} y={y-30} width="116" height="60" rx="10" fill="rgba(157,190,126,.26)" stroke={stroke} strokeWidth={selected ? 4 : 2}/><path d={`M${x-42},${y-12} H${x+42} M${x-42},${y+8} H${x+42}`} stroke="#6B8F5A" strokeWidth="2"/><text x={x} y={y+49} textAnchor="middle" fontSize="12">{t("planner.raised_bed")}</text></g>;
-  if (s === "tractor") return <g><rect x={x-60} y={y-30} width="120" height="60" rx="12" fill="rgba(201,162,107,.18)" stroke={stroke} strokeWidth={selected ? 4 : 2}/><path d={`M${x-45},${y-8} L${x},${y-35} L${x+45},${y-8}`} fill="none" stroke="#8A6B3F" strokeWidth="3"/><circle cx={x-42} cy={y+34} r="8" fill="#664C3C"/><circle cx={x+42} cy={y+34} r="8" fill="#664C3C"/><text x={x} y={y+5} textAnchor="middle" fontSize="13">{t("planner.mobile_chicken_tractor")}</text><text x={x} y={y+54} textAnchor="middle" fontSize="10">{t("planner.move_rest_observe")}</text></g>;
-  if (s === "coop" || s === "duck" || s === "building" || s === "shed" || s === "greenhouse" || s === "nursery") return <g><rect x={x-52} y={y-34} width="104" height="68" rx="9" fill={fill} stroke={stroke} strokeWidth={selected ? 4 : 2}/><path d={`M${x-56},${y-34} L${x},${y-65} L${x+56},${y-34}`} fill="none" stroke="#8A6B3F" strokeWidth="3"/><text x={x} y={y+5} textAnchor="middle" fontSize="13">{label}</text></g>;
+  if (LAND_ELEMENTS[item.type]?.kind === "landmark") return <g>
+    <LandmarkSymbol elementId={item.type} x={x} y={y} selected={selected} scale={2} />
+    <text x={x} y={y+57} textAnchor="middle" fontSize="13">{label}</text>
+  </g>;
+  if (s === "duck" || s === "building" || s === "shed" || s === "greenhouse" || s === "nursery") return <g><rect x={x-52} y={y-34} width="104" height="68" rx="9" fill={fill} stroke={stroke} strokeWidth={selected ? 4 : 2}/><path d={`M${x-56},${y-34} L${x},${y-65} L${x+56},${y-34}`} fill="none" stroke="#8A6B3F" strokeWidth="3"/><text x={x} y={y+5} textAnchor="middle" fontSize="13">{label}</text></g>;
   if (s === "tank") return <g><circle cx={x} cy={y} r="40" fill="rgba(59,123,126,.12)" stroke="#3B7B7E" strokeWidth={selected ? 4 : 2}/><circle cx={x} cy={y} r="30" fill="none" stroke="#3B7B7E"/><text x={x} y={y+4} textAnchor="middle" fontSize="12">{t("planner.tank")}</text></g>;
   if (s === "gate") return <g><line x1={x-50} y1={y} x2={x-8} y2={y} stroke="#6D5A45" strokeWidth="5"/><line x1={x+8} y1={y} x2={x+50} y2={y} stroke="#6D5A45" strokeWidth="5"/><path d={`M${x-8},${y} Q${x+8},${y-32} ${x+30},${y-28}`} fill="none" stroke={stroke} strokeWidth="3"/><text x={x} y={y+25} textAnchor="middle" fontSize="11">{t("planner.gate")}</text></g>;
   if (s === "compost" || s === "worms" || s === "biomass") return <g><path d={`M${x-45},${y+25} Q${x},${y-45} ${x+45},${y+25} Z`} fill="rgba(138,107,63,.25)" stroke={stroke} strokeWidth={selected ? 4 : 2}/><text x={x} y={y+48} textAnchor="middle" fontSize="12">{label}</text></g>;
@@ -241,15 +251,16 @@ export default function VisualPlanner() {
           {VISUAL_LAYERS.map(layer => <button key={layer.id} onClick={() => { setLayerId(layer.id); setElementTool(null); }} className={`rounded-full px-3 py-1.5 text-[11px] border ${!elementTool && layerId===layer.id ? "text-white border-transparent" : "eden-btn-ghost"}`} style={!elementTool && layerId===layer.id ? { background: layer.tone } : {}}>{t(`planner.layer.${layer.id}`)}</button>)}
           <button onClick={undoLast} className="eden-btn-ghost rounded-full px-3 py-1.5 text-[11px]">{t("planner.undo")}</button>
           <button onClick={deleteSelected} disabled={!selectedStroke&&!selectedElement} className="eden-btn-ghost rounded-full px-3 py-1.5 text-[11px] disabled:opacity-40">{t("planner.delete_selected")}</button>
-          <button onClick={() => { if(window.confirm(t("planner.clear_this_visual_sketch"))){setStrokes([]);setElements([]);setConcepts([]);} }} className="eden-btn-ghost rounded-full px-3 py-1.5 text-[11px]">{t("planner.clear")}</button>
+          <button onClick={() => { askConfirm(t("planner.clear_this_visual_sketch")).then(ok=>{if(ok){setStrokes([]);setElements([]);setConcepts([]);}}); }} className="eden-btn-ghost rounded-full px-3 py-1.5 text-[11px]">{t("planner.clear")}</button>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
           <span className="chip">{t("planner.finger_mouse_sketch")}</span>
-          <span className="text-[color:var(--ink-soft)]">{t("planner.selected_tool")} {elementTool ? t(`planner.element.${elementTool}`) : t(`planner.layer.${currentLayer.id}`)}</span>
+          <span className="text-[color:var(--ink-soft)]">{t("planner.selected_tool")} {elementTool ? elementLabel(t, elementTool, findElement(elementTool)?.label) : t(`planner.layer.${currentLayer.id}`)}</span>
           {underlay && <label className="flex items-center gap-2">{t("planner.image_opacity")} <input type="range" min="0.15" max="1" step="0.05" value={underlay.opacity ?? .72} onChange={e => setUnderlay(v => ({...v,opacity:Number(e.target.value)}))}/></label>}
         </div>
 
+        {LAND_ELEMENTS[elementTool]?.guidance && <p className="mt-2 text-sm">{LAND_ELEMENTS[elementTool].guidance} <LocalText id="ui.66b4490b09c2"/></p>}
         <div className="mt-3 rounded-2xl overflow-hidden border border-[color:var(--stone-dark)] bg-[color:var(--parchment)] shadow-inner">
           <svg ref={svgRef} viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} className="w-full min-h-[360px] sm:min-h-[520px]" style={{ touchAction:"none", cursor:elementTool?"crosshair":"crosshair" }}
             onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} data-testid="visual-sketch-canvas">
@@ -278,7 +289,7 @@ export default function VisualPlanner() {
       <section className="mt-9">
         <span className="chip">{t("planner.design_element_library")}</span>
         <h2 className="serif text-3xl text-[color:var(--forest-dark)] mt-2">{t("planner.food_water_animals_access_and_habitat_belong")}</h2>
-        <div className="mt-4 grid md:grid-cols-2 xl:grid-cols-3 gap-4">{ELEMENT_CATEGORIES.map(cat => <article key={cat.id} className="parchment-card rounded-2xl p-4"><div className="serif text-xl text-[color:var(--forest-dark)]">{t(`planner.category.${cat.id}`)}</div>{cat.caution&&<p className="text-[10px] text-[color:var(--terracotta)] mt-1">{t("planner.waterCaution")}</p>}<div className="mt-3 flex flex-wrap gap-2">{cat.items.map(item => <button key={item.id} onClick={()=>{setElementTool(item.id);setSelectedElement(null);}} className={`rounded-full px-3 py-1.5 text-[11px] border ${elementTool===item.id?"bg-[color:var(--forest)] text-white border-[color:var(--forest)]":"eden-btn-ghost"}`}>{t(`planner.element.${item.id}`)}{item.movable?" ↔":""}</button>)}</div></article>)}</div>
+        <div className="mt-4 grid md:grid-cols-2 xl:grid-cols-3 gap-4">{ELEMENT_CATEGORIES.map(cat => <article key={cat.id} className="parchment-card rounded-2xl p-4"><div className="serif text-xl text-[color:var(--forest-dark)]">{t(`planner.category.${cat.id}`)}</div>{cat.caution&&<p className="text-[10px] text-[color:var(--terracotta)] mt-1">{t("planner.waterCaution")}</p>}<div className="mt-3 flex flex-wrap gap-2">{cat.items.map(item => <button key={item.id} onClick={()=>{setElementTool(item.id);setSelectedElement(null);}} className={`rounded-full px-3 py-1.5 text-[11px] border ${elementTool===item.id?"bg-[color:var(--forest)] text-white border-[color:var(--forest)]":"eden-btn-ghost"}`}>{elementLabel(t, item.id, item.label)}{item.movable?" ↔":""}</button>)}</div></article>)}</div>
       </section>
 
       <section className="mt-9 grid lg:grid-cols-[1fr_1fr] gap-5 items-start">
