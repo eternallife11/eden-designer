@@ -17,9 +17,11 @@ function reporter() {
   return { R, NT, results, save, failed: () => results.filter(r => r.status === "FAIL").length };
 }
 
-async function newContext(browser, { phone = false, lang, storage, tips = false } = {}) {
+async function newContext(browser, { phone = false, lang, storage, tips = false, serviceWorkers = false } = {}) {
   const opts = phone ? { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } } : { viewport: { width: 1280, height: 900 } };
-  const ctx = await browser.newContext({ ...opts, acceptDownloads: true, locale: lang || "en-GB" });
+  // The beta's offline worker would answer requests the checks route themselves (map styles, axe), so it is
+  // blocked by default; pwa.js turns it on to test the worker itself.
+  const ctx = await browser.newContext({ ...opts, acceptDownloads: true, locale: lang || "en-GB", serviceWorkers: serviceWorkers ? "allow" : "block" });
   if (lang) await ctx.addInitScript((l) => { try { localStorage.setItem("eden.lang", l); } catch {} }, lang);
   // First-visit welcome and tips are off for older checks; onboarding checks pass tips: true to see them as a new visitor.
   if (!tips) await ctx.addInitScript(() => { try { if (!localStorage.getItem("eden.tips.v1")) localStorage.setItem("eden.tips.v1", JSON.stringify({ off: true, welcomed: true, seen: [] })); } catch {} });
