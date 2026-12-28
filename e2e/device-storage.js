@@ -76,16 +76,15 @@ const idbRecords = page => page.evaluate(() => new Promise((resolve, reject) => 
     const ctx = await newContext(browser, { lang: "en" });
     const page = await ctx.newPage(); await prep(page);
     await guard("an old-version project is migrated", async () => {
-      await page.goto(url("/projects"));
-      await page.evaluate(() => {
-        indexedDB.deleteDatabase("eden-designer");
-        localStorage.removeItem("eden.demo.db.v1.migrated");
+      // A fresh browser profile with only the previous version's data, written before the app first loads.
+      await page.addInitScript(() => {
+        if (sessionStorage.getItem("seeded")) return; sessionStorage.setItem("seeded", "1");
         const doc = { id: "old-version-1", name: "Saved by the old version", pathway: "guided", state: { notes: { text: "old" } }, revision: 2,
           created_at: "2026-12-01T10:00:00Z", updated_at: "2026-12-01T10:00:00Z", tokenValue: "oldtoken", stateMeta: { notes: 2 }, nameRevision: 0 };
         localStorage.setItem("eden.demo.db.v1", JSON.stringify({ [doc.id]: doc }));
         localStorage.setItem("eden.projects.v1", JSON.stringify({ [doc.id]: { token: "oldtoken", name: doc.name } }));
       });
-      await page.reload();
+      await page.goto(url("/projects"));
       await page.waitForFunction(() => /Saved by the old version/.test(document.body.innerText), null, { timeout: 20000 });
       const recs = await idbRecords(page);
       R(recs.some(r => r.id === "old-version-1"), "the old project is now in IndexedDB");
