@@ -2,6 +2,7 @@
 // own storage. Used only for the shareable test build (REACT_APP_DEMO=1); the real app always uses the server.
 // Each visitor's projects live on their own device. Nothing is sent anywhere.
 import { companionReply } from "@/lib/companion";
+import { openDeviceStore, readAll, write, isQuotaError, askPersistence } from "@/lib/deviceStore";
 
 const KEY = "eden.demo.db.v1";
 const FORMAT = "eden-designer-project";
@@ -9,18 +10,51 @@ const MAX_BYTES = 12 * 1024 * 1024;
 const VERSION = { app: "eden-designer", version: process.env.REACT_APP_EDEN_VERSION || "test", commit: process.env.REACT_APP_EDEN_COMMIT || "unknown",
   built_at: process.env.REACT_APP_EDEN_BUILT_AT || "unknown", mode: process.env.REACT_APP_BETA === "1" ? "beta" : "demo", hosted_ai: false };
 
-let memory = null; // used when the browser blocks storage
 const now = () => new Date().toISOString();
 const uuid = () => (window.crypto?.randomUUID ? window.crypto.randomUUID() : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`);
 const token = () => Array.from(window.crypto?.getRandomValues ? window.crypto.getRandomValues(new Uint8Array(24)) : Array.from({ length: 24 }, () => Math.random() * 256 | 0), b => b.toString(16).padStart(2, "0")).join("");
 
-function load() {
-  if (memory) return memory;
-  try { return JSON.parse(window.localStorage.getItem(KEY) || "{}") || {}; } catch { memory = {}; return memory; }
+// Projects live in IndexedDB (lib/deviceStore.js), one record each, held in memory for fast reads.
+// Older versions kept everything under one localStorage key; that copy is migrated once and then left in
+// place untouched as a recovery copy. If IndexedDB is unavailable the old localStorage store is used, and
+// if that is blocked too the projects live in this tab only (the access-key banner already warns then).
+const MIGRATED = KEY + ".migrated";
+let cache = null, mode = "idb", idb = null, starting = null;
+
+function readLocal() { try { return JSON.parse(window.localStorage.getItem(KEY) || "{}") || {}; } catch { return null; } }
+function ready() {
+  if (cache) return Promise.resolve();
+  if (!starting) starting = (async () => {
+    try {
+      idb = await openDeviceStore();
+      cache = await readAll(idb);
+      let migratedAlready = false;
+      try { migratedAlready = !!window.localStorage.getItem(MIGRATED); } catch { /* storage blocked */ }
+      if (!Object.keys(cache).length && !migratedAlready) {
+        const old = readLocal() || {};
+        if (Object.keys(old).length) { await write(idb, { put: Object.values(old) }); cache = { ...old }; }
+        try { window.localStorage.setItem(MIGRATED, now()); } catch { /* keep going */ }
+      }
+      mode = "idb"; askPersistence();
+    } catch {
+      const old = readLocal();
+      cache = old || {}; mode = old ? "local" : "memory";
+    }
+  })();
+  return starting;
 }
-function store(db) {
-  try { window.localStorage.setItem(KEY, JSON.stringify(db)); memory = null; return true; }
-  catch (e) { if (e?.name === "QuotaExceededError" || /quota/i.test(String(e?.message))) return "full"; memory = db; return true; }
+function load() { return cache; }
+/** Saves the named projects; resolves true, or "full" when the device has no room. Never reports a save that did not happen. */
+async function store(db, { put = [], remove = [] } = {}) {
+  if (mode === "idb") {
+    try { await write(idb, { put: put.map(id => db[id]).filter(Boolean), remove }); return true; }
+    catch (e) { if (isQuotaError(e)) return "full"; throw new HttpError(507, "This device could not save the project. Download a backup now."); }
+  }
+  if (mode === "local") {
+    try { window.localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+    catch (e) { if (isQuotaError(e)) return "full"; mode = "memory"; return true; }
+  }
+  return true; // tab-only: the access-key banner tells the person to download a backup
 }
 const pub = (doc) => { const { tokenValue, stateMeta, nameRevision, ...rest } = doc; return rest; };
 const size = (state) => new Blob([JSON.stringify(state)]).size;
@@ -37,13 +71,13 @@ function checkSections(state) {
   }
   for (const k of Object.keys(state)) if (!VALID_KEY.test(k)) throw new HttpError(422, `Invalid state section name: ${k}`);
 }
-function insert(name, pathway, state) {
+async function insert(name, pathway, state) {
   checkSections(state); if (size(state) > MAX_BYTES) throw new HttpError(413, "This project is too large.");
   const db = load(); const t = token(); const ts = now();
   const doc = { id: uuid(), name: String(name || "Untitled Land").slice(0, 200), pathway: pathway || "guided", state, revision: 1, created_at: ts, updated_at: ts, tokenValue: t,
     stateMeta: Object.fromEntries(Object.keys(state).map(k => [k, 1])), nameRevision: 0 };
   db[doc.id] = doc;
-  if (store(db) === "full") throw new HttpError(413, "This browser's storage is full. Remove photos or old test projects.");
+  if (await store(db, { put: [doc.id] }) === "full") { delete db[doc.id]; throw new HttpError(413, "This browser's storage is full. Remove photos or old test projects."); }
   return { ...pub(doc), edit_token: t };
 }
 function authorized(id, headers) {
@@ -54,12 +88,13 @@ function authorized(id, headers) {
   return doc;
 }
 
-function route(method, url, body, headers) {
+async function route(method, url, body, headers) {
+  await ready();
   const path = url.replace(/^https?:\/\/[^/]+/, "").replace(/^\/api/, "").split("?")[0];
   let m;
   if (method === "get" && (path === "/version")) return VERSION;
   if (method === "get" && path === "/mentor/status") return { hosted_key_present: false, hosted_enabled: false, model: null, default_mode: "local-rules" };
-  if (method === "post" && path === "/projects") return insert(body?.name, body?.pathway, body?.state || {});
+  if (method === "post" && path === "/projects") return await insert(body?.name, body?.pathway, body?.state || {});
   if (method === "post" && path === "/projects/lookup") {
     const db = load();
     return (body?.items || []).map(i => db[i.id]).filter((d, k) => d && d.tokenValue === body.items[k].token)
@@ -69,17 +104,19 @@ function route(method, url, body, headers) {
     if (body?.format !== FORMAT) throw new HttpError(422, "This file is not an Eden Designer project export.");
     if (body?.version !== 1) throw new HttpError(422, `Unsupported export version ${body?.version}.`);
     const st = body.project?.state; if (!st || typeof st !== "object") throw new HttpError(422, "The export has no project state.");
-    return insert(body.project.name || "Imported land", body.project.pathway, st);
+    return await insert(body.project.name || "Imported land", body.project.pathway, st);
   }
   if ((m = path.match(/^\/projects\/([^/]+)$/))) {
     const doc = authorized(m[1], headers);
     if (method === "get") return pub(doc);
-    if (method === "delete") { const db = load(); delete db[doc.id]; store(db); return { deleted: 1 }; }
+    if (method === "delete") { const db = load(); const prev = db[doc.id]; delete db[doc.id]; try { await store(db, { remove: [doc.id] }); } catch (e) { db[doc.id] = prev; throw e; } return { deleted: 1 }; }
     if (method === "put") {
       if (body?.base_revision != null && body.base_revision !== doc.revision) throw new HttpError(409, { message: "This project changed elsewhere.", current_revision: doc.revision });
-      const db = load(); const d = db[doc.id]; d.revision += 1; d.updated_at = now();
+      const db = load(); const prev = { ...db[doc.id] }; const d = { ...prev }; d.revision += 1; d.updated_at = now();
       if (body?.name != null) d.name = body.name; if (body?.state) { checkSections(body.state); d.state = body.state; d.stateMeta = Object.fromEntries(Object.keys(body.state).map(k => [k, d.revision])); }
-      if (store(db) === "full") throw new HttpError(413, "This browser's storage is full."); return pub(d);
+      db[doc.id] = d;
+      let ok; try { ok = await store(db, { put: [doc.id] }); } catch (e) { db[doc.id] = prev; throw e; }
+      if (ok === "full") { db[doc.id] = prev; throw new HttpError(413, "This browser's storage is full."); } return pub(d);
     }
   }
   if ((m = path.match(/^\/projects\/([^/]+)\/state$/)) && method === "patch") {
@@ -97,11 +134,12 @@ function route(method, url, body, headers) {
     const state = { ...d.state, ...set }; for (const k of unset) delete state[k];
     if (size(state) > MAX_BYTES) throw new HttpError(413, "This project is too large.");
     const rev = d.revision + 1;
-    const prev = { ...d };
+    const prev = { ...d, stateMeta: { ...(d.stateMeta || {}) } };
     d.state = state; d.revision = rev; d.updated_at = now(); d.stateMeta = { ...(d.stateMeta || {}) };
     for (const k of touched) d.stateMeta[k] = rev;
     if (body.name != null) { d.name = body.name; d.nameRevision = rev; }
-    if (store(db) === "full") { db[d.id] = prev; throw new HttpError(413, "This browser's storage is full. Remove photos or old test projects."); }
+    let ok; try { ok = await store(db, { put: [d.id] }); } catch (e) { Object.assign(d, prev); throw e; }
+    if (ok === "full") { Object.assign(d, prev); throw new HttpError(413, "This browser's storage is full. Remove photos or old test projects."); }
     return pub(d);
   }
   if ((m = path.match(/^\/projects\/([^/]+)\/export$/)) && method === "get") {
@@ -124,11 +162,11 @@ function route(method, url, body, headers) {
 /** axios adapter: resolves like a server response, rejects with an axios-style error carrying response.status. */
 export function demoAdapter(config) {
   return new Promise((resolve, reject) => {
-    setTimeout(() => {
+    setTimeout(async () => {
       let body = config.data;
       try { if (typeof body === "string") body = JSON.parse(body); } catch { /* keep raw */ }
       try {
-        const data = JSON.parse(JSON.stringify(route(String(config.method || "get").toLowerCase(), config.url || "", body, config.headers || {})));
+        const data = JSON.parse(JSON.stringify(await route(String(config.method || "get").toLowerCase(), config.url || "", body, config.headers || {})));
         resolve({ data, status: 200, statusText: "OK", headers: {}, config, request: null });
       } catch (e) {
         const status = e instanceof HttpError ? e.status : 500;
