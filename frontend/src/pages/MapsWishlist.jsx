@@ -76,6 +76,7 @@ export default function MapsWishlist() {
 
   return <div className="min-h-screen botanical-page-wash"><Nav project={project} />
     <main className="max-w-5xl mx-auto px-4 sm:px-5 py-6 grid gap-5">
+      <Link to={`/project/${id}/studio`} className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px] inline-flex items-center w-fit">← {t("st.nav")}</Link>
       <section>
         <span className="chip">{t("mw.chip")}</span>
         <h1 className="serif text-3xl sm:text-4xl text-[color:var(--forest-dark)] mt-2">{t("mw.h1")}</h1>
