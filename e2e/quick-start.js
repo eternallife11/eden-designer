@@ -47,6 +47,12 @@ const H = (p) => `${APP}/#${p}`;
     R(/Measured on the land/.test(await t("studio-scale-quality").innerText()), "the plan says how the scale was found, with its quality label", await t("studio-scale-quality").innerText());
     await page.locator(".studio-mobile-guide summary").click();
     R(await t("quick-start").isVisible(), "the quick start opens on the first visit after the scale");
+    // Imported land follows Design my land: six steps; Map and scale ticks itself, Context comes first.
+    R(await t("quick-start").getAttribute("data-path") === "land" && await page.locator('[data-testid^="qs-step-"]').count() === 6, "imported land opens the six Design my land steps");
+    R(await t("qs-step-map").getAttribute("data-done") === "1" && await t("qs-step-context").getAttribute("data-done") === "0", "Map and scale ticks itself; Context is still to do");
+    // The rest of this check follows the short garden steps.
+    await t("qs-switch-path").click();
+    R(await t("quick-start").getAttribute("data-path") === "garden", "the guide can switch to the short garden steps");
     R(await t("qs-step-land").getAttribute("data-done") === "1" && await t("qs-step-scale").getAttribute("data-done") === "1", "steps 1 and 2 tick themselves");
 
     // Water first: mark a contour line point by point.

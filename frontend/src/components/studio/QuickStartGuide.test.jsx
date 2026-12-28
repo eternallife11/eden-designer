@@ -43,3 +43,23 @@ test("'Don't show this again' is remembered on this device", () => {
   act(() => root.render(<I18nProvider><TipsProvider><Harness /></TipsProvider></I18nProvider>));
   expect(q("quick-start")).toBeNull();
 });
+
+test("Design my land shows six steps in design order, each with its real buttons, and can switch path", () => {
+  const place = jest.fn(), setPath = jest.fn(), sunwind = jest.fn();
+  const land = { path: "land", steps: ["context", "map", "water", "sunwind", "access", "planting"],
+    done: { context: false, map: false, water: false, sunwind: false, access: false, planting: false }, next: "context", count: 0 };
+  act(() => root.render(<I18nProvider><TipsProvider><QuickStartGuide status={land} focus={null} hasMap={false}
+    actions={{ ...actions, place, setPath, sunwind, aerial: noop, layouts: noop }} onClose={noop} onHide={noop} /></TipsProvider></I18nProvider>));
+  expect(q("quick-start").getAttribute("data-path")).toBe("land");
+  expect([...host.querySelectorAll('[data-testid^="qs-step-"]')].map(e => e.getAttribute("data-testid"))).toEqual(
+    ["qs-step-context", "qs-step-map", "qs-step-water", "qs-step-sunwind", "qs-step-access", "qs-step-planting"]);
+  act(() => q("qs-building").click());
+  expect(place).toHaveBeenCalledWith("building");
+  act(() => q("qs-step-sunwind").querySelector("button").click());
+  act(() => q("qs-sunwind").click());
+  expect(sunwind).toHaveBeenCalled();
+  act(() => q("qs-step-map").querySelector("button").click());
+  expect(q("qs-scale").disabled).toBe(true);    // the scale waits for a map
+  act(() => q("qs-switch-path").click());
+  expect(setPath).toHaveBeenCalledWith("garden");
+});

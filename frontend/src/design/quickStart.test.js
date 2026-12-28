@@ -1,4 +1,4 @@
-import { quickStartStatus, QS_STEPS } from "./quickStart";
+import { quickStartStatus, QS_STEPS, LAND_STEPS, guidePath } from "./quickStart";
 import { linePath, simplify, fromFreehand, straighten, addBendPoint, SKETCH_TYPES } from "./sketch";
 import { ELEMENTS, newElement, needsWaterGate } from "./elements";
 import { emptyDesign } from "./model";
@@ -12,14 +12,14 @@ describe("quick start steps tick from what is really on the plan", () => {
     expect(s.next).toBe("land");
   });
   test("map, scale, focus, a drawn line and a later stage complete all five", () => {
-    const d = { ...emptyDesign(), focus: "water", basemaps: [{ id: "m1", w: 100, h: 50, scale: { mPerPx: 0.5 } }] };
+    const d = { ...emptyDesign(), path: "garden", focus: "water", basemaps: [{ id: "m1", w: 100, h: 50, scale: { mPerPx: 0.5 } }] };
     const sc = { ...d.scenarios.A, basemapId: "m1", elements: [newElement("contour_line", [10, 10], { points: [[0, 0], [10, 2]] })] };
     const s = quickStartStatus({ design: d, scenario: sc, planSource: "scaled", stageIdx: 4 });
     expect(s.done).toEqual({ land: true, scale: true, mode: true, draw: true, grow: true });
     expect(s.next).toBeNull();
   });
   test("an unscaled map leaves the scale step open", () => {
-    const d = { ...emptyDesign(), basemaps: [{ id: "m1", w: 100, h: 50, scale: null }] };
+    const d = { ...emptyDesign(), path: "garden", basemaps: [{ id: "m1", w: 100, h: 50, scale: null }] };
     const s = quickStartStatus({ design: d, scenario: { ...d.scenarios.A, basemapId: "m1" }, planSource: "unscaled" });
     expect(s.done.land).toBe(true);
     expect(s.next).toBe("scale");
@@ -27,6 +27,47 @@ describe("quick start steps tick from what is really on the plan", () => {
   test("an unknown focus does not count as chosen", () => {
     const d = { ...emptyDesign(), focus: "something" };
     expect(quickStartStatus({ design: d, scenario: d.scenarios.A }).done.mode).toBe(false);
+  });
+});
+
+describe("Design my land: six steps in design order", () => {
+  const map = { id: "m1", w: 100, h: 50, scale: { mPerPx: 0.5 } };
+  const el = (type, at = [10, 10]) => newElement(type, at, type === "contour_line" || type === "path" || type === "sketch_line" ? { points: [[0, 0], [10, 2]] } : {});
+  test("which path a design follows", () => {
+    expect(guidePath(emptyDesign())).toBe("garden");
+    expect(guidePath({ ...emptyDesign(), focus: "water" })).toBe("land");
+    expect(guidePath({ ...emptyDesign(), focus: "permaculture" })).toBe("garden");
+    expect(guidePath({ ...emptyDesign(), basemaps: [map] })).toBe("land");
+    expect(guidePath({ ...emptyDesign(), focus: "water", path: "garden" })).toBe("garden");
+  });
+  test("an imported, unscaled map leaves Context first and Map and scale open", () => {
+    const d = { ...emptyDesign(), basemaps: [{ ...map, scale: null }] };
+    const s = quickStartStatus({ design: d, scenario: { ...d.scenarios.A, basemapId: "m1" }, planSource: "unscaled" });
+    expect(s.path).toBe("land");
+    expect(s.steps).toEqual(LAND_STEPS);
+    expect(LAND_STEPS).toEqual(["context", "map", "water", "sunwind", "access", "planting"]);
+    expect(s.done.map).toBe(false);
+    expect(s.next).toBe("context");
+  });
+  test("each step ticks only from its own kind of work", () => {
+    const d = { ...emptyDesign(), path: "land", basemaps: [map] };
+    const st = (elements, extra = {}) => quickStartStatus({ design: { ...d, ...extra.design }, scenario: { ...d.scenarios.A, basemapId: "m1", elements, ...extra.sc }, planSource: "scaled" }).done;
+    expect(st([el("building")]).context).toBe(true);
+    expect(st([el("building")]).water).toBe(false);
+    expect(st([el("contour_line")]).water).toBe(true);
+    expect(st([el("windbreak")]).sunwind).toBe(true);
+    expect(st([], { design: { guide: { sunwind: true } } }).sunwind).toBe(true);
+    expect(st([el("path")]).access).toBe(true);
+    expect(st([el("mandala")]).planting).toBe(true);
+    expect(st([el("path")]).planting).toBe(false);
+    expect(st([]).map).toBe(true);
+  });
+  test("all six done: nothing next", () => {
+    const d = { ...emptyDesign(), path: "land", basemaps: [map], guide: { sunwind: true } };
+    const sc = { ...d.scenarios.A, basemapId: "m1", elements: ["building", "swale", "path", "orchard_block"].map(t => el(t)) };
+    const s = quickStartStatus({ design: d, scenario: sc, planSource: "scaled" });
+    expect(s.count).toBe(6);
+    expect(s.next).toBeNull();
   });
 });
 

@@ -167,6 +167,7 @@ jobs:
           node device-storage.js
           node locks.js
           node pwa.js
+          node guided-land.js
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: critical-smoke, path: e2e/out }
