@@ -254,7 +254,7 @@ export default function DesignStudio() {
   const setRole = (row, role, patch) => updateRow(row.id, { roles: { ...row.roles, [role]: { ...(row.roles?.[role] || { species: [] }), ...patch } } });
 
   function dragVertex(rowId, index, pt, done) {
-    const row = rows.find(r => r.id === rowId); if (!row) return;
+    const row = rows.find(r => r.id === rowId); if (!row || row.locked) return;
     const points = row.points.map((p, i) => (i === index ? pt : p));
     updateRow(rowId, { points }, { regenerate: true, commit: done });
   }
@@ -300,9 +300,10 @@ export default function DesignStudio() {
   }
   /** Paths, roads and fences are drawn point by point, like rows. */
   function finishLine() { if (draft.length < 2 || !elementType) return; placeElement(elementType, draft[0], draft); setDraft([]); }
-  const patchEl = (eid, patch) => setScenario(sc => ({ ...sc, elements: sc.elements.map(e => (e.id === eid ? { ...e, ...patch } : e)) }));
+  // A locked element only accepts unlocking: no move, reshape, resize or removal until it is unlocked on purpose.
+  const patchEl = (eid, patch) => setScenario(sc => ({ ...sc, elements: sc.elements.map(e => (e.id === eid && (!e.locked || Object.keys(patch).every(k => k === "locked")) ? { ...e, ...patch } : e)) }));
   function dragElement(eid, [dx, dy], done) {
-    const el = (scenario.elements || []).find(e => e.id === eid); if (!el) return;
+    const el = (scenario.elements || []).find(e => e.id === eid); if (!el || el.locked) return;
     if (!dragOrigin.current || dragOrigin.current.id !== eid) dragOrigin.current = { id: eid, el, design };
     const o = dragOrigin.current.el;
     const moved = o.points ? { points: o.points.map(p => [p[0] + dx, p[1] + dy]) } : { x: o.x + dx, y: o.y + dy };
@@ -311,7 +312,7 @@ export default function DesignStudio() {
   }
   /** Move one point of a line element (paths, fences, sketch lines). */
   function dragElementVertex(eid, index, pt, done) {
-    const el = (scenario.elements || []).find(e => e.id === eid); if (!el?.points) return;
+    const el = (scenario.elements || []).find(e => e.id === eid); if (!el?.points || el.locked) return;
     if (!dragOrigin.current || dragOrigin.current.id !== `${eid}:${index}`) dragOrigin.current = { id: `${eid}:${index}`, design };
     setScenario(sc => ({ ...sc, elements: sc.elements.map(e => (e.id === eid ? { ...e, points: e.points.map((p, i) => (i === index ? pt : p)) } : e)) }), { commit: done, before: dragOrigin.current.design });
     if (done) dragOrigin.current = null;
@@ -382,9 +383,14 @@ export default function DesignStudio() {
       {activeMap?.geo && <p className="text-xs">↑ Grid north · {activeMap.geo.crs} · {activeMap.scale.mPerPx.toFixed(3)} m/px · {activeMap.geo.credit}</p>}
       {!presentation && scalingMap && <div ref={scaleRef} className="mt-3 rounded-2xl bg-white/70 p-3 scroll-mt-4" data-testid="studio-scale-panel">
         <h2 className="serif text-lg text-[color:var(--forest-dark)]">{t("qs.scale.title", { name: scalingMap.name })}</h2>
+        {scalingMap.locked ? <div className="grid gap-2 text-sm" data-testid="studio-scale-locked"><p>{t("st.basemap.unlockToScale")}</p>
+          <div className="flex flex-wrap gap-2"><button type="button" className="eden-btn-primary rounded-full px-4 min-h-[44px]" data-testid="studio-scale-unlock"
+            onClick={() => change(d => ({ ...d, basemaps: d.basemaps.map(m => (m.id === scalingMap.id ? { ...m, locked: false } : m)) }))}>{t("st.lock.unlock")}</button>
+          <button type="button" className="eden-btn-ghost rounded-full px-4 min-h-[44px]" onClick={() => setScalingId(null)}>{t("st.cancel")}</button></div></div> : <>
         <ScaleMethods value={scaleMethod} onChange={v=>{if(v==="aerial"){setAerialOpen(true);setScalingId(null);}else setScaleMethod(v);}} />
         {!scalingMap.geo && <Calibrate map={scalingMap} onCancel={() => setScalingId(null)}
-          onSave={(scale) => { change(d => ({ ...d, basemaps: (d.basemaps || []).map(m => (m.id === scalingMap.id ? { ...m, scale: { ...scale, method: scaleMethod } } : m)) })); setScalingId(null); toast.success(t("qs.scaleSaved")); }} />}
+          onSave={(scale) => { change(d => ({ ...d, basemaps: (d.basemaps || []).map(m => (m.id === scalingMap.id ? { ...m, scale: { ...scale, method: scaleMethod }, locked: true } : m)) })); setScalingId(null); toast.success(t("qs.scaleSaved")); }} />}
+        </>}
       </div>}
       {!presentation && showQs && !scalingMap && !wide && <details className="studio-mobile-guide" open={mobileQsOpen} onToggle={e => setMobileQsOpen(e.currentTarget.open)}><summary>{t("qs.open")}</summary>{quickStartEl}</details>}
 
@@ -523,6 +529,14 @@ export default function DesignStudio() {
             <p data-testid="studio-scale-note">{plan.source === "scaled" ? t("st.basemap.scaled", { mpp: fmtN(plan.mpp, { maximumFractionDigits: 3 }) })
               : plan.source === "unscaled" ? t("st.basemap.unscaled", { w: fmtN(plan.extent.w, { maximumFractionDigits: 0 }) })
               : t("st.blank", { w: BLANK.w, h: BLANK.h })}{plan.source === "scaled" && methodQuality(activeMap?.scale?.method) && <span data-testid="studio-scale-quality"> · {t(`sc.m.${activeMap.scale.method}`)} <QualityBadge quality={methodQuality(activeMap.scale.method)} /></span>} <Link className="underline" to={`/project/${id}/maps`}>{t("st.basemap.add")}</Link></p>
+            {activeMap && <div className="sm:col-span-2 flex flex-wrap items-center gap-3" data-testid="studio-basemap-controls">
+              <label className="flex items-center gap-2">{t("st.basemap.opacity")}
+                <input type="range" min="0.15" max="1" step="0.05" value={activeMap.opacity ?? 0.85} data-testid="studio-basemap-opacity"
+                  onChange={e => { const v = Number(e.target.value); change(d => ({ ...d, basemaps: d.basemaps.map(m => (m.id === activeMap.id ? { ...m, opacity: v } : m)) })); }} /></label>
+              <button type="button" aria-pressed={!!activeMap.locked} className="eden-btn-ghost rounded-full px-3 min-h-[44px]" data-testid="studio-basemap-lock"
+                onClick={() => change(d => ({ ...d, basemaps: d.basemaps.map(m => (m.id === activeMap.id ? { ...m, locked: !m.locked } : m)) }))}>{activeMap.locked ? t("st.lock.unlock") : t("st.lock.lock")}</button>
+              {activeMap.locked && <span>{t("st.basemap.lockedNote")}</span>}
+            </div>}
             {plan.source === "unscaled" && <NumberInput label={t("st.basemap.assumed")} value={scenario.assumedWidthM || 100} onCommit={v => v > 0 && setScenario(sc => ({ ...sc, assumedWidthM: v }))} />}
           </div>
         </section>
@@ -535,7 +549,12 @@ export default function DesignStudio() {
 
           {selEl && <div className="parchment-card rounded-2xl p-4 text-sm grid gap-2" data-testid="studio-element-panel">
             <div className="flex items-start justify-between gap-2"><strong>{t(`st.el.${selEl.type}`)}{selEl.type === "zone" ? ` ${selEl.number}` : ""}</strong>
-              <button type="button" className="underline text-xs min-h-[40px]" onClick={() => { setScenario(sc => ({ ...sc, elements: sc.elements.filter(e => e.id !== selEl.id) })); setSelected(null); }} data-testid="studio-el-delete">{t("cr.ui.remove")}</button></div>
+              <span className="flex gap-2">
+                <button type="button" aria-pressed={!!selEl.locked} className="eden-btn-ghost rounded-full px-3 text-xs min-h-[44px]" onClick={() => patchEl(selEl.id, { locked: !selEl.locked })} data-testid="studio-el-lock">{selEl.locked ? t("st.lock.unlock") : t("st.lock.lock")}</button>
+                {!selEl.locked && <button type="button" className="underline text-xs min-h-[44px]" onClick={() => { setScenario(sc => ({ ...sc, elements: sc.elements.filter(e => e.id !== selEl.id || e.locked) })); setSelected(null); }} data-testid="studio-el-delete">{t("cr.ui.remove")}</button>}
+              </span></div>
+            {selEl.locked && <p className="text-xs" data-testid="studio-el-locked">{t("st.lock.locked")}</p>}
+            <fieldset disabled={!!selEl.locked} className="grid gap-2 min-w-0 border-0 p-0 m-0" data-testid="studio-el-fields">
             <label className="text-xs">{t("st.el.name")}<input key={selEl.id} defaultValue={selEl.name} onBlur={e => e.target.value !== selEl.name && patchEl(selEl.id, { name: e.target.value })} className="mt-1 block w-full rounded-lg border border-[color:var(--stone-dark)] px-3 py-2 min-h-[40px]" data-testid="studio-el-name" /></label>
             <div className="flex flex-wrap gap-3">
               {selEl.w != null && <><NumberInput label={t(selEl.type==="raised_triangle"?"st.el.base":"st.el.w")} value={Math.round(selEl.w * 100) / 100} onCommit={v => v > 0 && patchEl(selEl.id, { w: v })} testId="studio-el-w" /><NumberInput label={t(selEl.type==="raised_triangle"?"st.el.altitude":"st.el.h")} value={Math.round(selEl.h * 100) / 100} onCommit={v => v > 0 && patchEl(selEl.id, { h: v })} testId="studio-el-h" />
@@ -604,6 +623,7 @@ export default function DesignStudio() {
             {ELEMENTS[selEl.type]?.gate === "water" && <p className="text-xs rounded-lg bg-[#e8f1f3] p-2">{t("st.el.waterNote")}</p>}
             {selEl.type === "zone" && <div className="flex flex-wrap gap-2 items-center"><button type="button" className="eden-btn-ghost rounded-full px-3 py-2 min-h-[40px] text-xs" onClick={() => { setTab("plan"); planRef.current?.fitTo(bboxOf(selEl)); }} data-testid="studio-zone-zoom">{t("st.el.zoom")}</button>
               <span className="text-xs">{t("st.el.zonePlants", { n: inZone(selEl, scenario.plants || []).length })}</span></div>}
+            </fieldset>
           </div>}
           {selPlant && <PlantPanel plant={selPlant} row={selRow} design={design} jurisdiction={jurisdiction} NumberInput={NumberInput}
             onReplace={(key) => editPlant(selPlant.id, () => ({ speciesKey: key }))}
@@ -614,6 +634,9 @@ export default function DesignStudio() {
             onRoleSpacing={(v) => setRole(selRow, selPlant.role, { everyM: v })}
             onRoleCount={(n) => { const cfg = selRow.roles[selPlant.role] || {}; const L = polylineLength(selRow.points); const first = cfg.firstAtM ?? 0; setRole(selRow, selPlant.role, { everyM: n > 1 ? Math.max(0.2, Math.round(((L - 0.25 - first) / (n - 1)) * 100) / 100) : L }); }} />}
           {selRow && <div className="parchment-card rounded-2xl p-4 text-sm grid gap-3" data-testid="studio-row-panel">
+            <div className="flex items-center justify-between gap-2"><span className="text-xs">{selRow.locked ? t("st.lock.locked") : ""}</span>
+              <button type="button" aria-pressed={!!selRow.locked} className="eden-btn-ghost rounded-full px-3 text-xs min-h-[44px]" onClick={() => setScenario(sc => ({ ...sc, rows: sc.rows.map(r => (r.id === selRow.id ? { ...r, locked: !r.locked } : r)) }))} data-testid="studio-row-lock">{selRow.locked ? t("st.lock.unlock") : t("st.lock.lock")}</button></div>
+            <fieldset disabled={!!selRow.locked} className="grid gap-3 min-w-0 border-0 p-0 m-0" data-testid="studio-row-fields">
             <div className="flex items-start justify-between gap-2">
               <label className="block flex-1">{t("st.row.name")}<input defaultValue={selRow.name} key={selRow.id} onBlur={e => e.target.value !== selRow.name && updateRow(selRow.id, { name: e.target.value }, { regenerate: false })}
                 className="mt-1 block w-full rounded-lg border border-[color:var(--stone-dark)] px-3 py-2 min-h-[40px]" data-testid="studio-row-name" /></label>
@@ -679,6 +702,7 @@ export default function DesignStudio() {
             <button type="button" onClick={() => { updateRow(selRow.id, {}); toast.success(t("st.generated", { n: generateRow(selRow).plants.length })); }} className="eden-btn-primary rounded-full px-4 py-2 min-h-[44px]" data-testid="studio-generate">{t("st.generate")}</button>
             <p className="text-xs" data-testid="studio-row-counts">{t("st.counts", { n: rowPlants.length })}{Object.entries(rowAreas.reduce((m, a) => ({ ...m, [a.role]: (m[a.role] || 0) + a.areaM2 }), {})).map(([role, area]) => ` · ${t("st.areas", { a: fmtN(Math.round(area * 10) / 10), what: t(`st.role.${role}`).toLowerCase() })}`).join("")}</p>
             <p className="text-xs text-[color:var(--ink-soft)]">{t("st.estimate")}</p>
+            </fieldset>
           </div>}
       <div className="hidden sm:grid mt-3 gap-2 max-w-3xl"><Tip id="ffEdge" tracks={["food_forest", "general"]} /></div>
         </aside>
