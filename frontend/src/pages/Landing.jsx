@@ -57,7 +57,7 @@ export default function Landing() {
       const img = await compressImage(file);
       const mapId = `map-${Date.now().toString(36)}`;
       const map = { id: mapId, name: (file.name || "").replace(/\.[^.]+$/, "") || t("qs.mapName"), kind: "plan", area: "whole", areaName: "", ...img, scale: null, addedAt: new Date().toISOString() };
-      const design = emptyDesign(); design.basemaps = [map]; design.scenarios.A = { ...design.scenarios.A, basemapId: mapId };
+      const design = emptyDesign(); design.path = "land"; design.basemaps = [map]; design.scenarios.A = { ...design.scenarios.A, basemapId: mapId };
       const p = await createProject({ name: map.name, pathway: "canvas", state: withSavedPlace({ design }) });
       nav(`/project/${p.id}/studio?scale=1&qs=1`);
     } catch { toast.error(t("fd.error")); setBusy(false); }
