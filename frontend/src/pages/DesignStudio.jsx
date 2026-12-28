@@ -400,23 +400,26 @@ export default function DesignStudio() {
         <Link to={`/project/${id}/studio/report?s=${sid}`} className="eden-btn-primary rounded-full px-4 py-2 min-h-[40px] text-xs inline-flex items-center" data-testid="studio-report-link">{t("st.report")}</Link>
       </div>
 
-      <div className={`mt-3 flex flex-wrap items-center gap-2 ${presentation ? "hidden" : ""}`} role="toolbar" aria-label="Studio tools">
+      <div className={`mt-3 flex flex-wrap items-center gap-2 min-w-0 ${presentation ? "hidden" : ""}`} role="toolbar" aria-label="Studio tools">
         {/* Views: one row that scrolls sideways on a phone, so the canvas stays near the top. */}
-        <span className="flex gap-2 w-full sm:w-auto flex-wrap pb-1 sm:pb-0" data-testid="studio-views">
+        <span className="studio-scroll-row flex gap-2 w-full sm:w-auto flex-nowrap overflow-x-auto sm:flex-wrap sm:overflow-visible pb-1 sm:pb-0" data-testid="studio-views">
         {["plan", "section", "layers", "seasons", "list", "soil", "compare"].map(v => <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)} data-testid={`studio-tab-${v}`}
           className={`shrink-0 rounded-full px-4 py-2 min-h-[44px] text-sm border ${tab === v ? "bg-[color:var(--forest)] text-white border-[color:var(--forest)]" : "eden-btn-ghost"}`}>{t(`st.view.${v}`)}</button>)}
         </span>
         <span data-divider="" className="hidden sm:inline-block w-px h-8 bg-[color:var(--stone-dark)] mx-1" />
+        {/* Tools: on a phone also one row that scrolls sideways (zoom at its end), so the canvas starts higher. */}
+        <span className="studio-scroll-row flex items-center gap-2 w-full sm:w-auto flex-nowrap overflow-x-auto sm:flex-wrap sm:overflow-visible sm:contents pb-1 sm:pb-0" data-testid="studio-tools">
         {["select", "row", "element"].map(v => <button key={v} type="button" aria-pressed={tool === v} onClick={() => { setDrawer(""); setPreview([]); setTool(v); setDraft([]); setTab("plan"); }} data-testid={`studio-tool-${v}`}
           className={`rounded-full px-3 sm:px-4 py-2 min-h-[44px] text-sm border ${tool === v ? "bg-[#C97455] text-white border-[#C97455]" : "eden-btn-ghost"}`}>{t(`st.tool.${v}`)}</button>)}
         <button type="button" aria-pressed={tool === "element" && SKETCH_TYPES.has(elementType)} onClick={() => startTool("element", "sketch_line")} data-testid="studio-tool-sketch"
           className={`rounded-full px-3 sm:px-4 py-2 min-h-[44px] text-sm border ${tool === "element" && SKETCH_TYPES.has(elementType) ? "bg-[#C97455] text-white border-[#C97455]" : "eden-btn-ghost"}`}>✏️ {t("st.tool.sketch")}</button>
         <button type="button" onClick={undo} disabled={!hist.current.past.length} className="eden-btn-ghost rounded-full px-3 py-2 min-h-[44px] min-w-[44px] text-sm disabled:opacity-40" data-testid="studio-undo"><span aria-hidden="true">↶</span> <span className="sr-only sm:not-sr-only">{t("st.undo")}</span></button>
         <button type="button" onClick={redo} disabled={!hist.current.future.length} className="eden-btn-ghost rounded-full px-3 py-2 min-h-[44px] min-w-[44px] text-sm disabled:opacity-40" data-testid="studio-redo"><span className="sr-only sm:not-sr-only">{t("st.redo")}</span> <span aria-hidden="true">↷</span></button>
-        <span className="ml-auto flex gap-1">
+        <span className="ml-auto flex gap-1 shrink-0">
           <button type="button" onClick={() => planRef.current?.zoomIn()} aria-label={t("st.zoomIn")} className="eden-btn-ghost rounded-full w-11 h-11">+</button>
           <button type="button" onClick={() => planRef.current?.zoomOut()} aria-label={t("st.zoomOut")} className="eden-btn-ghost rounded-full w-11 h-11">−</button>
           <button type="button" onClick={() => planRef.current?.fit()} className="eden-btn-ghost rounded-full px-3 h-11 text-sm">{t("st.fit")}</button>
+        </span>
         </span>
       </div>
       {!presentation && tab==="plan" && <div className="mt-2 flex flex-wrap gap-2 studio-drawers">
