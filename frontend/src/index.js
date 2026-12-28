@@ -27,3 +27,10 @@ root.render(
     </QueryClientProvider>
   </React.StrictMode>,
 );
+
+// The public beta works offline once opened, and can be installed from the browser.
+// The server build (with accounts) does not register the worker.
+if (process.env.REACT_APP_DEMO === "1" && "serviceWorker" in navigator
+  && (window.location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(window.location.hostname))) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+}

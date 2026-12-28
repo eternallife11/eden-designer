@@ -81,6 +81,10 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
   const [view, setView] = useState({ x: 0, y: 0, w: extent.w, h: extent.h });
   const [pxPerM, setPxPerM] = useState(8);
   const drag = useRef(null);
+  // Two fingers on the plan: pinch to zoom and move together to pan. Any drag or stroke in progress is dropped.
+  const pointers = useRef(new Map());
+  const pinch = useRef(null);
+  const pinchInfo = () => { const [a, b] = [...pointers.current.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; };
   const [stroke, setStroke] = useState(null);
 
   useEffect(() => { setView({ x: 0, y: 0, w: extent.w, h: extent.h }); }, [extent.w, extent.h]);
@@ -113,6 +117,8 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
     // compatibility mouse click so it cannot toggle a different control.
     if (e.pointerType==="touch") e.preventDefault();
     e.currentTarget.setPointerCapture?.(e.pointerId);
+    pointers.current.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pointers.current.size >= 2) { drag.current = null; setStroke(null); pinch.current = pinchInfo(); e.stopPropagation(); return; }
     // A locked item can still be selected (to unlock it), but dragging over it pans the plan instead of moving it.
     const locked = target.kind === "element" || target.kind === "elvertex" ? !!elements?.find(x => x.id === target.id)?.locked
       : target.kind === "vertex" || target.kind === "row" ? !!rows?.find(r => r.id === (target.rowId || target.id))?.locked : false;
@@ -121,6 +127,14 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
     e.stopPropagation();
   }
   function move(e) {
+    if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch.current && pointers.current.size >= 2) {
+      const now = pinchInfo(), was = pinch.current, r = svgRef.current.getBoundingClientRect();
+      zoom(now.d / was.d, toMetres({ clientX: now.m[0], clientY: now.m[1] }));
+      const dx = now.m[0] - was.m[0], dy = now.m[1] - was.m[1];
+      setView(v => { const k = Math.max(v.w / r.width, v.h / r.height); return { ...v, x: v.x - dx * k, y: v.y - dy * k }; });
+      pinch.current = now; return;
+    }
     const d = drag.current; if (!d) return;
     if (d.stroke) { d.stroke = [...d.stroke, toMetres(e)]; setStroke(d.stroke); return; }
     const dx = e.clientX - d.start[0], dy = e.clientY - d.start[1];
@@ -133,6 +147,8 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
     else if (d.target.kind === "element") { const m = toMetres(e); onDragElement?.(d.target.id, [m[0] - d.startM[0], m[1] - d.startM[1]], false); }
   }
   function up(e) {
+    pointers.current.delete(e.pointerId);
+    if (pinch.current) { if (pointers.current.size < 2) pinch.current = null; drag.current = null; return; }
     const d = drag.current; drag.current = null; if (!d) return;
     if (d.stroke) { setStroke(null); if (d.stroke.length >= 2) onFreehand?.(d.stroke); return; }
     if (d.target.kind === "elvertex") { if (d.moved) onDragElementVertex?.(d.target.id, d.target.index, toMetres(e), true); return; }
@@ -153,7 +169,7 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
   return (
     <svg ref={svgRef} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} preserveAspectRatio="xMidYMid meet" data-testid="studio-plan"
       className={`w-full h-[60vh] min-h-[360px] rounded-2xl border border-[color:var(--stone-dark)] bg-[#f4f1e6] touch-none select-none ${tool === "row" || freehand ? "cursor-crosshair" : "cursor-grab"}`}
-      onPointerDown={e => down(e, { kind: "background" })} onPointerMove={move} onPointerUp={up} onWheel={wheel} role="application" aria-label="Design plan">
+      onPointerDown={e => down(e, { kind: "background" })} onPointerMove={move} onPointerUp={up} onPointerCancel={e => { pointers.current.delete(e.pointerId); if (pointers.current.size < 2) pinch.current = null; drag.current = null; setStroke(null); }} onWheel={wheel} role="application" aria-label="Design plan">
       {basemap && <image href={basemap.dataUrl} x="0" y="0" width={extent.w} height={extent.h} preserveAspectRatio="none" opacity={basemap.opacity ?? 0.85} data-testid="studio-basemap-image" />}
       {basemap?.terrain && ["shade","contours","flow"].map(k=><image key={k} href={basemap.terrain[k]} width={extent.w} height={extent.h} pointerEvents="none" preserveAspectRatio="none"/>)}
       {basemap?.reference?.map((line,i)=>line.length===1?<circle key={i} cx={line[0][0]} cy={line[0][1]} r={unit*4} fill="#74499c" pointerEvents="none"/>:<polyline key={i} points={line.map(p=>p.join(",")).join(" ")} fill="none" stroke="#74499c" strokeWidth={unit*2} pointerEvents="none"/>)}

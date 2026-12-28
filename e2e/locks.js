@@ -86,6 +86,27 @@ const H = (p) => `${APP.replace(/#?\/?$/, "")}/#${p}`;
       R((await els()).length === 1 && !!(await page.locator('[data-testid^="studio-lock-mark-"]').count()), `${tag}: the locked bed is still there with its padlock after a reload`);
       R(await t("studio-basemap-lock").getAttribute("aria-pressed") === "true" && await t("studio-basemap-image").getAttribute("opacity") === "0.4", `${tag}: the map lock and opacity survive a reload`);
 
+      // Editable backup: export the project file and import it as a new project; scale, locks and opacity come with it.
+      if (!phone) {
+        const studioUrl = page.url(); const id = studioUrl.match(/project\/([^/?#]+)/)[1];
+        await page.goto(H("/projects")); await t(`project-export-${id}`).waitFor({ timeout: 20000 });
+        const dl = page.waitForEvent("download");
+        await t(`project-export-${id}`).click();
+        if (await t("export-dialog").isVisible().catch(() => false)) await t("export-choice-draft").click();
+        const file = path.join(OUT, "locks-backup.json"); await (await dl).saveAs(file);
+        const f = JSON.parse(fs.readFileSync(file, "utf8"));
+        R(f.format === "eden-designer-project", "desktop: Download a copy gives an editable project file", `${(fs.statSync(file).size / 1024).toFixed(0)} KB`);
+        await t("project-import-input").setInputFiles(file);
+        await page.waitForURL(u => /project\/[^/]+\/workspace/.test(String(u)) && !String(u).includes(id), { timeout: 20000 });
+        const nid = page.url().match(/project\/([^/?#]+)/)[1];
+        await page.goto(H(`/project/${nid}/studio`)); await t("studio-plan").waitFor({ timeout: 20000 }); await bed.waitFor();
+        const mpp = s => (s.match(/\(([\d.,]+) m per pixel\)/) || [])[1];
+        R(nid !== id && await t("studio-basemap-lock").getAttribute("aria-pressed") === "true" && await t("studio-basemap-image").getAttribute("opacity") === "0.4"
+          && mpp(await t("studio-scale-note").innerText()) === mpp(scaleNote) && !!(await page.locator('[data-testid^="studio-lock-mark-"]').count()),
+          "desktop: the imported copy keeps the map, its scale, lock and opacity, and the locked bed", `new project, ${mpp(scaleNote)} m per pixel`);
+        await page.goto(studioUrl); await t("studio-plan").waitFor({ timeout: 20000 }); await bed.waitFor();
+      }
+
       // Unlocking on purpose makes it movable again.
       await tap(bed); await t("studio-element-panel").waitFor(); await tap(t("studio-el-lock"));
       R(await t("studio-el-delete").isVisible(), `${tag}: after unlocking, Remove is back`);
