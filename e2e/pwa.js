@@ -9,7 +9,7 @@ const H = (p) => `${APP.replace(/#?\/?$/, "")}/#${p}`;
 (async () => {
   const { R, NT, save, failed } = reporter();
   const browser = await chromium.launch();
-  const ctx = await newContext(browser, { phone: true, lang: "en" });
+  const ctx = await newContext(browser, { phone: true, lang: "en", serviceWorkers: true });
   const page = await ctx.newPage(); await prep(page);
   const errors = []; page.on("pageerror", e => errors.push(String(e)));
   const t = id => page.getByTestId(id);
