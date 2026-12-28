@@ -10,6 +10,12 @@ REACT_APP_EDEN_COMMIT="${REACT_APP_EDEN_COMMIT:-$(git rev-parse --short HEAD 2>/
 REACT_APP_EDEN_BUILT_AT="$(date -u +%FT%TZ)" \
 CI=false GENERATE_SOURCEMAP=false INLINE_RUNTIME_CHUNK=false BUILD_PATH="$OUT" npx craco build
 
+# Offline shell: the service worker precaches the app (not the paintings or knowledge files,
+# which are cached when first opened). VERSION changes with every build.
+PRECACHE=$(cd "$OUT" && { echo ./; echo index.html; echo manifest.webmanifest; ls icons/*.png static/js/*.js static/css/*.css maplibre/*.mjs 2>/dev/null; } | sed 's/.*/"&"/' | paste -sd, -)
+SW_VERSION="$(git rev-parse --short HEAD 2>/dev/null || echo dev)-$(date -u +%Y%m%d%H%M%S)"
+sed -i "s|__PRECACHE__|[$PRECACHE]|; s|__VERSION__|$SW_VERSION|" "$OUT/sw.js"
+
 # Allow each inline script by its hash, never 'unsafe-inline'.
 HASHES=""
 while IFS= read -r s; do
@@ -29,6 +35,12 @@ cat > "$OUT/_headers" <<HDR
   X-Robots-Tag: noindex
 
 /index.html
+  Cache-Control: no-cache
+
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
   Cache-Control: no-cache
 
 /static/*
