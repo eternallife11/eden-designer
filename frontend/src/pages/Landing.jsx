@@ -107,6 +107,21 @@ export default function Landing() {
           <section className="mt-4 max-w-xl" aria-labelledby="fd-title" data-testid="front-door">
             <p id="fd-title" className="serif text-2xl text-[color:var(--forest-dark)]">{t("fd.title")} <span className="text-sm text-[color:var(--ink-soft)] font-sans">{t("fd.by")}</span></p>
             <div className="mt-3 grid gap-3">
+              {/* Two ways in, one studio and one project: Design my land, or Create a garden or food forest. */}
+              <div className="parchment-card rounded-2xl p-4" data-testid="fd-import">
+                <h3 className="serif text-xl text-[color:var(--forest-dark)]">{t("fd.import.t")}</h3>
+                <p className="text-sm mt-1 text-[color:var(--ink-soft)]">{t("fd.import.b")}</p>
+                <ol className="mt-2 flex flex-wrap gap-1 text-xs" data-testid="fd-land-steps">{["context", "map", "water", "sunwind", "access", "planting"].map((k, i) => <li key={k} className="chip">{i + 1}. {t(`fd.land.${k}`)}</li>)}</ol>
+                <label className={`eden-btn-primary rounded-full px-5 py-3 min-h-[44px] text-sm mt-3 inline-flex items-center cursor-pointer ${busy ? "opacity-60 pointer-events-none" : ""}`} data-testid="fd-import-btn">
+                  {busy ? t("fd.busy") : t("fd.import.btn")}
+                  <input type="file" accept="image/*" className="sr-only" disabled={busy} data-testid="fd-import-input" onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; importLand(f); }} />
+                </label>
+                <p className="text-xs mt-2 text-[color:var(--ink-soft)]">{t("qs.pdfHint")}</p>
+                <div className="mt-3 grid gap-2">
+                  <Link to="/design?new=1&focus=water" className="eden-btn-ghost rounded-2xl px-5 py-3 min-h-[44px] text-sm block" data-testid="fd-new-water">
+                    <span className="block font-semibold">{t("fd.new.water")}</span><span className="block text-xs mt-0.5 text-[color:var(--ink-soft)]">{t("fd.new.waterHint")}</span></Link>
+                </div>
+              </div>
               <div className="parchment-card rounded-2xl p-4" data-testid="fd-new">
                 <h3 className="serif text-xl text-[color:var(--forest-dark)]">{t("fd.new.t")}</h3>
                 <p className="text-sm mt-1 text-[color:var(--ink-soft)]">{t("fd.new.b")}</p>
@@ -114,19 +129,8 @@ export default function Landing() {
                   <Link to="/design?new=1&focus=permaculture" className="eden-btn-primary rounded-2xl px-5 py-3 min-h-[44px] text-sm block" data-testid="fd-new-permaculture">
                     <span className="block font-semibold">{t("fd.new.pf")}</span><span className="block text-xs opacity-90 mt-0.5">{t("fd.new.pfHint")}</span></Link>
                   <Link to="/design?new=1&focus=syntropic" className="eden-btn-ghost rounded-2xl px-5 py-3 min-h-[44px] text-sm block" data-testid="fd-new-syntropic"><span className="block font-semibold">{t("clear.syntropic")}</span><span className="block text-xs mt-0.5">{t("clear.syntropicHint")}</span></Link>
-                  <Link to="/design?new=1&focus=water" className="eden-btn-ghost rounded-2xl px-5 py-3 min-h-[44px] text-sm block" data-testid="fd-new-water">
-                    <span className="block font-semibold">{t("fd.new.water")}</span><span className="block text-xs mt-0.5 text-[color:var(--ink-soft)]">{t("fd.new.waterHint")}</span></Link>
                 </div>
                 <Link to="/design" className="eden-btn-ghost rounded-full px-4 py-2 text-sm mt-3 inline-flex items-center min-h-[44px]" data-testid="open-design">{t("fd.new.last")}</Link>
-              </div>
-              <div className="parchment-card rounded-2xl p-4" data-testid="fd-import">
-                <h3 className="serif text-xl text-[color:var(--forest-dark)]">{t("fd.import.t")}</h3>
-                <p className="text-sm mt-1 text-[color:var(--ink-soft)]">{t("fd.import.b")}</p>
-                <label className={`eden-btn-primary rounded-full px-5 py-3 min-h-[44px] text-sm mt-3 inline-flex items-center cursor-pointer ${busy ? "opacity-60 pointer-events-none" : ""}`} data-testid="fd-import-btn">
-                  {busy ? t("fd.busy") : t("fd.import.btn")}
-                  <input type="file" accept="image/*" className="sr-only" disabled={busy} data-testid="fd-import-input" onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; importLand(f); }} />
-                </label>
-                <p className="text-xs mt-2 text-[color:var(--ink-soft)]">{t("qs.pdfHint")}</p>
               </div>
               <div className="parchment-card rounded-2xl p-4" data-testid="fd-demo">
                 <h3 className="serif text-xl text-[color:var(--forest-dark)]">{t("fd.demo.t")}</h3>
