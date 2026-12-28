@@ -17,13 +17,14 @@ require("fs").mkdirSync(out,{recursive:true});
  await page.goto(base+"/design",{waitUntil:"domcontentloaded"});await plan.waitFor();
  const url=page.url();await shot("start");
  // First visit: the quick start comes first, with its Import button on the first screen. Closed, the canvas is near the top.
- if(await t("quick-start").count()){const ib=await t("qs-import").boundingBox();assert(ib&&ib.y+ib.height<(phone?844:1000));await click(t("qs-close"));}
+ if(await t("quick-start").isVisible()){const ib=await t("qs-import").boundingBox();assert(ib&&ib.y+ib.height<(phone?844:1000));await click(t("qs-close"));}
  assert((await plan.boundingBox()).y<640);
  await click(t("open-layouts"));await shot("gardens");if(lang==="en")await page.locator(".studio-drawers section").screenshot({path:out+"/gallery-"+width+".png"});
  const place=async(f,g)=>{await plan.scrollIntoViewIfNeeded();const b=await plan.boundingBox();const position={x:b.width*f,y:b.height*g};await (phone?plan.tap({position}):plan.click({position}))};
  const fill=async(l,n)=>{await l.fill(String(n));await l.blur()};
  for(const [i,k] of ["mandala","herb_spiral","keyhole","potager","greenhouse"].entries()){
- if(i)await click(t("open-layouts"));
+ // Wait for the save to settle (the page reflows while "Saving…" shows) before reopening the gallery.
+ if(i){await page.waitForFunction(()=>!/…|\.\.\./.test(document.querySelector('[data-testid=studio-status]')?.textContent||""));await click(t("open-layouts"));}
  await click(t("layout-"+k));await place([.3,.51,.78,.47,.75][i],[.5,.33,.33,.64,.64][i]);
  const art=page.locator('[data-element-type="'+k+'"]');await art.waitFor();
  await fill(t(i<3?"studio-el-r":"studio-el-w"),[11,4,5,12,14][i]);

@@ -45,7 +45,8 @@ const H = (p) => `${APP}/#${p}`;
     await t("studio-scale-panel").waitFor({ state: "detached" });
     R(/scaled|Scaled/i.test(await t("studio-scale-note").innerText()), "after the scale is set, lengths are measured from the map");
     R(/Measured on the land/.test(await t("studio-scale-quality").innerText()), "the plan says how the scale was found, with its quality label", await t("studio-scale-quality").innerText());
-    R(await t("quick-start").isVisible(), "the quick start is open on the first visit (after the scale)");
+    await page.locator(".studio-mobile-guide summary").click();
+    R(await t("quick-start").isVisible(), "the quick start opens on the first visit after the scale");
     R(await t("qs-step-land").getAttribute("data-done") === "1" && await t("qs-step-scale").getAttribute("data-done") === "1", "steps 1 and 2 tick themselves");
 
     // Water first: mark a contour line point by point.
@@ -91,7 +92,8 @@ const H = (p) => `${APP}/#${p}`;
 
     // Start a new design with the other door, and the demo.
     await page.goto(H("/design?new=1&focus=permaculture")); await t("studio-plan").waitFor();
-    R(await t("quick-start").isVisible() && await t("qs-step-mode").getAttribute("data-done") === "1", "Start a new design → Permaculture & food forest opens the studio with the quick start");
+    await page.locator(".studio-mobile-guide summary").click();
+    R(await t("quick-start").isVisible() && await t("qs-step-mode").getAttribute("data-done") === "1", "Start a new design opens the studio with the quick start");
     await page.goto(H("/")); await t("fd-demo-btn").click(); await t("studio-plan").waitFor();
     R(await page.locator('[data-testid^="studio-row-"]').count() >= 3, "Try a demo opens a ready-made orchard in the studio");
   } catch (e) { R(false, "quick start journey", String(e).slice(0, 300)); }

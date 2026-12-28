@@ -304,3 +304,7 @@ html { scroll-behavior: smooth; }
 /* Toast text meets WCAG AA contrast (4.5:1) on its tinted background; the library default green is 4.25:1. */
 [data-sonner-toast][data-type="success"] { color: #166534 !important; }
 [data-sonner-toast][data-type="error"] { color: #991b1b !important; }
+
+/* Give otherwise unstyled actions a visible boundary. */
+button:not([class]), button.underline, summary { cursor:pointer; border:1px solid #879b82; border-radius:999px; padding:8px 14px; min-height:44px; background:#fbf7ec; color:#24462d; }
+button:disabled { cursor:not-allowed; }
