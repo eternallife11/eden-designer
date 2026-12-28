@@ -2,12 +2,14 @@
 // Wrap frontend/build-beta into one Cloudflare Worker that serves the files itself.
 // Used instead of Workers static assets where the asset upload API is not reachable.
 // Usage: node scripts/make-beta-worker.js [buildDir] [outDir]
+// PREVIEW=1 makes the free test copy instead: Worker "eden-designer-preview" on its workers.dev address,
+// with no custom domain, so the live site is untouched.
 const fs = require("fs"), path = require("path");
 const build = path.resolve(process.argv[2] || path.join(__dirname, "../frontend/build-beta"));
 const out = path.resolve(process.argv[3] || path.join(__dirname, "../beta-worker"));
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, "files"), { recursive: true });
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2" };
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
 const files = walk(build).filter(f => path.basename(f) !== "_headers");
 const imports = [], table = [];
@@ -55,10 +57,9 @@ export default {
 };
 `);
 fs.writeFileSync(path.join(out, "wrangler.jsonc"), JSON.stringify({
-  name: "eden-designer-beta",
+  name: process.env.PREVIEW === "1" ? "eden-designer-preview" : "eden-designer-beta",
   main: "worker.mjs", // files/*.bin are imported as ArrayBuffer data modules (wrangler default rule)
   compatibility_date: "2026-12-01",
-  workers_dev: false,
-  routes: [{ pattern: "designer.awakeningeden.org", custom_domain: true }],
+  ...(process.env.PREVIEW === "1" ? { workers_dev: true } : { workers_dev: false, routes: [{ pattern: "designer.awakeningeden.org", custom_domain: true }] }),
 }, null, 2) + "\n");
 console.log(`${files.length} files wrapped into ${out}`);
