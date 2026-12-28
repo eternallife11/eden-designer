@@ -65,3 +65,14 @@
 .studio-next {border:1px solid #adbea2;border-radius:16px;background:#f3f7ec}
 .studio-next summary {width:100%;font-weight:600}
 .studio-next a,.studio-next button {text-decoration:none}
+
+/* Phones: views and tools are each one row that scrolls sideways, so the plan starts near the top.
+   A soft fade on the right edge shows there is more to scroll to. */
+@media (max-width: 639px) {
+  .studio-scroll-row { position: relative; overflow-x: auto !important; max-width: calc(100vw - 2rem); min-width: 0; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+            mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    padding-right: 28px; }
+  .studio-scroll-row::-webkit-scrollbar { display: none; }
+  .studio-scroll-row > * { flex-shrink: 0; white-space: nowrap; }
+}
