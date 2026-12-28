@@ -50,5 +50,6 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo 'Missing CLOUDFLARE_API_TOKEN secret'; exit 1; }
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo 'Missing CLOUDFLARE_ACCOUNT_ID secret'; exit 1; }
+          set -o pipefail   # a failed deploy must fail this step, even through tee
           npx --yes wrangler@4.54.0 deploy 2>&1 | tee deploy.log
           grep -o 'https://[a-z0-9.-]*workers.dev' deploy.log | head -1 | sed 's/^/Preview: /' >> "$GITHUB_STEP_SUMMARY" || true
