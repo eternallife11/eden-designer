@@ -338,6 +338,10 @@ export default function DesignStudio() {
   const quickStartEl = <QuickStartGuide status={qs} focus={design.focus} hasMap={!!activeMap} onClose={() => setShowQs(false)} onHide={hideQs}
         actions={{ importMap: () => fileRef.current?.click(), setScale: () => activeMap && setScalingId(activeMap.id), chooseFocus,
           drawRow: () => startTool("row"), sketch: () => startTool("element", "sketch_line"), contour: () => startTool("element", "contour_line"), addElement: () => startTool("element", ""),
+          aerial: () => setAerialOpen(true), place: (type) => startTool("element", type),
+          sunwind: () => { setSectorsOn(true); change(d => ({ ...d, guide: { ...(d.guide || {}), sunwind: true } })); setTimeout(() => document.querySelector('[data-testid="studio-plan"]')?.scrollIntoView({ block: "center", behavior: "smooth" }), 50); },
+          layouts: () => { setPreview([]); setDraft([]); setTool("select"); setTab("plan"); setDrawer("layouts"); },
+          setPath: (p) => change(d => ({ ...d, path: p })),
           grow: () => { setExpanded(true); setTab("plan"); setStageIdx(Math.max(0, STAGES.findIndex(x => x.id === "y3"))); setTimeout(() => document.querySelector('[data-testid="studio-timeline"]')?.scrollIntoView({ block: "center" }), 50); } }} />;
   const statusText = status === "saving" ? t("st.saving") : status === "failed" ? t("st.failed") : t("st.saved");
   const meas = selRow ? rowMeasurement(selRow, plan.basemap) : null;

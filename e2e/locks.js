@@ -77,7 +77,13 @@ const H = (p) => `${APP.replace(/#?\/?$/, "")}/#${p}`;
         return JSON.stringify(ids);
       }));
       // The bed must not move relative to the map: compare its position with the base map image.
-      const rel = async () => { const m = await t("studio-basemap-image").boundingBox(); const e = await bed.boundingBox(); return [(e.x - m.x) / m.width, (e.y - m.y) / m.height]; };
+      // Read the map and the bed in the same frame: two separate reads during a smooth scroll after the reload
+      // gave positions from different scroll offsets (CI: y 0.390 → 0.294 while the saved bed had not moved).
+      const rel = () => page.evaluate(() => {
+        const m = document.querySelector('[data-testid="studio-basemap-image"]').getBoundingClientRect();
+        const e = document.querySelector('[data-element-type="raised_bed"]').getBoundingClientRect();
+        return [(e.x - m.x) / m.width, (e.y - m.y) / m.height];
+      });
       const r1 = await rel();
       await page.waitForFunction(() => document.querySelector("[data-testid=studio-status]")?.textContent.trim() === "Saved", null, { timeout: 10000 });
       await page.reload(); await t("studio-plan").waitFor({ timeout: 20000 }); await bed.waitFor();
