@@ -4,6 +4,7 @@ import { defineStrings } from "../core";
 export default defineStrings({
   meta: { englishFirst: true },
   en: {
+    "st.lock.lock": "🔒 Lock", "st.lock.unlock": "🔓 Unlock", "st.lock.locked": "Locked: it cannot be moved, reshaped or removed until you unlock it.", "st.basemap.opacity": "Map opacity", "st.basemap.lockedNote": "The map and its scale are locked.", "st.basemap.unlockToScale": "This map's scale is locked. Unlock it only if you want to measure it again.",
     "st.el.windbreak": "Windbreak (planted)",
     "st.sec.toggle": "Sectors",
     "st.sec.title": "Sectors: sun, wind, fire and cold air",
@@ -299,6 +300,7 @@ export default defineStrings({
     "st.label.evidence": "evidence", "st.label.practitioner": "practitioner", "st.label.emerging": "emerging", "st.label.tradition": "tradition", "st.label.portugal-law": "Portugal law",
   },
   pt: {
+    "st.lock.lock": "🔒 Bloquear", "st.lock.unlock": "🔓 Desbloquear", "st.lock.locked": "Bloqueado: não pode ser movido, alterado nem removido até o desbloquear.", "st.basemap.opacity": "Opacidade do mapa", "st.basemap.lockedNote": "O mapa e a sua escala estão bloqueados.", "st.basemap.unlockToScale": "A escala deste mapa está bloqueada. Desbloqueie apenas se quiser medi-la de novo.",
     "st.el.windbreak": "Quebra-vento (plantado)",
     "st.sec.toggle": "Setores",
     "st.sec.title": "Setores: sol, vento, fogo e ar frio",
@@ -401,6 +403,7 @@ export default defineStrings({
     "st.el.w":"Largura (m)", "st.el.h":"Comprimento (m)", "st.el.rotation":"Rotação (°)", "st.el.r":"Raio (m)", "st.tool.element":"Adicionar elemento", "st.tool.row":"Desenhar linha", "st.tool.select":"Selecionar", "st.undo":"Desfazer", "st.redo":"Refazer", "st.report":"Relatório", "st.h1":"Desenhar o terreno", "st.el.name":"Nome", "st.el.notes":"Notas",
   },
   "pt-BR": {
+    "st.lock.locked": "Bloqueado: não pode ser movido, alterado nem removido até você desbloquear.", "st.basemap.lockedNote": "O mapa e sua escala estão bloqueados.",
     "st.wick.what": "Rega por baixo: um reservatório forrado com brita sob a terra, abastecido por um cano. Bom para calor, seca e hortas pequenas.",
     "st.wick.void": "Espaço livre na brita (%)",
     "st.wick.daysUnknown": "Informe o consumo de água para ver quantos dias dura.",

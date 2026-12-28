@@ -165,6 +165,7 @@ jobs:
           node garden-preview.js
           node living-maps.js
           node device-storage.js
+          node locks.js
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: critical-smoke, path: e2e/out }

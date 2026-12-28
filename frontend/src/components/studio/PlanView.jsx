@@ -113,7 +113,10 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
     // compatibility mouse click so it cannot toggle a different control.
     if (e.pointerType==="touch") e.preventDefault();
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    drag.current = { target, start: [e.clientX, e.clientY], startView: view, moved: false, startM: toMetres(e) };
+    // A locked item can still be selected (to unlock it), but dragging over it pans the plan instead of moving it.
+    const locked = target.kind === "element" || target.kind === "elvertex" ? !!elements?.find(x => x.id === target.id)?.locked
+      : target.kind === "vertex" || target.kind === "row" ? !!rows?.find(r => r.id === (target.rowId || target.id))?.locked : false;
+    drag.current = { target, start: [e.clientX, e.clientY], startView: view, moved: false, startM: toMetres(e), locked };
     if (freehand && target.kind !== "elvertex") { drag.current.stroke = [toMetres(e)]; setStroke(drag.current.stroke); }
     e.stopPropagation();
   }
@@ -123,7 +126,7 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
     const dx = e.clientX - d.start[0], dy = e.clientY - d.start[1];
     if (!d.moved && Math.hypot(dx, dy) < 4) return;
     d.moved = true;
-    if (d.target.kind === "background" && tool !== "row") setView({ ...d.startView, x: d.startView.x - dx * unit, y: d.startView.y - dy * unit });
+    if ((d.target.kind === "background" || d.locked) && tool !== "row") setView({ ...d.startView, x: d.startView.x - dx * unit, y: d.startView.y - dy * unit });
     else if (d.target.kind === "plant") onDragPlant?.(d.target.id, toMetres(e), false);
     else if (d.target.kind === "vertex") onDragVertex?.(d.target.rowId, d.target.index, toMetres(e), false);
     else if (d.target.kind === "elvertex") onDragElementVertex?.(d.target.id, d.target.index, toMetres(e), false);
@@ -140,6 +143,7 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
       else if (d.target.kind === "element") (tool !== "select" ? onBackground?.(toMetres(e)) : onSelectElement?.(d.target.id));
       return;
     }
+    if (d.locked) return;
     if (d.target.kind === "element") { const m = toMetres(e); onDragElement?.(d.target.id, [m[0] - d.startM[0], m[1] - d.startM[1]], true); }
     if (d.target.kind === "plant") onDragPlant?.(d.target.id, toMetres(e), true);
     if (d.target.kind === "vertex") onDragVertex?.(d.target.rowId, d.target.index, toMetres(e), true);
@@ -150,7 +154,7 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
     <svg ref={svgRef} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} preserveAspectRatio="xMidYMid meet" data-testid="studio-plan"
       className={`w-full h-[60vh] min-h-[360px] rounded-2xl border border-[color:var(--stone-dark)] bg-[#f4f1e6] touch-none select-none ${tool === "row" || freehand ? "cursor-crosshair" : "cursor-grab"}`}
       onPointerDown={e => down(e, { kind: "background" })} onPointerMove={move} onPointerUp={up} onWheel={wheel} role="application" aria-label="Design plan">
-      {basemap && <image href={basemap.dataUrl} x="0" y="0" width={extent.w} height={extent.h} preserveAspectRatio="none" opacity="0.85" />}
+      {basemap && <image href={basemap.dataUrl} x="0" y="0" width={extent.w} height={extent.h} preserveAspectRatio="none" opacity={basemap.opacity ?? 0.85} data-testid="studio-basemap-image" />}
       {basemap?.terrain && ["shade","contours","flow"].map(k=><image key={k} href={basemap.terrain[k]} width={extent.w} height={extent.h} pointerEvents="none" preserveAspectRatio="none"/>)}
       {basemap?.reference?.map((line,i)=>line.length===1?<circle key={i} cx={line[0][0]} cy={line[0][1]} r={unit*4} fill="#74499c" pointerEvents="none"/>:<polyline key={i} points={line.map(p=>p.join(",")).join(" ")} fill="none" stroke="#74499c" strokeWidth={unit*2} pointerEvents="none"/>)}
       {!basemap && <g opacity="0.35">{Array.from({ length: Math.ceil(extent.w / 10) + 1 }, (_, i) => <line key={`v${i}`} x1={i * 10} y1="0" x2={i * 10} y2={extent.h} stroke="#b9b29a" strokeWidth={unit} />)}
@@ -165,7 +169,7 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
         if (def.art) return <GardenFootprint key={el.id} el={el} unit={unit} label={label} selected={isSel} {...common}/>;
         if (def.shape === "line") return <g key={el.id} {...common}><path d={linePath(el.points, el.smooth)} fill="none" stroke={SURFACE_FILL[el.surface] || def.fill} strokeWidth={def.dashPattern ? Math.max(el.widthM, unit * 2.5) : el.widthM} strokeDasharray={def.dashPattern?.map(n => n * unit).join(" ")} strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
           {isSel && <path d={linePath(el.points, el.smooth)} fill="none" stroke="#C97455" strokeWidth={unit * 2} />}{label && <text x={el.points[0][0]} y={el.points[0][1] - el.widthM} fontSize={unit * 12} fill="#2f3b2a">{label}</text>}
-          {isSel && !clean && tool === "select" && el.points.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={unit * 9} fill="#fff" stroke="#C97455" strokeWidth={unit * 2} data-testid={`studio-el-vertex-${i}`}
+          {isSel && !clean && !el.locked && tool === "select" && el.points.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={unit * 9} fill="#fff" stroke="#C97455" strokeWidth={unit * 2} data-testid={`studio-el-vertex-${i}`}
             onPointerDown={e => down(e, { kind: "elvertex", id: el.id, index: i })} style={{ cursor: "move" }} />)}</g>;
         if (def.shape === "point") return <g key={el.id} {...common}><circle cx={el.x} cy={el.y} r={el.r} fill={def.fill} stroke={stroke} strokeWidth={unit * (isSel ? 3 : 1)} />{el.fenced && <circle cx={el.x} cy={el.y} r={el.r + 0.4} fill="none" stroke="#6d5a45" strokeWidth="0.15" strokeDasharray="0.8 0.5" />}
           {label && <text x={el.x} y={el.y - el.r - unit * 4} textAnchor="middle" fontSize={unit * 12} fill="#2f3b2a">{label}</text>}</g>;
@@ -211,6 +215,8 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
         <path d={path(draft)} fill="none" stroke="#C97455" strokeWidth={unit * 2.5} />
         {draft.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={unit * 6} fill="#C97455" />)}
       </g>}
+      {!clean && elements.filter(el => el.locked).map(el => { const at = el.points ? el.points[0] : el.r != null ? [el.x, el.y - el.r] : [el.x, el.y];
+        return <text key={`lock-${el.id}`} x={at[0]} y={at[1]} fontSize={unit * 13} pointerEvents="none" data-testid={`studio-lock-mark-${el.id}`} aria-hidden="true">🔒</text>; })}
     </svg>
   );
 });
