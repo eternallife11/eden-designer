@@ -368,7 +368,7 @@ export default function DesignStudio() {
       <div className={`mt-3 flex flex-wrap items-center gap-2 ${presentation ? "hidden" : ""}`} data-testid="studio-primary">
         <button type="button" onClick={() => fileRef.current?.click()} className="eden-btn-primary rounded-full px-5 py-2 min-h-[44px] text-sm font-semibold" data-testid="studio-import">{t("qs.import")}</button>
         <button type="button" aria-expanded={showQs} onClick={() => { setMobileQsOpen(true); setShowQs(v => !v); }} className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px] text-sm" data-testid="studio-quickstart-btn">{t("qs.open")}</button>
-        <button className="eden-btn-ghost rounded-full px-4 py-2" data-testid="get-aerial" onClick={()=>setAerialOpen(!aerialOpen)}>Get the aerial image of my land</button>
+        <button type="button" className="eden-btn-ghost rounded-full px-4 py-2 min-h-[44px] text-sm" data-testid="get-aerial" aria-expanded={aerialOpen} onClick={()=>setAerialOpen(!aerialOpen)}><span className="sm:hidden">{t("sa.openShort")}</span><span className="hidden sm:inline">{t("sa.open")}</span></button>
         <input ref={fileRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-label={t("qs.import")} data-testid="studio-import-input"
           onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; importImage(f); }} />
       </div>
@@ -413,11 +413,11 @@ export default function DesignStudio() {
         </span>
         <span data-divider="" className="hidden sm:inline-block w-px h-8 bg-[color:var(--stone-dark)] mx-1" />
         {["select", "row", "element"].map(v => <button key={v} type="button" aria-pressed={tool === v} onClick={() => { setDrawer(""); setPreview([]); setTool(v); setDraft([]); setTab("plan"); }} data-testid={`studio-tool-${v}`}
-          className={`rounded-full px-4 py-2 min-h-[44px] text-sm border ${tool === v ? "bg-[#C97455] text-white border-[#C97455]" : "eden-btn-ghost"}`}>{t(`st.tool.${v}`)}</button>)}
+          className={`rounded-full px-3 sm:px-4 py-2 min-h-[44px] text-sm border ${tool === v ? "bg-[#C97455] text-white border-[#C97455]" : "eden-btn-ghost"}`}>{t(`st.tool.${v}`)}</button>)}
         <button type="button" aria-pressed={tool === "element" && SKETCH_TYPES.has(elementType)} onClick={() => startTool("element", "sketch_line")} data-testid="studio-tool-sketch"
-          className={`rounded-full px-4 py-2 min-h-[44px] text-sm border ${tool === "element" && SKETCH_TYPES.has(elementType) ? "bg-[#C97455] text-white border-[#C97455]" : "eden-btn-ghost"}`}>✏️ {t("st.tool.sketch")}</button>
-        <button type="button" onClick={undo} disabled={!hist.current.past.length} className="eden-btn-ghost rounded-full px-3 py-2 min-h-[44px] text-sm disabled:opacity-40" data-testid="studio-undo">↶ {t("st.undo")}</button>
-        <button type="button" onClick={redo} disabled={!hist.current.future.length} className="eden-btn-ghost rounded-full px-3 py-2 min-h-[44px] text-sm disabled:opacity-40" data-testid="studio-redo">{t("st.redo")} ↷</button>
+          className={`rounded-full px-3 sm:px-4 py-2 min-h-[44px] text-sm border ${tool === "element" && SKETCH_TYPES.has(elementType) ? "bg-[#C97455] text-white border-[#C97455]" : "eden-btn-ghost"}`}>✏️ {t("st.tool.sketch")}</button>
+        <button type="button" onClick={undo} disabled={!hist.current.past.length} className="eden-btn-ghost rounded-full px-3 py-2 min-h-[44px] min-w-[44px] text-sm disabled:opacity-40" data-testid="studio-undo"><span aria-hidden="true">↶</span> <span className="sr-only sm:not-sr-only">{t("st.undo")}</span></button>
+        <button type="button" onClick={redo} disabled={!hist.current.future.length} className="eden-btn-ghost rounded-full px-3 py-2 min-h-[44px] min-w-[44px] text-sm disabled:opacity-40" data-testid="studio-redo"><span className="sr-only sm:not-sr-only">{t("st.redo")}</span> <span aria-hidden="true">↷</span></button>
         <span className="ml-auto flex gap-1">
           <button type="button" onClick={() => planRef.current?.zoomIn()} aria-label={t("st.zoomIn")} className="eden-btn-ghost rounded-full w-11 h-11">+</button>
           <button type="button" onClick={() => planRef.current?.zoomOut()} aria-label={t("st.zoomOut")} className="eden-btn-ghost rounded-full w-11 h-11">−</button>
