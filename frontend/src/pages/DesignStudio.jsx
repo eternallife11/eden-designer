@@ -41,7 +41,7 @@ import { appearance, DISPLAY_MODES, shortName } from "@/design/display";
 import { getProject, updateProject, cacheProject, readCache } from "@/lib/api";
 import { saveFailKey } from "@/lib/saveErrors";
 import { useI18n } from "@/i18n";
-import { parseDecimal } from "@/i18n/core";
+import { NumberInput } from "@/components/studio/NumberInput";
 import { PLANT_MAP } from "@/data/plants";
 import { jurisdictionOf } from "@/rules/legal";
 import { ensureDesign, emptyScenario, addSpecies, updateSpecies, ORIGIN_COLOURS } from "@/design/model";
@@ -63,17 +63,6 @@ function relocate(scenario, row) {
 
 const OLLA_BEDS = ["raised_bed"]; // narrow beds where ollas are used; larger footprints include paths
 
-function NumberInput({ label, value, onCommit, testId, allowNegative = false }) {
-  const { t, fmtN } = useI18n();
-  const [raw, setRaw] = useState(value == null ? "" : fmtN(value, { maximumFractionDigits: 2 }));
-  const [err, setErr] = useState("");
-  useEffect(() => { setRaw(value == null ? "" : fmtN(value, { maximumFractionDigits: 2 })); }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
-  const commit = () => { const r = parseDecimal(raw, { allowNegative }); if (!r.ok || r.empty || (r.value < 0 && !allowNegative)) { setErr(r.reason === "ambiguous" ? t("cr.ui.numAmbiguous") : t("cr.ui.numInvalid")); return; } setErr(""); if (r.value !== value) onCommit(r.value); };
-  return <label className="block text-xs">{label}
-    <input type="text" inputMode="decimal" value={raw} onChange={e => setRaw(e.target.value)} onBlur={commit} onKeyDown={e => e.key === "Enter" && commit()} data-testid={testId}
-      className={`mt-1 block w-24 rounded-lg border px-2 py-2 min-h-[40px] text-sm ${err ? "border-red-700" : "border-[color:var(--stone-dark)]"}`} />
-    {err && <span role="alert" className="block text-red-800 mt-1">{err}</span>}</label>;
-}
 
 
 const NEXT_WORDS = {
