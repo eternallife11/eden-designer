@@ -3,10 +3,10 @@
 import { checkFireZone, checkFireBuffer, fireBufferBands, fireSettings } from "@/rules/fire";
 import { PLANT_MAP } from "@/data/plants";
 import { STAGES, plantAt } from "./growth";
-import { GIESTA, FREIXO } from "./rowBuilder";
+import { BUILT_IN_CUSTOM as ROW_PLANTS } from "./rowBuilder";
 
 // Named plants that presets and demo layouts use before the person has registered them in the project.
-const BUILT_IN_CUSTOM = Object.fromEntries([GIESTA, FREIXO].map(c => [c.key, c.customName]));
+const BUILT_IN_CUSTOM = Object.fromEntries(ROW_PLANTS.map(c => [c.key, c.customName]));
 
 /** Corners of a building rectangle, with its rotation applied (degrees, about its centre). */
 export function buildingPolygon(el) {

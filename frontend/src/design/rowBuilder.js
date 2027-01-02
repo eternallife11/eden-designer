@@ -60,8 +60,33 @@ export const GIESTA = { key: `custom:${slugName("Giesta (Cytisus striatus)")}`, 
 // Native narrow-leaved ash, the traditional leaf-fodder tree of Iberian field edges; not in the catalogue yet.
 export const FREIXO = { key: `custom:${slugName("Freixo (Fraxinus angustifolia)")}`, customName: "Freixo (Fraxinus angustifolia)" };
 
+// Moist or watered ground: poplar as the support tree and pineapple sage in the gaps (Benjy, 2 January 2027). Not in the catalogue yet.
+export const POPLAR = { key: `custom:${slugName("Black poplar (Populus nigra)")}`, customName: "Black poplar (Populus nigra)" };
+export const PINEAPPLE_SAGE = { key: `custom:${slugName("Pineapple sage (Salvia elegans)")}`, customName: "Pineapple sage (Salvia elegans)" };
+/** Named plants the presets bring: shown with their real names even before a project registers them. */
+export const BUILT_IN_CUSTOM = [GIESTA, FREIXO, POPLAR, PINEAPPLE_SAGE];
+
+/**
+ * The biomass row (Benjy, 2 January 2027): if the edges are not covered, the row is not growing enough biomass.
+ * A support tree every metre, a shrub in every gap, one fruit tree every 5 m. Row and both edges are 2 m wide together,
+ * with a 3 m green-manure alley on each side: three times the row's own area. On 10 m: 1 fruit tree, 10 support, 8 shrubs, 60 m².
+ */
+export const EXAMPLE_ROW_M = 10;
+const biomassRow = ({ main, support, shrubs, customSpecies }) => ({
+  layout: { style: "surface_wood", rowWidthM: 1, edgeWidthM: 0.5, pathWidthM: 0, stripWidthM: 3, beds: "none" },
+  roles: {
+    main: { species: main, everyM: 5, firstAtM: 5 },
+    support: { species: support, everyM: 1, firstAtM: 0.5 },
+    companion: { species: shrubs, everyM: 1, firstAtM: 1, skipMain: true },
+    strip: { species: ids("Avena sativa", "Secale cereale", "Vicia villosa", "Raphanus sativus var. longipinnatus") },
+  },
+  customSpecies,
+});
+
 /** Presets. every/first are planning figures from the draft pattern (to be replaced by Benjy), never prescriptions. */
 export const PRESETS = {
+  biomass_row_dry: biomassRow({ main: ids("Ficus carica"), support: ids("Cytisus proliferus"), shrubs: ids("Salvia officinalis", "Rosmarinus officinalis"), customSpecies: [] }),
+  biomass_row_moist: biomassRow({ main: ids("Cydonia oblonga"), support: [POPLAR.key], shrubs: [PINEAPPLE_SAGE.key], customSpecies: [POPLAR, PINEAPPLE_SAGE] }),
   fruit_row_draft: {
     layout: { style: "double_trench" },
     roles: {
@@ -151,6 +176,16 @@ function lateral(role, layout, k) {
   return 0;
 }
 
+/** Where a role's plants stand along the row: { s, k } for each. With skipMain, a place taken by a main tree stays free. */
+export function roleMarks(row, role, L) {
+  const cfg = row.roles?.[role] || {};
+  const every = roleSpacing(role, cfg), first = cfg.firstAtM >= 0 ? cfg.firstAtM : every / 2;
+  const taken = cfg.skipMain && row.roles?.main?.species?.length ? roleMarks(row, "main", L).map(m => m.s) : [];
+  const out = [];
+  for (let s = first, k = 0; s <= L - 0.25 + 1e-9; s += every, k++) if (!taken.some(m => Math.abs(m - s) < 0.4)) out.push({ s, k });
+  return out;
+}
+
 /**
  * The biomass strip carries a winter mix (cool-season crops) and a summer mix (warm-season crops) on the same ground,
  * one after the other: each mix covers the whole strip in its season. Crops without a clear season join the winter mix.
@@ -183,9 +218,7 @@ export function generateRow(row) {
       areas.push({ id: `${row.id}:${role}`, rowId: row.id, role, species: [...cfg.species], areaM2: Math.round(areaM2 * 10) / 10 });
       continue;
     }
-    const every = roleSpacing(role, cfg);
-    const first = cfg.firstAtM >= 0 ? cfg.firstAtM : every / 2;
-    for (let s = first, k = 0; s <= L - 0.25 + 1e-9; s += every, k++) {
+    for (const { s, k } of roleMarks(row, role, L)) {
       const off = lateral(role, layout, k);
       const p = offsetPoint(row.points, s, off);
       plants.push({ id: `${row.id}:${role}:${k}`, rowId: row.id, role, speciesKey: cfg.species[k % cfg.species.length], s: Math.round(s * 100) / 100, offset: off, x: p.x, y: p.y, locked: false });

@@ -205,7 +205,7 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
             onPointerDown={e => down(e, { kind: "vertex", rowId: row.id, index: i })} style={{ cursor: "move" }} />)}
         </g>;
       })}
-      {show.plants !== false && plants.map(p => {
+      {show.plants !== false && [...plants].sort((a, b) => (a.role === "main") - (b.role === "main")).map(p => {
         const st = ROLE_STYLE[p.role] || ROLE_STYLE.companion; const isSel = (selected?.kind === "plant" && selected.id === p.id) || highlightIds?.includes(p.id);
         const r = Math.max(st.r, unit * 4); const dim = highlightRole && highlightRole !== p.role;
         const fill = fillFor?.(p) || st.fill; const symbol = symbolFor?.(p, r);

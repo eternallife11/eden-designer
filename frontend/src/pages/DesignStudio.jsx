@@ -45,7 +45,7 @@ import { NumberInput } from "@/components/studio/NumberInput";
 import { PLANT_MAP } from "@/data/plants";
 import { jurisdictionOf } from "@/rules/legal";
 import { ensureDesign, emptyScenario, addSpecies, updateSpecies, ORIGIN_COLOURS } from "@/design/model";
-import { newRow, regenerateRow, generateRow, candidatesForRole, rowMeasurement, roleApplies, ROLES, AREA_ROLES, PRESETS } from "@/design/rowBuilder";
+import { newRow, regenerateRow, generateRow, candidatesForRole, rowMeasurement, roleApplies, ROLES, AREA_ROLES, PRESETS, EXAMPLE_ROW_M } from "@/design/rowBuilder";
 import { defaultLayout, EDGE_STYLES, ALLEYS, edgeSuitability, totalWidth, footprint, marketBeds, SUGGESTED } from "@/design/edges";
 import { offsetPoint, locateOn, polylineLength } from "@/design/geometry";
 import { planExtent, BLANK } from "@/design/extent";
@@ -206,6 +206,16 @@ export default function DesignStudio() {
     });
     setViewFilter("all"); setSelected({kind:"row",id:batch[0].id});
     setDrawer(""); setTool("select"); setDraft([]);
+  }
+  /** One click: a ready 10 m biomass row, placed in the middle of the plan and below any row already there. */
+  function addExample(presetId) {
+    const { w, h } = plan.extent, [lo, hi] = footprint(PRESETS[presetId].layout), deep = hi - lo;
+    const low = Math.max(0, ...rows.map(r => Math.max(...r.points.map(p => p[1])) + footprint(r.layout)[1]));
+    const y = rows.length && low + deep + 1 <= h ? low + 1 + deep / 2 : h / 2, x = Math.max(0, (w - EXAMPLE_ROW_M) / 2);
+    addBatch([[[x, y], [x + EXAMPLE_ROW_M, y]]], { ...newRow("example", [], { presetId }), basemapId: plan.basemap?.id || null });
+    planRef.current?.fitTo({ x, y: y - deep / 2, w: EXAMPLE_ROW_M, h: deep });
+    // After the panel has closed, so the plan is where it will stay.
+    setTimeout(() => document.querySelector('[data-testid="studio-plan"]')?.scrollIntoView({ block: "center" }), 60);
   }
   function finishRow() {
     if (draft.length < 2) return;
@@ -437,6 +447,11 @@ export default function DesignStudio() {
         </section>}
         {drawer==="measured" && <div className="w-full rounded-2xl p-3 bg-[#f8f3e7] text-sm" data-testid="measured-panel">
           <p>{plan.source==="scaled"?t("st.el.scaled"):t("st.el.estimate")}</p>
+          <section className="mb-3 rounded-xl bg-white/70 p-3" data-testid="biomass-example">
+            <h3 className="font-semibold">{t("st.example.h")}</h3><p className="my-1">{t("st.example.text")}</p>
+            <div className="flex flex-wrap gap-2">{["biomass_row_dry", "biomass_row_moist"].map(k => <button key={k} type="button" onClick={() => addExample(k)}
+              className="eden-btn-primary rounded-full px-4 py-2 min-h-[44px] text-sm" data-testid={`example-${k}`}>{t(`st.example.${k}`)}</button>)}</div>
+          </section>
           <MeasuredRows key={sid+(selRow?.id||"")} selectedRow={selRow} locale={t.lang} onPreview={setPreview} onAdd={addBatch}/>
         </div>}
       </div>}
