@@ -5,7 +5,7 @@ import edgesKnowledge from "@/knowledge/methods/edges.json";
 
 export const EDGE_STYLES = ["double_trench", "single_edge", "surface_wood", "hugel", "mulch_path", "none"];
 export const DIGS = new Set(["double_trench", "single_edge"]);          // trench with buried wood
-export const SUGGESTED = { rowWidthM: 1.5, edgeWidthM: 1.2, edgeRange: [1, 1.5], bedWidthM: 3 };
+export const SUGGESTED = { rowWidthM: 1.5, edgeWidthM: 1.2, edgeRange: [0.5, 1.5], bedWidthM: 3 };
 // What fills the strips beside the row: garden beds (default), standard market-garden beds, or grazed pasture alleys.
 export const ALLEYS = ["beds", "market", "pasture"];
 // Market-garden starting points: 0.75 m beds with 0.45 m paths is a common small-scale standard (editable).

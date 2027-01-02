@@ -6,7 +6,7 @@ import { sourceNotesFor } from "@/data/plantCatalog";
 import { plantingWindowFor, roleForPlant } from "@/rules/syntropicDesign";
 import { legalStatusFor } from "@/rules/legal";
 import { legalReason, cautionText } from "@/rules/contourRow";
-import { candidatesForRole } from "@/design/rowBuilder";
+import { candidatesForRole, roleMarks } from "@/design/rowBuilder";
 import { polylineLength } from "@/design/geometry";
 import { TreeSymbol, ShrubSymbol, HerbSymbol, ClimberSymbol } from "@/components/Botanical";
 
@@ -31,7 +31,7 @@ export function PlantPanel({ plant, row, design, jurisdiction, onReplace, onRepl
   const cfg = row?.roles?.[plant.role] || {};
   const inRow = row ? (cfg.species || []).length : 0;
   const L = row ? polylineLength(row.points) : 0;
-  const roleCount = row ? Math.max(0, Math.floor((L - 0.25 - (cfg.firstAtM ?? 0)) / (cfg.everyM || 1)) + 1) : 0;
+  const roleCount = row ? roleMarks(row, plant.role, L).length : 0;
   const options = candidatesForRole(plant.role, jurisdiction).filter(c => c.plant.id !== plant.speciesKey);
   const clients = Object.values(design.species || {}).filter(s => s.key !== plant.speciesKey);
   return <div className="parchment-card rounded-2xl p-4 text-sm" data-testid="studio-plant-panel">

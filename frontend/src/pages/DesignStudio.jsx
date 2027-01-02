@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { Nav } from "@/components/Nav";
 import { Tip } from "@/components/onboarding/Tip";
 import { useTips } from "@/components/onboarding/TipsContext";
+import { RowPlanner } from "@/components/studio/RowPlanner";
 import { QuickStartGuide } from "@/components/studio/QuickStartGuide";
 import { Calibrate } from "@/components/studio/ScaleMap";
 import { SiteLayers } from "@/components/studio/SiteLayers";
@@ -145,6 +146,7 @@ export default function DesignStudio() {
     if (!design || (!search.has("scale") && !search.has("qs"))) return;
     const sc = design.scenarios[design.activeScenario || "A"];
     if (search.get("scale") === "1" && sc?.basemapId) setScalingId(sc.basemapId);
+    if (search.get("qs") === "1" && design.focus === "syntropic" && !(sc?.rows || []).length) { setDrawer("planner"); setShowQs(false); }   // jump straight into planning rows
     const next = new URLSearchParams(search); next.delete("scale"); next.delete("qs"); setSearch(next, { replace: true });
   }, [design]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -191,14 +193,14 @@ export default function DesignStudio() {
   const selPlant = selected?.kind === "plant" ? scenario.plants.find(p => p.id === selected.id) : null;
   const nameOf = (key) => (PLANT_MAP[key]?.common || design.species?.[key]?.customName || key);
 
-  function addBatch(lines, source) {
+  function addBatch(lines, source, named) {
     const batch = lines.map((points,i) => {
       const id = uid("r"), name = t("st.row.title", {n:rows.length+i+1});
       return source ? {...source, id, points, name, followContour:false} :
         {...newRow(id, points, {name}), basemapId:plan.basemap?.id || null};
     });
     change(d => {
-      const custom = PRESETS[batch[0].presetId]?.customSpecies || [];
+      const custom = named || PRESETS[batch[0].presetId]?.customSpecies || [];
       const next = addSpecies(d,custom.filter(c=>!d.species?.[c.key]).map(c=>({customName:c.customName,origin:"consultant",requestedQty:null,source:"pattern"})),{mode:"add"});
       const sc=next.scenarios[sid] || emptyScenario(sid);
       const updated=batch.reduce((acc,row)=>regenerateRow({...acc,rows:[...acc.rows,row]},row),sc);
@@ -206,6 +208,17 @@ export default function DesignStudio() {
     });
     setViewFilter("all"); setSelected({kind:"row",id:batch[0].id});
     setDrawer(""); setTool("select"); setDraft([]);
+  }
+  /** Rows from the planner: side by side with their alleys, centred, below any row already there, then zoomed in on. */
+  function addPlanned({ lengthM, count, layout, roles, customSpecies }) {
+    const { w, h } = plan.extent, [lo, hi] = footprint(layout), deep = hi - lo, all = deep * count;
+    const low = Math.max(0, ...rows.map(r => Math.max(...r.points.map(p => p[1])) + footprint(r.layout)[1]));
+    const top = rows.length && low + 1 + all <= h ? low + 1 : Math.max(0, (h - all) / 2), x = Math.max(0, (w - lengthM) / 2);
+    const lines = Array.from({ length: count }, (_, i) => { const y = top + deep * (i + 0.5); return [[x, y], [x + lengthM, y]]; });
+    addBatch(lines, { ...newRow("plan", [], { presetId: "planned_row" }), layout, roles, basemapId: plan.basemap?.id || null }, customSpecies);
+    planRef.current?.fitTo({ x, y: top, w: lengthM, h: all });
+    // After the panel has closed, so the plan is where it will stay.
+    setTimeout(() => document.querySelector('[data-testid="studio-plan"]')?.scrollIntoView({ block: "center" }), 60);
   }
   function finishRow() {
     if (draft.length < 2) return;
@@ -427,14 +440,15 @@ export default function DesignStudio() {
         </span>
       </div>
       {!presentation && tab==="plan" && <div className="mt-2 flex flex-wrap gap-2 studio-drawers">
-        {["layouts","measured"].map(k=><button type="button" key={k} data-testid={"open-"+k} aria-expanded={drawer===k} className="eden-btn-primary rounded-full px-4 py-2 text-sm" onClick={()=>{setPreview([]);setDrawer(drawer===k?"":k);setTool("select");setDraft([]);}}>{t("st."+k)} {drawer===k?"−":"+"}</button>)}
-        <button type="button" className="sm:hidden eden-btn-ghost rounded-full px-4 py-2 min-h-[44px] text-xs" onClick={()=>setExpanded(!expanded)}>{t("st.details")} ▾</button>
+        {["planner","layouts","measured"].map(k=><button type="button" key={k} data-testid={"open-"+k} aria-expanded={drawer===k} className="eden-btn-primary rounded-full px-4 py-2 text-sm" onClick={()=>{setPreview([]);setDrawer(drawer===k?"":k);setTool("select");setDraft([]);}}>{t("st."+k)} {drawer===k?"−":"+"}</button>)}
+        <button type="button" data-testid="open-details" className="sm:hidden eden-btn-ghost rounded-full px-4 py-2 min-h-[44px] text-xs" onClick={()=>setExpanded(!expanded)}>{t("st.details")} ▾</button>
         {drawer==="layouts" && <section className="w-full rounded-2xl p-3 bg-[#f8f3e7]">
           <p className="text-sm mb-2">{t("st.placeArt")}</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">{Object.keys(ELEMENTS).filter(k=>ELEMENTS[k].art).map(k=><button key={k} type="button" data-testid={"layout-"+k} className="rounded-xl border bg-white/70 hover:bg-[#ecf1df] text-sm p-2 text-center" onClick={()=>{setDrawer("");setElementType(k);setViewFilter("all");setTool("element");}}>
             <GardenArt type={k} className="mx-auto mb-2 w-24 h-24 sm:w-32 sm:h-32" style={{width:k==="raised_bed"?"34%":undefined,height:k==="raised_rectangle"?"5rem":undefined}}/>{t("st.el."+k)}
           </button>)}</div>
         </section>}
+        {drawer==="planner" && <RowPlanner jurisdiction={jurisdiction} onAdd={addPlanned}/>}
         {drawer==="measured" && <div className="w-full rounded-2xl p-3 bg-[#f8f3e7] text-sm" data-testid="measured-panel">
           <p>{plan.source==="scaled"?t("st.el.scaled"):t("st.el.estimate")}</p>
           <MeasuredRows key={sid+(selRow?.id||"")} selectedRow={selRow} locale={t.lang} onPreview={setPreview} onAdd={addBatch}/>
@@ -645,7 +659,7 @@ export default function DesignStudio() {
             <div className="flex flex-wrap items-end gap-2">
               <label className="text-xs">{t("st.row.preset")}<select value={selRow.presetId} onChange={e => { const v = e.target.value, row = selRow; askConfirm(t("st.row.applyConfirm")).then(ok => ok && applyPreset(row, v)); }}
                 className="mt-1 block rounded-lg border border-[color:var(--stone-dark)] px-2 py-2 min-h-[40px]" data-testid="studio-row-preset">
-                {Object.keys(PRESETS).map(k => <option key={k} value={k}>{t(`st.preset.${k}`)}</option>)}</select></label>
+                {Object.keys(PRESETS).filter(k => k !== "planned_row" || selRow.presetId === k).map(k => <option key={k} value={k}>{t(`st.preset.${k}`)}</option>)}</select></label>
             </div>
             {t.has(`st.presetNote.${selRow.presetId}`) && <p className="text-xs rounded-lg bg-white/60 p-2" data-testid="studio-preset-note">{t(`st.presetNote.${selRow.presetId}`)}</p>}
 

@@ -2,9 +2,9 @@
 // A code is given once and never renumbered (removing a plant leaves a gap rather than renaming others).
 // Individual plants keep their own ids; the code identifies the SPECIES.
 import { PLANT_MAP } from "@/data/plants";
-import { ROLE_MAP, GIESTA, FREIXO } from "./rowBuilder";
+import { ROLE_MAP, BUILT_IN_CUSTOM } from "./rowBuilder";
 // Named plants used by presets and demo layouts: show their real names even before the project registers them.
-const BUILT_IN_NAMES = Object.fromEntries([GIESTA, FREIXO].map(c => [c.key, c.customName]));
+const BUILT_IN_NAMES = Object.fromEntries(BUILT_IN_CUSTOM.map(c => [c.key, c.customName]));
 
 export const PREFIXES = {
   F: "Fruit and nut trees", S: "Support shrubs and trees", N: "Nitrogen fixers", B: "Biomass plants", C: "Companion shrubs and climbers",

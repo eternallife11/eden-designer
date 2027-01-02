@@ -60,8 +60,42 @@ export const GIESTA = { key: `custom:${slugName("Giesta (Cytisus striatus)")}`, 
 // Native narrow-leaved ash, the traditional leaf-fodder tree of Iberian field edges; not in the catalogue yet.
 export const FREIXO = { key: `custom:${slugName("Freixo (Fraxinus angustifolia)")}`, customName: "Freixo (Fraxinus angustifolia)" };
 
+/** Named plants the presets bring: shown with their real names even before a project registers them. */
+export const BUILT_IN_CUSTOM = [GIESTA, FREIXO];
+
+/**
+ * A food forest row built for cover (Benjy, 2 January 2027): if the edges are not covered, it is not growing enough biomass.
+ * Planting bed 1.2 m (1.2 to 1.5). Edges 0.5 m, which are also the path. A thick, high edge is 1 m with its own 0.5 m path.
+ * Green-manure alley 3 m on each side.
+ * density "starter": a support tree every metre. "mixed": every 2.5 m (2 to 3 m), when many other plants share the row.
+ */
+export const EXAMPLE_ROW_M = 10;
+export const PLAN_LIMITS = { lengthM: [2, 200], rows: [1, 10], totalM: 500 };
+export function plannedLayout(edge = "low") {
+  return { style: "surface_wood", rowWidthM: 1.2, edgeWidthM: edge === "high" ? 1 : 0.5, pathWidthM: edge === "high" ? 0.5 : 0, stripWidthM: 3, beds: "none" };
+}
+export function plannedRoles({ fruit, picks = {}, density = "starter" }) {
+  const at = (species, everyM, firstAtM, more) => (species?.length ? { species, everyM, firstAtM, ...more } : null);
+  const strip = [...(picks.winter || []), ...(picks.summer || [])];
+  const roles = {
+    main: at(fruit ? [fruit] : [], 5, 5),
+    support: density === "mixed" ? at(picks.trees, 2.5, 1.25) : at(picks.trees, 1, 0.5),
+    companion: at(picks.shrubs, 1, 1, { skipMain: true }),
+    biomass: at(picks.soft, 1, 0.5),
+    ground: picks.living?.length ? { species: picks.living } : null,
+    strip: strip.length ? { species: strip } : null,
+  };
+  return Object.fromEntries(Object.entries(roles).filter(([, v]) => v));
+}
+const exampleRow = (fruit, trees, shrubs) => ({
+  layout: plannedLayout(), customSpecies: [],
+  roles: plannedRoles({ fruit: byLatin(fruit), picks: { trees: ids(...trees), shrubs: ids(...shrubs), winter: ids("Avena sativa", "Secale cereale", "Vicia villosa", "Raphanus sativus var. longipinnatus") } }),
+});
+
 /** Presets. every/first are planning figures from the draft pattern (to be replaced by Benjy), never prescriptions. */
 export const PRESETS = {
+  biomass_row_dry: exampleRow("Ficus carica", ["Cytisus proliferus"], ["Salvia officinalis", "Rosmarinus officinalis"]),
+  biomass_row_moist: exampleRow("Cydonia oblonga", ["Populus nigra"], ["Salvia elegans"]),
   fruit_row_draft: {
     layout: { style: "double_trench" },
     roles: {
@@ -124,6 +158,7 @@ export const PRESETS = {
     },
     customSpecies: [],
   },
+  planned_row: { layout: plannedLayout(), roles: {}, customSpecies: [] },   // filled by the row planner
   empty: { layout: {}, roles: {}, customSpecies: [] },
 };
 
@@ -149,6 +184,16 @@ function lateral(role, layout, k) {
   if (place === "edge") return (k % 2 ? -1 : 1) * Math.max(0, half - 0.25);
   if (place === "alternate") return (k % 2 ? -1 : 1) * Math.min(0.35, half / 2);
   return 0;
+}
+
+/** Where a role's plants stand along the row: { s, k } for each. With skipMain, a place taken by a main tree stays free. */
+export function roleMarks(row, role, L) {
+  const cfg = row.roles?.[role] || {};
+  const every = roleSpacing(role, cfg), first = cfg.firstAtM >= 0 ? cfg.firstAtM : every / 2;
+  const taken = cfg.skipMain && row.roles?.main?.species?.length ? roleMarks(row, "main", L).map(m => m.s) : [];
+  const out = [];
+  for (let s = first, k = 0; s <= L - 0.25 + 1e-9; s += every, k++) if (!taken.some(m => Math.abs(m - s) < 0.4)) out.push({ s, k });
+  return out;
 }
 
 /**
@@ -183,9 +228,7 @@ export function generateRow(row) {
       areas.push({ id: `${row.id}:${role}`, rowId: row.id, role, species: [...cfg.species], areaM2: Math.round(areaM2 * 10) / 10 });
       continue;
     }
-    const every = roleSpacing(role, cfg);
-    const first = cfg.firstAtM >= 0 ? cfg.firstAtM : every / 2;
-    for (let s = first, k = 0; s <= L - 0.25 + 1e-9; s += every, k++) {
+    for (const { s, k } of roleMarks(row, role, L)) {
       const off = lateral(role, layout, k);
       const p = offsetPoint(row.points, s, off);
       plants.push({ id: `${row.id}:${role}:${k}`, rowId: row.id, role, speciesKey: cfg.species[k % cfg.species.length], s: Math.round(s * 100) / 100, offset: off, x: p.x, y: p.y, locked: false });
