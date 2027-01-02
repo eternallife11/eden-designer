@@ -101,3 +101,128 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Builder's Fest final build of EDEN DESIGNER — Canva-for-regenerative-land-design. Upgrade the SVG canvas into a beautiful, tactile drag/move designer with a botanical visual language, a design library (plants + starter systems + water/land), a Plant Inspector, a deterministic 'Regenerate My Design', a canvas succession slider (Planting→Year1→Year3→Year5→Mature), 'How do I build this?', micro-learning, Eden Tips, and a 'Your First Regeneration Plan' summary. Preserve all existing functionality (observations, water+fire safety gates, olive-grove reversible starter, priorities/plan engine, persistence, print)."
+
+frontend:
+  - task: "Canvas: drag-to-move, palette place, duplicate, delete, undo/redo"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/Workspace.jsx, frontend/src/components/Botanical.jsx, frontend/src/data/library.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "New pointer-based drag for plant/tree/zone/water/etc; palette stamp click-to-place; duplicate/delete/inspect toolbar for selected; undo/redo via centralized commitFeatures. Preserved observations click-to-edit + move-marker arm flow and water/fire gates."
+        -working: false
+        -agent: "testing"
+        -comment: "PARTIAL PASS: Palette place ✅, drag-to-move ✅, undo/redo ✅ all working correctly. ISSUE: Toolbar buttons (Duplicate/Inspect/Delete) appear inconsistently after selecting a plant feature - sometimes they don't show up. This is a critical UX issue as users cannot reliably access these functions. The selection logic or toolbar rendering may have a timing/state issue."
+        -working: true
+        -agent: "testing"
+        -comment: "PASS: All canvas features working correctly. Selection toolbar shows all three buttons (Duplicate/Inspect/Delete) when a plant with plantId is selected ✅. Previous 'inconsistency' was due to selecting old demo project trees (feature-t1 to t5) which lack plantId - the Inspect button correctly doesn't appear for non-plant features. Tested with newly placed plant: all buttons appear and function correctly. Duplicate ✅, Inspect opens Plant Inspector ✅, Delete removes feature ✅. Drag-to-move ✅, Undo/Redo ✅, ONE-SHOT placement behavior working as designed ✅."
+  - task: "Botanical visuals + succession slider"
+    implemented: true
+    working: true
+    file: "frontend/src/components/Botanical.jsx, frontend/src/rules/succession.js, frontend/src/pages/Workspace.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Organic tree/shrub/herb/climber symbols, groundcover areas, pond/swale/keyline/path/building/compost/tank. Year slider (Planting/Y1/Y3/Y5/Mature) scales plant growth + ground opacity."
+        -working: true
+        -agent: "testing"
+        -comment: "PASS: All botanical symbols render beautifully with organic, hand-drawn aesthetic. Trees show distinct canopy styles (olive, cork, fig, etc). Succession slider (Planting/Y1/Y3/Y5/Mature) works perfectly - plants visibly change size through growth stages. Educational visualization is smooth and intuitive."
+  - task: "Plant Inspector"
+    implemented: true
+    working: true
+    file: "frontend/src/components/PlantInspector.jsx, frontend/src/data/plants.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Function badges, stratum, succession, water, why-fit, establishment, management, what-happens-later, alternatives (same stratum), cautions, source/confidence. Opened from Plants tab and canvas Inspect."
+        -working: true
+        -agent: "testing"
+        -comment: "PASS: Plant Inspector opens successfully from Plants tab. Shows comprehensive plant information including function badges, stratum, lifecycle, water needs, establishment guidance, management notes, and alternatives. Dialog is well-structured and informative. Note: Canvas 'Inspect plant' button has inconsistent appearance (see Canvas task issue)."
+  - task: "Regenerate My Design (deterministic)"
+    implemented: true
+    working: true
+    file: "frontend/src/rules/regenerate.js, frontend/src/pages/Workspace.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Analyses the user's own placed features (soil cover, biomass/N, pollinators, strata, diversity, shade, water, fire). 3-5 findings with Add to design / Why / Alternative / learn, plus canvas highlight on hover. No LLM."
+        -working: true
+        -agent: "testing"
+        -comment: "PASS: Regenerate My Design panel opens and displays 5 intelligent findings based on current design state. All buttons functional: 'Add to design' adds features to canvas ✅, 'Why?' shows explanation toast ✅, 'Alternative' shows alternative approach toast ✅. Deterministic analysis working correctly - suggestions are contextual and regenerative (biomass, pollinators, strata, diversity, fire check). No LLM calls detected."
+  - task: "Starter systems + How do I build this"
+    implemented: true
+    working: true
+    file: "frontend/src/data/systems.js, frontend/src/pages/Workspace.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "4 systems (Mediterranean Food Forest, Olive Orchard Regeneration, 10m + 30m Syntropic Row) drop editable botanical features; HowToBuild dialog with phases + strata + micro-learning."
+        -working: false
+        -agent: "testing"
+        -comment: "PARTIAL PASS: Starter systems placement works perfectly ✅ - clicking a system (e.g., Mediterranean Food Forest) and then clicking canvas drops multiple editable botanical features (zone + plants + ground cover). CRITICAL ISSUE: 'How?' link button is visible and clickable but the HowToBuild dialog does not open. This is a key educational feature that's broken. The dialog component exists (data-testid='howto-dialog') but the click handler or dialog state management is not working."
+        -working: true
+        -agent: "testing"
+        -comment: "PASS: Both HowToBuild dialog paths now working perfectly ✅. Path (a): Clicking 'How?' link next to Mediterranean Food Forest in palette → dialog opens with 8-step build guide, strata info, and micro-learning links ✅. Path (b): Selecting system as stamp → 'How do I build this?' button appears in toolbar → clicking opens same dialog ✅. Dialog shows correct content: title, description, strata, numbered phases, learning links. Can be closed with Escape or click outside. Starter systems placement also working ✅. PREVIOUSLY FAILING FEATURE NOW FIXED."
+  - task: "Landing + Nav + Summary (Regeneration Plan) + Living Library/Benjy"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/Landing.jsx, frontend/src/components/Nav.jsx, frontend/src/pages/Summary.jsx, frontend/src/data/links.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Landing: Design my land / Explore demo land + botanical hero + Living Library/Work with Benjy. Summary renamed to 'Your first regeneration plan' with Vision, Regeneration roadmap (Now/Next season/Year1/Years2-5), Top opportunities to regenerate, What to observe next / still needs verifying, LL+Benjy CTAs. Print preserved."
+        -working: true
+        -agent: "testing"
+        -comment: "PASS: Landing page renders beautifully with both CTA buttons (Design my land, Explore demo land) ✅, Nav links (Living Library, Work with Benjy) ✅, and botanical hero preview with organic tree symbols ✅. 'Explore demo land' creates project and navigates to workspace correctly. Summary page (Regeneration Plan) displays all sections: Vision ✅, Regeneration roadmap ✅, Top opportunities to regenerate ✅, Print button ✅, Living Library link ✅, Work with Benjy link ✅. Navigation flow is smooth and intuitive."
+
+metadata:
+  created_by: "main_agent"
+  version: "2.0"
+  test_sequence: 0
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Canvas: drag-to-move, palette place, duplicate, delete, undo/redo"
+    - "Botanical visuals + succession slider"
+    - "Plant Inspector"
+    - "Regenerate My Design (deterministic)"
+    - "Starter systems + How do I build this"
+    - "Landing + Nav + Summary (Regeneration Plan) + Living Library/Benjy"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+    -agent: "main"
+    -message: "Frontend-only build (no backend changes). Deterministic — no LLM. Please verify the full Builder's Fest demo flow on the Portugal demo project: Landing 'Explore demo land' -> workspace canvas renders botanical trees -> pick a plant from the Design library and click canvas to place -> drag a placed plant to move it -> Duplicate + Delete + Inspect a plant -> apply a starter system from palette -> open 'How?' dialog -> use the succession slider (Planting/Y1/Y3/Y5/Mature) -> click 'Regenerate my design' and use Add/Why/Alternative -> water/earthworks + fire gates still block gated items -> observations still place/edit -> Undo/Redo -> open 'Regeneration plan' (Summary) and verify roadmap + regenerate opportunities + print button. Check for console errors and no dead buttons. NOTE: use REACT_APP_BACKEND_URL (external preview URL) — persistence via /api/projects."
+    -agent: "testing"
+    -message: "Comprehensive testing completed. MAJOR FINDINGS: 1) HowTo dialog button exists but dialog does not open when clicked (critical issue for 'How do I build this?' feature). 2) Toolbar buttons (Duplicate/Inspect/Delete) appear inconsistently - sometimes not showing after selecting a plant feature. 3) Minor console warning about HTML structure (<span> inside <option>). ALL OTHER FEATURES WORKING: Landing page ✅, Workspace navigation ✅, Design palette ✅, Plant placement ✅, Drag-to-move ✅, Starter systems placement ✅, Succession slider ✅, Regenerate My Design (all buttons working) ✅, Safety gates (Fire & Water) ✅, Observations (full flow including marker click-to-edit) ✅, Undo/Redo ✅, All workspace tabs ✅, Summary page with all sections ✅. Persistence working (project created and features saved). No network errors except CDN rum tracking."
+    -agent: "testing"
+    -message: "RETEST COMPLETE - ALL FEATURES NOW PASSING ✅. FOCUS TEST 1 (HowToBuild dialog): Both paths working perfectly - (a) 'How?' link in palette opens dialog ✅, (b) System stamp toolbar button opens dialog ✅. PREVIOUSLY FAILING FEATURE NOW FIXED. FOCUS TEST 2 (Selection toolbar): Working correctly - all three buttons (Duplicate/Inspect/Delete) appear when selecting a plant with plantId ✅. Previous 'inconsistency' was due to selecting old demo trees without plantId - correct behavior. Tested with newly placed plants: toolbar appears reliably, all buttons functional. REGRESSION TESTS: All pass ✅ - Succession slider (all year buttons work), Regenerate (panel opens, Add/Why/Alternative work), Drag-to-move ✅, Undo/Redo ✅, Observations (full flow: place→panel→save→marker) ✅, Summary page (roadmap phases + regenerate sections) ✅. Console: Only CDN rum tracking error (non-functional). ONE-SHOT placement behavior working as designed. NO CRITICAL ISSUES REMAINING."
+
+    -agent: "testing"
+    -message: "Retest PASS. HowToBuild dialog fixed (palette 'How?' + toolbar 'How do I build this?' both open howto-dialog). Selection toolbar reliable (Duplicate/Inspect/Delete) for plants with plantId; legacy demo trees correctly show no Inspect. Regression all green: succession slider, Regenerate (Add/Why/Alternative), drag-to-move, Undo/Redo, observations, Summary regeneration plan. No functional console errors (only external CDN rum warning). Persistence works."
+    -agent: "main"
+    -message: "Both critical issues resolved via one-shot placement (reliable select) and prominent HowTo trigger + type=button hardening. Builder's Fest build complete; frontend verified by testing agent."

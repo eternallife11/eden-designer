@@ -6,7 +6,7 @@ Canonical date: 2026-08-26
 
 The existing Emergent application and the canonical Eden Designer handoff files are now united in one Git history.
 
-- Live prototype: `https://eden-intake.preview.emergentagent.com/`
+- Live prototype: `https://pre-build-verify.preview.emergentagent.com/`
 - Canonical repository: `eternallife11/eden-designer`
 - Canonical branch: `main`
 - `emergent-import` is currently synced to `main`

@@ -7,7 +7,7 @@ Canonical date: 2026-08-26
 Continue the existing Eden Designer prototype efficiently and safely. Preserve what works, spend credits on high-impact changes, and keep GitHub `main` as the permanent source of truth.
 
 Live prototype:
-`https://eden-intake.preview.emergentagent.com/`
+`https://pre-build-verify.preview.emergentagent.com/`
 
 Repository:
 `eternallife11/eden-designer`
