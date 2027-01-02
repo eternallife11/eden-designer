@@ -1,3 +1,4 @@
+import { LocalText } from "@/i18n/LocalText";
 import { buildPlanLegend } from "@/components/print/planLegend";
 import { PlanDrawing } from "@/components/print/PlanDrawing";
 import { describeArea } from "@/lib/provenance";
@@ -35,7 +36,7 @@ export function PrintPlan({ state }) {
 
       <div className="mt-4 grid sm:grid-cols-2 gap-x-6 print:block">
         <Group title={`Plants · ${totalPlants} on the plan`} testid="print-legend-plants">
-          {L.plants.length === 0 ? <p className="italic text-xs">No plants placed yet.</p> : (
+          {L.plants.length === 0 ? <p className="italic text-xs"><LocalText id="ui.c4feb0457d01"/></p> : (
             <ul className="text-xs space-y-1">
               {L.plants.map(p => (
                 <li key={p.n} className="flex items-start" data-testid={`print-legend-plant-${p.n}`}>
@@ -45,7 +46,7 @@ export function PrintPlan({ state }) {
               ))}
             </ul>
           )}
-          <p className="text-[10px] text-[color:var(--ink-soft)] mt-1">Counts are symbols on the plan, not a planting or purchase quantity.</p>
+          <p className="text-[10px] text-[color:var(--ink-soft)] mt-1"><LocalText id="ui.126033714dc2"/></p>
         </Group>
 
         <div>
@@ -66,7 +67,7 @@ export function PrintPlan({ state }) {
               <ul className="text-xs space-y-1">
                 {L.water.map(w => (
                   <li key={w.code} className="flex items-start"><Code c={w.code} bg="#3B7B7E" />
-                    <span><strong>{w.label}</strong> · state: {w.state} · <span style={{ color: "#7a3620" }}>needs review by a qualified professional before any earthworks</span></span></li>
+                    <span><strong>{w.label}</strong> <LocalText id="ui.e9fb7bb99ab5"/> {w.state} · <span style={{ color: "#7a3620" }}><LocalText id="ui.913126a911d8"/></span></span></li>
                 ))}
               </ul>
             </Group>
@@ -92,8 +93,7 @@ export function PrintPlan({ state }) {
       </div>
 
       <div className="print-avoid-break mt-2 rounded-lg border border-[color:var(--terracotta)] bg-[rgba(201,116,85,0.06)] px-3 py-2 text-[11px]" data-testid="print-plan-notices">
-        <strong>Concept plan.</strong> Nothing here authorises construction.
-        {L.water.length > 0 && " Water concepts need professional review and local permission checks."}
+        <strong><LocalText id="ui.424bfe4ed6d8"/></strong> <LocalText id="ui.11a4b83db03d"/> {L.water.length > 0 && " Water concepts need professional review and local permission checks."}
         {!state.fireSafetyAck?.acknowledged && " Fire-safety check not yet confirmed in the workspace."}
         {state.canvas?.underlay?.dataUrl && " Private image underlay is not printed."}
       </div>

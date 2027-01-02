@@ -1,0 +1,136 @@
+{
+  "status": "draft-for-benjy-review",
+  "source": "Eden Designer prototype \"Grow your land\", 10 Dec 2026",
+  "language": "en",
+  "rule": "Edges sit on both sides of every tree row (syntropic style). Depth and width are set on site by soil, slope and water; the app gives no dimensions. Buried wood is optional, not needed everywhere.",
+  "recommendation": "Do the bigger work at the beginning: feed the soil and build the soil abundance engine from day one, and everything grows faster. A lighter start is also possible: logs on top of the soil, with biomass plants that grow to feed it later.",
+  "biomass_rule": "We don't pile and burn. We use the biomass on the land and in the surroundings to feed the soil, and we never use chemicals.",
+  "golden_rule": "Wet as you go: water each layer as you build it.",
+  "styles": {
+    "abundant_edge": {
+      "name": "Abundant Edge (Benjy's method)",
+      "origin": "Benjy, practitioner method",
+      "layers_top_to_bottom": [
+        {
+          "n": 1,
+          "name": "Hay, straw or woodchip cap",
+          "note": "The walkable top. Keeps moisture in and feeds worms. Keep it thick.",
+          "label": "practitioner"
+        },
+        {
+          "n": 2,
+          "name": "More manure and green cuttings",
+          "note": "Chop-and-drop from the support rows and biomass plants goes here, season after season.",
+          "label": "practitioner"
+        },
+        {
+          "n": 3,
+          "name": "Charcoal charged with manure and fertiliser",
+          "note": "Charge the charcoal before it goes in. Raw charcoal can hold on to nutrients at first.",
+          "label": "practitioner"
+        },
+        {
+          "n": 4,
+          "name": "Forest IMO",
+          "note": "A handful of healthy woodland soil to bring local fungi and microbes. From Korean Natural Farming.",
+          "label": "practitioner"
+        },
+        {
+          "n": 5,
+          "name": "Big wood to small, with sticks and lava rock",
+          "note": "Lay the biggest logs first, then smaller logs, and fill the gaps with sticks and lava rock. This is the slow sponge at the bottom: it holds water and feeds fungi for years. Wood from your land or the surroundings belongs here, not on a burn pile. Buried wood is optional, not needed everywhere.",
+          "label": "practitioner"
+        },
+        {
+          "n": 6,
+          "name": "Bed top: manure and compost soil",
+          "note": "Spread on top of the planted bed. The row is fed from above, and its roots reach sideways into the edge.",
+          "label": "practitioner"
+        }
+      ],
+      "image": "images/abundant-edge-both-sides.svg"
+    },
+    "hugel_mound": {
+      "name": "Hügel mound",
+      "origin": "Hügelkultur tradition (practitioner)",
+      "layers_outside_to_core": [
+        {
+          "n": 1,
+          "name": "Mulch",
+          "note": "A thick mulch blanket so the mound never dries bare.",
+          "label": "practitioner"
+        },
+        {
+          "n": 2,
+          "name": "Soil",
+          "note": "Topsoil to plant into.",
+          "label": "practitioner"
+        },
+        {
+          "n": 3,
+          "name": "Manure and compost",
+          "note": "Food for the first years while the wood breaks down.",
+          "label": "practitioner"
+        },
+        {
+          "n": 4,
+          "name": "Branches and twigs",
+          "note": "Fills the gaps around the logs.",
+          "label": "practitioner"
+        },
+        {
+          "n": 5,
+          "name": "Log core",
+          "note": "Wood that holds water and feeds fungi for years. In dry summers raised mounds dry out faster than sunken edges, so choose by site.",
+          "label": "practitioner"
+        }
+      ],
+      "image": "images/hugel-mound-beds.svg"
+    },
+    "logs_on_top": {
+      "name": "Logs on top (gentle start)",
+      "origin": "practitioner",
+      "when": "When digging is not possible yet; the edge builds itself over the seasons.",
+      "layers_top_to_bottom": [
+        {
+          "n": 1,
+          "name": "Cuttings and mulch",
+          "note": "Cover the logs and the soil between them with green cuttings, straw or wood chip, so the ground is never bare.",
+          "label": "practitioner"
+        },
+        {
+          "n": 2,
+          "name": "Logs and branches on the soil",
+          "note": "Lay big wood to small along both sides of the row, right on top of the soil, with sticks in the gaps. No digging: the wood holds shade and moisture and slowly feeds the soil from above.",
+          "label": "practitioner"
+        },
+        {
+          "n": 3,
+          "name": "Biomass plants",
+          "note": "Sow and plant fast support species between the logs. They grow, get cut back, and feed the soil for years: the abundance engine builds itself over time.",
+          "label": "practitioner"
+        }
+      ],
+      "image": "images/logs-on-top-edges.svg"
+    },
+    "simple_mulch": {
+      "name": "Simple mulch edge",
+      "origin": "practitioner",
+      "layers_top_to_bottom": [
+        {
+          "n": 1,
+          "name": "Thick mulch",
+          "note": "The simplest start: a thick layer of wood chip, straw or cuttings on the path.",
+          "label": "practitioner"
+        },
+        {
+          "n": 2,
+          "name": "Bed top: manure and compost soil",
+          "note": "Spread on the bed, then mulch.",
+          "label": "practitioner"
+        }
+      ],
+      "image": "images/simple-mulch-edges.svg"
+    }
+  }
+}

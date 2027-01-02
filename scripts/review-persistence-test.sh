@@ -21,6 +21,19 @@ P="$(mk)"; ID="$(echo "$P" | field id)"; TK="$(echo "$P" | field edit_token)"
 [[ "$(code "$ID" "$TK")" == 200 ]] && echo "PASS  review: project survives container removal" || { echo "FAIL  review: project lost after down"; exit 1; }
 "${C[@]}" down
 
+# testers: its own kept volume on its own port, and it never sees review projects
+T=(docker compose -f docker-compose.review.yml --profile testers)
+TBASE="http://127.0.0.1:${EDEN_TESTERS_PORT:-8090}"
+"${T[@]}" up -d --build
+for _ in $(seq 1 60); do curl -fsS "$TBASE/api/version" >/dev/null 2>&1 && break; sleep 2; done
+[[ "$(curl -fsS $TBASE/api/version | field mode)" == testers ]] && echo "PASS  testers mode reported"
+[[ "$(curl -s -o /dev/null -w '%{http_code}' -H "X-Eden-Project-Token: $TK" "$TBASE/api/projects/$ID")" == 404 ]] && echo "PASS  testers server cannot see review projects" || { echo "FAIL  testers server sees a review project"; exit 1; }
+TP="$(curl -fsS -X POST "$TBASE/api/projects" -H 'content-type: application/json' -d '{"name":"tester","state":{}}')"; TID="$(echo "$TP" | field id)"; TTK="$(echo "$TP" | field edit_token)"
+"${T[@]}" stop; "${T[@]}" start
+for _ in $(seq 1 60); do curl -fsS "$TBASE/api/version" >/dev/null 2>&1 && break; sleep 2; done
+[[ "$(curl -s -o /dev/null -w '%{http_code}' -H "X-Eden-Project-Token: $TTK" "$TBASE/api/projects/$TID")" == 200 ]] && echo "PASS  testers: project survives stop/start" || { echo "FAIL  testers: project lost"; exit 1; }
+"${T[@]}" down
+
 S=(docker compose -f docker-compose.review.yml --profile sample)
 "${S[@]}" up -d --build; wait_up
 [[ "$(curl -fsS $BASE/api/version | field mode)" == sample ]] && echo "PASS  sample mode reported"

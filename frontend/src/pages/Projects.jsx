@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { askConfirm } from "@/lib/confirm";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Nav } from "@/components/Nav";
@@ -58,12 +59,12 @@ export default function Projects() {
   }
   useEffect(() => { load(); }, []);
 
-  function forget(p) {
-    if (!window.confirm(t("projects.removeConfirm", { name: p.name }))) return;
+  async function forget(p) {
+    if (!(await askConfirm(t("projects.removeConfirm", { name: p.name })))) return;
     forgetProject(p.id); load();
   }
-  function clearDevice() {
-    if (!window.confirm(t("projects.clearConfirm"))) return;
+  async function clearDevice() {
+    if (!(await askConfirm(t("projects.clearConfirm")))) return;
     const n = clearAllDeviceData(); toast.success(t("projects.cleared", { n })); load();
   }
   async function onImport(e) {

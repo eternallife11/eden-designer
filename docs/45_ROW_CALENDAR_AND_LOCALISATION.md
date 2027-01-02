@@ -1,0 +1,7 @@
+# Species calendar and language preview
+
+Use Seasons in Studio. Choose a row and expand a species. Existing Mediterranean planting windows come from the planting rules. Four editable month fields store an annual plan per species and row in the current scenario. The calendar lists planned tasks in month order. Blank months indicate that local timing still needs deciding. The Studio report includes all rows. The calendar does not supply crop-specific harvest or pruning dates where the data lacks them.
+
+German and Spanish have static translations for 1,966 registered English keys, 654 previously inline interface strings, and additional zone and measurement defaults. Draft translations were prepared locally from application source text with Argos Open Tech English–German and English–Spanish models. No translation model runs in the app. Interpolation parameters match the English catalogue. Native editorial review is outstanding. Some values constructed from legacy data, free-text content and control attributes can still appear in English. Project names and user-entered notes remain as written.
+
+Run the frontend tests and build-beta.sh, then run e2e/calendar-habitat.js with APP pointing to the browser-only /#/design entry and OUT pointing to a screenshot folder. Checks include cancel/accept for the pool, editing its radius, reloading, four row-calendar actions, row isolation and persistence.

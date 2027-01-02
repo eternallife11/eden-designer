@@ -1,3 +1,4 @@
+import { LocalText } from "@/i18n/LocalText";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Nav } from "@/components/Nav";
@@ -32,7 +33,7 @@ function Matrix() {
       <table className="w-full min-w-[620px] text-xs border-collapse">
         <thead>
           <tr>
-            <th className="text-left p-2 border-b border-[color:var(--stone-dark)] text-[color:var(--ink-soft)]">Stratum / lifecycle</th>
+            <th className="text-left p-2 border-b border-[color:var(--stone-dark)] text-[color:var(--ink-soft)]"><LocalText id="ui.cefb014ff5ca"/></th>
             {cols.map(c => <th key={c} className="text-left p-2 border-b border-[color:var(--stone-dark)] text-[color:var(--forest-dark)]">{c}</th>)}
           </tr>
         </thead>
@@ -44,7 +45,7 @@ function Matrix() {
                 const plants = PLANTS.filter(p => p.stratum === row && p.lifecycle === col).slice(0, 4);
                 return (
                   <td key={col} className="align-top p-2 border-b border-[color:var(--stone)]">
-                    {plants.length ? plants.map(p => <div key={p.id} className="mb-1">{p.common}</div>) : <span className="text-[color:var(--ink-soft)] italic">open niche</span>}
+                    {plants.length ? plants.map(p => <div key={p.id} className="mb-1">{p.common}</div>) : <span className="text-[color:var(--ink-soft)] italic"><LocalText id="ui.f2a9c2ee8e8a"/></span>}
                   </td>
                 );
               })}
@@ -52,7 +53,7 @@ function Matrix() {
           ))}
         </tbody>
       </table>
-      <p className="text-[11px] text-[color:var(--ink-soft)] mt-2">This matrix only reflects Eden's small curated demonstration set. An empty cell means the current demo library has a gap, not that nature has no suitable plant.</p>
+      <p className="text-[11px] text-[color:var(--ink-soft)] mt-2"><LocalText id="ui.70f4e21b5077"/></p>
     </div>
   );
 }
@@ -67,7 +68,7 @@ function TemplateCard({ system, match, onAdd, busy, fireReady, first }) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="flex flex-wrap gap-1.5 mb-2">
-              <span className="chip text-[10px]">{system.stage || "Grow"} mode</span>
+              <span className="chip text-[10px]">{system.stage || "Grow"} <LocalText id="ui.e78fe7049341"/></span>
               <EvidenceBadge value={system.evidence || "Context dependent"} compact />
             </div>
             <h2 className="serif text-2xl text-[color:var(--forest-dark)]">{system.title}</h2>
@@ -78,38 +79,36 @@ function TemplateCard({ system, match, onAdd, busy, fireReady, first }) {
         <div className="mt-3 rounded-2xl border px-3 py-2.5 bg-white/40" style={{ borderColor: `${meta.tone}55` }}>
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] uppercase tracking-widest font-semibold" style={{ color: meta.tone }}>{meta.label}</span>
-            {first && match.status !== "LATER" && <span className="chip text-[10px]">Eden suggestion</span>}
+            {first && match.status !== "LATER" && <span className="chip text-[10px]"><LocalText id="ui.4ea514a45441"/></span>}
           </div>
           {match.reasons?.length > 0 ? (
             <ul className="mt-1.5 space-y-1 text-[11px] text-[color:var(--ink-soft)]">
               {match.reasons.slice(0, 2).map((r, i) => <li key={i}>✓ {r}</li>)}
             </ul>
           ) : (
-            <p className="mt-1.5 text-[11px] text-[color:var(--ink-soft)]">Eden needs more project context before calling this a strong match.</p>
+            <p className="mt-1.5 text-[11px] text-[color:var(--ink-soft)]"><LocalText id="ui.8f72d64593a1"/></p>
           )}
-          {match.checks?.[0] && <p className="mt-1.5 text-[11px]" style={{ color: "#7a5514" }}>Verify: {match.checks[0]}</p>}
+          {match.checks?.[0] && <p className="mt-1.5 text-[11px]" style={{ color: "#7a5514" }}><LocalText id="ui.53ada8b8131d"/> {match.checks[0]}</p>}
         </div>
 
         <p className="text-sm text-[color:var(--ink-soft)] mt-3">{system.description}</p>
-        <p className="text-xs mt-3"><strong>Best for:</strong> {system.bestFor}</p>
+        <p className="text-xs mt-3"><strong><LocalText id="ui.0015d5e284a4"/></strong> {system.bestFor}</p>
         <div className="mt-3 rounded-xl bg-white/45 border border-[color:var(--stone-dark)] p-3">
-          <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">Strata / structure</div>
+          <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]"><LocalText id="ui.5730411f4e1c"/></div>
           <p className="text-xs mt-1">{system.strata}</p>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button disabled={busy || !fireReady} onClick={() => onAdd(system)} className="eden-btn-primary rounded-full" data-testid={`template-add-${system.id}`}>
-            Add editable pattern
-          </Button>
+          <Button disabled={busy || !fireReady} onClick={() => onAdd(system)} className="eden-btn-primary rounded-full" data-testid={`template-add-${system.id}`}> <LocalText id="ui.2cd96da9d875"/> </Button>
           <Button variant="outline" onClick={() => setOpen(v => !v)} className="eden-btn-ghost rounded-full">
             {open ? "Hide details" : "How it works"}
           </Button>
         </div>
-        {!fireReady && <p className="text-[11px] mt-2" style={{ color: "#7a5514" }}>Complete the Fire-resilient planting check on the Living Canvas before adding dense planting templates.</p>}
+        {!fireReady && <p className="text-[11px] mt-2" style={{ color: "#7a5514" }}><LocalText id="ui.8a4f7524980f"/></p>}
 
         {open && (
           <div className="mt-4 border-t border-[color:var(--stone-dark)] pt-4 space-y-4">
             <div>
-              <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">Build sequence</div>
+              <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]"><LocalText id="ui.4bafcc88d720"/></div>
               <ol className="mt-2 space-y-2">
                 {(system.howToBuild || []).map(s => (
                   <li key={s.step} className="flex gap-3 text-sm"><span className="serif text-lg text-[color:var(--terracotta)]">{s.step}</span><span>{s.text}</span></li>
@@ -118,7 +117,7 @@ function TemplateCard({ system, match, onAdd, busy, fireReady, first }) {
             </div>
             {!!system.checks?.length && (
               <div>
-                <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">Before you scale it</div>
+                <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]"><LocalText id="ui.dc27d125b44b"/></div>
                 <ul className="mt-2 list-disc list-inside space-y-1 text-xs text-[color:var(--ink-soft)]">
                   {system.checks.map((c, i) => <li key={i}>{c}</li>)}
                 </ul>
@@ -184,7 +183,7 @@ export default function FoodForestTemplates() {
     finally { setBusy(false); }
   }
 
-  if (!project || !state) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm">Loading…</div></div>;
+  if (!project || !state) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm"><LocalText id="ui.33ce417454bf"/></div></div>;
 
   return (
     <div className="min-h-screen botanical-page-wash">
@@ -192,20 +191,20 @@ export default function FoodForestTemplates() {
       <main className="max-w-6xl mx-auto px-4 sm:px-5 py-8">
         <section className="grid lg:grid-cols-[1fr_330px] gap-6 items-start">
           <div>
-            <span className="chip">Food Forest Template Studio</span>
-            <h1 className="serif text-4xl sm:text-5xl text-[color:var(--forest-dark)] mt-3">Start from a living pattern, not a blank page</h1>
-            <p className="mt-3 text-[color:var(--ink-soft)] max-w-3xl">Choose a small, editable starting pattern, then let your land correct it. Eden now orders patterns from the context you actually recorded, while keeping unknowns visible instead of guessing.</p>
+            <span className="chip"><LocalText id="ui.24fe3c325c06"/></span>
+            <h1 className="serif text-4xl sm:text-5xl text-[color:var(--forest-dark)] mt-3"><LocalText id="ui.379db140db47"/></h1>
+            <p className="mt-3 text-[color:var(--ink-soft)] max-w-3xl"><LocalText id="ui.e75e0219a24c"/></p>
             <div className="mt-4 flex flex-wrap gap-2">
               {SYSTEM_FAMILIES.map(f => (
                 <button key={f.id} onClick={() => { setFamily(f.id); setFamilyChosen(true); }} className={`text-xs px-4 py-2 rounded-full border ${family === f.id ? "bg-[color:var(--forest)] text-white border-[color:var(--forest-dark)]" : "eden-btn-ghost"}`}>{f.label}</button>
               ))}
-              <Link to={`/project/${id}/workspace`} className="eden-btn-ghost rounded-full px-4 py-2 text-xs">Open Living Canvas →</Link>
+              <Link to={`/project/${id}/workspace`} className="eden-btn-ghost rounded-full px-4 py-2 text-xs"><LocalText id="ui.e3a4abe80818"/></Link>
             </div>
             <p className="text-xs text-[color:var(--ink-soft)] mt-3">{FAMILY_INTRO[family]}</p>
           </div>
 
           <aside className="parchment-card rounded-2xl p-4 botanical-edge-card">
-            <div className="uppercase tracking-widest text-[10px] text-[color:var(--moss)]">Truth layer</div>
+            <div className="uppercase tracking-widest text-[10px] text-[color:var(--moss)]"><LocalText id="ui.ea8d216352ae"/></div>
             <div className="serif text-xl text-[color:var(--forest-dark)] mt-1">{TEMPLATE_TRUTH.title}</div>
             <p className="text-xs text-[color:var(--ink-soft)] mt-2">{TEMPLATE_TRUTH.body}</p>
             <div className="mt-3 flex flex-wrap gap-1.5"><EvidenceBadge value="Established" compact /><EvidenceBadge value="Practitioner Observation" compact /><EvidenceBadge value="Traditional Practice" compact /></div>
@@ -214,9 +213,9 @@ export default function FoodForestTemplates() {
 
         {!fireReady && (
           <section className="mt-6 rounded-2xl p-4 border border-[color:var(--honey)]/60 bg-[color:var(--honey)]/10">
-            <div className="serif text-xl text-[color:var(--forest-dark)]">One safety check before dense planting</div>
-            <p className="text-sm text-[color:var(--ink-soft)] mt-1">Mediterranean food forests need fire-aware spacing, access and maintenance. Complete the Fire-resilient planting check before dropping a whole template onto the plan.</p>
-            <Link to={`/project/${id}/workspace`} className="inline-flex mt-3 eden-btn-primary rounded-full px-4 py-2 text-xs">Open canvas safety check →</Link>
+            <div className="serif text-xl text-[color:var(--forest-dark)]"><LocalText id="ui.e396195b1dd8"/></div>
+            <p className="text-sm text-[color:var(--ink-soft)] mt-1"><LocalText id="ui.572b27e7bdfb"/></p>
+            <Link to={`/project/${id}/workspace`} className="inline-flex mt-3 eden-btn-primary rounded-full px-4 py-2 text-xs"><LocalText id="ui.6a4f958ddd24"/></Link>
           </section>
         )}
 
@@ -227,16 +226,16 @@ export default function FoodForestTemplates() {
         <section className="mt-10 parchment-card rounded-3xl p-5">
           <div className="grid lg:grid-cols-[320px_1fr] gap-6 items-start">
             <div>
-              <span className="chip">Species matrix</span>
-              <h2 className="serif text-3xl text-[color:var(--forest-dark)] mt-2">Lifecycle × stratum</h2>
-              <p className="text-sm text-[color:var(--ink-soft)] mt-2">Before arranging every plant on a map, check whether the palette has early, middle and long-cycle roles across the useful light niches. This is a thinking tool, not a requirement to fill every cell.</p>
+              <span className="chip"><LocalText id="ui.fe376ad0e9c3"/></span>
+              <h2 className="serif text-3xl text-[color:var(--forest-dark)] mt-2"><LocalText id="ui.825b28296e34"/></h2>
+              <p className="text-sm text-[color:var(--ink-soft)] mt-2"><LocalText id="ui.43276fa61223"/></p>
             </div>
             <Matrix />
           </div>
         </section>
 
         <section className="mt-10">
-          <div className="divider-leaf mb-4"><span className="serif text-xl">Seven checks behind every Eden template</span></div>
+          <div className="divider-leaf mb-4"><span className="serif text-xl"><LocalText id="ui.c32e2490f651"/></span></div>
           <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
             {TEMPLATE_PRINCIPLES.map(p => (
               <article key={p.id} className="parchment-card rounded-2xl p-4">
@@ -250,7 +249,7 @@ export default function FoodForestTemplates() {
         <section className="mt-10 parchment-card rounded-3xl p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div className="serif text-2xl text-[color:var(--forest-dark)]">Verified references and boundaries</div>
+              <div className="serif text-2xl text-[color:var(--forest-dark)]"><LocalText id="ui.42e12d9c2743"/></div>
               <p className="text-xs text-[color:var(--ink-soft)] mt-1 max-w-3xl">{TEMPLATE_COPYRIGHT_NOTE}</p>
             </div>
             <Button variant="outline" onClick={() => setShowSources(v => !v)} className="eden-btn-ghost rounded-full">{showSources ? "Hide references" : "Show references"}</Button>
@@ -262,7 +261,7 @@ export default function FoodForestTemplates() {
                   <div className="serif text-lg text-[color:var(--forest-dark)]">{s.name}</div>
                   <div className="text-[10px] uppercase tracking-widest text-[color:var(--moss)] mt-1">{s.kind}</div>
                   <p className="text-xs text-[color:var(--ink-soft)] mt-2">{s.use}</p>
-                  {s.url && <a href={s.url} target="_blank" rel="noreferrer" className="inline-block text-xs underline text-[color:var(--forest)] mt-2">Open source →</a>}
+                  {s.url && <a href={s.url} target="_blank" rel="noreferrer" className="inline-block text-xs underline text-[color:var(--forest)] mt-2"><LocalText id="ui.66d677486a7e"/></a>}
                 </article>
               ))}
             </div>

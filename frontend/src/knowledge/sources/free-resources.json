@@ -1,0 +1,86 @@
+{
+  "status": "draft-for-benjy-review",
+  "updated": "2026-12-10",
+  "about": "Free resources that the app can link to under 'Learn deeper'. Links marked 'to be confirmed' are not shown in the app until checked.",
+  "licence_rule": "Link, don't copy. Import data only where the licence allows it (see ../../DATA_SOURCE_REGISTRY.md). PFAF data is non-commercial and is not imported.",
+  "resources": [
+    {
+      "title": "Natural succession in syntropic farming (PDF)",
+      "publisher": "Agenda Gotsch",
+      "kind": "guide",
+      "url": "https://agendagotsch.com/en/natural-succession-in-syntropic-farmingpdf/",
+      "use": "Succession and strata vocabulary for tips and See it grow."
+    },
+    {
+      "title": "A Syntropic Farming Guide",
+      "publisher": "Roger Gietzen (reviewed, not edited, by Ernst Götsch); hosted by ECHO",
+      "kind": "guide",
+      "use": "Practical row and pruning examples.",
+      "note": "Link to be confirmed before it is shown in the app."
+    },
+    {
+      "title": "Booklet on syntropic agriculture principles (French)",
+      "publisher": "EURAF, on Zenodo",
+      "kind": "booklet",
+      "url": "https://zenodo.org/records/3515243",
+      "use": "European framing of syntropic principles."
+    },
+    {
+      "title": "Forests4Farming Academy and SyntroPedia",
+      "publisher": "Forests4Farming",
+      "kind": "free course and species reference",
+      "use": "Species roles and syntropic consortia; check climate fit before use.",
+      "note": "Link to be confirmed."
+    },
+    {
+      "title": "Agroforestry for sustainable agrifood transformation – Introduction",
+      "publisher": "FAO elearning Academy",
+      "kind": "free course (March 2026, multilingual)",
+      "use": "Agroforestry basics for users who want to learn more.",
+      "note": "Link to be confirmed."
+    },
+    {
+      "title": "AGFORWARD innovation leaflets (46)",
+      "publisher": "AGFORWARD EU project",
+      "kind": "technical leaflets",
+      "use": "European agroforestry system examples, including Mediterranean ones.",
+      "note": "Link to be confirmed."
+    },
+    {
+      "title": "AFINET living book of technical sheets",
+      "publisher": "AFINET",
+      "kind": "technical sheets",
+      "url": "https://agroforestrynet.eu",
+      "use": "European agroforestry practice sheets."
+    },
+    {
+      "title": "Dryland Agroforestry: case studies from the Maghreb",
+      "publisher": "FiBL, TransforMed project",
+      "kind": "case studies",
+      "use": "Dryland, comparable-climate examples.",
+      "note": "Link to be confirmed."
+    },
+    {
+      "title": "IPR Atlas · Ficha da propriedade",
+      "publisher": "Terracrua Design",
+      "kind": "free land profile (no account)",
+      "url": "https://terracruadesign.pt/atlas",
+      "use": "Base map and contour context for Portuguese land.",
+      "note": "Paid location plans exist (€19 at last check); the free sheet is enough to start."
+    },
+    {
+      "title": "LiDAR terrain models (MDT/MDS, 2 m and 50 cm)",
+      "publisher": "Direção-Geral do Território",
+      "kind": "open data (free registration)",
+      "url": "https://cdd.dgterritorio.gov.pt",
+      "use": "Contours for real row layout."
+    },
+    {
+      "title": "Edible Plant Database",
+      "publisher": "University of Dundee / GROW",
+      "kind": "open dataset, CC-BY 4.0",
+      "use": "Sowing calendars for 12 European zones; usable with attribution.",
+      "note": "Confirm URL and version before import."
+    }
+  ]
+}

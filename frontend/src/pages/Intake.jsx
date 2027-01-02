@@ -1,3 +1,4 @@
+import { LocalText } from "@/i18n/LocalText";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Nav } from "@/components/Nav";
@@ -108,7 +109,7 @@ export default function Intake() {
   async function skipToPlan() { await persist(values); nav(`/project/${id}/foundations`); }
   async function openLandTool(route) { if (await persist(values)) nav(`/project/${id}/${route}`); }
 
-  if (!project) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm text-[color:var(--ink-soft)]">Loading…</div></div>;
+  if (!project) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm text-[color:var(--ink-soft)]"><LocalText id="ui.33ce417454bf"/></div></div>;
   const secValues = values[current.id] || {};
 
   return (
@@ -116,19 +117,19 @@ export default function Intake() {
       <Nav project={project} />
       <section className="max-w-3xl mx-auto px-5 py-8">
         <div className="flex items-center justify-between text-xs text-[color:var(--ink-soft)] mb-2">
-          <span data-testid="intake-step-indicator">Step {step + 1} of {STEPS.length}</span><span>{saving ? "Saving…" : "Saved"}</span>
+          <span data-testid="intake-step-indicator"><LocalText id="ui.dc416e1088e4"/> {step + 1} of {STEPS.length}</span><span>{saving ? "Saving…" : "Saved"}</span>
         </div>
         <Progress value={progress} className="h-1.5" />
         <div className="parchment-card rounded-2xl p-6 mt-5 enter">
-          <div className="chip mb-3">Partial answers and “I don’t know” are welcome</div>
+          <div className="chip mb-3"><LocalText id="ui.00ce83877bcc"/></div>
           <h2 className="serif text-3xl text-[color:var(--forest-dark)]">{current.title}</h2>
           {current.id === "locate" && <div className="mt-4 rounded-xl border border-[color:var(--stone-dark)] bg-white/45 p-4" data-testid="land-entry-options">
-            <p className="text-sm">Choose a way to begin, or skip and return later. Manual area goes in the fields below.</p>
-            <div className="flex flex-wrap gap-2 mt-3"><button type="button" disabled={saving} onClick={() => openLandTool("map")} className="eden-btn-ghost rounded-full px-4 min-h-[44px]">Locate or draw on a map</button><button type="button" disabled={saving} onClick={() => openLandTool("visual-plan")} className="eden-btn-ghost rounded-full px-4 min-h-[44px]">Add a photo or plan</button></div>
-            <p className="mt-3 text-xs text-[color:var(--ink-soft)]">Map geometry is approximate; a photo needs a known-distance calibration before estimating dimensions. Leave area unknown when you have not measured or estimated it.</p>
+            <p className="text-sm"><LocalText id="ui.a6b89d40c024"/></p>
+            <div className="flex flex-wrap gap-2 mt-3"><button type="button" disabled={saving} onClick={() => openLandTool("map")} className="eden-btn-ghost rounded-full px-4 min-h-[44px]"><LocalText id="ui.9daffd2b7503"/></button><button type="button" disabled={saving} onClick={() => openLandTool("visual-plan")} className="eden-btn-ghost rounded-full px-4 min-h-[44px]"><LocalText id="ui.e2dfc4ab4130"/></button></div>
+            <p className="mt-3 text-xs text-[color:var(--ink-soft)]"><LocalText id="ui.d93f06ae766b"/></p>
           </div>}
-          {current.id === "climate" && <p className="text-xs text-[color:var(--ink-soft)] mt-2">Temperature helps Eden separate hardy inland plants from warm-climate experiments. Use a realistic site minimum if you know it, not a city average.</p>}
-          {current.id === "soil" && <p className="text-xs text-[color:var(--ink-soft)] mt-2">Eden never infers compaction just from soil type or a photo. Choose “confirmed” only when you have actually checked the soil profile or restrictive layer in the field.</p>}
+          {current.id === "climate" && <p className="text-xs text-[color:var(--ink-soft)] mt-2"><LocalText id="ui.3d46a49cde75"/></p>}
+          {current.id === "soil" && <p className="text-xs text-[color:var(--ink-soft)] mt-2"><LocalText id="ui.145340034dff"/></p>}
           <div className="mt-5 space-y-5">
             {current.fields.map(f => (
               <div key={f.k}>
@@ -140,9 +141,9 @@ export default function Intake() {
             ))}
           </div>
           <div className="mt-6 flex flex-wrap gap-3 items-center">
-            <Button variant="outline" className="eden-btn-ghost rounded-full" onClick={back} disabled={step === 0} data-testid="intake-back-btn">← Back</Button>
+            <Button variant="outline" className="eden-btn-ghost rounded-full" onClick={back} disabled={step === 0} data-testid="intake-back-btn"><LocalText id="ui.c32ae9f4a77d"/></Button>
             <Button className="eden-btn-primary rounded-full" onClick={next} data-testid="intake-next-btn">{step === STEPS.length - 1 ? "Plan my foundations" : "Continue"} →</Button>
-            <button onClick={skipToPlan} className="text-xs underline text-[color:var(--ink-soft)] ml-auto" data-testid="intake-skip-btn">I have enough, take me to foundations</button>
+            <button onClick={skipToPlan} className="text-xs underline text-[color:var(--ink-soft)] ml-auto" data-testid="intake-skip-btn"><LocalText id="ui.3e875f5ee2b0"/></button>
           </div>
         </div>
       </section>

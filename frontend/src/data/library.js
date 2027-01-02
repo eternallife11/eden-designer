@@ -1,6 +1,7 @@
 // The visual DESIGN LIBRARY stays intentionally small even though the full Mediterranean Abundance
 // catalog is now much larger. Deep species browsing belongs in Create My Plant Palette.
 import { PLANTS } from "@/data/plants";
+import { canvasLandElement } from "@/data/landElements";
 import { SYSTEMS } from "@/data/systems";
 
 const QUICK_IDS = new Set([
@@ -23,13 +24,18 @@ export const PLANT_GROUPS = [
 
 export const SYSTEM_ITEMS = SYSTEMS.map(s => ({ id:`system:${s.id}`,label:s.title,kind:"system",systemId:s.id,gate:"fire",family:"systems" }));
 export const LAND_ITEMS = [
-  { id:"land:pond",label:"Pond concept",kind:"pond",gate:"water",family:"land" },
-  { id:"land:swale",label:"Swale / infiltration",kind:"swale",gate:"water",family:"land" },
+  canvasLandElement("pond"),
+  canvasLandElement("swale", "swale", "Swale / infiltration"),
   { id:"land:keyline",label:"Keyline / rip-line",kind:"keyline",gate:"water",family:"land" },
-  { id:"land:tank",label:"Water tank",kind:"tank",family:"land" },
+  canvasLandElement("tank"),
+  canvasLandElement("well"),
+  canvasLandElement("borehole"),
   { id:"land:path",label:"Path",kind:"path",family:"land" },
-  { id:"land:compost",label:"Compost",kind:"compost",family:"land" },
-  { id:"land:building",label:"Building / structure",kind:"building",family:"land" },
+  canvasLandElement("compost"),
+  canvasLandElement("house", "building"),
+  canvasLandElement("chicken_coop"),
+  canvasLandElement("chicken_tractor"),
+  canvasLandElement("raised_coop"),
   { id:"land:zone",label:"Zone",kind:"zone",gate:"fire",family:"land" },
   { id:"land:groundcover",label:"Ground cover area",kind:"groundcoverArea",family:"land" },
 ];

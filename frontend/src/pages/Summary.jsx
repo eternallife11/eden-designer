@@ -1,3 +1,4 @@
+import { LocalText } from "@/i18n/LocalText";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Nav } from "@/components/Nav";
@@ -65,7 +66,7 @@ export default function Summary() {
   const findings = useMemo(() => regenerate(state), [state]);
   const needsChecking = useMemo(() => (state.canvas?.features || []).filter(f => f.type === "observation" && f.status === "needs_checking"), [state]);
 
-  if (!project) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm">Loading…</div></div>;
+  if (!project) return <div className="min-h-screen"><Nav /><div className="p-6 text-sm"><LocalText id="ui.33ce417454bf"/></div></div>;
 
   if (isPilotOnly(state)) return <PilotSummary project={project} />;
 
@@ -77,20 +78,20 @@ export default function Summary() {
     <div className="min-h-screen">
       <Nav project={project} right={
         <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={() => window.print()} className="eden-btn-ghost rounded-full text-xs" data-testid="summary-print-btn">Print / PDF</Button>
+          <Button variant="outline" onClick={() => window.print()} className="eden-btn-ghost rounded-full text-xs" data-testid="summary-print-btn"><LocalText id="ui.42fc8dc57457"/></Button>
           <ExportButton projectId={project.id} name={project.name} testId="summary-export-btn" className="eden-btn-ghost rounded-full text-xs min-h-[40px] px-4 border border-[color:var(--stone-dark)]" />
-          <Button onClick={() => setFeedbackOpen(true)} className="eden-btn-primary rounded-full text-xs" data-testid="summary-open-feedback-btn">Pilot feedback</Button>
+          <Button onClick={() => setFeedbackOpen(true)} className="eden-btn-primary rounded-full text-xs" data-testid="summary-open-feedback-btn"><LocalText id="ui.e0517df0cd3f"/></Button>
         </div>
       } />
       <section className="max-w-3xl mx-auto px-5 py-8 print:py-0 print:max-w-none">
         <div className="print-summary parchment-card rounded-2xl p-6 print:shadow-none print:rounded-none">
           <div className="flex items-start justify-between">
             <div>
-              <div className="text-xs uppercase tracking-widest text-[color:var(--moss)]">Your first regeneration plan</div>
+              <div className="text-xs uppercase tracking-widest text-[color:var(--moss)]"><LocalText id="ui.82342f78cb9f"/></div>
               <h1 className="serif text-4xl text-[color:var(--forest-dark)] mt-1">{project.name}</h1>
-              <p className="text-xs text-[color:var(--ink-soft)] mt-1">Generated {new Date().toLocaleString()} · Pathway: {project.pathway}</p>
+              <p className="text-xs text-[color:var(--ink-soft)] mt-1"><LocalText id="ui.8eefdd52ad2d"/> {new Date().toLocaleString()} <LocalText id="ui.6fef398b108f"/> {project.pathway}</p>
             </div>
-            <span className="chip">Concept only</span>
+            <span className="chip"><LocalText id="ui.07630baff8f6"/></span>
           </div>
 
           {vision && (
@@ -101,21 +102,21 @@ export default function Summary() {
 
           {state.quick && (
             <Section title="Quick project">
-              <div><strong>Type:</strong> {typeLabel(state.quick.type)}</div>
-              <div><strong>Goals:</strong> {(state.quick.goals || []).map(goalLabel).join(", ") || "none selected"}</div>
+              <div><strong><LocalText id="ui.ee3fb11d05c9"/></strong> {typeLabel(state.quick.type)}</div>
+              <div><strong><LocalText id="ui.1f5aebde5b7c"/></strong> {(state.quick.goals || []).map(goalLabel).join(", ") || "none selected"}</div>
               {state.canvas?.underlay?.dataUrl && (
-                <div className="mt-1"><strong>Image underlay:</strong> private approximate reference (image data is not printed).</div>
+                <div className="mt-1"><strong><LocalText id="ui.f0d51e1eb7f4"/></strong> <LocalText id="ui.c1b39162583e"/></div>
               )}
             </Section>
           )}
 
           <Section title="Context">
-            <div><strong>Region:</strong> {state.intake?.locate?.region || "not answered"}</div>
-            <div data-testid="summary-area"><strong>Area:</strong> {describeArea(state.intake?.locate)?.text || "unknown"}</div>
-            <div><strong>Slope (avg):</strong> {withUnit(state.intake?.landform?.slope_avg_pct, "%")}</div>
-            <div><strong>Aspect:</strong> {state.intake?.landform?.aspect || "unknown"}</div>
-            <div><strong>Rainfall:</strong> {withUnit(state.intake?.climate?.rainfall_mm, " mm/year")}</div>
-            <div><strong>Primary goal:</strong> {state.intake?.welcome?.goal || "not stated"}</div>
+            <div><strong><LocalText id="ui.25cdc1ce58c5"/></strong> {state.intake?.locate?.region || "not answered"}</div>
+            <div data-testid="summary-area"><strong><LocalText id="ui.8fe9db16be51"/></strong> {describeArea(state.intake?.locate)?.text || "unknown"}</div>
+            <div><strong><LocalText id="ui.a438369407fa"/></strong> {withUnit(state.intake?.landform?.slope_avg_pct, "%")}</div>
+            <div><strong><LocalText id="ui.ef71022a9ba2"/></strong> {state.intake?.landform?.aspect || "unknown"}</div>
+            <div><strong><LocalText id="ui.46cfc3726bd9"/></strong> {withUnit(state.intake?.climate?.rainfall_mm, " mm/year")}</div>
+            <div><strong><LocalText id="ui.4ec689b96327"/></strong> {state.intake?.welcome?.goal || "not stated"}</div>
           </Section>
 
           <Section title="Current plan & legend"><PrintPlan state={state} /></Section>
@@ -143,12 +144,9 @@ export default function Summary() {
 
           <Section title="Important unknowns">
             {intakeEmpty ? (
-              <div className="text-[color:var(--ink)]" data-testid="summary-unknowns-empty">
-                Site conditions remain unknown — no intake answers have been given yet.
-                Start with the observation tasks in the "Calm next steps" deck beneath the canvas; unknown information stays unknown and is never invented.
-              </div>
+              <div className="text-[color:var(--ink)]" data-testid="summary-unknowns-empty"> <LocalText id="ui.9fd303685a32"/> </div>
             ) : unknowns.length === 0 ? (
-              <div className="italic text-[color:var(--ink-soft)]">No additional unknowns flagged from your answers.</div>
+              <div className="italic text-[color:var(--ink-soft)]"><LocalText id="ui.6007f8d3801b"/></div>
             ) : (
               <ul className="grid sm:grid-cols-2 gap-1 list-disc list-inside">
                 {unknowns.map((u, i) => <li key={i}><span className="uppercase tracking-widest text-[10px]">{u.section}</span> · {u.item}</li>)}
@@ -160,15 +158,13 @@ export default function Summary() {
             <Section title="Applied starter pattern">
               <div data-testid="summary-olive-starter">
                 <strong>{OLIVE_GROVE_COMPANION_ROW.title}</strong> — <em>{OLIVE_GROVE_COMPANION_ROW.truthLabel}</em>
-                <div className="mt-1 text-[color:var(--ink-soft)]">This editable planting pilot belongs to the illustrative Central Portugal demo. It is a design concept, not an observed, surveyed, or construction-ready fact.</div>
+                <div className="mt-1 text-[color:var(--ink-soft)]"><LocalText id="ui.55668cbb530b"/></div>
               </div>
             </Section>
           )}
 
           <Section title="Field observations">
-            <p className="text-xs text-[color:var(--ink-soft)] mb-2">
-              Recorded by the land steward while reading the land. Not surveyed, calculated or professionally verified.
-            </p>
+            <p className="text-xs text-[color:var(--ink-soft)] mb-2"> <LocalText id="ui.8e5be960918f"/> </p>
             {obsCount === 0 ? (
               <div className="italic text-[color:var(--ink-soft)]" data-testid="summary-observations-empty">{EMPTY_OBSERVATIONS_TEXT}</div>
             ) : (
@@ -198,7 +194,7 @@ export default function Summary() {
             )}
             {concepts.length > 0 && (
               <div className="mt-3">
-                <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">Design concepts — concept only, not observed facts</div>
+                <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]"><LocalText id="ui.cfd72e04756c"/></div>
                 <ul className="list-disc list-inside ml-2">
                   {concepts.map(c => (
                     <li key={c.id}>{c.label || c.type}{c.type === "waterConcept" ? " (requires qualified review before any construction)" : ""}</li>
@@ -211,13 +207,13 @@ export default function Summary() {
           <Section title="Exactly three priorities">
             <ol className="list-decimal list-inside space-y-2">
               {priorities.map((p, i) => (
-                <li key={i}><strong>{p.title}.</strong> {p.rationale} <em>Next action:</em> {p.action}</li>
+                <li key={i}><strong>{p.title}.</strong> {p.rationale} <em><LocalText id="ui.537761b6a635"/></em> {p.action}</li>
               ))}
             </ol>
           </Section>
 
           <Section title="Regeneration roadmap">
-            <p className="text-xs text-[color:var(--ink-soft)] mb-2">A phased path. Timings are indicative and depend on season, capacity and local checks.</p>
+            <p className="text-xs text-[color:var(--ink-soft)] mb-2"><LocalText id="ui.2f824b176035"/></p>
             <div className="grid sm:grid-cols-4 gap-3">
               {[
                 { t: "Now", items: ["Observe and mark what is already alive.", "Protect and cover any bare soil.", plan[0]?.items?.[1]].filter(Boolean) },
@@ -237,7 +233,7 @@ export default function Summary() {
             <Section title="Top opportunities to regenerate">
               <ul className="space-y-2" data-testid="summary-regenerate">
                 {findings.map(f => (
-                  <li key={f.id}><strong>{f.title}.</strong> {f.suggestion} <em className="text-[color:var(--ink-soft)]">Why: {f.why}</em></li>
+                  <li key={f.id}><strong>{f.title}.</strong> {f.suggestion} <em className="text-[color:var(--ink-soft)]"><LocalText id="ui.01bb3cc1876b"/> {f.why}</em></li>
                 ))}
               </ul>
             </Section>
@@ -246,26 +242,26 @@ export default function Summary() {
           <Section title="What to observe next · What still needs verifying">
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
-                <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">Observe next</div>
+                <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]"><LocalText id="ui.7a2187b3d400"/></div>
                 <ul className="mt-1 list-disc list-inside text-sm">
-                  <li>Where water moves and lingers after the next rain.</li>
-                  <li>Which existing plants self-seed and thrive unaided.</li>
-                  <li>Where summer heat, wind and dryness concentrate.</li>
+                  <li><LocalText id="ui.ed2b44f0e6da"/></li>
+                  <li><LocalText id="ui.930b7326391c"/></li>
+                  <li><LocalText id="ui.2f275f61d762"/></li>
                 </ul>
               </div>
               <div>
-                <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">Still needs verifying</div>
+                <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]"><LocalText id="ui.c4659c1dc67e"/></div>
                 {unknowns.length === 0 && needsChecking.length === 0 ? (
-                  <div className="italic text-[color:var(--ink-soft)] text-sm mt-1">Nothing flagged \u2014 keep observing.</div>
+                  <div className="italic text-[color:var(--ink-soft)] text-sm mt-1"><LocalText id="ui.ec2d9ca7eebd"/></div>
                 ) : (
                   <ul className="mt-1 list-disc list-inside text-sm">
                     {unknowns.slice(0, 6).map((u, i) => <li key={`u${i}`}><span className="uppercase tracking-widest text-[10px]">{u.section}</span> · {u.item}</li>)}
-                    {needsChecking.map(o => <li key={o.id}>Observation to check: {OBS_TYPE_MAP[o.obsType]?.label || o.obsType}{o.note ? ` — ${o.note}` : ""}</li>)}
+                    {needsChecking.map(o => <li key={o.id}><LocalText id="ui.bbec5f2d70b9"/> {OBS_TYPE_MAP[o.obsType]?.label || o.obsType}{o.note ? ` — ${o.note}` : ""}</li>)}
                   </ul>
                 )}
               </div>
             </div>
-            <p className="text-xs text-[color:var(--ink-soft)] mt-2">Never invented precision. Unknown information stays unknown until you verify it on the land.</p>
+            <p className="text-xs text-[color:var(--ink-soft)] mt-2"><LocalText id="ui.ab4497a03d45"/></p>
           </Section>
 
           {showSyntropicRow && (
@@ -321,27 +317,27 @@ export default function Summary() {
           </Section>
 
           <Section title="Safety">
-            <div>Water/earthworks safety acknowledgement: <strong>{state.waterSafetyAck ? "recorded" : "not recorded"}</strong>.</div>
-            <div className="mt-1">Fire-resilient planting check: <strong>{state.fireSafetyAck?.acknowledged ? `recorded ${new Date(state.fireSafetyAck.at).toLocaleString()}` : "not recorded"}</strong>.</div>
+            <div><LocalText id="ui.f479f9ee4444"/> <strong>{state.waterSafetyAck ? "recorded" : "not recorded"}</strong>.</div>
+            <div className="mt-1"><LocalText id="ui.67376795d618"/> <strong>{state.fireSafetyAck?.acknowledged ? `recorded ${new Date(state.fireSafetyAck.at).toLocaleString()}` : "not recorded"}</strong>.</div>
             {state.fireSafetyAck?.acknowledged && (
               <div className="mt-1 text-xs text-[color:var(--ink-soft)]">
-                {state.fireSafetyAck.notes && <div><em>Notes:</em> {state.fireSafetyAck.notes}</div>}
-                {state.fireSafetyAck.observations?.access && <div><em>Access:</em> {state.fireSafetyAck.observations.access}</div>}
-                {state.fireSafetyAck.observations?.dry_windy && <div><em>Dry/windy areas:</em> {state.fireSafetyAck.observations.dry_windy}</div>}
-                {state.fireSafetyAck.observations?.buildings_routes && <div><em>Buildings &amp; routes:</em> {state.fireSafetyAck.observations.buildings_routes}</div>}
+                {state.fireSafetyAck.notes && <div><em><LocalText id="ui.9c3befe7e22c"/></em> {state.fireSafetyAck.notes}</div>}
+                {state.fireSafetyAck.observations?.access && <div><em><LocalText id="ui.b8cf58c26e4f"/></em> {state.fireSafetyAck.observations.access}</div>}
+                {state.fireSafetyAck.observations?.dry_windy && <div><em><LocalText id="ui.787de4fa0774"/></em> {state.fireSafetyAck.observations.dry_windy}</div>}
+                {state.fireSafetyAck.observations?.buildings_routes && <div><em><LocalText id="ui.66ab14e590f6"/></em> {state.fireSafetyAck.observations.buildings_routes}</div>}
               </div>
             )}
-            <div className="text-[color:var(--ink-soft)] mt-1">This summary is a design conversation, not engineering, legal, or emergency authority. Site-specific fire assessments require qualified local advice.</div>
+            <div className="text-[color:var(--ink-soft)] mt-1"><LocalText id="ui.333447cefdbb"/></div>
           </Section>
 
           {state.site && <ArtworkPage art={state.demoArt} />}
 
-          <div className="mt-6 print:hidden"><Button type="button" variant="outline" className="eden-btn-ghost rounded-full" data-testid="copy-project-brief" onClick={async () => { setBriefOpen(true); setBriefCopied(false); try { await navigator.clipboard.writeText(projectBrief(project)); setBriefCopied(true); } catch {} }}>Copy project brief</Button>{briefOpen && <div className="mt-3"><p role="status" className="text-sm">{briefCopied ? "Copied to clipboard." : "Clipboard unavailable. Select and copy the text below."}</p><label className="text-sm">Project brief<textarea readOnly value={projectBrief(project)} className="mt-2 w-full min-h-[220px] rounded-xl border bg-white/70 p-3 text-sm" data-testid="project-brief-text" /></label></div>}</div>
+          <div className="mt-6 print:hidden"><Button type="button" variant="outline" className="eden-btn-ghost rounded-full" data-testid="copy-project-brief" onClick={async () => { setBriefOpen(true); setBriefCopied(false); try { await navigator.clipboard.writeText(projectBrief(project)); setBriefCopied(true); } catch {} }}><LocalText id="ui.7976f713a2c7"/></Button>{briefOpen && <div className="mt-3"><p role="status" className="text-sm">{briefCopied ? "Copied to clipboard." : "Clipboard unavailable. Select and copy the text below."}</p><label className="text-sm"><LocalText id="ui.e82cd59b227d"/><textarea readOnly value={projectBrief(project)} className="mt-2 w-full min-h-[220px] rounded-xl border bg-white/70 p-3 text-sm" data-testid="project-brief-text" /></label></div>}</div>
           <div className="mt-6 flex flex-wrap gap-3 print:hidden">
-            <Button onClick={() => setExpertOpen(true)} className="eden-btn-primary rounded-full" data-testid="summary-request-expert-btn">Request expert review</Button>
-            <a href={LINKS.workWithBenjy} target="_blank" rel="noreferrer" data-testid="summary-benjy-link"><Button variant="outline" className="eden-btn-ghost rounded-full">Work with Benjy →</Button></a>
-            <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" data-testid="summary-library-link"><Button variant="outline" className="eden-btn-ghost rounded-full">Learn in the Living Library →</Button></a>
-            <Link to={`/project/${id}/workspace`}><Button variant="outline" className="eden-btn-ghost rounded-full">← Back to plan</Button></Link>
+            <Button onClick={() => setExpertOpen(true)} className="eden-btn-primary rounded-full" data-testid="summary-request-expert-btn"><LocalText id="ui.f915eb7e8f7a"/></Button>
+            <a href={LINKS.workWithBenjy} target="_blank" rel="noreferrer" data-testid="summary-benjy-link"><Button variant="outline" className="eden-btn-ghost rounded-full"><LocalText id="ui.dfc8de60a539"/></Button></a>
+            <a href={LINKS.livingLibrary} target="_blank" rel="noreferrer" data-testid="summary-library-link"><Button variant="outline" className="eden-btn-ghost rounded-full"><LocalText id="ui.85869558338b"/></Button></a>
+            <Link to={`/project/${id}/workspace`}><Button variant="outline" className="eden-btn-ghost rounded-full"><LocalText id="ui.eaae411af094"/></Button></Link>
           </div>
         </div>
       </section>
@@ -372,25 +368,25 @@ function FeedbackDialog({ open, onOpenChange, projectId }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-[color:var(--parchment-soft)]" data-testid="feedback-dialog">
-        <DialogHeader><DialogTitle className="serif text-2xl text-[color:var(--forest-dark)]">Private pilot feedback</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="serif text-2xl text-[color:var(--forest-dark)]"><LocalText id="ui.8e5fe2999f3f"/></DialogTitle></DialogHeader>
         <div className="space-y-3 text-sm">
-          <div><Label>Time to first usable plan (minutes)</Label>
+          <div><Label><LocalText id="ui.4d66354d7173"/></Label>
             <Input type="number" value={form.time_to_plan_minutes} onChange={e => setForm({ ...form, time_to_plan_minutes: e.target.value })} data-testid="feedback-time" /></div>
           <div className="grid grid-cols-2 gap-3">
-            <div><Label>Clarity before (1–5)</Label>
+            <div><Label><LocalText id="ui.d4a882590b49"/></Label>
               <Input type="number" min="1" max="5" value={form.clarity_before} onChange={e => setForm({ ...form, clarity_before: Number(e.target.value) })} data-testid="feedback-clarity-before" /></div>
-            <div><Label>Clarity after (1–5)</Label>
+            <div><Label><LocalText id="ui.cf52431257bc"/></Label>
               <Input type="number" min="1" max="5" value={form.clarity_after} onChange={e => setForm({ ...form, clarity_after: Number(e.target.value) })} data-testid="feedback-clarity-after" /></div>
           </div>
-          <label className="flex items-center gap-2"><Checkbox checked={form.understands_next_actions} onCheckedChange={v => setForm({ ...form, understands_next_actions: !!v })} data-testid="feedback-understands" />I understand my next three actions</label>
-          <label className="flex items-center gap-2"><Checkbox checked={form.summary_useful} onCheckedChange={v => setForm({ ...form, summary_useful: !!v })} data-testid="feedback-useful" />The review summary is useful</label>
-          <label className="flex items-center gap-2"><Checkbox checked={form.wants_expert_review} onCheckedChange={v => setForm({ ...form, wants_expert_review: !!v })} data-testid="feedback-wants-expert" />I would like expert review</label>
-          <div><Label>Remaining unanswered questions</Label>
+          <label className="flex items-center gap-2"><Checkbox checked={form.understands_next_actions} onCheckedChange={v => setForm({ ...form, understands_next_actions: !!v })} data-testid="feedback-understands" /><LocalText id="ui.da63f1a0037a"/></label>
+          <label className="flex items-center gap-2"><Checkbox checked={form.summary_useful} onCheckedChange={v => setForm({ ...form, summary_useful: !!v })} data-testid="feedback-useful" /><LocalText id="ui.4b6b3608ccdc"/></label>
+          <label className="flex items-center gap-2"><Checkbox checked={form.wants_expert_review} onCheckedChange={v => setForm({ ...form, wants_expert_review: !!v })} data-testid="feedback-wants-expert" /><LocalText id="ui.276bc9960a62"/></label>
+          <div><Label><LocalText id="ui.808f1ef10e75"/></Label>
             <Textarea value={form.unanswered_questions} onChange={e => setForm({ ...form, unanswered_questions: e.target.value })} data-testid="feedback-unanswered" /></div>
         </div>
         <DialogFooter>
-          <Button variant="outline" className="eden-btn-ghost rounded-full" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button className="eden-btn-primary rounded-full" onClick={submit} data-testid="feedback-submit-btn">Submit feedback</Button>
+          <Button variant="outline" className="eden-btn-ghost rounded-full" onClick={() => onOpenChange(false)}><LocalText id="ui.77dfd2135f4d"/></Button>
+          <Button className="eden-btn-primary rounded-full" onClick={submit} data-testid="feedback-submit-btn"><LocalText id="ui.1da0e7ee0e6d"/></Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -409,15 +405,15 @@ function ExpertDialog({ open, onOpenChange, projectId }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-[color:var(--parchment-soft)]" data-testid="expert-dialog">
-        <DialogHeader><DialogTitle className="serif text-2xl text-[color:var(--forest-dark)]">Request expert review</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="serif text-2xl text-[color:var(--forest-dark)]"><LocalText id="ui.f915eb7e8f7a"/></DialogTitle></DialogHeader>
         <div className="space-y-3 text-sm">
-          <div><Label>Your name</Label><Input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} data-testid="expert-name" /></div>
-          <div><Label>Email (optional)</Label><Input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} data-testid="expert-email" /></div>
-          <div><Label>What would you like the expert to focus on?</Label><Textarea value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} data-testid="expert-message" /></div>
+          <div><Label><LocalText id="ui.ab42293e29e1"/></Label><Input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} data-testid="expert-name" /></div>
+          <div><Label><LocalText id="ui.5c10b588a954"/></Label><Input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} data-testid="expert-email" /></div>
+          <div><Label><LocalText id="ui.6c31888a5547"/></Label><Textarea value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} data-testid="expert-message" /></div>
         </div>
         <DialogFooter>
-          <Button variant="outline" className="eden-btn-ghost rounded-full" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button className="eden-btn-primary rounded-full" onClick={submit} data-testid="expert-submit-btn">Send request</Button>
+          <Button variant="outline" className="eden-btn-ghost rounded-full" onClick={() => onOpenChange(false)}><LocalText id="ui.77dfd2135f4d"/></Button>
+          <Button className="eden-btn-primary rounded-full" onClick={submit} data-testid="expert-submit-btn"><LocalText id="ui.a89d64179469"/></Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

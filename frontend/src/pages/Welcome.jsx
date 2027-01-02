@@ -6,6 +6,7 @@ import { useT } from "@/i18n";
 import { PORTUGAL_DEMO } from "@/data/portugalDemo";
 import { LINKS } from "@/data/links";
 import { toast } from "sonner";
+import { withSavedPlace } from "@/lib/place";
 
 export default function Welcome() {
   const t = useT();
@@ -14,7 +15,7 @@ export default function Welcome() {
   async function begin(demo) {
     setBusy(true);
     try {
-      const p = await createProject(demo ? { name: PORTUGAL_DEMO.name, pathway: "guided", state: PORTUGAL_DEMO } : { name: "Untitled Land", pathway: "guided", state: {} });
+      const p = await createProject(demo ? { name: PORTUGAL_DEMO.name, pathway: "guided", state: PORTUGAL_DEMO } : { name: "Untitled Land", pathway: "guided", state: withSavedPlace({}) });
       nav(`/project/${p.id}/${demo ? "workspace" : "intake"}`);
     } catch { toast.error(t("welcome.error")); setBusy(false); }
   }

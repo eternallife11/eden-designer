@@ -1,0 +1,37 @@
+{
+  "status": "draft-for-benjy-review",
+  "updated": "2026-12-10",
+  "rule": "Eucalyptus and acacia are never planted. Where they already grow, they become wood and mulch for the design. We don't pile and burn: we use the biomass on the land and in the surroundings to feed the soil, and we never use chemicals.",
+  "applies_to": [
+    {
+      "name": "Eucalyptus",
+      "scientific": "Eucalyptus spp.",
+      "plant": false,
+      "law": "New eucalyptus plantations are prohibited in Portugal since 1 January 2018, with legal exceptions (Lei 77/2017 amending DL 96/2013).",
+      "use_existing": [
+        "trunks and branches as logs in the Abundant Edge and trenches",
+        "chipped as mulch"
+      ],
+      "caution": "Some growers keep the leaves away from seedlings because of their natural compounds; how much this matters is still debated (emerging)."
+    },
+    {
+      "name": "Acacia",
+      "scientific": "Acacia spp.",
+      "plant": false,
+      "law": "Acacias are listed as invasive in Portugal (Decreto-Lei 92/2019).",
+      "use_existing": [
+        "wood in the edge",
+        "mulch"
+      ],
+      "caution": "Keep the seed pods out of the mulch. Expect regrowth from stumps, roots and seed: pull seedlings and keep cutting regrowth by hand. invasoras.pt describes control methods for each acacia; we choose the ones without chemicals."
+    }
+  ],
+  "never": [
+    "pile and burn",
+    "use chemicals",
+    "recommend new planting",
+    "leave seed-bearing material in mulch near open ground"
+  ],
+  "ui": "Show existing trees as a resource marker. Over the growth steps they turn into logs in the edge and mulch on the rows.",
+  "check_before_use": "Fire rules for fuel-management strips (faixas de gestão de combustível) and the parish's guidance; laws change, so the app links to the official source rather than quoting it as final."
+}

@@ -1,8 +1,9 @@
+import { LocalText } from "@/i18n/LocalText";
 import { EDEN500_DEFAULT_ART } from "@/data/syntropicEdenDemo";
 
 const ART = [
-  { key: "visionCaption", src: "/art/print/fionas-oasis-finished-concept.webp", alt: "Painted design-style reference" },
-  { key: "layersCaption", src: "/art/print/06-mediterranean-food-forest-layers.webp", alt: "Mediterranean food forest layers board" },
+  { key: "visionCaption", src: `${process.env.PUBLIC_URL}/art/print/fionas-oasis-finished-concept.webp`, alt: "Painted design-style reference" },
+  { key: "layersCaption", src: `${process.env.PUBLIC_URL}/art/print/06-mediterranean-food-forest-layers.webp`, alt: "Mediterranean food forest layers board" },
 ];
 
 // Final print page: painted artwork kept apart from the editable plan.
@@ -10,8 +11,8 @@ export function ArtworkPage({ art }) {
   const a = art || EDEN500_DEFAULT_ART;
   return (
     <section className="print-page-break mt-8 print:mt-0" data-testid="print-artwork-page">
-      <h2 className="serif text-2xl text-[color:var(--forest-dark)] border-b border-[color:var(--stone-dark)] pb-1">Concept artwork &amp; inspiration</h2>
-      <p className="mt-2 text-xs font-semibold" style={{ color: "#7a3620" }} data-testid="print-artwork-label">Illustrative reference—not a measured site plan.</p>
+      <h2 className="serif text-2xl text-[color:var(--forest-dark)] border-b border-[color:var(--stone-dark)] pb-1"><LocalText id="ui.c7efa13dd396"/></h2>
+      <p className="mt-2 text-xs font-semibold" style={{ color: "#7a3620" }} data-testid="print-artwork-label"><LocalText id="ui.83c7b4a83286"/></p>
       <div className="mt-3 space-y-4">
         {ART.map(it => (
           <figure key={it.key} className="m-0 print-avoid-break">

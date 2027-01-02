@@ -1,0 +1,15 @@
+// Initial German and Spanish coverage for the Studio. Existing English text is the fallback.
+const rows = [
+ ["st.open","Designer öffnen","Abrir el diseñador"],["st.layouts","Gartenentwürfe","Diseños de jardín"],["st.measured","Pflanzreihen nach Maß","Hileras con medidas"],
+ ["st.placeArt","Entwurf wählen und im Plan platzieren. Zum Verschieben ziehen. Maße im Bedienfeld ändern.","Elige un diseño y toca el plano para colocarlo. Arrástralo para moverlo y ajusta sus medidas en el panel."],
+ ["st.h1","Das Gelände gestalten","Diseñar el terreno"],["st.view.plan","Lageplan","Plano"],["st.view.list","Pflanzliste","Lista de especies"],["st.view.layers","Vegetationsschichten","Estratos"],["st.view.section","Querschnitt","Sección"],["st.view.soil","Boden","Suelo"],["st.view.seasons","Jahreszeiten","Estaciones"],["st.view.compare","Vergleichen","Comparar"],
+ ["st.tool.row","Pflanzreihe zeichnen","Dibujar hilera"],["st.tool.element","Element platzieren","Añadir elemento"],["st.tool.select","Auswählen","Seleccionar"],["st.undo","Rückgängig","Deshacer"],["st.redo","Wiederholen","Rehacer"],
+ ["st.el.bird_bath","Vogelbad aus Stein","Baño de piedra para aves"],["st.el.frog_refuge","Schattiger Totholzunterschlupf","Refugio de troncos a la sombra"],["st.el.wildlife_pool","Naturteich mit Kiesufer","Charca con orilla de guijarros"],
+ ["st.hab.bird_bath","Eine flache, raue Schale mit freier Sicht wählen. Täglich ausspülen und neu befüllen.","Elige un cuenco poco profundo y rugoso con buena visibilidad. Enjuágalo y cambia el agua a diario."],
+ ["st.hab.frog_refuge","Holz und Laub in feuchten Schatten legen. Zugänge am Boden frei lassen.","Coloca troncos y hojarasca en sombra húmeda. Deja entradas a ras del suelo."],
+ ["st.hab.wildlife_pool","Einen flachen Ausstieg und Deckung am Ufer einplanen. Im Sommer die Wasserverfügbarkeit prüfen.","Dibuja una salida suave hacia tierra firme y vegetación cercana. Observa la disponibilidad de agua en verano."],
+ ["st.el.herb_spiral","Kräuterspirale","Espiral de aromáticas"],["st.el.mandala","Mandalagarten","Huerto mandala"],["st.el.potager","Küchengarten","Huerto de cocina"],["st.el.keyhole","Schlüssellochbeet","Huerto en ojo de cerradura"],["st.el.greenhouse","Gewächshaus","Invernadero"],["st.el.raised_bed","Hochbeet","Bancal elevado"],["st.el.raised_mandala","Rundes Mandala-Hochbeet","Mandala elevado circular"],["st.el.raised_rectangle","Rechteckiges Mandala-Hochbeet","Mandala elevado rectangular"],["st.el.raised_triangle","Dreieckiges Mandala-Hochbeet","Mandala elevado triangular"],
+ ["st.list.allFunctions","Alle Funktionen","Todas las funciones"],["st.list.allStrata","Alle Schichten","Todos los estratos"],["st.list.allLifecycles","Alle Lebenszyklen","Todos los ciclos de vida"],["st.el.w","Breite (m)","Anchura (m)"],["st.el.h","Länge (m)","Longitud (m)"],["st.el.r","Radius (m)","Radio (m)"],["st.el.rotation","Drehung (°)","Rotación (°)"],["st.saved","Gespeichert","Guardado"],["st.fit","Einpassen","Ajustar"],
+];
+const column = i => Object.fromEntries(rows.map(row=>[row[0],row[i]]));
+export default {en:{},pt:{},"pt-PT":{},"pt-BR":{},de:column(1),es:column(2)};

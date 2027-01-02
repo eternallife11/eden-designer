@@ -1,3 +1,4 @@
+import { LocalText } from "@/i18n/LocalText";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,8 +22,8 @@ function DimInput({ label, testid, value, onCommit }) {
 }
 
 const ART = [
-  { key: "visionCaption", src: "/art/fionas-oasis-finished-concept.webp", alt: "Painted regenerative garden concept (Fiona's Oasis) used as a design-style reference", chip: "Style reference" },
-  { key: "layersCaption", src: "/art/06-mediterranean-food-forest-layers.webp", alt: "Painted board of Mediterranean food forest layers", chip: "Concept illustration" },
+  { key: "visionCaption", src: `${process.env.PUBLIC_URL}/art/fionas-oasis-finished-concept.webp`, alt: "Painted regenerative garden concept (Fiona's Oasis) used as a design-style reference", chip: "Style reference" },
+  { key: "layersCaption", src: `${process.env.PUBLIC_URL}/art/06-mediterranean-food-forest-layers.webp`, alt: "Painted board of Mediterranean food forest layers", chip: "Concept illustration" },
 ];
 
 // Painted artwork + editable labels for the Syntropic Eden 500 m² demo.
@@ -36,8 +37,8 @@ export function DemoVision({ art, site, onSave, onSite }) {
     <div className="parchment-card rounded-2xl p-4 mb-4" data-testid="demo-vision">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="uppercase tracking-widest text-[10px] text-[color:var(--moss)]">Illustrative demonstration · concept only</div>
-          <div className="serif text-2xl text-[color:var(--forest-dark)]">Design vision</div>
+          <div className="uppercase tracking-widest text-[10px] text-[color:var(--moss)]"><LocalText id="ui.19ec71184efd"/></div>
+          <div className="serif text-2xl text-[color:var(--forest-dark)]"><LocalText id="ui.8ce96f4f4f36"/></div>
         </div>
         <div className="flex flex-wrap items-end gap-2" data-testid="site-dimensions">
           <DimInput label="Width (m)" testid="site-width-input" value={site?.width_m} onCommit={(v) => onSite({ width_m: v })} />
@@ -62,7 +63,7 @@ export function DemoVision({ art, site, onSave, onSite }) {
         ))}
       </div>
       <div className="mt-4">
-        <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]">Layers in this demo</div>
+        <div className="uppercase tracking-widest text-[10px] text-[color:var(--ink-soft)]"><LocalText id="ui.27c2adfe56cb"/></div>
         <ul className="mt-1 grid sm:grid-cols-2 lg:grid-cols-3 gap-2 text-sm" data-testid="demo-layers">
           {(edit ? draft : a).layers.map((l, i) => (
             <li key={l.layer} className="bg-white/50 border border-[color:var(--stone-dark)] rounded-lg px-3 py-2">
@@ -75,13 +76,13 @@ export function DemoVision({ art, site, onSave, onSite }) {
       </div>
       </>}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11px] text-[color:var(--ink-soft)]">Artwork shows a style and a living-layer idea — not this site, not a survey, not construction advice. Labels and dimensions are yours to edit.</p>
+        <p className="text-[11px] text-[color:var(--ink-soft)]"><LocalText id="ui.a7e4e9c1a345"/></p>
         {edit ? (
           <div className="flex gap-2">
-            <Button size="sm" variant="outline" className="eden-btn-ghost rounded-full" onClick={() => { setDraft(a); setEdit(false); }} data-testid="demo-labels-cancel-btn">Cancel</Button>
-            <Button size="sm" className="eden-btn-primary rounded-full" onClick={() => { onSave(draft); setEdit(false); }} data-testid="demo-labels-save-btn">Save labels</Button>
+            <Button size="sm" variant="outline" className="eden-btn-ghost rounded-full" onClick={() => { setDraft(a); setEdit(false); }} data-testid="demo-labels-cancel-btn"><LocalText id="ui.77dfd2135f4d"/></Button>
+            <Button size="sm" className="eden-btn-primary rounded-full" onClick={() => { onSave(draft); setEdit(false); }} data-testid="demo-labels-save-btn"><LocalText id="ui.2548151365c1"/></Button>
           </div>
-        ) : <Button size="sm" variant="outline" className="eden-btn-ghost rounded-full" onClick={() => { setDraft(a); setOpen(true); setEdit(true); }} data-testid="demo-labels-edit-btn">Edit labels</Button>}
+        ) : <Button size="sm" variant="outline" className="eden-btn-ghost rounded-full" onClick={() => { setDraft(a); setOpen(true); setEdit(true); }} data-testid="demo-labels-edit-btn"><LocalText id="ui.9cddcaa2f506"/></Button>}
       </div>
     </div>
   );

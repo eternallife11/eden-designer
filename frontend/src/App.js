@@ -1,9 +1,11 @@
 import "@/App.css";
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 import Landing from "@/pages/Landing";
+import DesignEntry from "@/pages/DesignEntry";
 import Welcome from "@/pages/Welcome";
+import PlaceStart from "@/pages/PlaceStart";
 import Intake from "@/pages/Intake";
 import Workspace from "@/pages/Workspace";
 import Summary from "@/pages/Summary";
@@ -25,7 +27,15 @@ import MentorPage from "@/pages/MentorPage";
 import WaterJourney from "@/pages/WaterJourney";
 import ScenarioStudio from "@/pages/ScenarioStudio";
 import ContourRow from "@/pages/ContourRow";
+import PlantingDay from "@/pages/PlantingDay";
+import FieldGuides from "@/pages/FieldGuides";
 import About from "@/pages/About";
+import Journey from "@/pages/Journey";
+import MapsWishlist from "@/pages/MapsWishlist";
+import DesignStudio from "@/pages/DesignStudio";
+import StudioReport from "@/pages/StudioReport";
+import { WelcomeGuide } from "@/components/onboarding/WelcomeGuide";
+import { ConfirmHost } from "@/components/ConfirmHost";
 
 const MapMode = lazy(() => import("@/pages/MapMode"));
 
@@ -33,17 +43,32 @@ function MapFallback(){
   return <div className="min-h-screen botanical-page-wash"><div className="max-w-7xl mx-auto px-5 py-10 text-sm text-[color:var(--ink-soft)]">Opening geographic Map Mode…</div></div>;
 }
 
+if (process.env.REACT_APP_DEMO === "1" && window.location.pathname === "/design") {
+  window.history.replaceState(null, "", "/#/design");
+}
+const Router = process.env.REACT_APP_DEMO === "1" ? HashRouter : BrowserRouter;
+
 function App() {
   return (
-    <BrowserRouter>
+    <Router>
       <Toaster position="top-center" richColors closeButton />
+      <WelcomeGuide />
+      <ConfirmHost />
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/design" element={<DesignEntry />} />
         <Route path="/welcome" element={<Welcome />} />
+        <Route path="/place" element={<PlaceStart />} />
         <Route path="/about" element={<About />} />
+        <Route path="/guides" element={<FieldGuides />} />
+        <Route path="/guides/:id" element={<FieldGuides />} />
         <Route path="/quick" element={<QuickStart />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/open" element={<OpenProject />} />
+        <Route path="/project/:id/journey" element={<Journey />} />
+        <Route path="/project/:id/maps" element={<MapsWishlist />} />
+        <Route path="/project/:id/studio" element={<DesignStudio />} />
+        <Route path="/project/:id/studio/report" element={<StudioReport />} />
         <Route path="/project/:id/intake" element={<Intake />} />
         <Route path="/project/:id/quick-advice" element={<QuickAdvice />} />
         <Route path="/project/:id/foundations" element={<Foundations />} />
@@ -53,6 +78,7 @@ function App() {
         <Route path="/project/:id/map" element={<Suspense fallback={<MapFallback/>}><MapMode /></Suspense>} />
         <Route path="/project/:id/scenarios" element={<ScenarioStudio />} />
         <Route path="/project/:id/contour-row" element={<ContourRow />} />
+        <Route path="/project/:id/planting-day" element={<PlantingDay />} />
         <Route path="/project/:id/mentor" element={<MentorPage />} />
         <Route path="/project/:id/field" element={<FieldMode />} />
         <Route path="/project/:id/pathways" element={<DesignPathways />} />
@@ -66,7 +92,7 @@ function App() {
         <Route path="/impact" element={<Impact />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </BrowserRouter>
+    </Router>
   );
 }
 

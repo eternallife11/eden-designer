@@ -1,0 +1,9 @@
+{
+  // The public browser-only beta: static files only, no server code.
+  // Build with scripts/build-beta.sh, then: npx wrangler deploy --config wrangler.beta.jsonc
+  "name": "eden-designer-beta",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./frontend/build-beta", "not_found_handling": "single-page-application" },
+  "workers_dev": false,
+  "routes": [{ "pattern": "designer.awakeningeden.org", "custom_domain": true }]
+}

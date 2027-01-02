@@ -1,3 +1,4 @@
+import { LocalText } from "@/i18n/LocalText";
 import { BaseMapHelp } from "@/components/BaseMapHelp";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
@@ -114,25 +115,23 @@ export default function QuickStart() {
       <section className="max-w-3xl mx-auto px-5 py-10">
         <BaseMapHelp />
         <div className="parchment-card rounded-3xl p-6 enter">
-          <span className="chip mb-3">about five minutes</span>
-          <h1 className="serif text-4xl text-[color:var(--forest-dark)]">Quick project</h1>
-          <p className="text-sm text-[color:var(--ink-soft)] mt-1">
-            Give Eden just enough context to start usefully. Every unknown can stay unknown and be filled by field notes later.
-          </p>
+          <span className="chip mb-3"><LocalText id="ui.11c201d562e6"/></span>
+          <h1 className="serif text-4xl text-[color:var(--forest-dark)]"><LocalText id="ui.1a7a7974653b"/></h1>
+          <p className="text-sm text-[color:var(--ink-soft)] mt-1"> <LocalText id="ui.467afa761fe8"/> </p>
 
           <div className="mt-6 grid sm:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="quick-name" className="text-sm">Project name <span className="text-[color:var(--ink-soft)]">(optional)</span></Label>
+              <Label htmlFor="quick-name" className="text-sm"><LocalText id="ui.ab9773fcf6b2"/> <span className="text-[color:var(--ink-soft)]"><LocalText id="ui.b16c7ac6faff"/></span></Label>
               <Input id="quick-name" data-testid="quick-name-input" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. The field below the oak" className="mt-1 bg-white/60" />
             </div>
             <div>
-              <Label htmlFor="quick-location" className="text-sm">Location / region <span className="text-[color:var(--ink-soft)]">(recommended)</span></Label>
+              <Label htmlFor="quick-location" className="text-sm"><LocalText id="ui.bfbff91d61ac"/> <span className="text-[color:var(--ink-soft)]"><LocalText id="ui.1be21a6d295a"/></span></Label>
               <Input id="quick-location" data-testid="quick-location-input" value={location} onChange={e => setLocation(e.target.value)} placeholder="e.g. Mafra, Portugal" className="mt-1 bg-white/60" />
             </div>
           </div>
 
           <div className="mt-6">
-            <Label className="text-sm">Project type</Label>
+            <Label className="text-sm"><LocalText id="ui.fc532d8676fe"/></Label>
             <div className="grid sm:grid-cols-2 gap-2 mt-2" role="radiogroup" aria-label="Project type">
               {PROJECT_TYPES.map(t => (
                 <button key={t.id} onClick={() => setType(t.id)} data-testid={`quick-type-${t.id}-btn`} aria-pressed={type === t.id}
@@ -144,7 +143,7 @@ export default function QuickStart() {
           </div>
 
           <div className="mt-6">
-            <Label className="text-sm">Up to three goals <span className="text-[color:var(--ink-soft)]">({goals.length}/3)</span></Label>
+            <Label className="text-sm"><LocalText id="ui.1c6dc9f65728"/> <span className="text-[color:var(--ink-soft)]">({goals.length}/3)</span></Label>
             <div className="flex flex-wrap gap-2 mt-2" role="group" aria-label="Goals">
               {QUICK_GOALS.map(g => (
                 <button key={g.id} onClick={() => toggleGoal(g.id)} data-testid={`quick-goal-${g.id}-btn`} aria-pressed={goals.includes(g.id)}
@@ -156,13 +155,13 @@ export default function QuickStart() {
           </div>
 
           <div className="mt-6">
-            <Label htmlFor="quick-vision" className="text-sm">If this place were thriving in five years, what would you love to see?</Label>
+            <Label htmlFor="quick-vision" className="text-sm"><LocalText id="ui.f89c0abf38bd"/></Label>
             <Textarea id="quick-vision" data-testid="quick-vision-input" value={vision} onChange={e => setVision(e.target.value)} rows={3}
               placeholder="Food, deep shade, birds and pollinators, restored olives, a small syntropic row, water held in the soil…" className="mt-1 bg-white/60" />
           </div>
 
           <div className="mt-6">
-            <Label className="text-sm">How do you want to start?</Label>
+            <Label className="text-sm"><LocalText id="ui.e894b44a0d5e"/></Label>
             <div className="grid sm:grid-cols-2 gap-2 mt-2" role="radiogroup" aria-label="Start mode">
               {START_MODES.map(m => (
                 <button key={m.id} onClick={() => setStartMode(m.id)} data-testid={`quick-start-${m.id}-btn`} aria-pressed={startMode === m.id}
@@ -172,20 +171,18 @@ export default function QuickStart() {
                 </button>
               ))}
               <div className="text-left px-4 py-3 rounded-xl border border-dashed border-[color:var(--stone-dark)] opacity-60" data-testid="quick-start-pdf-disabled" aria-disabled="true">
-                <div className="text-sm font-medium text-[color:var(--ink-soft)]">PDF underlay — later</div>
-                <div className="text-xs mt-1 text-[color:var(--ink-soft)]">Export a PDF page as an image and use the image underlay for now.</div>
+                <div className="text-sm font-medium text-[color:var(--ink-soft)]"><LocalText id="ui.c3517430724b"/></div>
+                <div className="text-xs mt-1 text-[color:var(--ink-soft)]"><LocalText id="ui.0546d5cf87bd"/></div>
               </div>
             </div>
           </div>
 
           {startMode === "underlay" && (
             <div className="mt-4 parchment-card rounded-xl p-4">
-              <Label htmlFor="quick-underlay" className="text-sm">Choose a PNG, JPG or WebP image</Label>
+              <Label htmlFor="quick-underlay" className="text-sm"><LocalText id="ui.7612d8f1b741"/></Label>
               <input id="quick-underlay" data-testid="quick-underlay-input" type="file" accept="image/png,image/jpeg,image/webp" onChange={onFile} className="mt-2 text-xs block w-full" />
-              <p className="text-xs text-[color:var(--ink-soft)] mt-2">
-                Processed in your browser and saved inside this private project. It is an approximate visual reference, not a survey.
-              </p>
-              {underlay && <div className="chip mt-2" data-testid="quick-underlay-ready">Underlay ready: {underlay.name}</div>}
+              <p className="text-xs text-[color:var(--ink-soft)] mt-2"> <LocalText id="ui.bfdf4f2d7993"/> </p>
+              {underlay && <div className="chip mt-2" data-testid="quick-underlay-ready"><LocalText id="ui.f5052d25bef3"/> {underlay.name}</div>}
             </div>
           )}
 
@@ -193,7 +190,7 @@ export default function QuickStart() {
             <Button onClick={begin} disabled={busy} className="eden-btn-primary rounded-full px-6" data-testid="quick-begin-btn">
               {startMode === "guided" ? "Begin guided questions →" : "Open my canvas →"}
             </Button>
-            <Link to="/" className="text-xs underline text-[color:var(--ink-soft)]" data-testid="quick-back-link">← Back to doorways</Link>
+            <Link to="/" className="text-xs underline text-[color:var(--ink-soft)]" data-testid="quick-back-link"><LocalText id="ui.3400efe3f188"/></Link>
           </div>
         </div>
       </section>

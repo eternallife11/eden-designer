@@ -1,0 +1,196 @@
+{
+  "status": "draft-for-benjy-review",
+  "source": "Eden Designer prototype \"Grow your land\", 10 Dec 2026",
+  "language": "en",
+  "tips": {
+    "fruit:Persimmon": {
+      "title": "Persimmon · main crop",
+      "labels": [
+        "practitioner"
+      ],
+      "why": "The heart of the row: the tree you want for decades. Everything around it is there to shelter, feed and protect it while it is young.",
+      "how": "In this draft pattern main trees sit about 5 m apart. The real spacing comes from the canopy range, cultivar, rootstock and how hard you prune. Plant into the mulched row, water in well, and keep the support plants from shading it."
+    },
+    "fruit:Quince": {
+      "title": "Quince · main crop",
+      "labels": [
+        "practitioner"
+      ],
+      "why": "The heart of the row: the tree you want for decades. Everything around it is there to shelter, feed and protect it while it is young.",
+      "how": "In this draft pattern main trees sit about 5 m apart. The real spacing comes from the canopy range, cultivar, rootstock and how hard you prune. Plant into the mulched row, water in well, and keep the support plants from shading it."
+    },
+    "fruit:Pear": {
+      "title": "Pear · main crop",
+      "labels": [
+        "practitioner"
+      ],
+      "why": "The heart of the row: the tree you want for decades. Everything around it is there to shelter, feed and protect it while it is young.",
+      "how": "In this draft pattern main trees sit about 5 m apart. The real spacing comes from the canopy range, cultivar, rootstock and how hard you prune. Plant into the mulched row, water in well, and keep the support plants from shading it."
+    },
+    "fruit:Apricot": {
+      "title": "Apricot · main crop",
+      "labels": [
+        "practitioner"
+      ],
+      "why": "The heart of the row: the tree you want for decades. Everything around it is there to shelter, feed and protect it while it is young.",
+      "how": "In this draft pattern main trees sit about 5 m apart. The real spacing comes from the canopy range, cultivar, rootstock and how hard you prune. Plant into the mulched row, water in well, and keep the support plants from shading it."
+    },
+    "fruit:European plum": {
+      "title": "European plum · main crop",
+      "labels": [
+        "practitioner"
+      ],
+      "why": "The heart of the row: the tree you want for decades. Everything around it is there to shelter, feed and protect it while it is young.",
+      "how": "In this draft pattern main trees sit about 5 m apart. The real spacing comes from the canopy range, cultivar, rootstock and how hard you prune. Plant into the mulched row, water in well, and keep the support plants from shading it."
+    },
+    "fruit:Jujube": {
+      "title": "Jujube · main crop",
+      "labels": [
+        "practitioner"
+      ],
+      "why": "The heart of the row: the tree you want for decades. Everything around it is there to shelter, feed and protect it while it is young.",
+      "how": "In this draft pattern main trees sit about 5 m apart. The real spacing comes from the canopy range, cultivar, rootstock and how hard you prune. Plant into the mulched row, water in well, and keep the support plants from shading it."
+    },
+    "giesta": {
+      "title": "Giesta · native support",
+      "labels": [
+        "practitioner"
+      ],
+      "why": "Native broom (Cytisus striatus): a local pioneer that shelters young trees and fixes nitrogen. Leading Mediterranean practitioners use local support species first.",
+      "how": "Plant between the main trees. Cut it back whenever it starts to shade the fruit tree, and lay the cuttings on the row as mulch."
+    },
+    "tagasaste": {
+      "title": "Tagasaste · tree lucerne",
+      "labels": [
+        "practitioner",
+        "portugal-law"
+      ],
+      "why": "Fast nitrogen-fixing support tree for chop-and-drop and shelter. In Benjy's toolkit, but only where it fits.",
+      "how": "Check the exact taxon, current local law, site suitability and escape risk first. Pruning alone does not guarantee containment. Pair it with native giesta."
+    },
+    "shrub": {
+      "title": "Elder · shrub layer",
+      "labels": [
+        "practitioner"
+      ],
+      "why": "Hardy elder (Sambucus nigra) fills the medium layer with flowers, berries and habitat.",
+      "how": "Plant between main trees. It coppices well: cut it hard when it crowds the row and use the stems as mulch or in the edge."
+    },
+    "comfrey": {
+      "title": "Comfrey and green manures · the biomass engine",
+      "labels": [
+        "practitioner"
+      ],
+      "why": "Deep-rooted comfrey plus seasonal green manures (cereal rye or oats in winter, lupin, clovers) make the mulch that feeds the row.",
+      "how": "Cut several times a season and drop the leaves where they grew. Sow the seasonal green manure along the row edge with the first autumn rains."
+    },
+    "herb:Thyme": {
+      "title": "Thyme · herb layer",
+      "labels": [
+        "practitioner"
+      ],
+      "why": "Low aromatic and flowering plants bring pollinators, pest balance and harvests.",
+      "how": "Tuck them along the sunny side of the row. Mediterranean herbs like lean, well-drained soil and little summer water once established."
+    },
+    "herb:Oregano": {
+      "title": "Oregano · herb layer",
+      "labels": [
+        "practitioner"
+      ],
+      "why": "Low aromatic and flowering plants bring pollinators, pest balance and harvests.",
+      "how": "Tuck them along the sunny side of the row. Mediterranean herbs like lean, well-drained soil and little summer water once established."
+    },
+    "herb:Calendula": {
+      "title": "Calendula · herb layer",
+      "labels": [
+        "practitioner"
+      ],
+      "why": "Low aromatic and flowering plants bring pollinators, pest balance and harvests.",
+      "how": "Tuck them along the sunny side of the row. Mediterranean herbs like lean, well-drained soil and little summer water once established."
+    },
+    "herb:Yarrow": {
+      "title": "Yarrow · herb layer",
+      "labels": [
+        "practitioner"
+      ],
+      "why": "Low aromatic and flowering plants bring pollinators, pest balance and harvests.",
+      "how": "Tuck them along the sunny side of the row. Mediterranean herbs like lean, well-drained soil and little summer water once established."
+    },
+    "nest": {
+      "title": "Tree row · the nest",
+      "labels": [
+        "practitioner",
+        "evidence"
+      ],
+      "why": "The tree row sits a little lower than the ground around it, like a nest. Rain and dew run in, fallen leaves and mulch stay, and the soil stays cooler and moist into summer. Mulch cover cutting evaporation is well established; the sunken nest is dryland practitioner experience. Ernst Götsch shapes the mulch on new tree lines into a saddle too: thicker at the edges, sloping in toward the plants.",
+      "how": "Shape a gentle dip along the row, spread compost on the surface, plant, then cover with wood chip and a top layer of straw, hay or cut grass. Keep it covered all year, and add the cuttings from every pruning."
+    },
+    "clover": {
+      "title": "Living ground cover",
+      "labels": [
+        "evidence"
+      ],
+      "why": "Crimson and white clover cover the soil, fix nitrogen and flower for bees. Covered soil holds water and stays alive.",
+      "how": "Sow in autumn with the first rains, into the mulched row and the edges. Never leave soil bare."
+    },
+    "edge": {
+      "title": "Abundant Edge · fertility pathway",
+      "labels": [
+        "practitioner"
+      ],
+      "why": "Benjy's method, syntropic style: a fertility pathway on both sides of every tree row. Roots from the row reach sideways into it for years, and it holds water like a sponge.",
+      "how": "Fill it in layers: logs, forest IMO, charged charcoal with manure, more manure and green cuttings, then a hay, straw or woodchip cap you can walk on. Wet as you go. Depth and width are set on site, by soil, slope and water. See step 2 for the layers."
+    },
+    "bed": {
+      "title": "Garden bed between rows",
+      "labels": [
+        "practitioner"
+      ],
+      "why": "Vegetables and herbs give food in the first years while the trees are young.",
+      "how": "Spread manure and compost soil on top of the bed. As the canopy grows, move the gardens to the sunny edges or turn the bed into shade-loving crops."
+    },
+    "island": {
+      "title": "Guild island",
+      "labels": [
+        "practitioner"
+      ],
+      "why": "One main tree with support trees, shrubs, herbs and cover around it: a small forest in a circle.",
+      "how": "Build it like the row: an edge ring of wood and biomass, the main tree in the middle, support plants on the sunny side, mulch everywhere."
+    },
+    "euc": {
+      "title": "Eucalyptus · already here",
+      "labels": [
+        "portugal-law",
+        "practitioner",
+        "emerging"
+      ],
+      "why": "Never plant new eucalyptus: new plantations are prohibited in Portugal since 1 January 2018, with legal exceptions. Trees already on the land are a resource.",
+      "how": "We don't pile and burn. The trunks and branches become logs in the Abundant Edge and the trenches, and the rest is chipped as mulch. Some growers keep the leaves away from seedlings because of their natural compounds; how much this matters is still debated."
+    },
+    "acacia": {
+      "title": "Acacia · already here",
+      "labels": [
+        "portugal-law",
+        "practitioner"
+      ],
+      "why": "All acacias are on Portugal's invasive species list, so never plant them. Where they already grow, they show tired, disturbed soil, and they are a big source of biomass.",
+      "how": "We don't pile and burn. The wood goes into the edge and becomes mulch; keep the seed pods out of it. Expect regrowth from stumps, roots and seed: pull seedlings and keep cutting regrowth by hand. invasoras.pt describes control methods for each acacia; we choose the ones without chemicals."
+    },
+    "olive": {
+      "title": "Existing olive",
+      "labels": [
+        "practitioner"
+      ],
+      "why": "An old tree is already a working system: shade, roots and fungal life.",
+      "how": "Keep it. Mulch under the canopy, add support and herb plants around it, and prune gently."
+    },
+    "water": {
+      "title": "Existing water",
+      "labels": [
+        "practitioner"
+      ],
+      "why": "Every design starts with where water comes from and where it goes.",
+      "how": "Watch it after rain. Swales, ponds and trenches are drawn as concepts here; their sizes need a survey and, often, permits."
+    }
+  }
+}

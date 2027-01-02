@@ -1,0 +1,182 @@
+[
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: a first visit shows the welcome with three guidance choices",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: choosing a guidance closes the welcome",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: the welcome does not return after reload",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: a general tip shows on the start page",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: a tip can be closed",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: water tips appear only where they belong",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: the journey reads step 1 from the sample's answers",
+  "evidence": "feito"
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: the chosen water guidance shows its tip in step 4",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: marking a step done is saved",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: the mark is stored without touching other project data",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: \"Don't show tips again\" hides every tip",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "pt-BR-phone: tips can be switched back on in Help & about",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: a first visit shows the welcome with three guidance choices",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: choosing a guidance closes the welcome",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: the welcome does not return after reload",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: a general tip shows on the start page",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: a tip can be closed",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: water tips appear only where they belong",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: the journey reads step 1 from the sample's answers",
+  "evidence": "done"
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: the chosen water guidance shows its tip in step 4",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: marking a step done is saved",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: the mark is stored without touching other project data",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: \"Don't show tips again\" hides every tip",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "en-desktop: tips can be switched back on in Help & about",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "a new image is labelled as having no scale",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "two points are chosen on the image",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "an ambiguous distance (1.234) is refused",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "two points 40 m apart give the image a size in metres",
+  "evidence": "Scale set: 1 px ≈ 0.125 m · image ≈ 50 × 38 m (from two known points)"
+ },
+ {
+  "status": "PASS",
+  "check": "a duplicate is flagged",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "a plant on Portugal's invasive list is flagged (the sample states Portugal)",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "an unknown plant stays visible as not in the catalogue",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "an unclear quantity is flagged, not guessed",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "confirmed: duplicates merged (3 + 2) and both original lines kept",
+  "evidence": "[\"Figueira · 3\",\"Fig · 2\"]"
+ },
+ {
+  "status": "PASS",
+  "check": "the unknown plant is kept under the client's own name",
+  "evidence": ""
+ },
+ {
+  "status": "PASS",
+  "check": "the scale and its source are saved with the image",
+  "evidence": ""
+ },
+ {
+  "status": "NOT TESTED",
+  "check": "onboarding wording in Portuguese",
+  "evidence": "needs native readers"
+ }
+]

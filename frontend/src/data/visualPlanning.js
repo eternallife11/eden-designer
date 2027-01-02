@@ -1,3 +1,5 @@
+import { visualLandElement } from "./landElements";
+
 // Visual planning vocabulary for Eden Designer.
 // These are editable concept symbols, not surveyed construction drawings or universal recipes.
 
@@ -28,8 +30,9 @@ export const ELEMENT_CATEGORIES = [
     id: "animals",
     label: "Animals + fertility",
     items: [
-      { id: "chicken_coop", label: "Chicken coop", symbol: "coop" },
-      { id: "chicken_tractor", label: "Mobile chicken tractor", symbol: "tractor", movable: true },
+      visualLandElement("chicken_coop"),
+      visualLandElement("chicken_tractor"),
+      visualLandElement("raised_coop"),
       { id: "duck_shelter", label: "Duck shelter / night house", symbol: "duck" },
       { id: "paddock", label: "Managed paddock", symbol: "paddock" },
       { id: "beehives", label: "Beehives / pollinator station", symbol: "hives" },
@@ -40,9 +43,11 @@ export const ELEMENT_CATEGORIES = [
     label: "Water + earth",
     caution: "Concepts must be field-checked before ground is changed. Level infiltration and graded conveyance are different tools.",
     items: [
-      { id: "pond", label: "Pond / basin concept", symbol: "pond", caution: "water" },
-      { id: "tank", label: "Water tank", symbol: "tank" },
-      { id: "swale", label: "Level contour swale", symbol: "swale", caution: "water" },
+      visualLandElement("pond", { label: "Pond / basin concept" }),
+      visualLandElement("tank"),
+      visualLandElement("well"),
+      visualLandElement("borehole"),
+      visualLandElement("swale"),
       { id: "graded_diversion", label: "Graded diversion / conveyance", symbol: "overflow", caution: "water" },
       { id: "half_moon", label: "Half-moon planting basin", symbol: "halfmoon", caution: "water" },
       { id: "overflow", label: "Safe overflow / spillway concept", symbol: "overflow", caution: "water" },
@@ -52,9 +57,9 @@ export const ELEMENT_CATEGORIES = [
     id: "access",
     label: "Access + infrastructure",
     items: [
-      { id: "house", label: "House / building", symbol: "building" },
+      visualLandElement("house", { label: "House / building" }),
       { id: "shed", label: "Shed / tool store", symbol: "shed" },
-      { id: "compost", label: "Compost area", symbol: "compost" },
+      visualLandElement("compost", { label: "Compost area" }),
       { id: "worm_farm", label: "Worm farm", symbol: "worms" },
       { id: "gate", label: "Gate", symbol: "gate" },
       { id: "parking", label: "Parking / turning area", symbol: "parking" },

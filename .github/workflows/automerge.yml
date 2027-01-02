@@ -1,0 +1,68 @@
+name: Automerge labelled pull requests
+
+# Merges an open, non-draft pull request that carries the label "automerge" once every check on its latest commit
+# has passed. Remove the label to stop it. Never merges a draft, a red or unfinished check, or a pull request with
+# conflicts. Uses a merge commit, like the merges done by hand in this repository.
+#
+# Two triggers, because GitHub runs them from different places:
+# - workflow_run: when "Eden Designer CI" finishes. GitHub reads this trigger only from the default branch (main).
+# - pull_request_target labeled: when someone adds the label after the checks are already green. GitHub reads this
+#   from the pull request's base branch, so this file also needs to be on any branch that pull requests target.
+# No code from the pull request is checked out or run here.
+
+on:
+  workflow_run:
+    workflows: ["Eden Designer CI"]
+    types: [completed]
+  pull_request_target:
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+
+concurrency:
+  group: automerge-${{ github.event.pull_request.number || github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    name: Merge labelled pull request
+    if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
+      (github.event_name == 'pull_request_target' && github.event.label.name == 'automerge')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge when labelled and green
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          # Open pull requests whose latest commit is this one.
+          prs=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[] | select(.state=="open") | .number')
+          [ -z "$prs" ] && { echo "No open pull request for $SHA"; exit 0; }
+          for n in $prs; do
+            pr=$(gh api "repos/$REPO/pulls/$n")
+            head=$(jq -r .head.sha <<<"$pr")
+            if [ "$head" != "$SHA" ]; then echo "#$n: newer commit pushed, skipping"; continue; fi
+            if ! jq -e '[.labels[].name] | index("automerge")' <<<"$pr" >/dev/null; then echo "#$n: no automerge label"; continue; fi
+            if [ "$(jq -r .draft <<<"$pr")" = "true" ]; then echo "#$n: draft, skipping"; continue; fi
+            # Every check on the commit, except this job, must be finished and successful (or skipped / neutral).
+            runs=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" \
+              --jq '[.check_runs[] | select(.name != "Merge labelled pull request")]')
+            total=$(jq 'length' <<<"$runs")
+            bad=$(jq '[.[] | select(.status != "completed" or (.conclusion | IN("success","skipped","neutral") | not))] | length' <<<"$runs")
+            if [ "$total" -eq 0 ]; then echo "#$n: no checks yet, waiting for CI"; continue; fi
+            if [ "$bad" -ne 0 ]; then echo "#$n: $bad check(s) not green yet"; continue; fi
+            # Mergeability is computed lazily; ask until GitHub has an answer.
+            for i in 1 2 3 4 5 6; do
+              state=$(gh api "repos/$REPO/pulls/$n" --jq .mergeable_state)
+              [ "$state" != "unknown" ] && break; sleep 5
+            done
+            if [ "$state" = "dirty" ]; then echo "#$n: has conflicts, not merging"; continue; fi
+            echo "#$n: all $total checks green, merging"
+            gh api -X PUT "repos/$REPO/pulls/$n/merge" -f merge_method=merge -f sha="$SHA" --jq '"merged: \(.merged)"'
+          done
