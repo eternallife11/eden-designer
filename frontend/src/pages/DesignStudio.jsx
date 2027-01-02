@@ -445,13 +445,13 @@ export default function DesignStudio() {
             <GardenArt type={k} className="mx-auto mb-2 w-24 h-24 sm:w-32 sm:h-32" style={{width:k==="raised_bed"?"34%":undefined,height:k==="raised_rectangle"?"5rem":undefined}}/>{t("st.el."+k)}
           </button>)}</div>
         </section>}
-        {drawer==="measured" && <div className="w-full rounded-2xl p-3 bg-[#f8f3e7] text-sm" data-testid="measured-panel">
-          <p>{plan.source==="scaled"?t("st.el.scaled"):t("st.el.estimate")}</p>
-          <section className="mb-3 rounded-xl bg-white/70 p-3" data-testid="biomass-example">
+        {drawer==="measured" && <section className="w-full rounded-2xl p-3 bg-[#f8f3e7] text-sm" data-testid="biomass-example">
             <h3 className="font-semibold">{t("st.example.h")}</h3><p className="my-1">{t("st.example.text")}</p>
             <div className="flex flex-wrap gap-2">{["biomass_row_dry", "biomass_row_moist"].map(k => <button key={k} type="button" onClick={() => addExample(k)}
               className="eden-btn-primary rounded-full px-4 py-2 min-h-[44px] text-sm" data-testid={`example-${k}`}>{t(`st.example.${k}`)}</button>)}</div>
-          </section>
+          </section>}
+        {drawer==="measured" && <div className="w-full rounded-2xl p-3 bg-[#f8f3e7] text-sm" data-testid="measured-panel">
+          <p>{plan.source==="scaled"?t("st.el.scaled"):t("st.el.estimate")}</p>
           <MeasuredRows key={sid+(selRow?.id||"")} selectedRow={selRow} locale={t.lang} onPreview={setPreview} onAdd={addBatch}/>
         </div>}
       </div>}
