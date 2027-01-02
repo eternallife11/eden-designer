@@ -32,9 +32,24 @@ function RadialBeds({triangle}) {
     {rosette(...centre,6,5)}
   </>;
 }
-export function GardenArt({type,...props}) {
+/**
+ * Rectangular keyhole bed: the entrance path stays about 0.6 m wide and reaches the centre whatever the bed's size,
+ * and the worm basket stays a round 0.7 m. m is the bed size in metres; the drawing is stretched to it.
+ */
+function RectKeyhole({m={w:4,h:3},basket=true}) {
+  const W=Math.max(m.w,0.5),H=Math.max(m.h,0.5),gx=Math.min(0.6,W/3)/W*100,cx=50,cy=50,rx=Math.min(0.35,W/4)/W*100,ry=Math.min(0.35,H/4)/H*100;
+  const bed=`M2 2H98V98H${cx+gx/2}V${cy+ry}H${cx-gx/2}V98H2Z`;
+  return <>
+    <path d={bed} fill="#abc17f" stroke="#805539" strokeWidth="2" vectorEffect="non-scaling-stroke"/>
+    {repeat(18,i=>{const a=(i/18)*2*Math.PI,x=50+Math.cos(a)*32,y=50+Math.sin(a)*30;return Math.abs(x-50)<gx&&y>50?null:rosette(x,y,4.2,i);})}
+    {repeat(10,i=>{const x=10+(i%5)*20,y=i<5?12:88;return Math.abs(x-50)<gx&&y>50?null:rosette(x,y,4,i+3);})}
+    <rect x={cx-gx/2} y={cy} width={gx} height={49} fill="#e2cfa6"/>
+    {basket && <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="#a36d49" stroke="#614130" strokeDasharray="2 1" data-basket="1"/>}
+  </>;
+}
+export function GardenArt({type,m,basket=true,...props}) {
   return <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" {...props}>
-    {type==="raised_triangle" || type==="raised_rectangle" ? <RadialBeds triangle={type==="raised_triangle"}/> :
+    {type==="keyhole_rect" ? <RectKeyhole m={m} basket={basket}/> : type==="raised_triangle" || type==="raised_rectangle" ? <RadialBeds triangle={type==="raised_triangle"}/> :
       type==="raised_bed" ? <>
         <rect x="3" y="2" width="94" height="96" fill="#afd085" stroke="#885239" strokeWidth="4"/>
         {repeat(12,i=><g key={i} transform={`translate(${i%2?70:30} ${10+Math.floor(i/2)*16}) scale(2.6 1)`}>{rosette(0,0,6,i)}</g>)}
@@ -62,7 +77,7 @@ export function GardenArt({type,...props}) {
     {type==="keyhole" && <>
       <path d="M38 94 A46 46 0 1 1 62 94 L58 64 A16 16 0 1 0 42 64Z" fill="#abc17f" stroke="#805539" strokeWidth="2"/>
       {repeat(3,j=><g key={j}>{repeat(12+j*6,i=>rosette(...polar(2+i*5.42/(11+j*6),22+j*9.5),4.4,i+j))}</g>)}
-      <circle cx="50" cy="50" r="9" fill="#a36d49" stroke="#614130" strokeDasharray="2 1"/>{rosette(50,50,6,1)}
+      {basket ? <circle cx="50" cy="50" r="9" fill="#a36d49" stroke="#614130" strokeDasharray="2 1" data-basket="1"/> : rosette(50,50,6,1)}
     </>}
     {type==="potager" && <>
       {repeat(4,i=><g key={i} transform={turn(i*2)}>
@@ -82,7 +97,7 @@ export function GardenArt({type,...props}) {
 export function GardenFootprint({el,unit=0.1,selected,label,...events}) {
   const {x,y,w,h}=bboxOf(el), cx=x+w/2,cy=y+h/2;
   return <g {...events}><g transform={`rotate(${el.rotation||0} ${cx} ${cy})`}>
-    <GardenArt x={x} y={y} width={w} height={h} type={el.type}/>
+    <GardenArt x={x} y={y} width={w} height={h} type={el.type} m={{w,h}} basket={el.basket!==false}/>
     {el.type==="raised_triangle" && (el.fenced||selected) && <polygon points={[[cx,y],[x+w,y+h],[x,y+h]].join(" ")} stroke={selected?"#bf5836":"#6d5a45"} strokeWidth={selected?unit*2:.15} strokeDasharray={el.fenced?".8 .5":undefined} fill="none"/>}
     {el.type!=="raised_triangle" && el.fenced && <rect x={x-.4} y={y-.4} width={w+.8} height={h+.8} rx={el.r?el.r+.4:0} fill="none" stroke="#6d5a45" strokeWidth=".15" strokeDasharray=".8 .5"/>}
     {el.type!=="raised_triangle" && selected && <rect x={x} y={y} width={w} height={h} rx={el.r||0} fill="none" stroke="#bf5836" strokeWidth={unit*2}/>}

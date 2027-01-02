@@ -34,7 +34,7 @@ import { SectorPanel } from "@/components/studio/SectorPanel";
 import { sectorConfig, sectorWedges, windbreakShelters } from "@/design/sectors";
 import { SCENARIO_IDS, copyScenario, applyTemplate, renameScenario, TEMPLATES } from "@/design/scenarios";
 import { STAGES, plantAt, groundCover, bedLight, stageCaption, DEFAULT_MANAGEMENT } from "@/design/growth";
-import { ELEMENTS, ELEMENT_CATEGORIES, newElement, nextZoneNumber, bboxOf, areaOf, needsWaterGate, inZone, duplicateElement } from "@/design/elements";
+import { ELEMENTS, ELEMENT_CATEGORIES, newElement, nextZoneNumber, bboxOf, areaOf, needsWaterGate, inZone, duplicateElement, repeatElement } from "@/design/elements";
 import { NorthPicker } from "@/components/studio/NorthPicker";
 import { TreeSymbol, ShrubSymbol, HerbSymbol, ClimberSymbol } from "@/components/Botanical";
 import { assignCodes } from "@/design/codes";
@@ -568,6 +568,21 @@ export default function DesignStudio() {
               {selEl.w != null && <><NumberInput label={t(selEl.type==="raised_triangle"?"st.el.base":"st.el.w")} value={Math.round(selEl.w * 100) / 100} onCommit={v => v > 0 && patchEl(selEl.id, { w: v })} testId="studio-el-w" /><NumberInput label={t(selEl.type==="raised_triangle"?"st.el.altitude":"st.el.h")} value={Math.round(selEl.h * 100) / 100} onCommit={v => v > 0 && patchEl(selEl.id, { h: v })} testId="studio-el-h" />
                 <NumberInput label={t("st.el.rotation")} value={selEl.rotation || 0} onCommit={v => patchEl(selEl.id, { rotation: v % 360 })} /></>}
               {selEl.r != null && <NumberInput label={t("st.el.r")} value={selEl.r} onCommit={v => v > 0 && patchEl(selEl.id, { r: v })} testId="studio-el-r" />}
+              {(selEl.type === "keyhole" || selEl.type === "keyhole_rect") && <label className="flex items-center gap-2 min-h-[44px]"><input type="checkbox" checked={selEl.basket !== false} disabled={!!selEl.locked}
+                onChange={e => patchEl(selEl.id, { basket: e.target.checked })} data-testid="studio-el-basket" />{t("st.el.basket")}</label>}
+              {!selEl.points && !selEl.locked && <details className="rounded-xl bg-white/60 p-2" data-testid="studio-el-repeat">
+                <summary className="cursor-pointer min-h-[40px] flex items-center">{t("st.el.repeat")}</summary>
+                <div className="grid grid-cols-2 gap-2 mt-2">
+                  <label className="text-xs">{t("st.el.repeatCount")}<input type="number" min="2" max="51" defaultValue="3" className="w-full rounded-lg border px-2 py-2" data-testid="repeat-count" /></label>
+                  <label className="text-xs">{t("st.el.repeatGap")}<input type="text" inputMode="decimal" defaultValue="0.6" className="w-full rounded-lg border px-2 py-2" data-testid="repeat-gap" /></label>
+                  <select defaultValue="east" className="rounded-lg border px-2 py-2 text-xs" aria-label={t("st.el.repeatDir")} data-testid="repeat-dir">
+                    <option value="east">{t("st.el.repeatEast")}</option><option value="south">{t("st.el.repeatSouth")}</option></select>
+                  <button type="button" className="eden-btn-primary rounded-full px-3 min-h-[44px] text-xs" data-testid="repeat-go" onClick={e => {
+                    const box = e.currentTarget.closest("details"), val = k => box.querySelector(`[data-testid="${k}"]`).value;
+                    const copies = repeatElement(selEl, { count: Number(val("repeat-count")), gapM: parseFloat(String(val("repeat-gap")).replace(",", ".")), dir: val("repeat-dir") });
+                    if (copies.length) { setScenario(sc => ({ ...sc, elements: [...(sc.elements || []), ...copies] })); toast.success(t("st.el.repeated", { n: copies.length + 1 })); }
+                  }}>{t("st.el.repeatGo")}</button>
+                </div></details>}
               {selEl.widthM != null && <NumberInput label={t("st.el.width")} value={selEl.widthM} onCommit={v => v > 0 && patchEl(selEl.id, { widthM: v })} />}
               {selEl.type === "windbreak" && <><NumberInput label={t("st.sec.height")} value={selEl.heightM ?? 8} onCommit={v => v > 0 && patchEl(selEl.id, { heightM: v })} testId="studio-el-wb-height" />
                 <NumberInput label={t("st.sec.density")} value={selEl.densityPct ?? 50} onCommit={v => v >= 0 && v <= 100 && patchEl(selEl.id, { densityPct: v })} testId="studio-el-wb-density" /></>}
