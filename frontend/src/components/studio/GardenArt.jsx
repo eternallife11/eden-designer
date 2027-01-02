@@ -94,12 +94,12 @@ export function GardenArt({type,m,basket=true,...props}) {
     </>}
   </svg>;
 }
-export function GardenFootprint({el,unit=0.1,selected,label,...events}) {
+export function GardenFootprint({el,unit=0.1,selected,label,labelAt,...events}) {
   const {x,y,w,h}=bboxOf(el), cx=x+w/2,cy=y+h/2;
   return <g {...events}><g transform={`rotate(${el.rotation||0} ${cx} ${cy})`}>
     <GardenArt x={x} y={y} width={w} height={h} type={el.type} m={{w,h}} basket={el.basket!==false}/>
     {el.type==="raised_triangle" && (el.fenced||selected) && <polygon points={[[cx,y],[x+w,y+h],[x,y+h]].join(" ")} stroke={selected?"#bf5836":"#6d5a45"} strokeWidth={selected?unit*2:.15} strokeDasharray={el.fenced?".8 .5":undefined} fill="none"/>}
     {el.type!=="raised_triangle" && el.fenced && <rect x={x-.4} y={y-.4} width={w+.8} height={h+.8} rx={el.r?el.r+.4:0} fill="none" stroke="#6d5a45" strokeWidth=".15" strokeDasharray=".8 .5"/>}
     {el.type!=="raised_triangle" && selected && <rect x={x} y={y} width={w} height={h} rx={el.r||0} fill="none" stroke="#bf5836" strokeWidth={unit*2}/>}
-  </g>{label && <text x={cx} y={y-unit*5} fontSize={unit*12} textAnchor="middle" fill="#283f31">{label}</text>}</g>;
+  </g>{label && <text x={labelAt?labelAt.x:cx} y={labelAt?labelAt.y:y-unit*5} fontSize={unit*12} textAnchor="middle" fill="#283f31" stroke="#f4f1e6" strokeWidth={unit*3} paintOrder="stroke" pointerEvents={labelAt?.inside?"none":undefined}>{label}</text>}</g>;
 }
