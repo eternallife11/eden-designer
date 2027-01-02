@@ -74,7 +74,7 @@ function SectorsUnder({ sectors, extent, unit }) {
   </g>;
 }
 
-export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [], plants = [], selected, tool, draft = [], preview = [], onBackground, onSelectRow, onSelectPlant,
+export const PlanView = forwardRef(function PlanView({ extent, basemap, mapImage = null, rows = [], plants = [], selected, tool, draft = [], preview = [], onBackground, onSelectRow, onSelectPlant,
   onDragPlant, onDragVertex, labelFor, fillFor, symbolFor, highlightRole, highlightIds,
   elements = [], elementLabel, onSelectElement, onDragElement, onDragElementVertex, freehand = false, onFreehand, growthFor, groundShare = 1, show = { plants: true, rows: true, cats: null }, clean = false, fire = null, sectors = null }, ref) {
   const svgRef = useRef(null);
@@ -170,8 +170,12 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, rows = [
     <svg ref={svgRef} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} preserveAspectRatio="xMidYMid meet" data-testid="studio-plan"
       className={`w-full h-[60vh] min-h-[360px] rounded-2xl border border-[color:var(--stone-dark)] bg-[#f4f1e6] touch-none select-none ${tool === "row" || freehand ? "cursor-crosshair" : "cursor-grab"}`}
       onPointerDown={e => down(e, { kind: "background" })} onPointerMove={move} onPointerUp={up} onPointerCancel={e => { pointers.current.delete(e.pointerId); if (pointers.current.size < 2) pinch.current = null; drag.current = null; setStroke(null); }} onWheel={wheel} role="application" aria-label="Design plan">
-      {basemap && <image href={basemap.dataUrl} x="0" y="0" width={extent.w} height={extent.h} preserveAspectRatio="none" opacity={basemap.opacity ?? 0.85} data-testid="studio-basemap-image" />}
-      {basemap?.terrain && ["shade","contours","flow"].map(k=><image key={k} href={basemap.terrain[k]} width={extent.w} height={extent.h} pointerEvents="none" preserveAspectRatio="none"/>)}
+      {/* The map is turned so north is at the top (see design/extent placeMap); with no turn it fills the plan as before. */}
+      {basemap && (() => { const im = mapImage || { x: 0, y: 0, w: extent.w, h: extent.h, rot: 0 };
+        return <g transform={im.rot ? `rotate(${im.rot} ${im.x + im.w / 2} ${im.y + im.h / 2})` : undefined} data-north={im.rot ? -im.rot : 0}>
+          <image href={basemap.dataUrl} x={im.x} y={im.y} width={im.w} height={im.h} preserveAspectRatio="none" opacity={basemap.opacity ?? 0.85} data-testid="studio-basemap-image" />
+          {basemap.terrain && ["shade","contours","flow"].map(k=><image key={k} href={basemap.terrain[k]} x={im.x} y={im.y} width={im.w} height={im.h} pointerEvents="none" preserveAspectRatio="none"/>)}
+        </g>; })()}
       {basemap?.reference?.map((line,i)=>line.length===1?<circle key={i} cx={line[0][0]} cy={line[0][1]} r={unit*4} fill="#74499c" pointerEvents="none"/>:<polyline key={i} points={line.map(p=>p.join(",")).join(" ")} fill="none" stroke="#74499c" strokeWidth={unit*2} pointerEvents="none"/>)}
       {!basemap && <g opacity="0.35">{Array.from({ length: Math.ceil(extent.w / 10) + 1 }, (_, i) => <line key={`v${i}`} x1={i * 10} y1="0" x2={i * 10} y2={extent.h} stroke="#b9b29a" strokeWidth={unit} />)}
         {Array.from({ length: Math.ceil(extent.h / 10) + 1 }, (_, i) => <line key={`h${i}`} x1="0" y1={i * 10} x2={extent.w} y2={i * 10} stroke="#b9b29a" strokeWidth={unit} />)}</g>}

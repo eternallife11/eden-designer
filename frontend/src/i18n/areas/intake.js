@@ -39,5 +39,15 @@ export default defineStrings({
     "mw.origin.legend": "Green: what the client asked for. Ochre: what you recommend. Purple: experimental, protected or not plantable here.",
     "mw.zip": "Project packs (ZIP) are not imported: a folder of files is never treated as a measured design. Add images and lists one by one so each gets its scale and checks.",
   },
-  pt: {}, "pt-BR": {}, "pt-PT": {},
+  // The two-point scale sits in the map-first flow; its Portuguese was missing (it showed in English).
+  pt: {
+    "mw.scale.none": "Ainda sem escala: as medidas desta imagem não estão medidas.", "mw.scale.ok": "Escala definida: 1 px ≈ {mpp} m · imagem ≈ {w} × {h} m ({how})",
+    "mw.scale.set": "Definir a escala", "mw.scale.help": "Toque em dois pontos cuja distância real conhece (por exemplo as pontas de um muro ou uma linha medida) e escreva essa distância.",
+    "mw.scale.distance": "Distância real entre os dois pontos (m)", "mw.scale.save": "Guardar escala", "mw.scale.cancel": "Cancelar", "mw.scale.clear": "Remover escala",
+    "mw.scale.points": "{n} de 2 pontos escolhidos", "mw.scale.how.calibrated": "a partir de dois pontos conhecidos",
+    "mw.scale.warn": "Uma escala tirada de uma foto inclinada ou de uma captura de ecrã distorcida é só aproximada. Confirme as medidas principais no terreno.",
+  },
+  "pt-BR": { "mw.scale.none": "Ainda sem escala: as medidas desta imagem não foram medidas.", "mw.scale.help": "Toque em dois pontos cuja distância real você conhece (por exemplo as pontas de um muro ou uma linha medida) e digite essa distância.",
+    "mw.scale.save": "Salvar escala", "mw.scale.warn": "Uma escala tirada de uma foto inclinada ou de uma captura de tela distorcida é só aproximada. Confira as medidas principais no terreno." },
+  "pt-PT": {},
 });

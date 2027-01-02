@@ -19,7 +19,7 @@ import { ScaleMethods, QualityBadge, methodQuality } from "@/components/studio/S
 import { quickStartStatus } from "@/design/quickStart";
 import { useWide } from "@/hooks/useWide";
 import { SKETCH_TYPES, fromFreehand, straighten, addBendPoint } from "@/design/sketch";
-import { MAX_BASEMAPS, MAX_TOTAL_BYTES, compressImage, dataUrlBytes, totalBytes } from "@/lib/basemaps";
+import { MAX_BASEMAPS, MAX_TOTAL_BYTES, compressImage, dataUrlBytes, totalBytes, importErrorKey, roomForImage } from "@/lib/basemaps";
 import { PlanView } from "@/components/studio/PlanView";
 import { SectionView } from "@/components/studio/SectionView";
 import { PlantPanel } from "@/components/studio/PlantPanel";
@@ -35,7 +35,8 @@ import { SectorPanel } from "@/components/studio/SectorPanel";
 import { sectorConfig, sectorWedges, windbreakShelters } from "@/design/sectors";
 import { SCENARIO_IDS, copyScenario, applyTemplate, renameScenario, TEMPLATES } from "@/design/scenarios";
 import { STAGES, plantAt, groundCover, bedLight, stageCaption, DEFAULT_MANAGEMENT } from "@/design/growth";
-import { ELEMENTS, ELEMENT_CATEGORIES, newElement, nextZoneNumber, bboxOf, areaOf, needsWaterGate, inZone } from "@/design/elements";
+import { ELEMENTS, ELEMENT_CATEGORIES, newElement, nextZoneNumber, bboxOf, areaOf, needsWaterGate, inZone, duplicateElement } from "@/design/elements";
+import { NorthPicker } from "@/components/studio/NorthPicker";
 import { TreeSymbol, ShrubSymbol, HerbSymbol, ClimberSymbol } from "@/components/Botanical";
 import { assignCodes } from "@/design/codes";
 import { appearance, DISPLAY_MODES, shortName } from "@/design/display";
@@ -173,7 +174,11 @@ export default function DesignStudio() {
     if (saveTimer.current) { clearTimeout(saveTimer.current); persist(); }
   }, [persist]);
   useEffect(() => {
-    const key = (e) => { if (!(e.metaKey || e.ctrlKey) || e.target.closest?.("input,textarea,select")) return; if (e.key === "z" && !e.shiftKey) { e.preventDefault(); undo(); } if ((e.key === "z" && e.shiftKey) || e.key === "y") { e.preventDefault(); redo(); } };
+    const key = (e) => { if (e.target.closest?.("input,textarea,select,[contenteditable]")) return;
+      // Delete or Backspace removes the selected element (never a locked one); Ctrl/Cmd+D copies it.
+      if (!(e.metaKey || e.ctrlKey)) { if ((e.key === "Delete" || e.key === "Backspace") && selEl && !selEl.locked) { e.preventDefault(); removeEl(selEl.id); } return; }
+      if (e.key === "d" && selEl) { e.preventDefault(); copyEl(selEl); return; }
+      if (e.key === "z" && !e.shiftKey) { e.preventDefault(); undo(); } if ((e.key === "z" && e.shiftKey) || e.key === "y") { e.preventDefault(); redo(); } };
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
   });
 
@@ -303,6 +308,9 @@ export default function DesignStudio() {
   /** Paths, roads and fences are drawn point by point, like rows. */
   function finishLine() { if (draft.length < 2 || !elementType) return; placeElement(elementType, draft[0], draft); setDraft([]); }
   // A locked element only accepts unlocking: no move, reshape, resize or removal until it is unlocked on purpose.
+  const removeEl = (eid) => { setScenario(sc => ({ ...sc, elements: sc.elements.filter(e => e.id !== eid || e.locked) })); setSelected(null); };
+  const copyEl = (el) => { const c = duplicateElement(el, { zoneNumber: nextZoneNumber(scenario.elements) }); setScenario(sc => ({ ...sc, elements: [...(sc.elements || []), c] })); setSelected({ kind: "element", id: c.id }); toast.success(t("st.el.copied")); };
+  const setNorth = (mapId, deg) => change(d => ({ ...d, basemaps: d.basemaps.map(m => (m.id === mapId && !m.locked && !m.geo ? { ...m, northDeg: deg } : m)) }));
   const patchEl = (eid, patch) => setScenario(sc => ({ ...sc, elements: sc.elements.map(e => (e.id === eid && (!e.locked || Object.keys(patch).every(k => k === "locked")) ? { ...e, ...patch } : e)) }));
   function dragElement(eid, [dx, dy], done) {
     const el = (scenario.elements || []).find(e => e.id === eid); if (!el || el.locked) return;
@@ -329,8 +337,9 @@ export default function DesignStudio() {
     if (!file) return;
     const maps = design.basemaps || [];
     if (maps.length >= MAX_BASEMAPS) { toast.error(t("mw.maps.full")); return; }
-    let img; try { img = await compressImage(file); } catch { toast.error(t("fd.error")); return; }
-    if (totalBytes(maps) + dataUrlBytes(img.dataUrl) > MAX_TOTAL_BYTES) { toast.error(t("mw.maps.tooBig")); return; }
+    // A failed import never touches the design: the message says why and what to do instead.
+    let img; try { img = await compressImage(file, { maxBytes: roomForImage(maps) }); } catch (err) { toast.error(t(importErrorKey(err, file))); return; }
+    if (totalBytes(maps) + dataUrlBytes(img.dataUrl) > MAX_TOTAL_BYTES) { toast.error(t("imp.err.space")); return; }
     const m = { id: uid("map-"), name: (file.name || "").replace(/\.[^.]+$/, "") || t("qs.mapName"), kind: /photo|img_|dsc/i.test(file.name || "") ? "photo" : "plan", area: "whole", areaName: "", ...img, scale: null, addedAt: new Date().toISOString() };
     change(d => ({ ...d, basemaps: [...(d.basemaps || []), m], scenarios: { ...d.scenarios, [sid]: { ...(d.scenarios[sid] || emptyScenario(sid)), basemapId: m.id } } }));
     setTool("select"); setTab("plan"); setScalingId(m.id); toast.success(t("qs.imported"));
@@ -393,6 +402,7 @@ export default function DesignStudio() {
           <div className="flex flex-wrap gap-2"><button type="button" className="eden-btn-primary rounded-full px-4 min-h-[44px]" data-testid="studio-scale-unlock"
             onClick={() => change(d => ({ ...d, basemaps: d.basemaps.map(m => (m.id === scalingMap.id ? { ...m, locked: false } : m)) }))}>{t("st.lock.unlock")}</button>
           <button type="button" className="eden-btn-ghost rounded-full px-4 min-h-[44px]" onClick={() => setScalingId(null)}>{t("st.cancel")}</button></div></div> : <>
+        {!scalingMap.geo && <div className="mb-3"><NorthPicker value={scalingMap.northDeg || 0} onChange={d => setNorth(scalingMap.id, d)} /></div>}
         <ScaleMethods value={scaleMethod} onChange={v=>{if(v==="aerial"){setAerialOpen(true);setScalingId(null);}else setScaleMethod(v);}} />
         {!scalingMap.geo && <Calibrate map={scalingMap} onCancel={() => setScalingId(null)}
           onSave={(scale) => { change(d => ({ ...d, basemaps: (d.basemaps || []).map(m => (m.id === scalingMap.id ? { ...m, scale: { ...scale, method: scaleMethod }, locked: true } : m)) })); setScalingId(null); toast.success(t("qs.scaleSaved")); }} />}
@@ -476,7 +486,7 @@ export default function DesignStudio() {
       <div className={`mt-3 grid gap-4 items-start ${presentation ? "" : "lg:grid-cols-[1fr_380px]"}`}>
         <section>
           <div className={tab === "plan" ? "" : "hidden"}>
-            <PlanView ref={planRef} preview={drawer==="measured" && !presentation?preview:[]} extent={plan.extent} basemap={plan.basemap} rows={rows} plants={scenario.plants || []} selected={selected} tool={tool} draft={draft}
+            <PlanView ref={planRef} preview={drawer==="measured" && !presentation?preview:[]} extent={plan.extent} basemap={plan.basemap} mapImage={plan.image} rows={rows} plants={scenario.plants || []} selected={selected} tool={tool} draft={draft}
               onBackground={(pt) => { if (tool === "row") setDraft(d => [...d, pt]); else if (tool === "element" && elementType) { if (isLineType(elementType)) setDraft(d => [...d, pt]); else placeElement(elementType, pt); } else setSelected(null); }}
               elements={scenario.elements || []} elementLabel={(type) => t(`st.el.${type}`)} onSelectElement={(eid) => setSelected({ kind: "element", id: eid })} onDragElement={dragElement}
               growthFor={stageIdx > 0 ? (p) => plantAt(p, stageIdx, management) : undefined} groundShare={stageIdx > 0 ? groundCover(stageIdx) : 1}
@@ -546,6 +556,7 @@ export default function DesignStudio() {
               <button type="button" aria-pressed={!!activeMap.locked} className="eden-btn-ghost rounded-full px-3 min-h-[44px]" data-testid="studio-basemap-lock"
                 onClick={() => change(d => ({ ...d, basemaps: d.basemaps.map(m => (m.id === activeMap.id ? { ...m, locked: !m.locked } : m)) }))}>{activeMap.locked ? t("st.lock.unlock") : t("st.lock.lock")}</button>
               {activeMap.locked && <span>{t("st.basemap.lockedNote")}</span>}
+              {!activeMap.geo && scalingMap?.id !== activeMap.id && <div className="basis-full"><NorthPicker value={activeMap.northDeg || 0} disabled={!!activeMap.locked} onChange={d => setNorth(activeMap.id, d)} /></div>}
             </div>}
             {plan.source === "unscaled" && <NumberInput label={t("st.basemap.assumed")} value={scenario.assumedWidthM || 100} onCommit={v => v > 0 && setScenario(sc => ({ ...sc, assumedWidthM: v }))} />}
           </div>
@@ -561,7 +572,8 @@ export default function DesignStudio() {
             <div className="flex items-start justify-between gap-2"><strong>{t(`st.el.${selEl.type}`)}{selEl.type === "zone" ? ` ${selEl.number}` : ""}</strong>
               <span className="flex gap-2">
                 <button type="button" aria-pressed={!!selEl.locked} className="eden-btn-ghost rounded-full px-3 text-xs min-h-[44px]" onClick={() => patchEl(selEl.id, { locked: !selEl.locked })} data-testid="studio-el-lock">{selEl.locked ? t("st.lock.unlock") : t("st.lock.lock")}</button>
-                {!selEl.locked && <button type="button" className="underline text-xs min-h-[44px]" onClick={() => { setScenario(sc => ({ ...sc, elements: sc.elements.filter(e => e.id !== selEl.id || e.locked) })); setSelected(null); }} data-testid="studio-el-delete">{t("cr.ui.remove")}</button>}
+                <button type="button" className="eden-btn-ghost rounded-full px-3 text-xs min-h-[44px]" onClick={() => copyEl(selEl)} title={t("st.el.copyKey")} data-testid="studio-el-duplicate">{t("st.el.copy")}</button>
+                {!selEl.locked && <button type="button" className="underline text-xs min-h-[44px]" onClick={() => removeEl(selEl.id)} title={t("st.el.deleteKey")} data-testid="studio-el-delete">{t("cr.ui.remove")}</button>}
               </span></div>
             {selEl.locked && <p className="text-xs" data-testid="studio-el-locked">{t("st.lock.locked")}</p>}
             <fieldset disabled={!!selEl.locked} className="grid gap-2 min-w-0 border-0 p-0 m-0" data-testid="studio-el-fields">
