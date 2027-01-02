@@ -17,6 +17,7 @@ export const ELEMENTS = {
   herb_spiral: { cat:"growing", art:true, shape:"point", r:1.5, fill:"#aac881", defaultLabel:true },
   potager: { cat:"growing", art:true, shape:"area", w:8, h:8, fill:"#99bd80", defaultLabel:true },
   keyhole: { cat:"growing", art:true, shape:"point", r:2, fill:"#86aa75", defaultLabel:true },
+  keyhole_rect: { cat:"growing", art:true, shape:"area", w:4, h:3, fill:"#86aa75", defaultLabel:true },
   greenhouse: { cat:"structures", art:true, shape:"area", w:6, h:4, fill:"#98ccc2", defaultLabel:true },
   raised_mandala: { cat:"growing", art:true, raised:true, shape:"point", r:5, fill:"#a8b970", defaultLabel:true },
   raised_rectangle: { cat:"growing", art:true, raised:true, shape:"area", w:10, h:6, fill:"#a8b970", defaultLabel:true },
@@ -99,4 +100,15 @@ export function duplicateElement(el, { dx = 1.5, dy = 1.5, id, zoneNumber } = {}
   if (Array.isArray(copy.points)) copy.points = copy.points.map(([x, y]) => [x + dx, y + dy]);
   if (copy.type === "zone") copy.number = zoneNumber || (copy.number || 0) + 1;
   return copy;
+}
+
+/**
+ * Repeated beds: count copies in a line after the original, east (x) or south (y), with a gap in metres between
+ * neighbours. Each copy keeps size, shape and notes (see duplicateElement). Lines are not repeated.
+ */
+export function repeatElement(el, { count = 3, gapM = 0.6, dir = "east" } = {}) {
+  if (el.points) return [];
+  const step = (el.r != null ? el.r * 2 : dir === "east" ? el.w : el.h) + Math.max(0, Number(gapM) || 0);
+  const n = Math.max(0, Math.min(50, Math.round(count) - 1));
+  return Array.from({ length: n }, (_, i) => duplicateElement(el, dir === "east" ? { dx: step * (i + 1), dy: 0 } : { dx: 0, dy: step * (i + 1) }));
 }

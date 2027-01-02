@@ -11,7 +11,7 @@ export const GUIDE_PATHS = ["land", "garden"];
 const CONTEXT_TYPES = new Set(["building", "fence", "wooden_post_fence", "wire_mesh_fence", "electric_fence", "flowering_fence", "sketch_line"]);
 const WATER_TYPES = new Set(["contour_line", "keyline", "swale", "infiltration_pond", "swimming_pond", "drainage_corridor", "irrigation_line", "water_tank", "olla"]);
 const ACCESS_TYPES = new Set(["path", "machinery_route", "zone"]);
-const PLANTING_TYPES = new Set(["mandala", "herb_spiral", "potager", "keyhole", "raised_mandala", "raised_rectangle", "raised_triangle", "wicking_bed",
+const PLANTING_TYPES = new Set(["mandala", "herb_spiral", "potager", "keyhole", "keyhole_rect", "raised_mandala", "raised_rectangle", "raised_triangle", "wicking_bed",
   "fertility_island", "orchard_block", "nursery", "market_rows", "green_manure", "silvopasture"]);
 
 /** Which guide a design follows: chosen on the design, else Water first and imported land follow "Design my land". */

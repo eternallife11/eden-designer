@@ -78,6 +78,16 @@ const H = (p) => `${APP}/#${p}`;
       R(await count("raised_rectangle") === 3 && (await t("studio-el-w").inputValue()) === "6", `${tag}: a 6 × 1.2 m bed is copied twice at the same size`);
       if (!phone) { await page.keyboard.press("Delete"); await page.waitForTimeout(200); R(await count("raised_rectangle") === 2, `${tag}: the Delete key removes the selected bed`); await page.keyboard.press("Control+z"); await page.waitForTimeout(200); R(await count("raised_rectangle") === 3, `${tag}: Ctrl+Z brings it back`); }
 
+      // Rectangular keyhole: resize (the entrance and basket stay sensible), basket off and on, repeat in a line.
+      await settled(); await tap(t("open-layouts")); await tap(t("layout-keyhole_rect")); await at(0.5, 0.88);
+      const kr = page.locator('[data-element-type="keyhole_rect"]'); await kr.first().waitFor();
+      await t("studio-el-w").fill("5"); await t("studio-el-w").blur();
+      R(await kr.first().locator("[data-basket]").count() === 1, `${tag}: the rectangular keyhole has a worm basket in the centre`);
+      await t("studio-el-basket").uncheck(); await page.waitForTimeout(200);
+      const off = await kr.first().locator("[data-basket]").count(); await t("studio-el-basket").check();
+      R(off === 0 && await kr.first().locator("[data-basket]").count() === 1, `${tag}: the basket can be left out and put back`);
+      await t("studio-el-repeat").locator("summary").click(); await t("repeat-count").fill("3"); await t("repeat-gap").fill("0.8"); await tap(t("repeat-go")); await page.waitForTimeout(300);
+      R(await kr.count() === 3, `${tag}: Repeat makes 3 keyhole beds in a line`, String(await kr.count()));
       // Sun and wind.
       await guide("sunwind"); await t("qs-sunwind").click();
       await page.waitForFunction(() => document.querySelector('[data-testid="studio-sectors-toggle"]')?.getAttribute("aria-pressed") === "true");
@@ -88,8 +98,8 @@ const H = (p) => `${APP}/#${p}`;
 
       // Save and reload: everything comes back.
       await settled(); await page.reload({ waitUntil: "domcontentloaded" }); await plan.waitFor({ timeout: 20000 }); await page.locator('[data-element-type="keyhole"]').first().waitFor();
-      const back = { path: await count("path"), zone: await count("zone"), keyhole: await count("keyhole"), rect: await count("raised_rectangle") };
-      R(back.path === 1 && back.zone === 1 && back.keyhole === 2 && back.rect === 3 && await page.locator('[data-north="90"]').count() === 1
+      const back = { path: await count("path"), zone: await count("zone"), keyhole: await count("keyhole"), rect: await count("raised_rectangle"), keyholeRect: await count("keyhole_rect") };
+      R(back.path === 1 && back.zone === 1 && back.keyhole === 2 && back.rect === 3 && back.keyholeRect === 3 && await page.locator('[data-north="90"]').count() === 1
         && await t("studio-basemap-lock").getAttribute("aria-pressed") === "true" && await t("studio-basemap-image").getAttribute("opacity") === "0.5",
         `${tag}: after a reload the north, lock, opacity and every element are back`, JSON.stringify(back));
 
