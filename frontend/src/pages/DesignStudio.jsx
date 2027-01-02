@@ -308,6 +308,14 @@ export default function DesignStudio() {
     if (done) dragOrigin.current = null;
   }
   /** Move one point of a line element (paths, fences, sketch lines). */
+  /** Turn a bed: from the rotate handle, two fingers, or the ±45°/90° buttons. One undo step per gesture. */
+  function rotateElement(eid, deg, done) {
+    const el = (scenario.elements || []).find(e => e.id === eid); if (!el || el.locked) return;
+    if (!dragOrigin.current || dragOrigin.current.id !== `turn:${eid}`) dragOrigin.current = { id: `turn:${eid}`, design };
+    const r = ((Math.round(deg) % 360) + 360) % 360;
+    setScenario(sc => ({ ...sc, elements: sc.elements.map(e => (e.id === eid ? { ...e, rotation: r } : e)) }), { commit: done, before: dragOrigin.current.design });
+    if (done) dragOrigin.current = null;
+  }
   function dragElementVertex(eid, index, pt, done) {
     const el = (scenario.elements || []).find(e => e.id === eid); if (!el?.points || el.locked) return;
     if (!dragOrigin.current || dragOrigin.current.id !== `${eid}:${index}`) dragOrigin.current = { id: `${eid}:${index}`, design };
@@ -472,9 +480,26 @@ export default function DesignStudio() {
       <div className={`mt-3 grid gap-4 items-start ${presentation ? "" : "lg:grid-cols-[1fr_380px]"}`}>
         <section>
           <div className={tab === "plan" ? "" : "hidden"}>
+            {/* Quick edit: size and turn right above the canvas, so both stay in view on a phone while the bed is selected. */}
+            {!presentation && selEl && !selEl.points && <div className="studio-quick-edit sticky top-0 z-10 mb-2 rounded-2xl bg-[#fbf8ef]/95 border border-[color:var(--stone-dark)] p-2 shadow-sm" data-testid="quick-edit">
+              <div className="flex flex-wrap items-end gap-x-2 gap-y-1">
+                <strong className="text-xs self-center basis-full sm:basis-auto truncate">{selEl.name || t(`st.el.${selEl.type}`)}</strong>
+                {selEl.locked ? <button type="button" className="eden-btn-ghost rounded-full px-3 h-11 text-xs shrink-0" onClick={() => patchEl(selEl.id, { locked: false })} data-testid="quick-unlock">🔒 {t("st.lock.unlock")}</button> : <>
+                {selEl.w != null && <><span className="w-20 shrink-0"><NumberInput label={t("st.el.w")} value={Math.round(selEl.w * 100) / 100} onCommit={v => v > 0 && patchEl(selEl.id, { w: v })} testId="quick-w" /></span>
+                  <span className="w-20 shrink-0"><NumberInput label={t("st.el.h")} value={Math.round(selEl.h * 100) / 100} onCommit={v => v > 0 && patchEl(selEl.id, { h: v })} testId="quick-h" /></span></>}
+                {selEl.w == null && selEl.r != null && <span className="w-20 shrink-0"><NumberInput label={t("st.el.r")} value={selEl.r} onCommit={v => v > 0 && patchEl(selEl.id, { r: v })} testId="quick-r" /></span>}
+                <span className="flex items-center gap-1 shrink-0 order-last sm:order-none" role="group" aria-label={t("st.el.rotation")}>
+                  {[-90, -45].map(d => <button key={d} type="button" className="eden-btn-ghost rounded-full min-w-[44px] h-11 px-2 text-xs" aria-label={`${t("st.el.rotation")} ${d}°`} data-testid={`quick-rot${d}`} onClick={() => rotateElement(selEl.id, (selEl.rotation || 0) + d, true)}>↺{-d}°</button>)}
+                  <span className="w-16"><NumberInput label="°" value={selEl.rotation || 0} onCommit={v => rotateElement(selEl.id, v, true)} testId="quick-rot" allowNegative /></span>
+                  {[45, 90].map(d => <button key={d} type="button" className="eden-btn-ghost rounded-full min-w-[44px] h-11 px-2 text-xs" aria-label={`${t("st.el.rotation")} +${d}°`} data-testid={`quick-rot+${d}`} onClick={() => rotateElement(selEl.id, (selEl.rotation || 0) + d, true)}>↻{d}°</button>)}
+                </span></>}
+                <button type="button" className="eden-btn-primary rounded-full px-3 h-11 text-xs shrink-0" onClick={() => setSelected(null)} data-testid="quick-done">{t("st.el.done")}</button>
+              </div>
+              {!selEl.locked && <p className="hidden sm:block text-[11px] mt-1 text-[color:var(--ink-soft)]">{t("st.el.turnHint")}</p>}
+            </div>}
             <PlanView ref={planRef} preview={drawer==="measured" && !presentation?preview:[]} extent={plan.extent} basemap={plan.basemap} mapImage={plan.image} rows={rows} plants={scenario.plants || []} selected={selected} tool={tool} draft={draft}
               onBackground={(pt) => { if (tool === "row") setDraft(d => [...d, pt]); else if (tool === "element" && elementType) { if (isLineType(elementType)) setDraft(d => [...d, pt]); else placeElement(elementType, pt); } else setSelected(null); }}
-              elements={scenario.elements || []} elementLabel={(type) => t(`st.el.${type}`)} onSelectElement={(eid) => setSelected({ kind: "element", id: eid })} onDragElement={dragElement}
+              elements={scenario.elements || []} elementLabel={(type) => t(`st.el.${type}`)} onSelectElement={(eid) => setSelected({ kind: "element", id: eid })} onDragElement={dragElement} onRotateElement={rotateElement}
               growthFor={stageIdx > 0 ? (p) => plantAt(p, stageIdx, management) : undefined} groundShare={stageIdx > 0 ? groundCover(stageIdx) : 1}
               show={FILTERS[viewFilter]} clean={presentation} fire={fireOn ? fire : null} sectors={sectors}
               onSelectRow={(rid) => setSelected({ kind: "row", id: rid })} onSelectPlant={(pid) => setSelected({ kind: "plant", id: pid })}

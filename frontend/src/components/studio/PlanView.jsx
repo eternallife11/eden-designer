@@ -4,7 +4,7 @@ import { crossSection, marketBeds, defaultLayout } from "@/design/edges";
 import { offsetPolyline } from "@/design/geometry";
 import { linePath } from "@/design/sketch";
 import { ROLE_MAP } from "@/design/rowBuilder";
-import { ELEMENTS } from "@/design/elements";
+import { ELEMENTS, bboxOf } from "@/design/elements";
 import { SECTOR_COLOUR, wedgePath, atBearing } from "@/design/sectors";
 // Path and road colours by surface: woodchip brown, gravel grey, dirt sand, grass green, paved stone.
 const SURFACE_FILL = { woodchip: "#b98a5a", gravel: "#b9b3a6", dirt: "#d2bd8f", grass: "#a9c98a", paved: "#8f8c86" };
@@ -75,7 +75,7 @@ function SectorsUnder({ sectors, extent, unit }) {
 }
 
 export const PlanView = forwardRef(function PlanView({ extent, basemap, mapImage = null, rows = [], plants = [], selected, tool, draft = [], preview = [], onBackground, onSelectRow, onSelectPlant,
-  onDragPlant, onDragVertex, labelFor, fillFor, symbolFor, highlightRole, highlightIds,
+  onDragPlant, onDragVertex, onRotateElement, labelFor, fillFor, symbolFor, highlightRole, highlightIds,
   elements = [], elementLabel, onSelectElement, onDragElement, onDragElementVertex, freehand = false, onFreehand, growthFor, groundShare = 1, show = { plants: true, rows: true, cats: null }, clean = false, fire = null, sectors = null }, ref) {
   const svgRef = useRef(null);
   const [view, setView] = useState({ x: 0, y: 0, w: extent.w, h: extent.h });
@@ -84,7 +84,10 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, mapImage
   // Two fingers on the plan: pinch to zoom and move together to pan. Any drag or stroke in progress is dropped.
   const pointers = useRef(new Map());
   const pinch = useRef(null);
-  const pinchInfo = () => { const [a, b] = [...pointers.current.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; };
+  const pinchInfo = () => { const [a, b] = [...pointers.current.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], a: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI }; };
+  // Beds and other shapes that can turn (not lines). A locked element never turns.
+  const canTurn = (el) => el && !el.locked && !el.points && (el.w != null || ELEMENTS[el.type]?.art);
+  const centreOf = (el) => el.w != null ? [el.x + el.w / 2, el.y + el.h / 2] : [el.x, el.y];
   const [stroke, setStroke] = useState(null);
 
   useEffect(() => { setView({ x: 0, y: 0, w: extent.w, h: extent.h }); }, [extent.w, extent.h]);
@@ -118,7 +121,18 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, mapImage
     if (e.pointerType==="touch") e.preventDefault();
     e.currentTarget.setPointerCapture?.(e.pointerId);
     pointers.current.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pointers.current.size >= 2) { drag.current = null; setStroke(null); pinch.current = pinchInfo(); e.stopPropagation(); return; }
+    if (pointers.current.size >= 2) {
+      // Two fingers that start on the selected bed turn it; anywhere else they zoom and pan the plan (the map never turns).
+      const first = drag.current?.target; drag.current = null; setStroke(null); pinch.current = pinchInfo();
+      const sel = selected?.kind === "element" ? elements.find(x => x.id === selected.id) : null;
+      // On the bed: a finger started on it, or the two fingers' midpoint is on it (small beds are narrower than two fingers).
+      let el = null;
+      if (sel && first?.kind === "element" && first.id === sel.id) el = sel;
+      else if (sel) { const m = toMetres({ clientX: pinch.current.m[0], clientY: pinch.current.m[1] }), b = bboxOf(sel), pad = unit * 24;
+        if (m[0] > b.x - pad && m[0] < b.x + b.w + pad && m[1] > b.y - pad && m[1] < b.y + b.h + pad) el = sel; }
+      if (canTurn(el) && onRotateElement) pinch.current.turn = { id: el.id, start: el.rotation || 0, a0: pinch.current.a, last: el.rotation || 0 };
+      e.stopPropagation(); return;
+    }
     // A locked item can still be selected (to unlock it), but dragging over it pans the plan instead of moving it.
     const locked = target.kind === "element" || target.kind === "elvertex" ? !!elements?.find(x => x.id === target.id)?.locked
       : target.kind === "vertex" || target.kind === "row" ? !!rows?.find(r => r.id === (target.rowId || target.id))?.locked : false;
@@ -128,6 +142,9 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, mapImage
   }
   function move(e) {
     if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch.current?.turn && pointers.current.size >= 2) {
+      const tr = pinch.current.turn; tr.last = Math.round(tr.start + pinchInfo().a - tr.a0); onRotateElement(tr.id, tr.last, false); return;
+    }
     if (pinch.current && pointers.current.size >= 2) {
       const now = pinchInfo(), was = pinch.current, r = svgRef.current.getBoundingClientRect();
       zoom(now.d / was.d, toMetres({ clientX: now.m[0], clientY: now.m[1] }));
@@ -137,6 +154,8 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, mapImage
     }
     const d = drag.current; if (!d) return;
     if (d.stroke) { d.stroke = [...d.stroke, toMetres(e)]; setStroke(d.stroke); return; }
+    if (d.target.kind === "turn") { const el = elements.find(x => x.id === d.target.id); if (!el) return; const c = centreOf(el), m = toMetres(e);
+      d.moved = true; d.last = Math.round(Math.atan2(m[1] - c[1], m[0] - c[0]) * 180 / Math.PI + 90); onRotateElement?.(el.id, d.last, false); return; }
     const dx = e.clientX - d.start[0], dy = e.clientY - d.start[1];
     if (!d.moved && Math.hypot(dx, dy) < 4) return;
     d.moved = true;
@@ -148,9 +167,10 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, mapImage
   }
   function up(e) {
     pointers.current.delete(e.pointerId);
-    if (pinch.current) { if (pointers.current.size < 2) pinch.current = null; drag.current = null; return; }
+    if (pinch.current) { if (pointers.current.size < 2) { const tr = pinch.current.turn; if (tr) onRotateElement?.(tr.id, tr.last, true); pinch.current = null; } drag.current = null; return; }
     const d = drag.current; drag.current = null; if (!d) return;
     if (d.stroke) { setStroke(null); if (d.stroke.length >= 2) onFreehand?.(d.stroke); return; }
+    if (d.target.kind === "turn") { if (d.moved) onRotateElement?.(d.target.id, d.last, true); return; }
     if (d.target.kind === "elvertex") { if (d.moved) onDragElementVertex?.(d.target.id, d.target.index, toMetres(e), true); return; }
     if (!d.moved) {
       if (d.target.kind === "background") onBackground?.(toMetres(e));
@@ -237,6 +257,13 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, mapImage
       </g>}
       {!clean && elements.filter(el => el.locked).map(el => { const at = el.points ? el.points[0] : el.r != null ? [el.x, el.y - el.r] : [el.x, el.y];
         return <text key={`lock-${el.id}`} x={at[0]} y={at[1]} fontSize={unit * 13} pointerEvents="none" data-testid={`studio-lock-mark-${el.id}`} aria-hidden="true">🔒</text>; })}
-    </svg>
+    {(() => { const el = selected?.kind === "element" && !clean && tool === "select" && onRotateElement ? elements.find(x => x.id === selected.id) : null; if (!canTurn(el)) return null;
+        const c = centreOf(el), half = el.w != null ? el.h / 2 : el.r, reach = half + unit * 26, a = ((el.rotation || 0) - 90) * Math.PI / 180;
+        const hx = c[0] + Math.cos(a) * reach, hy = c[1] + Math.sin(a) * reach, ex = c[0] + Math.cos(a) * half, ey = c[1] + Math.sin(a) * half;
+        return <g data-testid="studio-rotate-handle-g"><line x1={ex} y1={ey} x2={hx} y2={hy} stroke="#C97455" strokeWidth={unit * 2} pointerEvents="none"/>
+          <circle cx={hx} cy={hy} r={unit * 11} fill="#fff" stroke="#C97455" strokeWidth={unit * 2.5} style={{ cursor: "grab" }} data-testid="studio-rotate-handle"
+            onPointerDown={e => down(e, { kind: "turn", id: el.id })}><title>↻</title></circle>
+          <text x={hx} y={hy + unit * 5} fontSize={unit * 14} textAnchor="middle" pointerEvents="none" fill="#C97455">↻</text></g>; })()}
+      </svg>
   );
 });
