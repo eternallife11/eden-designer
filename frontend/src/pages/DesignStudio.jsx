@@ -90,6 +90,9 @@ function DesignNextSteps({lang, focus, id, onDraw, onElement, onMeasured, onGrow
 export default function DesignStudio() {
   const { id } = useParams();
   const { t, fmtN, lang } = useI18n();
+  // Snap guides are on unless this person switched them off on this device.
+  const [snap, setSnap] = useState(() => { try { return localStorage.getItem("eden.snap") !== "off"; } catch { return true; } });
+  const toggleSnap = () => setSnap(on => { try { localStorage.setItem("eden.snap", on ? "off" : "on"); } catch { /* private mode */ } return !on; });
   const [project, setProject] = useState(null);
   const [design, setDesign] = useState(null);
   const [status, setStatus] = useState("saved");
@@ -481,9 +484,9 @@ export default function DesignStudio() {
         <section>
           <div className={tab === "plan" ? "" : "hidden"}>
             {/* Quick edit: size and turn right above the canvas, so both stay in view on a phone while the bed is selected. */}
-            {!presentation && selEl && !selEl.points && <div className="studio-quick-edit sticky top-0 z-10 mb-2 rounded-2xl bg-[#fbf8ef]/95 border border-[color:var(--stone-dark)] p-2 shadow-sm" data-testid="quick-edit">
+            {!presentation && selEl && !selEl.points && <div className="studio-quick-edit sticky top-0 sm:static z-10 mb-2 rounded-2xl bg-[#fbf8ef]/95 border border-[color:var(--stone-dark)] p-2 shadow-sm" data-testid="quick-edit">
               <div className="flex flex-wrap items-end gap-x-2 gap-y-1">
-                <strong className="text-xs self-center basis-full sm:basis-auto truncate">{selEl.name || t(`st.el.${selEl.type}`)}</strong>
+                <strong className="text-xs self-center basis-full sm:basis-auto truncate">{selEl.name || t(`st.el.${selEl.type}`)}{areaOf(selEl) != null && <span className="font-normal" data-testid="quick-area"> · {plan.source === "unscaled" ? "≈ " : ""}{fmtN(areaOf(selEl), { maximumFractionDigits: 1 })} m²</span>}</strong>
                 {selEl.locked ? <button type="button" className="eden-btn-ghost rounded-full px-3 h-11 text-xs shrink-0" onClick={() => patchEl(selEl.id, { locked: false })} data-testid="quick-unlock">🔒 {t("st.lock.unlock")}</button> : <>
                 {selEl.w != null && <><span className="w-20 shrink-0"><NumberInput label={t("st.el.w")} value={Math.round(selEl.w * 100) / 100} onCommit={v => v > 0 && patchEl(selEl.id, { w: v })} testId="quick-w" /></span>
                   <span className="w-20 shrink-0"><NumberInput label={t("st.el.h")} value={Math.round(selEl.h * 100) / 100} onCommit={v => v > 0 && patchEl(selEl.id, { h: v })} testId="quick-h" /></span></>}
@@ -494,12 +497,13 @@ export default function DesignStudio() {
                   {[45, 90].map(d => <button key={d} type="button" className="eden-btn-ghost rounded-full min-w-[44px] h-11 px-2 text-xs" aria-label={`${t("st.el.rotation")} +${d}°`} data-testid={`quick-rot+${d}`} onClick={() => rotateElement(selEl.id, (selEl.rotation || 0) + d, true)}>↻{d}°</button>)}
                 </span></>}
                 <button type="button" className="eden-btn-primary rounded-full px-3 h-11 text-xs shrink-0" onClick={() => setSelected(null)} data-testid="quick-done">{t("st.el.done")}</button>
+                <button type="button" className={`${snap ? "eden-btn-primary" : "eden-btn-ghost"} rounded-full px-3 h-11 text-xs shrink-0`} aria-pressed={snap} title={t("st.el.snapHint")} onClick={toggleSnap} data-testid="quick-snap">⌗ {t("st.el.snap")}</button>
               </div>
               {!selEl.locked && <p className="hidden sm:block text-[11px] mt-1 text-[color:var(--ink-soft)]">{t("st.el.turnHint")}</p>}
             </div>}
             <PlanView ref={planRef} preview={drawer==="measured" && !presentation?preview:[]} extent={plan.extent} basemap={plan.basemap} mapImage={plan.image} rows={rows} plants={scenario.plants || []} selected={selected} tool={tool} draft={draft}
               onBackground={(pt) => { if (tool === "row") setDraft(d => [...d, pt]); else if (tool === "element" && elementType) { if (isLineType(elementType)) setDraft(d => [...d, pt]); else placeElement(elementType, pt); } else setSelected(null); }}
-              elements={scenario.elements || []} elementLabel={(type) => t(`st.el.${type}`)} onSelectElement={(eid) => setSelected({ kind: "element", id: eid })} onDragElement={dragElement} onRotateElement={rotateElement}
+              elements={scenario.elements || []} elementLabel={(type) => t(`st.el.${type}`)} onSelectElement={(eid) => setSelected({ kind: "element", id: eid })} onDragElement={dragElement} onRotateElement={rotateElement} snap={snap} formatMetres={(d) => `${plan.source === "unscaled" ? "≈ " : ""}${fmtN(d, { maximumFractionDigits: 1 })} m`}
               growthFor={stageIdx > 0 ? (p) => plantAt(p, stageIdx, management) : undefined} groundShare={stageIdx > 0 ? groundCover(stageIdx) : 1}
               show={FILTERS[viewFilter]} clean={presentation} fire={fireOn ? fire : null} sectors={sectors}
               onSelectRow={(rid) => setSelected({ kind: "row", id: rid })} onSelectPlant={(pid) => setSelected({ kind: "plant", id: pid })}
