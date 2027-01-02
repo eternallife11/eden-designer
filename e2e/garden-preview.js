@@ -69,7 +69,7 @@ require("fs").mkdirSync(out,{recursive:true});
  await click(t("studio-undo"));await click(t("studio-undo"));
  await click(t("studio-tool-element"));await t("studio-element-type").selectOption("zone");await place(.8,.5);await t("zone-guide").locator("select").selectOption("market");
  await page.waitForTimeout(1000);
- if(phone)await click(page.locator(".studio-drawers button").nth(2));
+ if(phone)await click(t("open-details"));
  await click(t("studio-report-link"));await t("report-overview").waitFor();assert.equal(await page.locator("[data-testid^=report-zone-guide-]").count(),10);
  assert((await page.locator("body").innerText()).includes("Peg the footprint"));
  if(!phone&&lang==="en")await page.pdf({path:out+"/garden-report.pdf",format:"A4",printBackground:true});

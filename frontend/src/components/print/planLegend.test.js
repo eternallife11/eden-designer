@@ -3,9 +3,9 @@ import { PLANTS, PLANT_MAP } from '@/data/plants';
 import { PLANTS as catalog } from '@/data/plantCatalog';
 
 test('catalog IDs remain unique and quick advice does not duplicate abundance', () => {
-  expect(PLANTS).toHaveLength(130);
-  expect(new Set(PLANTS.map(p => p.id)).size).toBe(130);
-  expect(catalog).toHaveLength(130);
+  expect(PLANTS).toHaveLength(144);
+  expect(new Set(PLANTS.map(p => p.id)).size).toBe(144);
+  expect(catalog).toHaveLength(144);
   expect(PLANT_MAP.a23.latin).toBe('Castanea sativa');
 });
 test('legend retains identifiers, names and unknown plants without inventing botanical names', () => {

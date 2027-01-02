@@ -308,3 +308,20 @@ html { scroll-behavior: smooth; }
 /* Give otherwise unstyled actions a visible boundary. */
 button:not([class]), button.underline, summary { cursor:pointer; border:1px solid #879b82; border-radius:999px; padding:8px 14px; min-height:44px; background:#fbf7ec; color:#24462d; }
 button:disabled { cursor:not-allowed; }
+
+/* Plant circle in the food forest row planner: opens like a flower, one petal per plant. */
+.eden-flower { position: relative; width: min(100%, 430px); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #fdfaf1 0 24%, rgba(229,166,76,.16) 25%, rgba(107,143,90,.16) 52%, rgba(59,123,126,.10) 70%, transparent 71%); }
+.eden-flower::before { content: ""; position: absolute; inset: 11.5%; border: 1.5px dashed rgba(107,143,90,.5); border-radius: 50%; }
+.eden-flower-centre { position: absolute; left: 50%; top: 50%; width: 37%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; color: var(--forest-dark); }
+.eden-petal { position: absolute; width: 21.5%; aspect-ratio: 1; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 3px;
+  border-radius: 50%; border: 1.5px solid rgba(107,143,90,.45); background: #fffdf6; color: var(--ink); font-size: 11px; line-height: 1.05; text-align: center; overflow-wrap: anywhere; box-shadow: 0 6px 14px -10px rgba(42,42,38,.6);
+  animation: eden-petal-open .45s cubic-bezier(.2,.8,.3,1) both; }
+.eden-petal:hover { background: #f1f5e6; }
+.eden-petal.is-off { opacity: 1; background: #f3eee0; color: #5d5a50; border-style: dashed; }
+.eden-petal.is-off svg { opacity: .4; }
+.eden-petal.is-on { border: 3px solid var(--forest); background: #e6efd9; color: var(--forest-dark); font-weight: 600; }
+.eden-petal-tick { position: absolute; top: -2px; right: -2px; width: 20px; height: 20px; border-radius: 50%; background: var(--forest); color: #fff; font-size: 12px; line-height: 20px; }
+@keyframes eden-petal-open { from { left: 50%; top: 50%; opacity: 0; } }
+@media (max-width: 420px) { .eden-petal { font-size: 10px; width: 22.5%; } .eden-petal svg { width: 24px; height: 24px; } .eden-flower-centre span { font-size: 10px; } .eden-flower-centre strong { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .eden-petal { animation: none; } }

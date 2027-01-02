@@ -60,33 +60,42 @@ export const GIESTA = { key: `custom:${slugName("Giesta (Cytisus striatus)")}`, 
 // Native narrow-leaved ash, the traditional leaf-fodder tree of Iberian field edges; not in the catalogue yet.
 export const FREIXO = { key: `custom:${slugName("Freixo (Fraxinus angustifolia)")}`, customName: "Freixo (Fraxinus angustifolia)" };
 
-// Moist or watered ground: poplar as the support tree and pineapple sage in the gaps (Benjy, 2 January 2027). Not in the catalogue yet.
-export const POPLAR = { key: `custom:${slugName("Black poplar (Populus nigra)")}`, customName: "Black poplar (Populus nigra)" };
-export const PINEAPPLE_SAGE = { key: `custom:${slugName("Pineapple sage (Salvia elegans)")}`, customName: "Pineapple sage (Salvia elegans)" };
 /** Named plants the presets bring: shown with their real names even before a project registers them. */
-export const BUILT_IN_CUSTOM = [GIESTA, FREIXO, POPLAR, PINEAPPLE_SAGE];
+export const BUILT_IN_CUSTOM = [GIESTA, FREIXO];
 
 /**
- * The biomass row (Benjy, 2 January 2027): if the edges are not covered, the row is not growing enough biomass.
- * A support tree every metre, a shrub in every gap, one fruit tree every 5 m. Row and both edges are 2 m wide together,
- * with a 3 m green-manure alley on each side: three times the row's own area. On 10 m: 1 fruit tree, 10 support, 8 shrubs, 60 m².
+ * A food forest row built for cover (Benjy, 2 January 2027): if the edges are not covered, it is not growing enough biomass.
+ * Planting bed 1.2 m (1.2 to 1.5). Edges 0.5 m, which are also the path. A thick, high edge is 1 m with its own 0.5 m path.
+ * Green-manure alley 3 m on each side.
+ * density "starter": a support tree every metre. "mixed": every 2.5 m (2 to 3 m), when many other plants share the row.
  */
 export const EXAMPLE_ROW_M = 10;
-const biomassRow = ({ main, support, shrubs, customSpecies }) => ({
-  layout: { style: "surface_wood", rowWidthM: 1, edgeWidthM: 0.5, pathWidthM: 0, stripWidthM: 3, beds: "none" },
-  roles: {
-    main: { species: main, everyM: 5, firstAtM: 5 },
-    support: { species: support, everyM: 1, firstAtM: 0.5 },
-    companion: { species: shrubs, everyM: 1, firstAtM: 1, skipMain: true },
-    strip: { species: ids("Avena sativa", "Secale cereale", "Vicia villosa", "Raphanus sativus var. longipinnatus") },
-  },
-  customSpecies,
+export const PLAN_LIMITS = { lengthM: [2, 200], rows: [1, 10], totalM: 500 };
+export function plannedLayout(edge = "low") {
+  return { style: "surface_wood", rowWidthM: 1.2, edgeWidthM: edge === "high" ? 1 : 0.5, pathWidthM: edge === "high" ? 0.5 : 0, stripWidthM: 3, beds: "none" };
+}
+export function plannedRoles({ fruit, picks = {}, density = "starter" }) {
+  const at = (species, everyM, firstAtM, more) => (species?.length ? { species, everyM, firstAtM, ...more } : null);
+  const strip = [...(picks.winter || []), ...(picks.summer || [])];
+  const roles = {
+    main: at(fruit ? [fruit] : [], 5, 5),
+    support: density === "mixed" ? at(picks.trees, 2.5, 1.25) : at(picks.trees, 1, 0.5),
+    companion: at(picks.shrubs, 1, 1, { skipMain: true }),
+    biomass: at(picks.soft, 1, 0.5),
+    ground: picks.living?.length ? { species: picks.living } : null,
+    strip: strip.length ? { species: strip } : null,
+  };
+  return Object.fromEntries(Object.entries(roles).filter(([, v]) => v));
+}
+const exampleRow = (fruit, trees, shrubs) => ({
+  layout: plannedLayout(), customSpecies: [],
+  roles: plannedRoles({ fruit: byLatin(fruit), picks: { trees: ids(...trees), shrubs: ids(...shrubs), winter: ids("Avena sativa", "Secale cereale", "Vicia villosa", "Raphanus sativus var. longipinnatus") } }),
 });
 
 /** Presets. every/first are planning figures from the draft pattern (to be replaced by Benjy), never prescriptions. */
 export const PRESETS = {
-  biomass_row_dry: biomassRow({ main: ids("Ficus carica"), support: ids("Cytisus proliferus"), shrubs: ids("Salvia officinalis", "Rosmarinus officinalis"), customSpecies: [] }),
-  biomass_row_moist: biomassRow({ main: ids("Cydonia oblonga"), support: [POPLAR.key], shrubs: [PINEAPPLE_SAGE.key], customSpecies: [POPLAR, PINEAPPLE_SAGE] }),
+  biomass_row_dry: exampleRow("Ficus carica", ["Cytisus proliferus"], ["Salvia officinalis", "Rosmarinus officinalis"]),
+  biomass_row_moist: exampleRow("Cydonia oblonga", ["Populus nigra"], ["Salvia elegans"]),
   fruit_row_draft: {
     layout: { style: "double_trench" },
     roles: {
@@ -149,6 +158,7 @@ export const PRESETS = {
     },
     customSpecies: [],
   },
+  planned_row: { layout: plannedLayout(), roles: {}, customSpecies: [] },   // filled by the row planner
   empty: { layout: {}, roles: {}, customSpecies: [] },
 };
 
