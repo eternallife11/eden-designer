@@ -227,7 +227,7 @@ export const PlanView = forwardRef(function PlanView({ extent, basemap, mapImage
           {isSel && !clean && !el.locked && tool === "select" && el.points.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={unit * 9} fill="#fff" stroke="#C97455" strokeWidth={unit * 2} data-testid={`studio-el-vertex-${i}`}
             onPointerDown={e => down(e, { kind: "elvertex", id: el.id, index: i })} style={{ cursor: "move" }} />)}</g>;
         if (def.shape === "point") return <g key={el.id} {...common}><circle cx={el.x} cy={el.y} r={el.r} fill={def.fill} stroke={stroke} strokeWidth={unit * (isSel ? 3 : 1)} />{el.fenced && <circle cx={el.x} cy={el.y} r={el.r + 0.4} fill="none" stroke="#6d5a45" strokeWidth="0.15" strokeDasharray="0.8 0.5" />}
-          {label && <text x={at.x} y={at.y} textAnchor="middle" fontSize={unit * 12} fill="#2f3b2a" stroke="#f4f1e6" strokeWidth={unit * 3} paintOrder="stroke">{label}</text>}</g>;
+          {label && <text x={at.x} y={at.y} textAnchor="middle" fontSize={unit * 12} fill="#2f3b2a" stroke="#f4f1e6" strokeWidth={unit * 3} paintOrder="stroke" pointerEvents={at.inside ? "none" : undefined}>{label}</text>}</g>;
         return <g key={el.id} {...common} transform={el.rotation ? `rotate(${el.rotation} ${el.x + el.w / 2} ${el.y + el.h / 2})` : undefined}>
           <rect x={el.x} y={el.y} width={el.w} height={el.h} fill={def.fill} stroke={stroke} strokeWidth={unit * (isSel ? 3 : 1.5)} strokeDasharray={def.dash ? `${unit * 8} ${unit * 5}` : undefined} rx={el.type === "zone" ? unit * 6 : 0} />
           {el.fenced && <rect x={el.x - 0.4} y={el.y - 0.4} width={el.w + 0.8} height={el.h + 0.8} fill="none" stroke="#6d5a45" strokeWidth="0.15" strokeDasharray="0.8 0.5" data-testid="studio-el-fenceline" />}
