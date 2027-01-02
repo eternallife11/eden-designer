@@ -14,7 +14,7 @@ import { LINKS } from "@/data/links";
 import { TreeSymbol, ShrubSymbol, PondConcept, HerbSymbol, ContourLine } from "@/components/Botanical";
 import { toast } from "sonner";
 import { readPlace, placeLabel, withSavedPlace } from "@/lib/place";
-import { compressImage } from "@/lib/basemaps";
+import { compressImage, importErrorKey } from "@/lib/basemaps";
 import { emptyDesign } from "@/design/model";
 import { applyTemplate } from "@/design/scenarios";
 
@@ -60,7 +60,7 @@ export default function Landing() {
       const design = emptyDesign(); design.path = "land"; design.basemaps = [map]; design.scenarios.A = { ...design.scenarios.A, basemapId: mapId };
       const p = await createProject({ name: map.name, pathway: "canvas", state: withSavedPlace({ design }) });
       nav(`/project/${p.id}/studio?scale=1&qs=1`);
-    } catch { toast.error(t("fd.error")); setBusy(false); }
+    } catch (err) { toast.error(t(err?.status || err?.response ? "fd.error" : importErrorKey(err, file))); setBusy(false); }
   }
 
   /** Try a demo: a ready-made studio layout (hybrid orchard, beds and market-garden rows) as the visitor's own copy. */
