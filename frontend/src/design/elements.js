@@ -85,3 +85,18 @@ export function inZone(zone, plants = []) {
   const { x, y, w, h } = bboxOf(zone);
   return plants.filter(p => p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h);
 }
+
+/**
+ * A copy of a placed element, shifted so both stay visible and easy to grab. The copy is unlocked, keeps size,
+ * shape, rotation, plants and notes, and gets a new id (zones take the next free number).
+ */
+export function duplicateElement(el, { dx = 1.5, dy = 1.5, id, zoneNumber } = {}) {
+  const copy = JSON.parse(JSON.stringify(el));
+  copy.id = id || `e${Date.now().toString(36)}${(counter++).toString(36)}`;
+  delete copy.locked;
+  if (Number.isFinite(copy.x)) copy.x += dx;
+  if (Number.isFinite(copy.y)) copy.y += dy;
+  if (Array.isArray(copy.points)) copy.points = copy.points.map(([x, y]) => [x + dx, y + dy]);
+  if (copy.type === "zone") copy.number = zoneNumber || (copy.number || 0) + 1;
+  return copy;
+}

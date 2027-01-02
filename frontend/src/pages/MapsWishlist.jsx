@@ -11,7 +11,7 @@ import { PLANTS, PLANT_MAP } from "@/data/plants";
 import { jurisdictionOf } from "@/rules/legal";
 import { ensureDesign, addSpecies, updateSpecies, removeSpecies, ORIGINS, ORIGIN_COLOURS } from "@/design/model";
 import { buildPreview, confirmedEntries } from "@/lib/wishlistCsv";
-import { BASEMAP_KINDS, MAX_BASEMAPS, MAX_TOTAL_BYTES, compressImage, dataUrlBytes, totalBytes, sizeInMetres } from "@/lib/basemaps";
+import { BASEMAP_KINDS, MAX_BASEMAPS, MAX_TOTAL_BYTES, compressImage, dataUrlBytes, totalBytes, sizeInMetres, importErrorKey, IMPORT_MAX_BYTES } from "@/lib/basemaps";
 import { Calibrate } from "@/components/studio/ScaleMap";
 
 const uid = (p) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -57,8 +57,8 @@ export default function MapsWishlist() {
     if (maps.length + list.length > MAX_BASEMAPS) { toast.error(t("mw.maps.full")); return; }
     const added = [];
     for (const f of list) {
-      try { const img = await compressImage(f); added.push({ id: uid("map"), name: f.name.replace(/\.[^.]+$/, ""), kind: /photo|img_|dsc/i.test(f.name) ? "photo" : "plan", area: "whole", areaName: "", ...img, scale: null, addedAt: new Date().toISOString() }); }
-      catch { toast.error(t("mw.maps.badType")); }
+      try { const img = await compressImage(f, { maxBytes: Math.min(IMPORT_MAX_BYTES, MAX_TOTAL_BYTES - used - totalBytes(added)) }); added.push({ id: uid("map"), name: f.name.replace(/\.[^.]+$/, ""), kind: /photo|img_|dsc/i.test(f.name) ? "photo" : "plan", area: "whole", areaName: "", ...img, scale: null, addedAt: new Date().toISOString() }); }
+      catch (err) { toast.error(t(importErrorKey(err, f))); }
     }
     if (used + totalBytes(added) > MAX_TOTAL_BYTES) { toast.error(t("mw.maps.tooBig")); return; }
     if (added.length) await saveDesign({ ...design, basemaps: [...maps, ...added] });

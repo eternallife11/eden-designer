@@ -168,6 +168,7 @@ jobs:
           node locks.js
           node pwa.js
           node guided-land.js
+          node map-to-garden.js
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: critical-smoke, path: e2e/out }
